@@ -1,4 +1,9 @@
-"""Comprehensive ASR evaluation benchmark on real hospital voice dataset (70 samples).
+"""Comprehensive ASR evaluation benchmark on the real hospital voice dataset.
+
+Evaluates every processed WAV under data/audio/silver/wav/real_voice/
+whose stem maps to a file_id in data/audio/gold/annotations.json. When the same stem
+exists in several speaker folders, canonical benchmark folders win
+(scripts/stt_paths.BENCHMARK_SOURCE_DIRS).
 
 Metrics quantified:
   - WER (Word Error Rate - raw & normalized)
@@ -6,14 +11,12 @@ Metrics quantified:
   - Sentence Accuracy / Exact Match %
   - Normalized Match %
   - Latency & RTF (Real-Time Factor = inference_duration / audio_duration)
-  - Stratified breakdown:
-      * Reading mode (_r, 30 samples)
-      * Natural mode (_n, 30 samples)
-      * Common questions (Nam_C01..C10, 10 samples)
+  - Stratified breakdown: reading (_r), natural (_n), common (Nam_C/Nu_C)
 
-Outputs:
-  - experiments/results/asr_benchmark_70_samples.csv
-  - experiments/results/asr_summary.json
+Outputs (under data/audio/artifacts/evaluation/):
+  - predictions/asr_predictions_<N>_samples.csv
+  - metrics/asr_summary.json
+  - error_analysis/error_analysis_<N>_samples.csv
 """
 
 from __future__ import annotations
@@ -30,13 +33,22 @@ import soundfile as sf
 import torch
 from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
 
-ROOT = Path(__file__).resolve().parents[1]
+from stt_paths import (
+    ANNOTATIONS_FILE,
+    BENCHMARK_SOURCE_DIRS,
+    ERROR_ANALYSIS_DIR,
+    METRICS_DIR,
+    PREDICTIONS_DIR,
+    PROCESSED_WAV_DIR,
+    ROOT,
+)
+
 MODEL_DIR = ROOT / "models" / "PhoASR-whisper-small"
-WAV_DIR = ROOT / "data" / "audio" / "silver" / "wav" / "real_voice"
-ANNOTATIONS_FILE = ROOT / "data" / "audio" / "gold" / "annotations.json"
-RESULTS_DIR = ROOT / "experiments" / "results"
-OUT_CSV = RESULTS_DIR / "asr_benchmark_70_samples.csv"
-OUT_JSON = RESULTS_DIR / "asr_summary.json"
+WAV_DIR = PROCESSED_WAV_DIR
+PREDICTIONS_DIR_ = PREDICTIONS_DIR
+METRICS_DIR_ = METRICS_DIR
+ERROR_ANALYSIS_DIR_ = ERROR_ANALYSIS_DIR
+OUT_JSON = METRICS_DIR / "asr_summary.json"
 
 
 def normalize_text(text: str) -> str:
@@ -60,7 +72,8 @@ def load_audio(path: Path, target_sr: int = 16000) -> tuple[np.ndarray, float]:
 
 
 def main() -> None:
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    for d in (PREDICTIONS_DIR_, METRICS_DIR_, ERROR_ANALYSIS_DIR_):
+        d.mkdir(parents=True, exist_ok=True)
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     print("================================================================")
@@ -75,9 +88,42 @@ def main() -> None:
         annot_data = json.load(f)
     annotations = {r["file_id"]: r for r in annot_data["annotations"]}
 
-    # Collect wav files
-    wav_files = sorted(list(WAV_DIR.glob("*.wav")))
-    print(f"Found {len(wav_files)} processed WAV files for testing.")
+    # Collect wav files recursively. Keep only stems that map to an annotation
+    # file_id; when the same stem exists in several speaker folders (e.g. child
+    # re-recordings in "Trẻ con"), prefer canonical benchmark folders, then
+    # root-level files (Nu_C*.wav).
+    def dir_rank(p: Path) -> int:
+        rel = p.parent.relative_to(WAV_DIR).as_posix()
+        if rel == ".":
+            return 0
+        try:
+            return 1 + BENCHMARK_SOURCE_DIRS.index(rel)
+        except ValueError:
+            return 1 + len(BENCHMARK_SOURCE_DIRS)
+
+    candidates: dict[str, list[Path]] = {}
+    for p in sorted(WAV_DIR.rglob("*.wav")):
+        candidates.setdefault(p.stem, []).append(p)
+
+    wav_files = []
+    duplicates = []
+    for stem, paths in candidates.items():
+        if stem not in annotations:
+            continue
+        paths.sort(key=dir_rank)
+        wav_files.append(paths[0])
+        duplicates.extend(paths[1:])
+    wav_files.sort(key=lambda p: p.stem)
+    print(f"Found {len(wav_files)} annotated WAV files for evaluation.")
+
+    missing_audio = sorted(set(annotations) - {p.stem for p in wav_files})
+    unannotated = sorted({p.stem for p in WAV_DIR.rglob("*.wav")} - set(annotations))
+    if missing_audio:
+        print(f"WARNING: {len(missing_audio)} annotations have no audio file: {missing_audio}")
+    if unannotated:
+        print(f"WARNING: {len(unannotated)} audio files have no annotation and were skipped: {unannotated}")
+    if duplicates:
+        print(f"INFO: {len(duplicates)} wavs share an annotated file_id and were skipped (non-canonical folder).")
 
     # Load Model & Processor
     print("\nLoading PhoASR model directly from disk (local_files_only=True)...")
@@ -88,6 +134,7 @@ def main() -> None:
     print(f"Model loaded in {time.time() - t0:.2f}s.\n")
 
     results = []
+    failed = []
     total_audio_time = 0.0
     total_infer_time = 0.0
 
@@ -102,29 +149,34 @@ def main() -> None:
         mode_label = meta.get("mode_label", "reading" if "_r" in file_id or "Nam_C" in file_id else "natural")
         speaker = meta.get("speaker", "A")
 
-        # Load audio
-        audio, duration = load_audio(wav_path, target_sr=16000)
-        total_audio_time += duration
+        try:
+            # Load audio
+            audio, duration = load_audio(wav_path, target_sr=16000)
+            total_audio_time += duration
 
-        # Prepare inputs
-        inputs = processor(audio, sampling_rate=16000, return_tensors="pt", return_attention_mask=True)
-        input_features = inputs.input_features.to(device)
-        attention_mask = inputs.attention_mask.to(device)
+            # Prepare inputs
+            inputs = processor(audio, sampling_rate=16000, return_tensors="pt", return_attention_mask=True)
+            input_features = inputs.input_features.to(device)
+            attention_mask = inputs.attention_mask.to(device)
 
-        # Inference
-        t_start = time.perf_counter()
-        with torch.no_grad():
-            outputs = model.generate(
-                input_features=input_features,
-                attention_mask=attention_mask,
-                language="vi",
-                task="transcribe",
-                return_dict_in_generate=True,
-            )
-        infer_time = time.perf_counter() - t_start
-        total_infer_time += infer_time
+            # Inference
+            t_start = time.perf_counter()
+            with torch.no_grad():
+                outputs = model.generate(
+                    input_features=input_features,
+                    attention_mask=attention_mask,
+                    language="vi",
+                    task="transcribe",
+                    return_dict_in_generate=True,
+                )
+            infer_time = time.perf_counter() - t_start
+            total_infer_time += infer_time
 
-        pred_text = processor.batch_decode(outputs["sequences"], skip_special_tokens=True)[0].strip()
+            pred_text = processor.batch_decode(outputs["sequences"], skip_special_tokens=True)[0].strip()
+        except Exception as e:
+            print(f"{idx:<3} | {file_id:<10} | FAILED: {e}")
+            failed.append({"file_id": file_id, "error": str(e)})
+            continue
 
         # Metrics calculation
         norm_gt = normalize_text(ground_truth)
@@ -140,7 +192,7 @@ def main() -> None:
         rtf = infer_time / duration if duration > 0 else 0.0
 
         # Category
-        if file_id.startswith("Nam_C"):
+        if file_id.startswith(("Nam_C", "Nu_C")):
             category = "common"
         elif file_id.endswith("_r"):
             category = "reading"
@@ -149,6 +201,7 @@ def main() -> None:
 
         results.append({
             "file_id": file_id,
+            "wav_path": wav_path.relative_to(WAV_DIR).as_posix(),
             "category": category,
             "speaker": speaker,
             "mode": mode_label,
@@ -213,6 +266,7 @@ def main() -> None:
         "total_inference_time_s": round(total_infer_time, 2),
         "overall_rtf": round(total_infer_time / total_audio_time, 3),
         "overall": overall_metrics,
+        "failed_samples": failed,
         "by_category": {
             "reading_r": reading_metrics,
             "natural_n": natural_metrics,
@@ -220,15 +274,32 @@ def main() -> None:
         },
     }
 
-    # Save CSV
-    with open(OUT_CSV, "w", encoding="utf-8", newline="") as f:
+    if not results:
+        print("No samples evaluated; nothing to write.")
+        return
+
+    # Save per-sample predictions CSV
+    out_csv = PREDICTIONS_DIR_ / f"asr_predictions_{len(results)}_samples.csv"
+    with open(out_csv, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(results[0].keys()))
         writer.writeheader()
         writer.writerows(results)
 
-    # Save JSON
+    # Save metrics summary JSON
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
+
+    # Save error analysis: failed samples + worst normalized-WER predictions
+    err_csv = ERROR_ANALYSIS_DIR_ / f"error_analysis_{len(results)}_samples.csv"
+    err_rows = sorted(results, key=lambda r: r["norm_wer"], reverse=True)[:50]
+    err_fields = ["file_id", "wav_path", "category", "ground_truth", "prediction",
+                  "norm_wer", "norm_cer", "rtf"]
+    with open(err_csv, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=err_fields)
+        writer.writeheader()
+        writer.writerows([{k: r[k] for k in err_fields} for r in err_rows])
+        writer.writerows([{k: "" for k in err_fields}])
+        writer.writerows([{"file_id": "__failed__", "wav_path": r["file_id"], "prediction": r["error"]} for r in failed])
 
     print("\n" + "=" * 65)
     print("BENCHMARK SUMMARY REPORT")
@@ -239,13 +310,14 @@ def main() -> None:
     print(f"{'Category':<15} | {'Samples':<7} | {'Norm WER':<10} | {'Norm CER':<10} | {'Sentence Acc':<12}")
     print("-" * 65)
     print(f"{'Reading (_r)':<15} | {reading_metrics['count']:<7} | {reading_metrics['norm_wer']:<10.2%} | {reading_metrics['norm_cer']:<10.2%} | {reading_metrics['normalized_sentence_accuracy']:<12.2%}")
-    print(f"{'Common (Nam_C)':<15} | {common_metrics['count']:<7} | {common_metrics['norm_wer']:<10.2%} | {common_metrics['norm_cer']:<10.2%} | {common_metrics['normalized_sentence_accuracy']:<12.2%}")
+    print(f"{'Common (C)':<15} | {common_metrics['count']:<7} | {common_metrics['norm_wer']:<10.2%} | {common_metrics['norm_cer']:<10.2%} | {common_metrics['normalized_sentence_accuracy']:<12.2%}")
     print(f"{'Natural (_n)':<15} | {natural_metrics['count']:<7} | {natural_metrics['norm_wer']:<10.2%} | {natural_metrics['norm_cer']:<10.2%} | {natural_metrics['normalized_sentence_accuracy']:<12.2%}")
     print("-" * 65)
     print(f"{'OVERALL':<15} | {overall_metrics['count']:<7} | {overall_metrics['norm_wer']:<10.2%} | {overall_metrics['norm_cer']:<10.2%} | {overall_metrics['normalized_sentence_accuracy']:<12.2%}")
     print("=" * 65)
-    print(f"\nDetailed per-sample CSV saved to: {OUT_CSV}")
+    print(f"\nDetailed per-sample CSV saved to: {out_csv}")
     print(f"Summary JSON saved to:           {OUT_JSON}")
+    print(f"Error analysis saved to:         {err_csv}")
 
 
 if __name__ == "__main__":

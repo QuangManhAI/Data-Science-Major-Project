@@ -11,6 +11,7 @@ from typing import Any
 
 from nlu import config, policy
 from nlu.nlu import IntentResult, Nlu
+from user_profile import get_or_create
 
 log = logging.getLogger("nlu")
 
@@ -24,7 +25,10 @@ class DialogueEngine:
         """Trả các trường của message transcript; cập nhật `state` tại chỗ."""
         t0 = time.perf_counter()
         r: IntentResult = self.nlu.understand(text)
+        profile = get_or_create(state)
+        profile.update_from_intent(r.intent)
         p = policy.decide(r, int(state.get("clarify_count", 0)), state.get("last_response"), self.threshold)
+        p = policy.condition_response(p, profile)
         nlu_ms = (time.perf_counter() - t0) * 1000.0
         state["clarify_count"] = int(state.get("clarify_count", 0)) + 1 if p.action == "clarify" else 0
         if p.action != "repeat":

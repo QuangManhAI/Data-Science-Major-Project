@@ -152,10 +152,13 @@ func build_log_row(r: Dictionary, error: String) -> Dictionary:
 
 
 func _on_talk_started(clip_id: String) -> void:
-	if main != null and main.has_method("is_task_busy") and main.is_task_busy():
+	if main != null and (main.is_task_busy() or Main.is_dialogue_state(main.state)):
 		return
 	print("[ESCORT_DEBUG] >>> NPC talk started: clip_id='%s', robot_state=%s" % [clip_id, Config.state_name(main.state)])
-	if main.state == Config.RobotState.ARRIVED:
+	if main.state == Config.RobotState.ARRIVED or main.state in [Config.RobotState.APPROACH, Config.RobotState.SEARCH]:
+		var r_node: Node3D = main.get_node_or_null(^"Robot")
+		if r_node != null and r_node.has_method("set_command"):
+			r_node.set_command(0.0, 0.0)
 		clarify_count = 0
 		used_clips = [clip_id]
 		main.overlay.set_alert("")
@@ -169,6 +172,8 @@ func _on_talk_aborted(_clip_id: String) -> void:
 
 
 func _on_utterance_finished(clip_id: String) -> void:
+	if main.state != Config.RobotState.LISTEN:
+		return
 	utt_id += 1
 	pending_clip = clip_id
 	var speaker_node: Node3D = active_npc.human if (active_npc != null and active_npc.human != null) else npc.human
@@ -309,15 +314,26 @@ func register_npc(other_npc: Npc) -> void:
 		return
 	_registered_npcs.append(other_npc)
 	other_npc.talk_started.connect(func(clip_id: String) -> void:
-		if main != null and main.has_method("is_task_busy") and main.is_task_busy():
+		if main != null and (main.is_task_busy() or Main.is_dialogue_state(main.state)):
+			return
+		if active_npc != null and active_npc != other_npc and Main.is_dialogue_state(main.state):
 			return
 		active_npc = other_npc
 		_on_talk_started(clip_id)
 	)
 	other_npc.talk_aborted.connect(func(clip_id: String) -> void:
+		if active_npc != other_npc:
+			return
 		_on_talk_aborted(clip_id)
 	)
 	other_npc.utterance_finished.connect(func(clip_id: String) -> void:
-		active_npc = other_npc
+		if active_npc != other_npc:
+			return
 		_on_utterance_finished(clip_id)
 	)
+
+
+func show_subtitle(speaker: String, text: String, duration: float = Config.SUBTITLE_S) -> void:
+	if subtitle != null:
+		var line: String = "%s: %s" % [speaker, text] if speaker != "" else text
+		subtitle.show_reply("", line, duration)

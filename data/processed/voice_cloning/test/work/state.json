@@ -1,0 +1,246 @@
+{
+ "Female 30": {
+  "test_id": "F30_C01_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Female 30/F30_C01_r.m4a",
+  "script_ref": "Cho tôi hỏi khoa tim mạch ở đâu?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Female 30/reference/reference_processed.wav",
+  "ref_src": "F30_T01_r.m4a",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Female 30/F30_C01_r.wav",
+  "transcript": "Cho tôi hỏi khoa tim mạch ở đâu?",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Lê Hà_Nam 20_A2": {
+  "test_id": "A_A_04_n",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nam 20/A2/A_A_04_n.wav",
+  "script_ref": "Mình quên mang thẻ bảo hiểm, dùng căn cước công dân được không?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nam 20/A2/reference/reference_processed.wav",
+  "ref_src": "A_A_20_n.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nam 20/A2/A_A_04_n.wav",
+  "transcript": "Mình quên mang thẻ bảo hiểm, dùng căn cước công dân được không?",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Lê Hà_Nữ 20_B8": {
+  "test_id": "B_B_20_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nữ 20/B8/B_B_20_r.wav",
+  "script_ref": "Bạn dẫn bà em tới khoa cơ xương khớp giúp em với.",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nữ 20/B8/reference/reference_processed.wav",
+  "ref_src": "B_C01_r.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nữ 20/B8/B_B_20_r.wav",
+  "transcript": "Bạn dẫn bà em tới khoa cơ xương khớp giúp em với.",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Hoàng Tuấn_Nam 20 tuổi": {
+  "test_id": "A_01_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Hoàng Tuấn/Nam 20 tuổi/A_01_r.m4a",
+  "script_ref": "Chào bạn, cho mình hỏi chỗ đăng ký khám ở đâu vậy?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Hoàng Tuấn/Nam 20 tuổi/reference/reference_processed.wav",
+  "ref_src": "A_14_n.m4a",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Hoàng Tuấn/Nam 20 tuổi/A_01_r.wav",
+  "transcript": "Chào bạn, cho mình hỏi chỗ đăng ký khám ở đâu vậy?",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Hoàng Tuấn_Nữ 20 tuổi": {
+  "test_id": "Nu_C01",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Hoàng Tuấn/Nữ 20 tuổi/Nu_C01.m4a",
+  "script_ref": "",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Hoàng Tuấn/Nữ 20 tuổi/reference/reference_processed.wav",
+  "ref_src": "Nu_C04.m4a",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Hoàng Tuấn/Nữ 20 tuổi/Nu_C01.wav",
+  "transcript": "Cho tôi hỏi khoa tin mặt ở đâu?",
+  "tstatus": "asr_unverified"
+ },
+ "Lê Hà_Nam 20_A": {
+  "test_id": "A_A_08_n",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nam 20/A/A_A_08_n.wav",
+  "script_ref": "Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nam 20/A/reference/reference_processed.wav",
+  "ref_src": "A_A_04_r.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nam 20/A/A_A_08_n.wav",
+  "transcript": "Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Lê Hà_Nam 20_A3": {
+  "test_id": "A_A_20_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nam 20/A3/A_A_20_r.wav",
+  "script_ref": "Bố mình đi lại hơi khó, bệnh viện có cho mượn xe lăn không?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nam 20/A3/reference/reference_processed.wav",
+  "ref_src": "A_A_08_n.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nam 20/A3/A_A_20_r.wav",
+  "transcript": "Bố mình đi lại hơi khó, bệnh viện có cho mượn xe lăn không?",
+  "tstatus": "script_inferred+asr_divergent(wer=0.36)"
+ },
+ "Lê Hà_Nam 20_A4": {
+  "status": "NOT_EVALUABLE:no_independent_audio",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nam 20/A4/reference/reference_processed.wav"
+ },
+ "Lê Hà_Nam 30_M30": {
+  "test_id": "M30_C01_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nam 30/M30/M30_C01_r.wav",
+  "script_ref": "Cho tôi hỏi khoa tim mạch ở đâu?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nam 30/M30/reference/reference_processed.wav",
+  "ref_src": "M30_C03_n.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nam 30/M30/M30_C01_r.wav",
+  "transcript": "Cho tôi hỏi khoa tim mạch ở đâu?",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Lê Hà_Nam 50_M50": {
+  "test_id": "M50_N04_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nam 50/M50/M50_N04_r.wav",
+  "script_ref": "",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nam 50/M50/reference/reference_processed.wav",
+  "ref_src": "M50_C04_r.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nam 50/M50/M50_N04_r.wav",
+  "transcript": "Khoa mắt ở tầng mấy cháu",
+  "tstatus": "asr_unverified"
+ },
+ "Lê Hà_Nữ 20_B": {
+  "test_id": "B_B_24_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nữ 20/B/B_B_24_r.wav",
+  "script_ref": "Có thang máy không, bà em không leo cầu thang được.",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nữ 20/B/reference/reference_processed.wav",
+  "ref_src": "B_B_01_r.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nữ 20/B/B_B_24_r.wav",
+  "transcript": "Có thang máy không, bà em không leo cầu thang được.",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Lê Hà_Nữ 20_B1": {
+  "test_id": "B_B_27_n",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nữ 20/B1/B_B_27_n.wav",
+  "script_ref": "Khám xong thì quay lại chỗ bác sĩ để đọc kết quả hả bạn?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nữ 20/B1/reference/reference_processed.wav",
+  "ref_src": "B_B_16_r.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nữ 20/B1/B_B_27_n.wav",
+  "transcript": "Khám xong thì quay lại chỗ bác sĩ để đọc kết quả hả bạn?",
+  "tstatus": "script_inferred+asr_divergent(wer=0.43)"
+ },
+ "Lê Hà_Nữ 20_B2": {
+  "test_id": "B_B_04_n",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nữ 20/B2/B_B_04_n.wav",
+  "script_ref": "Em bị sốt với đau họng thì khám khoa nào ạ?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nữ 20/B2/reference/reference_processed.wav",
+  "ref_src": "B_B_17_n.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nữ 20/B2/B_B_04_n.wav",
+  "transcript": "Em bị sốt với đau họng thì khám khoa nào ạ?",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Lê Hà_Nữ 20_B3": {
+  "test_id": "B_B_17_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nữ 20/B3/B_B_17_r.wav",
+  "script_ref": "Bà em lớn tuổi rồi, có quầy ưu tiên cho người già không ạ?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nữ 20/B3/reference/reference_processed.wav",
+  "ref_src": "B_B_29_r.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nữ 20/B3/B_B_17_r.wav",
+  "transcript": "Bà em lớn tuổi rồi, có quầy ưu tiên cho người già không ạ?",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Lê Hà_Nữ 20_B7": {
+  "test_id": "B_B_29_n",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nữ 20/B7/B_B_29_n.wav",
+  "script_ref": "Em không hiểu, bạn chỉ lại đường giúp em được không?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nữ 20/B7/reference/reference_processed.wav",
+  "ref_src": "B_B_20_r.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nữ 20/B7/B_B_29_n.wav",
+  "transcript": "Em không hiểu, bạn chỉ lại đường giúp em được không?",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Lê Hà_Nữ 30_F30_01": {
+  "test_id": "F30_C09_n",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nữ 30/F30_01/F30_C09_n.wav",
+  "script_ref": "Gọi nhân viên giúp tôi với.",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nữ 30/F30_01/reference/reference_processed.wav",
+  "ref_src": "F30_T08_n.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nữ 30/F30_01/F30_C09_n.wav",
+  "transcript": "Gọi nhân viên giúp tôi với.",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Lê Hà_Nữ 30_F30_02": {
+  "test_id": "F30_C04_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nữ 30/F30_02/F30_C04_r.wav",
+  "script_ref": "Phòng siêu âm số 304 ở đâu?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nữ 30/F30_02/reference/reference_processed.wav",
+  "ref_src": "F30_T24_r.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nữ 30/F30_02/F30_C04_r.wav",
+  "transcript": "Phòng siêu âm số 304 ở đâu?",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Lê Hà_Nữ 30_F30_03": {
+  "test_id": "F30_C04_n",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nữ 30/F30_03/F30_C04_n.wav",
+  "script_ref": "Phòng siêu âm số 304 ở đâu?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nữ 30/F30_03/reference/reference_processed.wav",
+  "ref_src": "F30_C04_r.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nữ 30/F30_03/F30_C04_n.wav",
+  "transcript": "Phòng siêu âm số 304 ở đâu?",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Lê Hà_Nữ 30_F30_04": {
+  "test_id": "F30_C04_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nữ 30/F30_04/F30_C04_r.wav",
+  "script_ref": "Phòng siêu âm số 304 ở đâu?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nữ 30/F30_04/reference/reference_processed.wav",
+  "ref_src": "F30_T08_r.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nữ 30/F30_04/F30_C04_r.wav",
+  "transcript": "Phòng siêu âm số 304 ở đâu?",
+  "tstatus": "script_inferred+asr_corroborated"
+ },
+ "Lê Hà_Nữ 30_F30_05": {
+  "test_id": "F30_C04_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nữ 30/F30_05/F30_C04_r.wav",
+  "script_ref": "Phòng siêu âm số 304 ở đâu?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nữ 30/F30_05/reference/reference_processed.wav",
+  "ref_src": "F30_T09_r.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nữ 30/F30_05/F30_C04_r.wav",
+  "transcript": "Phòng siêu âm số 304 ở đâu?",
+  "tstatus": "script_inferred+asr_divergent(wer=0.43)"
+ },
+ "Lê Hà_Nữ 50_F50": {
+  "test_id": "F50_N05_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Lê Hà/Nữ 50/F50/F50_N05_r.wav",
+  "script_ref": "",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Lê Hà/Nữ 50/F50/reference/reference_processed.wav",
+  "ref_src": "F50_N04_r.wav",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Lê Hà/Nữ 50/F50/F50_N05_r.wav",
+  "transcript": "Thẻ bảo hiểm của tôi sắp hết hạn, gia hạn ở đâu?",
+  "tstatus": "asr_unverified"
+ },
+ "Male 30": {
+  "test_id": "Mơ Nướng",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Male 30/Mơ Nướng.m4a",
+  "script_ref": "",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Male 30/reference/reference_processed.wav",
+  "ref_src": "Mơ Nướng 9.m4a",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Male 30/Mơ Nướng.wav",
+  "transcript": "Cho hỏi đã lấy qua app rồi chắc yên ở đâu",
+  "tstatus": "asr_unverified"
+ },
+ "Phương Uyên_Nữ 20 tuổi": {
+  "test_id": "A_C04_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Phương Uyên/Nữ 20 tuổi/A_C04_r.m4a",
+  "script_ref": "Phòng siêu âm số 304 ở đâu?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Phương Uyên/Nữ 20 tuổi/reference/reference_processed.wav",
+  "ref_src": "A_07_n (1).m4a",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Phương Uyên/Nữ 20 tuổi/A_C04_r.wav",
+  "transcript": "Phòng siêu âm số 304 ở đâu?",
+  "tstatus": "script_inferred+asr_divergent(wer=0.29)"
+ },
+ "Phương Uyên_Trẻ con_Nam 10": {
+  "test_id": "A_08_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Phương Uyên/Trẻ con/Nam 10/A_08_r.m4a",
+  "script_ref": "Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Phương Uyên/Trẻ con/Nam 10/reference/reference_processed.wav",
+  "ref_src": "A_07_r.m4a",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Phương Uyên/Trẻ con/Nam 10/A_08_r.wav",
+  "transcript": "Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?",
+  "tstatus": "script_inferred+asr_divergent(wer=1.00)"
+ },
+ "Phương Uyên_Trẻ con_Nữ 10": {
+  "test_id": "A_02_r",
+  "test_src": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/raw/real_voice/Phương Uyên/Trẻ con/Nữ 10/A_02_r.m4a",
+  "script_ref": "Mình khám lần đầu thì phải làm thủ tục gì trước?",
+  "ref": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/profiles/Phương Uyên/Trẻ con/Nữ 10/reference/reference_processed.wav",
+  "ref_src": "A_C04_r.m4a",
+  "gt": "/Users/pickapu/Documents/PyCharmMiscProject/Data-Science-Major-Project/data/processed/voice_cloning/test/ground_truth/Phương Uyên/Trẻ con/Nữ 10/A_02_r.wav",
+  "transcript": "Mình khám lần đầu thì phải làm thủ tục gì trước?",
+  "tstatus": "script_inferred+asr_divergent(wer=1.00)"
+ }
+}

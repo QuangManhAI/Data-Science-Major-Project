@@ -28,3 +28,19 @@ QUEUE_MAX: int = 4
 ROBOT_VOICE: str = os.environ.get("ROBOT_VOICE", "Ngọc Huyền")
 # Đổi model / cách hậu xử lý ➔ đổi chuỗi này để cache cũ không bị dùng lại.
 MODEL_VERSION: str = "vieneu-3.8.3/v3turbo/onnx_update-fp32/pp1"
+
+# Hybrid TTS (OmniVoice): dataset giọng nhân bản — CHỈ ĐỌC, không ghi/xoá.
+VOICE_CLONING_DIR: Path = Path(os.environ.get("VOICE_CLONING_DIR",
+                                             str(PROJECT_ROOT / "data" / "processed" / "voice_cloning")))
+# Loa nhân bản mặc định cho Path B; rỗng ➔ registry tự chọn (bỏ qua nhóm cần review M30/M50/F30_03).
+TTS_DEFAULT_SPEAKER: str = os.environ.get("TTS_DEFAULT_SPEAKER", "")
+OMNIVOICE_MODEL_VERSION: str = "g-omnivoice-0.2.1/zero-shot/pp1"
+OMNIVOICE_MODEL_ID: str = "g-group-ai-lab/g-omnivoice"
+# Path B chậm (~18-22s/request đo trên Apple Silicon) trong khi client timeout TTS_TIMEOUT_S.
+# Ngân sách tối đa cho nhánh OmniVoice trước khi rơi xuống VieNeu — phải < TTS_TIMEOUT_S
+# để fallback còn thời gian trả lời trong deadline client. Tăng biến này nếu nới deadline.
+OMNIVOICE_TIMEOUT_S: float = float(os.environ.get("OMNIVOICE_TIMEOUT_S", str(TTS_TIMEOUT_S - 2.0)))
+
+# Hybrid server (Path A + Path B): cổng riêng để chạy song song tts_server VieNeu (:8767) làm fallback.
+HYBRID_TTS_WS_PORT: int = int(os.environ.get("HYBRID_TTS_WS_PORT", "8768"))
+VIENEU_FALLBACK_URL: str = os.environ.get("VIENEU_FALLBACK_URL", TTS_WS_URL)

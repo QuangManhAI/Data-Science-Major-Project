@@ -14,6 +14,10 @@ build/
 /data/external/*
 !/data/external/.gitkeep
 !/data/external/README.md
+# Data — raw/processed data stays local; voice_cloning outputs are published on feat/data
+/data/raw/
+/data/processed/*
+!/data/processed/voice_cloning/
 /data/*.tar.gz
 /data/*.zip
 /data/*.pt
@@ -32,6 +36,7 @@ build/
 !/data/audio/
 !/src/data/stt/
 # …but keep generated caches out even on feat/data
+/src/data/stt/processed/
 /data/audio/artifacts/tts_cache/
 __pycache__/
 *.py[cod]

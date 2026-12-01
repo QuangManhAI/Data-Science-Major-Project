@@ -1,0 +1,32 @@
+{
+  "speaker_id": "Lê Hà_Nữ 30_F30_01",
+  "age_group": "Nữ 30",
+  "source_directory": "data/raw/real_voice/Lê Hà/Nữ 30/F30_01",
+  "reference_audio": {
+    "source_file": "F30_T08_n.wav",
+    "selected_file": "data/processed/voice_cloning/Lê Hà/Nữ 30/F30_01/reference/reference_selected.wav",
+    "duration_seconds": 2.986,
+    "sample_rate": 192000,
+    "channels": 1,
+    "preprocessing": [
+      "mono_conversion",
+      "resample_24k",
+      "silence_trim",
+      "atrim_10s",
+      "loudnorm_-20LUFS"
+    ]
+  },
+  "model": {
+    "name": "g-group-ai-lab/g-omnivoice",
+    "method": "zero-shot-voice-cloning",
+    "runtime": "omnivoice 0.2.1",
+    "device": "cpu"
+  },
+  "generation": {
+    "sentences_total": 5,
+    "sentences_successful": 5,
+    "sentences_failed": 0
+  },
+  "status": "completed",
+  "elapsed_s": 9.7
+}

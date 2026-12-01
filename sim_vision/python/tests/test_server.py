@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import threading
 
 import pytest
@@ -66,3 +67,28 @@ def test_missing_model_exits_nonzero(tmp_path, capsys) -> None:
     assert code != 0
     assert "model file not found" in capsys.readouterr().err
     assert not (tmp_path / "nope.pt").exists()
+
+
+def test_explicit_missing_path_reports_given_path(tmp_path, capsys) -> None:
+    missing = tmp_path / "nope.pt"
+    code = main(["--model", str(missing)])
+    assert code == 1
+    err = capsys.readouterr().err
+    assert str(missing) in err
+    assert "yolov8n.pt" not in err  # đường dẫn rõ ràng không lặng rơi sang model bundled
+
+
+def test_default_model_resolves_to_bundled() -> None:
+    from detector import _REPO_ROOT, resolve_model_path
+
+    default = resolve_model_path(None)
+    assert default == str(_REPO_ROOT / "models" / "yolov8n" / "yolov8n.pt")
+    assert os.path.isfile(default)
+
+
+def test_invalid_model_file_exits_nonzero(tmp_path, capsys) -> None:
+    bad = tmp_path / "bad.pt"
+    bad.write_bytes(b"not a yolo checkpoint")
+    code = main(["--model", str(bad)])
+    assert code == 1
+    assert "cannot initialize detector" in capsys.readouterr().err

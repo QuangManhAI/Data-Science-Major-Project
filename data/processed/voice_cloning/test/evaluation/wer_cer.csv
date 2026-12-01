@@ -1,0 +1,25 @@
+speaker_id,test_id,reference_text,transcript_status,asr_hypothesis,wer,cer,status
+Female 30,F30_C01_r,Cho tôi hỏi khoa tim mạch ở đâu?,script_inferred+asr_corroborated,Cho tôi hỏi khoa tim mạch ở đâu?,0.0,0.0,ok
+Lê Hà_Nam 20_A2,A_A_04_n,"Mình quên mang thẻ bảo hiểm, dùng căn cước công dân được không?",script_inferred+asr_corroborated,"Mình quên mang thẻ bảo hiểm, dùng căn cứ công dân được không?",0.0769,0.0492,ok
+Lê Hà_Nữ 20_B8,B_B_20_r,Bạn dẫn bà em tới khoa cơ xương khớp giúp em với.,script_inferred+asr_corroborated,Bạn dẫn bà em tới khoa cơ xương khớp giúp em với...,0.0,0.0,ok
+Hoàng Tuấn_Nam 20 tuổi,A_01_r,"Chào bạn, cho mình hỏi chỗ đăng ký khám ở đâu vậy?",script_inferred+asr_corroborated,"Chào bạn, cho mình hỏi chỗ đăng ký khám ở đâu vậy?",0.0,0.0,ok
+Hoàng Tuấn_Nữ 20 tuổi,Nu_C01,Cho tôi hỏi khoa tin mặt ở đâu?,asr_unverified,"À, cho tôi hỏi Khoa tin mặt ở đâu?",0.125,0.0667,ok
+Lê Hà_Nam 20_A,A_A_08_n,"Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?",script_inferred+asr_corroborated,"Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?",0.0,0.0,ok
+Lê Hà_Nam 20_A3,A_A_20_r,"Bố mình đi lại hơi khó, bệnh viện có cho mượn xe lăn không?",script_inferred+asr_divergent(wer=0.36),"Bố mình đi lại hơi khó, bệnh viện có cho mượn xe lăng không?",0.0714,0.0175,ok
+Lê Hà_Nam 30_M30,M30_C01_r,Cho tôi hỏi khoa tim mạch ở đâu?,script_inferred+asr_corroborated,cho tôi hỏi khoa tim mạch ở đâu,0.0,0.0,ok
+Lê Hà_Nam 50_M50,M50_N04_r,Khoa mắt ở tầng mấy cháu,asr_unverified,có mắt ở tầng mấy,0.3333,0.375,ok
+Lê Hà_Nữ 20_B,B_B_24_r,"Có thang máy không, bà em không leo cầu thang được.",script_inferred+asr_corroborated,Có thang máy không? Bà em không leo cầu thang được,0.0,0.0,ok
+Lê Hà_Nữ 20_B1,B_B_27_n,Khám xong thì quay lại chỗ bác sĩ để đọc kết quả hả bạn?,script_inferred+asr_divergent(wer=0.43),Khám xong thì quay lại chỗ bác sĩ để đọc kết quả hả bạn?,0.0,0.0,ok
+Lê Hà_Nữ 20_B2,B_B_04_n,Em bị sốt với đau họng thì khám khoa nào ạ?,script_inferred+asr_corroborated,Em bị sốt với đau họng thì khám khoa nào ạ?,0.0,0.0,ok
+Lê Hà_Nữ 20_B3,B_B_17_r,"Bà em lớn tuổi rồi, có quầy ưu tiên cho người già không ạ?",script_inferred+asr_corroborated,"Ba em lớn tuổi rồi, có quầy ưu tiên cho người già không ạ?",0.0714,0.0179,ok
+Lê Hà_Nữ 20_B7,B_B_29_n,"Em không hiểu, bạn chỉ lại đường giúp em được không?",script_inferred+asr_corroborated,"Em không hiểu, bạn chỉ lại đường giúp em được không?",0.0,0.0,ok
+Lê Hà_Nữ 30_F30_01,F30_C09_n,Gọi nhân viên giúp tôi với.,script_inferred+asr_corroborated,Gọi nhân viên giúp tôi với...,0.0,0.0,ok
+Lê Hà_Nữ 30_F30_02,F30_C04_r,Phòng siêu âm số 304 ở đâu?,script_inferred+asr_corroborated,Phòng siêu âm số 304 ở đâu?,0.0,0.0,ok
+Lê Hà_Nữ 30_F30_03,F30_C04_n,Phòng siêu âm số 304 ở đâu?,script_inferred+asr_corroborated,Phòng siêu âm số ba câu ở đâu?,0.2857,0.2308,ok
+Lê Hà_Nữ 30_F30_04,F30_C04_r,Phòng siêu âm số 304 ở đâu?,script_inferred+asr_corroborated,Phòng siêu âm số 304 ở đâu?,0.0,0.0,ok
+Lê Hà_Nữ 30_F30_05,F30_C04_r,Phòng siêu âm số 304 ở đâu?,script_inferred+asr_divergent(wer=0.43),Phòng siêu âm số 304 ở đâu?,0.0,0.0,ok
+Lê Hà_Nữ 50_F50,F50_N05_r,"Thẻ bảo hiểm của tôi sắp hết hạn, gia hạn ở đâu?",asr_unverified,"Được chứ, thẻ bảo hiểm của tôi sắp hết hạn, gia hạn ở đâu?",0.1667,0.1957,ok
+Male 30,Mơ Nướng,Cho hỏi đã lấy qua app rồi chắc yên ở đâu,asr_unverified,Cho hỏi đã lấy qua app rồi chắc Ian ở đâu.,0.0909,0.0488,ok
+Phương Uyên_Nữ 20 tuổi,A_C04_r,Phòng siêu âm số 304 ở đâu?,script_inferred+asr_divergent(wer=0.29),Phòng siêu âm số 304 ở đâu?,0.0,0.0,ok
+Phương Uyên_Trẻ con_Nam 10,A_08_r,"Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?",script_inferred+asr_divergent(wer=1.00),"Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?",0.0,0.0,ok
+Phương Uyên_Trẻ con_Nữ 10,A_02_r,Mình khám lần đầu thì phải làm thủ tục gì trước?,script_inferred+asr_divergent(wer=1.00),Mình khám lần đầu thì phải làm thủ tục gì trước?,0.0,0.0,ok

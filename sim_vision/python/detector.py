@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 from typing import Any, Protocol
 
 import numpy as np
@@ -10,6 +11,30 @@ import numpy as np
 from protocol import YOLO_CONF
 
 PERSON_CLASS_ID: int = 0  # COCO
+
+_THIS_DIR = Path(__file__).resolve().parent
+_REPO_ROOT = _THIS_DIR.parent.parent
+
+
+def resolve_model_path(path: str | Path | None = None) -> str:
+    """Tìm file model YOLO.
+
+    `path` rõ ràng ➔ thử như đã cho, rồi tương đối với repo root và thư mục
+    này — file chỉ đích danh mà thiếu thì trả candidate đầu để caller báo
+    lỗi (không lặng rơi sang model bundled). Không cho `path` ➔ mặc định
+    `models/yolov8n/yolov8n.pt` của repo. Mục đích: caller kiểm tra được
+    file trước, không để ultralytics tự tải.
+    """
+    candidates: list[Path] = []
+    if path:
+        p = Path(path)
+        candidates += [p, _REPO_ROOT / p, _THIS_DIR / p]
+    else:
+        candidates.append(_REPO_ROOT / "models" / "yolov8n" / "yolov8n.pt")
+    for c in candidates:
+        if c.is_file():
+            return str(c)
+    return str(candidates[0])
 
 
 class Detector(Protocol):
@@ -44,9 +69,12 @@ class YoloDetector:
     """YOLOv8n qua ultralytics. Load model một lần lúc khởi tạo."""
 
     def __init__(self, model_path: str, conf: float = YOLO_CONF) -> None:
+        resolved = resolve_model_path(model_path)
+        if not Path(resolved).is_file():
+            raise FileNotFoundError(f"model file not found: {model_path}")
         from ultralytics import YOLO  # import trễ: test không cần ultralytics
 
-        self._model: Any = YOLO(model_path)
+        self._model: Any = YOLO(resolved)
         self._conf: float = conf
         # Chạy nháp một lần để frame đầu tiên không bị tính thời gian khởi động.
         self._model(np.zeros((480, 640, 3), dtype=np.uint8), classes=[PERSON_CLASS_ID],

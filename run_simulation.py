@@ -267,8 +267,9 @@ def main() -> None:
 
     # 1. Start YOLO server (Port 8765)
     log("[Launcher] Starting YOLO server on port 8765...")
+    yolo_model_path = REPO_ROOT / "models" / "yolov8n" / "yolov8n.pt"
     yolo_proc = subprocess.Popen(
-        [str(py_exe), "yolo_server.py"],
+        [str(py_exe), "yolo_server.py", "--model", str(yolo_model_path.resolve())],
         cwd=PYTHON_DIR,
         env=sub_env,
     )

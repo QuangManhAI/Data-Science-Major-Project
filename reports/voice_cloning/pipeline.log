@@ -1,0 +1,115 @@
+2026-11-26 20:45:05,794 INFO speaker dirs: 25
+2026-11-26 20:45:34,580 INFO inventory written: 1546 files
+2026-11-26 20:45:39,374 INFO speaker dirs: 25
+2026-11-26 20:46:08,115 INFO inventory written: 1546 files
+2026-11-26 20:46:10,202 INFO NumExpr defaulting to 10 threads.
+2026-11-26 20:46:10,607 INFO loading g-omnivoice on cpu ...
+2026-11-26 20:46:11,814 INFO model loaded
+2026-11-26 20:46:15,740 INFO [Female 30] ref=F30_T01_r.m4a sel_dur=4.54s
+2026-11-26 20:46:15,761 INFO ASR model not loaded yet, loading on-the-fly ...
+2026-11-26 20:46:15,781 INFO Loading ASR model openai/whisper-large-v3-turbo ...
+2026-11-26 20:46:16,070 INFO HTTP Request: GET https://huggingface.co/api/models/openai/whisper-large-v3-turbo/revision/main "HTTP/1.1 200 OK"
+2026-11-26 20:46:17,521 INFO ASR model loaded on cpu.
+2026-11-26 20:48:15,094 INFO [Female 30] done ok=5 fail=0 (123s)
+2026-11-26 20:48:19,874 INFO [Hoàng Tuấn_Nam 20 tuổi] ref=A_14_n.m4a sel_dur=5.00s
+2026-11-26 20:50:18,625 INFO [Hoàng Tuấn_Nam 20 tuổi] done ok=5 fail=0 (124s)
+2026-11-26 20:50:19,687 INFO [Hoàng Tuấn_Nữ 20 tuổi] ref=Nu_C04.m4a sel_dur=3.33s
+2026-11-26 20:52:24,492 INFO [Hoàng Tuấn_Nữ 20 tuổi] done ok=5 fail=0 (126s)
+2026-11-26 20:52:27,820 WARNING [Lê Hà_Nam 20_A] no readable audio -> pending_review
+2026-11-26 20:52:35,876 INFO [Lê Hà_Nam 20_A2] ref=A_A_20_n.wav sel_dur=4.30s
+2026-11-26 20:55:09,838 INFO [Lê Hà_Nam 20_A2] done ok=5 fail=0 (162s)
+2026-11-26 20:55:16,518 INFO [Lê Hà_Nam 20_A3] ref=A_A_08_n.wav sel_dur=2.92s
+2026-11-26 20:57:29,779 INFO [Lê Hà_Nam 20_A3] done ok=5 fail=0 (140s)
+2026-11-26 20:57:30,133 INFO [Lê Hà_Nam 20_A4] ref=A_A_01_r.wav sel_dur=2.29s
+2026-11-26 20:59:34,432 INFO [Lê Hà_Nam 20_A4] done ok=5 fail=0 (125s)
+2026-11-26 20:59:40,594 INFO [Lê Hà_Nam 30_M30] ref=M30_C03_n.wav sel_dur=2.41s
+2026-11-26 21:01:53,736 INFO [Lê Hà_Nam 30_M30] done ok=5 fail=0 (139s)
+2026-11-26 21:01:54,444 WARNING [Lê Hà_Nam 50_M50] no readable audio -> pending_review
+2026-11-26 21:02:03,584 INFO [Lê Hà_Nữ 20_B] ref=B_B_01_r.wav sel_dur=2.52s
+2026-11-26 21:04:36,269 INFO [Lê Hà_Nữ 20_B] done ok=5 fail=0 (162s)
+2026-11-26 21:04:43,241 INFO [Lê Hà_Nữ 20_B1] ref=B_B_16_r.wav sel_dur=5.13s
+2026-11-26 21:08:40,485 INFO [Lê Hà_Nữ 20_B1] done ok=5 fail=0 (244s)
+2026-11-26 21:08:47,355 INFO [Lê Hà_Nữ 20_B2] ref=B_B_17_n.wav sel_dur=3.87s
+2026-11-26 21:12:29,426 INFO [Lê Hà_Nữ 20_B2] done ok=5 fail=0 (229s)
+2026-11-26 21:12:36,149 INFO [Lê Hà_Nữ 20_B3] ref=B_B_29_r.wav sel_dur=4.63s
+2026-11-26 21:16:48,619 INFO [Lê Hà_Nữ 20_B3] done ok=5 fail=0 (259s)
+2026-11-26 21:16:51,646 WARNING [Lê Hà_Nữ 20_B7] no readable audio -> pending_review
+2026-11-26 21:16:54,539 WARNING [Lê Hà_Nữ 20_B8] no readable audio -> pending_review
+2026-11-26 21:17:00,481 INFO [Lê Hà_Nữ 30_F30_01] ref=F30_T08_n.wav sel_dur=2.99s
+2026-11-26 21:20:22,206 INFO [Lê Hà_Nữ 30_F30_01] done ok=5 fail=0 (208s)
+2026-11-26 21:20:26,465 WARNING [Lê Hà_Nữ 30_F30_02] no readable audio -> pending_review
+2026-11-26 21:20:31,914 INFO [Lê Hà_Nữ 30_F30_03] ref=F30_C04_r.wav sel_dur=4.87s
+2026-11-26 21:25:17,080 INFO [Lê Hà_Nữ 30_F30_03] done ok=5 fail=0 (291s)
+2026-11-26 21:25:24,745 INFO [Lê Hà_Nữ 30_F30_04] ref=F30_T08_r.wav sel_dur=3.53s
+2026-11-26 21:29:21,056 INFO [Lê Hà_Nữ 30_F30_04] done ok=5 fail=0 (244s)
+2026-11-26 21:29:23,593 WARNING [Lê Hà_Nữ 30_F30_05] no readable audio -> pending_review
+2026-11-26 21:29:23,928 WARNING [Lê Hà_Nữ 50_F50] no readable audio -> pending_review
+2026-11-26 21:29:26,056 INFO [Male 30] ref=Mơ Nướng 9.m4a sel_dur=2.75s
+2026-11-26 21:33:20,707 INFO [Male 30] done ok=5 fail=0 (237s)
+2026-11-26 21:33:36,566 INFO [Phương Uyên_Nữ 20 tuổi] ref=A_07_n (1).m4a sel_dur=3.95s
+2026-11-26 21:38:08,307 INFO [Phương Uyên_Nữ 20 tuổi] done ok=5 fail=0 (288s)
+2026-11-26 21:38:10,399 INFO [Phương Uyên_Trẻ con_Nam 10] ref=A_07_r.m4a sel_dur=2.40s
+2026-11-26 21:41:01,976 INFO [Phương Uyên_Trẻ con_Nam 10] done ok=5 fail=0 (174s)
+2026-11-26 21:41:04,128 INFO [Phương Uyên_Trẻ con_Nữ 10] ref=A_C04_r.m4a sel_dur=3.88s
+2026-11-26 21:43:39,594 INFO [Phương Uyên_Trẻ con_Nữ 10] done ok=5 fail=0 (158s)
+2026-11-26 21:43:39,594 INFO PIPELINE COMPLETE
+2026-11-26 21:43:48,915 INFO speaker dirs: 25
+2026-11-26 21:44:18,978 INFO inventory written: 1546 files
+2026-11-26 21:44:22,287 INFO NumExpr defaulting to 10 threads.
+2026-11-26 21:44:22,705 INFO loading g-omnivoice on cpu ...
+2026-11-26 21:44:23,526 INFO model loaded
+2026-11-26 21:44:27,188 INFO [Female 30] ref=F30_T01_r.m4a sel_dur=4.54s
+2026-11-26 21:44:27,335 INFO [Female 30] done ok=5 fail=0 (4s)
+2026-11-26 21:44:31,328 INFO [Hoàng Tuấn_Nam 20 tuổi] ref=A_14_n.m4a sel_dur=5.00s
+2026-11-26 21:44:31,477 INFO [Hoàng Tuấn_Nam 20 tuổi] done ok=5 fail=0 (4s)
+2026-11-26 21:44:32,059 INFO [Hoàng Tuấn_Nữ 20 tuổi] ref=Nu_C04.m4a sel_dur=3.33s
+2026-11-26 21:44:32,209 INFO [Hoàng Tuấn_Nữ 20 tuổi] done ok=5 fail=0 (1s)
+2026-11-26 21:44:37,451 INFO [Lê Hà_Nam 20_A] ref=A_A_04_r.wav sel_dur=3.22s
+2026-11-26 21:44:37,461 INFO ASR model not loaded yet, loading on-the-fly ...
+2026-11-26 21:44:37,481 INFO Loading ASR model openai/whisper-large-v3-turbo ...
+2026-11-26 21:44:37,860 INFO HTTP Request: GET https://huggingface.co/api/models/openai/whisper-large-v3-turbo/revision/main "HTTP/1.1 200 OK"
+2026-11-26 21:44:39,071 INFO ASR model loaded on cpu.
+2026-11-26 21:46:47,526 INFO [Lê Hà_Nam 20_A] done ok=5 fail=0 (135s)
+2026-11-26 21:46:54,029 INFO [Lê Hà_Nam 20_A2] ref=A_A_20_n.wav sel_dur=4.30s
+2026-11-26 21:46:54,304 INFO [Lê Hà_Nam 20_A2] done ok=5 fail=0 (7s)
+2026-11-26 21:47:00,425 INFO [Lê Hà_Nam 20_A3] ref=A_A_08_n.wav sel_dur=2.92s
+2026-11-26 21:47:00,639 INFO [Lê Hà_Nam 20_A3] done ok=5 fail=0 (6s)
+2026-11-26 21:47:00,797 INFO [Lê Hà_Nam 20_A4] ref=A_A_01_r.wav sel_dur=2.29s
+2026-11-26 21:47:01,029 INFO [Lê Hà_Nam 20_A4] done ok=5 fail=0 (0s)
+2026-11-26 21:47:06,319 INFO [Lê Hà_Nam 30_M30] ref=M30_C03_n.wav sel_dur=2.41s
+2026-11-26 21:47:06,538 INFO [Lê Hà_Nam 30_M30] done ok=5 fail=0 (6s)
+2026-11-26 21:47:07,952 INFO [Lê Hà_Nam 50_M50] ref=M50_C04_r.wav sel_dur=3.27s
+2026-11-26 21:51:20,589 INFO [Lê Hà_Nam 50_M50] done ok=5 fail=0 (254s)
+2026-11-26 21:51:27,746 INFO [Lê Hà_Nữ 20_B] ref=B_B_01_r.wav sel_dur=2.52s
+2026-11-26 21:51:27,979 INFO [Lê Hà_Nữ 20_B] done ok=5 fail=0 (7s)
+2026-11-26 21:51:35,424 INFO [Lê Hà_Nữ 20_B1] ref=B_B_16_r.wav sel_dur=5.13s
+2026-11-26 21:51:35,643 INFO [Lê Hà_Nữ 20_B1] done ok=5 fail=0 (8s)
+2026-11-26 21:51:41,789 INFO [Lê Hà_Nữ 20_B2] ref=B_B_17_n.wav sel_dur=3.87s
+2026-11-26 21:51:41,998 INFO [Lê Hà_Nữ 20_B2] done ok=5 fail=0 (6s)
+2026-11-26 21:51:48,311 INFO [Lê Hà_Nữ 20_B3] ref=B_B_29_r.wav sel_dur=4.63s
+2026-11-26 21:51:48,515 INFO [Lê Hà_Nữ 20_B3] done ok=5 fail=0 (7s)
+2026-11-26 21:51:56,447 INFO [Lê Hà_Nữ 20_B7] ref=B_B_20_r.wav sel_dur=3.66s
+2026-11-26 21:55:32,486 INFO [Lê Hà_Nữ 20_B7] done ok=5 fail=0 (224s)
+2026-11-26 21:55:46,085 INFO [Lê Hà_Nữ 20_B8] ref=B_C01_r.wav sel_dur=3.92s
+2026-11-26 22:00:19,860 INFO [Lê Hà_Nữ 20_B8] done ok=5 fail=0 (287s)
+2026-11-26 22:00:29,606 INFO [Lê Hà_Nữ 30_F30_01] ref=F30_T08_n.wav sel_dur=2.99s
+2026-11-26 22:00:29,969 INFO [Lê Hà_Nữ 30_F30_01] done ok=5 fail=0 (10s)
+2026-11-26 22:00:42,420 INFO [Lê Hà_Nữ 30_F30_02] ref=F30_T24_r.wav sel_dur=3.33s
+2026-11-26 22:04:27,171 INFO [Lê Hà_Nữ 30_F30_02] done ok=5 fail=0 (237s)
+2026-11-26 22:04:36,237 INFO [Lê Hà_Nữ 30_F30_03] ref=F30_C04_r.wav sel_dur=4.87s
+2026-11-26 22:04:36,589 INFO [Lê Hà_Nữ 30_F30_03] done ok=5 fail=0 (9s)
+2026-11-26 22:04:44,453 INFO [Lê Hà_Nữ 30_F30_04] ref=F30_T08_r.wav sel_dur=3.53s
+2026-11-26 22:04:44,731 INFO [Lê Hà_Nữ 30_F30_04] done ok=5 fail=0 (8s)
+2026-11-26 22:04:54,134 INFO [Lê Hà_Nữ 30_F30_05] ref=F30_T09_r.wav sel_dur=3.97s
+2026-11-26 22:08:40,009 INFO [Lê Hà_Nữ 30_F30_05] done ok=5 fail=0 (235s)
+2026-11-26 22:08:41,842 INFO [Lê Hà_Nữ 50_F50] ref=F50_N04_r.wav sel_dur=4.00s
+2026-11-26 22:12:13,030 INFO [Lê Hà_Nữ 50_F50] done ok=5 fail=0 (213s)
+2026-11-26 22:12:16,174 INFO [Male 30] ref=Mơ Nướng 9.m4a sel_dur=2.75s
+2026-11-26 22:12:16,514 INFO [Male 30] done ok=5 fail=0 (3s)
+2026-11-26 22:12:35,859 INFO [Phương Uyên_Nữ 20 tuổi] ref=A_07_n (1).m4a sel_dur=3.95s
+2026-11-26 22:12:36,233 INFO [Phương Uyên_Nữ 20 tuổi] done ok=5 fail=0 (20s)
+2026-11-26 22:12:39,299 INFO [Phương Uyên_Trẻ con_Nam 10] ref=A_07_r.m4a sel_dur=2.40s
+2026-11-26 22:12:39,617 INFO [Phương Uyên_Trẻ con_Nam 10] done ok=5 fail=0 (3s)
+2026-11-26 22:12:42,649 INFO [Phương Uyên_Trẻ con_Nữ 10] ref=A_C04_r.m4a sel_dur=3.88s
+2026-11-26 22:12:42,976 INFO [Phương Uyên_Trẻ con_Nữ 10] done ok=5 fail=0 (3s)
+2026-11-26 22:12:42,976 INFO PIPELINE COMPLETE

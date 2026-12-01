@@ -37,6 +37,7 @@ class SpeakRequest:
     utt_id: int
     text: str
     voice: str
+    announce_id: str | None = None
 
 
 def _is_int(v: Any) -> bool:
@@ -70,7 +71,10 @@ def parse_speak(text: str | bytes, voices: set[str] | None = None) -> SpeakReque
         raise ProtocolError("text too long", utt_id)
     if voices is not None and msg["voice"] not in voices:
         raise ProtocolError(f"voice not found: {msg['voice']}", utt_id)
-    return SpeakRequest(msg["utt_id"], body, msg["voice"])
+    announce_id = msg.get("announce_id")
+    if announce_id is not None and not isinstance(announce_id, str):
+        raise ProtocolError("invalid field: announce_id", utt_id)
+    return SpeakRequest(msg["utt_id"], body, msg["voice"], announce_id)
 
 
 def build_error(utt_id: int | None, message: str) -> str:
@@ -117,12 +121,18 @@ class TtsServer:
     async def _work(self) -> None:
         while True:
             job = await self.queue.get()
-            reply = await asyncio.to_thread(self.service.process, job.req)
             try:
-                await job.ws.send(reply)
-            except ConnectionClosed:
-                pass
-            self.queue.task_done()
+                try:
+                    reply = await asyncio.to_thread(self.service.process, job.req)
+                except Exception as exc:  # noqa: BLE001 — lỗi một request không được giết worker
+                    log.warning("utt_id=%d worker error=%s", job.req.utt_id, type(exc).__name__)
+                    reply = build_error(job.req.utt_id, f"tts failed: {type(exc).__name__}")
+                try:
+                    await job.ws.send(reply)
+                except Exception as exc:  # noqa: BLE001 — kết nối đóng giữa chừng không được giết worker
+                    log.warning("utt_id=%d send error=%s", job.req.utt_id, type(exc).__name__)
+            finally:
+                self.queue.task_done()
 
     async def handle_message(self, text: str | bytes, ws: ServerConnection) -> str | None:
         try:

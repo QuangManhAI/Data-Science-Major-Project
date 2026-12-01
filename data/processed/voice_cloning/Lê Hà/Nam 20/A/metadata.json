@@ -1,0 +1,32 @@
+{
+  "speaker_id": "Lê Hà_Nam 20_A",
+  "age_group": "Nam 20",
+  "source_directory": "data/raw/real_voice/Lê Hà/Nam 20/A",
+  "reference_audio": {
+    "source_file": "A_A_04_r.wav",
+    "selected_file": "data/processed/voice_cloning/Lê Hà/Nam 20/A/reference/reference_selected.wav",
+    "duration_seconds": 3.218,
+    "sample_rate": 192000,
+    "channels": 1,
+    "preprocessing": [
+      "mono_conversion",
+      "resample_24k",
+      "silence_trim",
+      "atrim_10s",
+      "loudnorm_-20LUFS"
+    ]
+  },
+  "model": {
+    "name": "g-group-ai-lab/g-omnivoice",
+    "method": "zero-shot-voice-cloning",
+    "runtime": "omnivoice 0.2.1",
+    "device": "cpu"
+  },
+  "generation": {
+    "sentences_total": 5,
+    "sentences_successful": 5,
+    "sentences_failed": 0
+  },
+  "status": "completed",
+  "elapsed_s": 135.0
+}

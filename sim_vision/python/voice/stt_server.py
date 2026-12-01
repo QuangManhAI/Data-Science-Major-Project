@@ -26,7 +26,12 @@ from websockets.asyncio.server import Server, ServerConnection, serve
 from websockets.exceptions import ConnectionClosed
 
 from voice import audio_sim, config
-from voice.transcriber import Transcriber
+from voice.transcriber import NoSpeechError, Transcriber, check_speech
+
+try:
+    import user_profile
+except ImportError:  # mô-đun mới (hồ sơ người dùng): thiếu ➔ voice/speech_hints = null
+    user_profile = None
 
 log = logging.getLogger("stt_server")
 
@@ -95,7 +100,8 @@ def build_error(utt_id: int | None, message: str) -> str:
 
 def build_transcript(utt: Utterance, text: str, intent: str | None, intent_conf: float | None,
                      slots: dict[str, str] | None, response: str | None, stt_ms: float, audio_s: float,
-                     effective_snr_db: float, action: str | None = None, target: str | None = None) -> str:
+                     effective_snr_db: float, action: str | None = None, target: str | None = None,
+                     voice: str | None = None, speech_hints: dict[str, Any] | None = None) -> str:
     return json.dumps({
         "type": "transcript", "utt_id": utt.utt_id, "clip_id": utt.clip_id, "text": text,
         "intent": intent, "intent_conf": intent_conf, "slots": slots, "response": response,
@@ -103,6 +109,8 @@ def build_transcript(utt: Utterance, text: str, intent: str | None, intent_conf:
         # JSON không có inf: noise="none" ➔ null.
         "effective_snr_db": round(effective_snr_db, 2) if math.isfinite(effective_snr_db) else None,
         "action": action, "target": target,
+        # Hồ sơ người dùng (nếu có) ➔ gợi ý voice/giọng đọc cho TTS.
+        "voice": voice, "speech_hints": speech_hints,
     }, ensure_ascii=False)
 
 
@@ -143,7 +151,8 @@ class ClipStore:
     def babble_pool(self, clip_id: str) -> list[str]:
         """Clip của người khác; chưa có người khác ➔ clip cùng người nhưng khác câu."""
         me = self.manifest[clip_id]
-        others = [c for c, r in self.manifest.items() if r["speaker"] != me["speaker"]]
+        who = me.get("voice") or me["speaker"]   # voice = người nói cụ thể (nhiều người nữ cùng speaker "B")
+        others = [c for c, r in self.manifest.items() if (r.get("voice") or r["speaker"]) != who]
         return sorted(others or [c for c, r in self.manifest.items() if r["sentence_id"] != me["sentence_id"]])
 
     def noise_fn(self, clip_id: str) -> audio_sim.NoiseFn:
@@ -185,6 +194,14 @@ class SttService:
         self.store = store
         self.transcriber = transcriber
         self.nlu = nlu
+        # speaker ➔ giới tính chuẩn hóa (giống load_speaker_genders) làm map dự phòng cho infer_profile.
+        self._speakers: dict[str, str] = {}
+        if user_profile is not None:
+            for row in store.manifest.values():
+                speaker = (row.get("speaker") or "").strip()
+                gender = user_profile.normalize_gender(row.get("gender"))
+                if speaker and gender != "unknown":
+                    self._speakers[speaker] = gender
 
     def validate(self, utt: Utterance) -> None:
         if utt.clip_id not in self.store.manifest:
@@ -198,13 +215,28 @@ class SttService:
             rng = np.random.default_rng(utterance_seed(utt.utt_id, utt.clip_id))
             audio, eff = audio_sim.render(speech, utt.distance_m, utt.snr_db, utt.noise, rng,
                                           self.store.noise_fn(utt.clip_id))
+            # Im lặng/nhiễu thuần ➔ không gọi STT/NLU: tránh transcript ảo và vòng hội thoại rác.
+            check_speech(audio)
             t0 = time.perf_counter()
             text = self.transcriber.transcribe(audio, config.SAMPLE_RATE, utt.clip_id)
             stt_ms = (time.perf_counter() - t0) * 1000.0
+        except NoSpeechError:
+            log.info("utt_id=%d clip_id=%s no speech detected", utt.utt_id, utt.clip_id)
+            return build_error(utt.utt_id, "no speech detected")
         except Exception as exc:  # noqa: BLE001 — lỗi một utterance không làm dừng server
             log.warning("utt_id=%d clip_id=%s error=%s", utt.utt_id, utt.clip_id, type(exc).__name__)
             return build_error(utt.utt_id, f"stt failed: {type(exc).__name__}")
+        if not text.strip():
+            # Model trả chuỗi rỗng (audio không rõ lời) ➔ không suy ra intent từ hư không.
+            log.info("utt_id=%d clip_id=%s empty transcript", utt.utt_id, utt.clip_id)
+            return build_error(utt.utt_id, "no speech detected")
         intent = conf = slots = response = action = target = None
+        voice = None
+        speech_hints: dict[str, Any] | None = None
+        if state is not None and user_profile is not None and user_profile.get(state) is None:
+            # Gắn hồ sơ vào state trước khi NLU chạy: speaker/gender trong manifest ➔ hồ sơ ban đầu.
+            row = self.store.manifest.get(utt.clip_id) or {}
+            user_profile.attach(state, user_profile.infer_profile(row.get("speaker"), row.get("gender"), self._speakers))
         if isinstance(self.nlu, tuple):
             intent, conf, slots = self.nlu[0](text)
             response = self.nlu[1](intent, slots)
@@ -212,9 +244,15 @@ class SttService:
             d = self.nlu(text, state if state is not None else {})
             intent, conf, slots, response, action, target = (d["intent"], d["intent_conf"], d["slots"], d["response"],
                                                              d["action"], d["target"])
+        if state is not None and user_profile is not None:
+            profile = user_profile.get(state)
+            if profile is not None:
+                voice = user_profile.pick_voice(profile)
+                speech_hints = profile.speech_hints()
         audio_s = audio.size / config.SAMPLE_RATE
         log.info("utt_id=%d clip_id=%s audio_s=%.2f stt_ms=%.1f", utt.utt_id, utt.clip_id, audio_s, stt_ms)
-        return build_transcript(utt, text, intent, conf, slots, response, stt_ms, audio_s, eff, action, target)
+        return build_transcript(utt, text, intent, conf, slots, response, stt_ms, audio_s, eff, action, target,
+                                voice, speech_hints)
 
 
 @dataclass
@@ -235,12 +273,18 @@ class SttServer:
     async def _work(self) -> None:
         while True:
             job = await self.queue.get()
-            reply = await asyncio.to_thread(self.service.process, job.utt, job.state)
             try:
-                await job.ws.send(reply)
-            except ConnectionClosed:
-                pass
-            self.queue.task_done()
+                try:
+                    reply = await asyncio.to_thread(self.service.process, job.utt, job.state)
+                except Exception as exc:  # noqa: BLE001 — lỗi một request (vd. NLU) không được giết worker
+                    log.warning("utt_id=%d worker error=%s", job.utt.utt_id, type(exc).__name__)
+                    reply = build_error(job.utt.utt_id, f"stt failed: {type(exc).__name__}")
+                try:
+                    await job.ws.send(reply)
+                except Exception as exc:  # noqa: BLE001 — kết nối đóng giữa chừng không được giết worker
+                    log.warning("utt_id=%d send error=%s", job.utt.utt_id, type(exc).__name__)
+            finally:
+                self.queue.task_done()
 
     async def handle_message(self, text: str | bytes, ws: ServerConnection,
                              state: dict[str, Any] | None = None) -> str | None:

@@ -1,0 +1,13 @@
+{
+  "speakers_total": 25,
+  "speakers_evaluable": 24,
+  "generated_ok": 24,
+  "generated_failed": 0,
+  "wer_mean": 0.0509,
+  "cer_mean": 0.0417,
+  "similarity_mean": 0.9237,
+  "rtf_mean": 8.877,
+  "model": "g-group-ai-lab/g-omnivoice (omnivoice 0.2.1, cpu, fp32)",
+  "asr": "openai/whisper-large-v3-turbo",
+  "speaker_embedding": "microsoft/wavlm-base-plus-sv"
+}

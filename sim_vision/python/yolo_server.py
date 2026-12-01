@@ -76,7 +76,8 @@ async def start_server(detector: Detector, host: str = WS_HOST, port: int = WS_P
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="YOLOv8n person detection WebSocket server")
-    p.add_argument("--model", default="yolov8n.pt", help="đường dẫn yolov8n.pt (không tự tải)")
+    p.add_argument("--model", default=None,
+                   help="đường dẫn .pt; mặc định models/yolov8n/yolov8n.pt của repo (không tự tải)")
     p.add_argument("--port", type=int, default=WS_PORT)
     return p.parse_args(argv)
 
@@ -90,14 +91,20 @@ async def _serve_forever(detector: Detector, port: int) -> None:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    # Kiểm tra trước: ultralytics sẽ tự tải model nếu không thấy file, điều này bị cấm.
-    if not os.path.isfile(args.model):
-        print(f"ERROR: model file not found: {args.model}", file=sys.stderr)
-        return 1
-    from detector import YoloDetector
+    from detector import YoloDetector, resolve_model_path
 
-    detector = YoloDetector(args.model)
-    log.info("loaded model %s", args.model)
+    # Kiểm tra trước: ultralytics sẽ tự tải model nếu không thấy file, điều này bị cấm.
+    model_path = resolve_model_path(args.model)
+    if not os.path.isfile(model_path):
+        print(f"ERROR: model file not found: {args.model or model_path}", file=sys.stderr)
+        return 1
+
+    try:
+        detector = YoloDetector(model_path)
+    except Exception as e:  # noqa: BLE001 — engine/model lỗi ➔ báo và thoát, không traceback
+        print(f"ERROR: cannot initialize detector: {type(e).__name__}: {e}", file=sys.stderr)
+        return 1
+    log.info("loaded model %s", model_path)
     try:
         asyncio.run(_serve_forever(detector, args.port))
     except KeyboardInterrupt:

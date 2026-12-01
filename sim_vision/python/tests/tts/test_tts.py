@@ -4,15 +4,21 @@ import asyncio
 import base64
 import json
 import threading
+import time
+import wave
 from pathlib import Path
 
 import numpy as np
 import pytest
+import tts.tts_router as tts_router
 from websockets.asyncio.client import connect
 
 from tts import config
+from tts.speaker_registry import SpeakerRegistry
+from tts.static_audio import ANNOUNCEMENTS, StaticAudioService
 from tts.text_for_tts import text_for_tts
-from tts.tts_engine import FakeTTS, Synthesizer, TtsCache, cache_key, postprocess, prepare_codec_cache, rms_dbfs
+from tts.tts_engine import FakeTTS, Speech, Synthesizer, TtsCache, cache_key, postprocess, prepare_codec_cache, rms_dbfs
+from tts.tts_router import ROUTE_FALLBACK, ROUTE_OMNIVOICE, ROUTE_STATIC, TtsRouter
 from tts.tts_server import ProtocolError, TtsServer, TtsService, build_audio, parse_speak
 
 VOICE = config.ROBOT_VOICE
@@ -194,3 +200,175 @@ def test_pregen_reports_counts(tmp_path: Path) -> None:
     r1 = pregen(synth, texts, VOICE, log=lambda s: None)
     r2 = pregen(synth, texts, VOICE, log=lambda s: None)
     assert (r1["misses"], r2["hits"], engine.calls) == (2, 2, 2)
+
+
+# --- router (Path C) ---
+
+SPEAKER = "Test_Nữ 20_A"
+GREETING = ANNOUNCEMENTS["greeting"][1]
+
+
+def _pcm16(seconds: float = 0.1) -> bytes:
+    t = np.arange(int(seconds * config.OUT_SAMPLE_RATE)) / config.OUT_SAMPLE_RATE
+    return (0.2 * np.sin(2 * np.pi * 330 * t) * 32767).astype("<i2").tobytes()
+
+
+def _write_wav(path: Path, pcm: bytes) -> None:
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(config.OUT_SAMPLE_RATE)
+        w.writeframes(pcm)
+
+
+def _speaker_leaf(root: Path, corrupt_wav: bool = False) -> None:
+    leaf = root / SPEAKER
+    (leaf / "reference").mkdir(parents=True)
+    (leaf / "cloned_samples").mkdir()
+    (leaf / "metadata.json").write_text(json.dumps(
+        {"speaker_id": SPEAKER, "status": "completed", "age_group": "20"}), encoding="utf-8")
+    _write_wav(leaf / "reference" / "reference_selected.wav", _pcm16())
+    vc = leaf / "cloned_samples" / "VC_01.wav"
+    vc.write_bytes(b"not a wav") if corrupt_wav else _write_wav(vc, _pcm16())
+    (leaf / "evaluation.json").write_text(json.dumps(
+        {"outputs_expected": 1, "outputs_decode_ok": 1, "similarity_mos": 4.2,
+         "intelligibility": "good"}), encoding="utf-8")
+
+
+def _mk_router(tmp_path: Path, synth: Synthesizer, **kw) -> TtsRouter:
+    return TtsRouter(StaticAudioService(SpeakerRegistry(tmp_path / "voices")), synth, **kw)
+
+
+def _stub_fallback(monkeypatch: pytest.MonkeyPatch, pcm: bytes = b"\x01\x02" * 2400) -> list[dict]:
+    calls: list[dict] = []
+
+    def fake(text: str, timeout_s: float, url: str) -> Speech:
+        calls.append({"text": text, "timeout_s": timeout_s, "url": url})
+        return Speech(pcm, config.OUT_SAMPLE_RATE, len(pcm) / 2 / config.OUT_SAMPLE_RATE, 5.0, False)
+
+    monkeypatch.setattr(tts_router, "vieneu_fallback", fake)
+    return calls
+
+
+def test_router_static_route_by_announce_id(tmp_path: Path) -> None:
+    _speaker_leaf(tmp_path / "voices")
+    synth, engine = _synth(tmp_path)
+    r = _mk_router(tmp_path, synth).speak("bất kỳ", VOICE, announce_id="greeting")
+    assert (r.route, r.speaker, engine.calls) == (ROUTE_STATIC, SPEAKER, 0)      # không gọi model
+    assert r.speech.pcm16 == _pcm16() and not r.speech.cache_hit
+    assert r.speech.sample_rate == config.OUT_SAMPLE_RATE
+
+
+def test_router_static_route_by_text(tmp_path: Path) -> None:
+    _speaker_leaf(tmp_path / "voices")
+    synth, engine = _synth(tmp_path)
+    r = _mk_router(tmp_path, synth).speak(GREETING, SPEAKER)
+    assert (r.route, r.speaker, engine.calls) == (ROUTE_STATIC, SPEAKER, 0)
+    assert r.speech.pcm16 == _pcm16()
+
+
+def test_router_corrupt_static_wav_falls_to_omnivoice(tmp_path: Path) -> None:
+    _speaker_leaf(tmp_path / "voices", corrupt_wav=True)
+    synth, engine = _synth(tmp_path)
+    r = _mk_router(tmp_path, synth).speak(GREETING, SPEAKER)
+    assert (r.route, r.speaker, engine.calls) == (ROUTE_OMNIVOICE, SPEAKER, 1)
+
+
+def test_router_omnivoice_success(tmp_path: Path) -> None:
+    synth, engine = _synth(tmp_path)
+    r = _mk_router(tmp_path, synth).speak("Dạ, phòng 205 ở tầng 2.", VOICE)     # registry rỗng
+    assert (r.route, r.speaker, engine.calls) == (ROUTE_OMNIVOICE, VOICE, 1)
+    assert r.speech.pcm16 and r.speech.sample_rate == config.OUT_SAMPLE_RATE
+
+
+def test_router_omnivoice_error_falls_back(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    class Boom(FakeTTS):
+        def synth(self, text: str, voice: str):
+            raise RuntimeError("engine down")
+
+    calls = _stub_fallback(monkeypatch)
+    router = _mk_router(tmp_path, Synthesizer(Boom(), TtsCache(tmp_path / "c"), "v"),
+                        fallback_url="ws://fallback:9")
+    r = router.speak("Dạ.", VOICE)
+    assert (r.route, r.speaker) == (ROUTE_FALLBACK, config.ROBOT_VOICE)
+    assert len(calls) == 1 and calls[0]["url"] == "ws://fallback:9" and calls[0]["text"] == "Dạ."
+    assert 0.5 <= calls[0]["timeout_s"] <= config.TTS_TIMEOUT_S                  # ngân sách còn lại
+
+
+def test_router_omnivoice_timeout_falls_back(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    engine = FakeTTS()
+    engine.gate = threading.Event()                                              # giả lập OmniVoice 18-22 s
+    calls = _stub_fallback(monkeypatch)
+    router = _mk_router(tmp_path, Synthesizer(engine, TtsCache(tmp_path / "c"), "v"),
+                        omnivoice_timeout_s=0.05)
+    t0 = time.perf_counter()
+    r = router.speak("Dạ.", VOICE)
+    elapsed = time.perf_counter() - t0
+    engine.gate.set()                                                            # nhả worker pool
+    assert (r.route, r.speaker) == (ROUTE_FALLBACK, config.ROBOT_VOICE)
+    assert elapsed < 1.0 and len(calls) == 1                                     # không chờ engine hết hạn
+    assert 0.5 <= calls[0]["timeout_s"] <= config.TTS_TIMEOUT_S
+
+
+def test_router_fallback_failure_propagates(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    class Boom(FakeTTS):
+        def synth(self, text: str, voice: str):
+            raise RuntimeError("engine down")
+
+    def down(text: str, timeout_s: float, url: str) -> Speech:
+        raise RuntimeError("vieneu down")
+
+    monkeypatch.setattr(tts_router, "vieneu_fallback", down)
+    router = _mk_router(tmp_path, Synthesizer(Boom(), TtsCache(tmp_path / "c"), "v"))
+    with pytest.raises(RuntimeError, match="vieneu down"):                       # rule 4: raise -> error có kiểm soát
+        router.speak("Dạ.", VOICE)
+
+
+def _await_calls(engine: FakeTTS, n: int) -> None:
+    for _ in range(200):
+        if engine.calls >= n:
+            return
+        time.sleep(0.005)
+    raise AssertionError(f"engine.calls never reached {n}")
+
+
+def test_router_busy_omnivoice_falls_back_without_queuing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    engine = FakeTTS()
+    engine.gate = threading.Event()                                              # inference đang chiếm worker
+    calls = _stub_fallback(monkeypatch)
+    router = _mk_router(tmp_path, Synthesizer(engine, TtsCache(tmp_path / "c"), "v"),
+                        omnivoice_timeout_s=0.05)
+    results: list[str] = []
+    first = threading.Thread(target=lambda: results.append(router.speak("Dạ.", VOICE).route))
+    first.start()
+    _await_calls(engine, 1)                                                      # fut đang chạy trong pool
+    first.join(5)                                                                # request 1 timeout -> fallback, inference vẫn chạy
+
+    t0 = time.perf_counter()
+    second = router.speak("Lần hai.", VOICE)
+    elapsed = time.perf_counter() - t0
+    engine.gate.set()                                                            # nhả inference bị bỏ lại
+    router.close()
+
+    assert second.route == ROUTE_FALLBACK and elapsed < 1.0                      # không xếp hàng sau fut cũ
+    assert engine.calls == 1                                                     # không submit inference thứ 2
+    assert results == [ROUTE_FALLBACK] and len(calls) == 2                       # cả hai request đều fallback
+
+
+def test_router_close_returns_while_inference_runs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    engine = FakeTTS()
+    engine.gate = threading.Event()
+    _stub_fallback(monkeypatch)
+    router = _mk_router(tmp_path, Synthesizer(engine, TtsCache(tmp_path / "c"), "v"),
+                        omnivoice_timeout_s=0.05)
+    worker = threading.Thread(target=lambda: router.speak("Dạ.", VOICE))
+    worker.start()
+    _await_calls(engine, 1)                                                      # pool đang giữ inference
+
+    t0 = time.perf_counter()
+    router.close()                                                               # wait=False: không join thread sống
+    elapsed = time.perf_counter() - t0
+    engine.gate.set()
+    worker.join(5)
+
+    assert elapsed < 1.0 and not worker.is_alive()                               # shutdown không bị inference chặn

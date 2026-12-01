@@ -137,9 +137,9 @@
     "sample_id": "Le_Ha_Nu_62_F50__N04_r",
     "original_label": "Khoa mắt ở tầng mấy cháu?",
     "repaired_script_reference": "Khoa mắt ở tầng mấy cháu?",
-    "human_gold_label": "",
+    "human_gold_label": "Khoa mắt ở tầng mấy cháu, đúng rồi được chưa?",
     "human_status": "VERIFIED",
-    "human_notes": "",
+    "human_notes": "Off-script trailing speech ('đúng giòi được chưa?' normalized to standard Vietnamese spelling 'đúng rồi được chưa?') — kept for verbatim ASR benchmark; flag for NLU trim if used in intent training.",
     "is_edited_vs_default": true,
     "verified_at": "2026-12-01T11:47:08.127Z"
   },

@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Thành phần thư mục; §2 Nguyên tắc bất biến.
 - **References**: [../README.md](../README.md), [../silver/README.md](../silver/README.md), [../quarantine/README.md](../quarantine/README.md), [convert_audio.py](../../../scripts/convert_audio.py), [03_DATA_CLEANING_PLAN.md](../../../docs/progress/audio_data_mining/03_DATA_CLEANING_PLAN.md)
 - **Created**: 2026-12-01T08:35:00+07:00
-- **Last Updated**: 2026-12-01T18:55:00+07:00
+- **Last Updated**: 2026-12-01T19:16:55+07:00
 
 ---
 
@@ -24,8 +24,7 @@
 | Thư mục con | Số lượng tệp | Mô tả |
 | :--- | :--- | :--- |
 | [real_voice/](real_voice/) | `1,466` tệp âm thanh + `17` `metadata.json` (`1,483` tệp) | Ghi âm giọng thật từ 5 nhóm thu (`Female 30`, `Male 30`, `Hoàng Tuấn`, `Lê Hà`, `Phương Uyên`) sau khi tách `F30_05`, `Nu_C01..10` và `Giọng clone` |
-| [synthetic_voice/giong_clone/](synthetic_voice/giong_clone/) | `7` tệp (`TG - Train 1.wav`, `TG -Train 2.wav`, `TT.wav`, `Trường Giang.*`, `Trần Thành.*`) | Mẫu giọng nhân bản đợt đầu; chỉ phục vụ tăng cường tập `Train`, cấm dùng cho `Val`/`Test` |
-| [synthetic_voice/voice_cloning_pikachu/](synthetic_voice/voice_cloning_pikachu/) | `344` tệp (WAV clone, reference, metadata, manifests, profiles, eval JSON) | Kho giọng nhân bản bổ sung từ nhánh `pikachu` (`7339c70`, quy hoạch từ `data/processed/voice_cloning/`); **chỉ dùng tăng cường `Train`, cấm `Val`/`Test`** |
+| `synthetic_voice/` (`giong_clone/` + 9 thư mục pipeline) | `351` tệp (`344` tệp pipeline nhân bản giọng trực tiếp dưới `synthetic_voice/` + `7` mẫu thử người nổi tiếng tại [synthetic_voice/giong_clone/](synthetic_voice/giong_clone/)) | Kho giọng nhân bản hợp nhất từ nhánh `pikachu` (`7339c70`, quy hoạch từ `data/processed/voice_cloning/` + đợt đầu); **chỉ dùng tăng cường `Train`, cấm `Val`/`Test`** |
 | [archives/](archives/) | `17` tệp `.zip` theo cây `Lê Hà/<nhóm tuổi>/` | Các gói nén gốc (`F30_05.zip` đã được chuyển sang [withdrawn/](../quarantine/withdrawn/)) |
 
 ---

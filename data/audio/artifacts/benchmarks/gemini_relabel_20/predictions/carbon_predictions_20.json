@@ -1,0 +1,413 @@
+[
+  {
+    "bench_id": "bench_01",
+    "original_label": "Chỗ ngồi chờ khám ở đâu ạ?",
+    "detected_transcription": "Em cần nộp phiếu chỉ định ở đâu ạ?",
+    "corrected_label": "Em cần nộp phiếu chỉ định ở đâu ạ?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "OFF_SCRIPT",
+        "detail": "Speaker utters a completely different sentence ('Em cần nộp phiếu chỉ định ở đâu ạ?') instead of 'Chỗ ngồi chờ khám ở đâu ạ?'."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.92,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_02",
+    "original_label": "Tôi đi làm gấp, muốn khám nhanh thì đăng ký ở đâu?",
+    "detected_transcription": "Tôi đi làm gấp, ừm, muốn đăng ký nhanh thì khám ở đâu?",
+    "corrected_label": "Tôi đi làm gấp, ừm, muốn đăng ký nhanh thì khám ở đâu?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "EXTRA_WORD",
+        "detail": "Speaker inserts hesitation filler 'ừm' after 'Tôi đi làm gấp'."
+      },
+      {
+        "type": "CLAUSE_REORDER",
+        "detail": "Speaker swaps 'khám' and 'đăng ký', saying 'muốn đăng ký nhanh thì khám ở đâu?' instead of 'muốn khám nhanh thì đăng ký ở đâu?'."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.95,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_03",
+    "original_label": "Nhà thuốc ở đâu?",
+    "detected_transcription": "...à thuốc ở đâu?",
+    "corrected_label": "thuốc ở đâu?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "TRUNCATED_EDGE",
+        "detail": "Recording starts mid-word on the clipped vowel fragment '...à' of 'Nhà'."
+      },
+      {
+        "type": "MISSING_WORD",
+        "detail": "Full word 'Nhà' is not audible before 'thuốc ở đâu?'."
+      }
+    ],
+    "uncertain_segments": [
+      "0.0s-0.1s: clipped initial vowel fragment '...à' (truncated onset of 'Nhà')"
+    ],
+    "confidence": 0.90,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_04",
+    "original_label": "Đi chậm lại giúp tôi.",
+    "detected_transcription": "lại tôi",
+    "corrected_label": "lại tôi",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "TRUNCATED_EDGE",
+        "detail": "Start of the utterance ('Đi chậm') is truncated before 'lại'."
+      },
+      {
+        "type": "MISSING_WORD",
+        "detail": "Words 'Đi', 'chậm', and 'giúp' are absent from the audio; only 'lại tôi' is audible."
+      }
+    ],
+    "uncertain_segments": [
+      "0.0s-0.2s: abrupt onset on 'lại'; 'giúp' is not heard between 'lại' and 'tôi'"
+    ],
+    "confidence": 0.85,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_05",
+    "original_label": "Khoa tiêu hóa ở tầng mấy?",
+    "detected_transcription": "Khoa tiêu hóa ở tầng mấy?",
+    "corrected_label": "Khoa tiêu hóa ở tầng mấy?",
+    "has_mismatch": false,
+    "errors": [],
+    "uncertain_segments": [],
+    "confidence": 0.96,
+    "status": "VERIFIED_MATCH"
+  },
+  {
+    "bench_id": "bench_06",
+    "original_label": "Khoa nhi ở tầng mấy?",
+    "detected_transcription": "ờ cho mình hỏi khoa nhi nằm ở",
+    "corrected_label": "ờ cho mình hỏi khoa nhi nằm ở",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "EXTRA_WORD",
+        "detail": "Speaker adds opening filler/phrase 'ờ cho mình hỏi' and 'nằm' before 'ở'."
+      },
+      {
+        "type": "TRUNCATED_EDGE",
+        "detail": "Recording cuts off abruptly right after 'nằm ở'."
+      },
+      {
+        "type": "MISSING_WORD",
+        "detail": "Final phrase 'tầng mấy?' is missing due to end truncation."
+      }
+    ],
+    "uncertain_segments": [
+      "0.0s-0.3s: soft initial syllable ('ờ' / '...ơi') before 'cho mình hỏi'"
+    ],
+    "confidence": 0.85,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_07",
+    "original_label": "Cho tôi hỏi khoa tim mạch ở đâu?",
+    "detected_transcription": "Bạn ơi, cho mình hỏi khoa tim mạch nằm ở",
+    "corrected_label": "Bạn ơi, cho mình hỏi khoa tim mạch nằm ở",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "EXTRA_WORD",
+        "detail": "Speaker adds 'Bạn ơi,' at the start and 'nằm' before 'ở'."
+      },
+      {
+        "type": "WRONG_WORD",
+        "detail": "Speaker says 'mình' instead of 'tôi' ('cho mình hỏi' vs 'Cho tôi hỏi')."
+      },
+      {
+        "type": "TRUNCATED_EDGE",
+        "detail": "Recording cuts off abruptly after 'nằm ở'."
+      },
+      {
+        "type": "MISSING_WORD",
+        "detail": "Final word 'đâu?' is truncated and missing from the audio."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.95,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_08",
+    "original_label": "Phòng điện tim là phòng mấy?",
+    "detected_transcription": "Ờm, phòng điện tiên của bệnh viện là ở phòng mấy?",
+    "corrected_label": "Ờm, phòng điện tiên của bệnh viện là ở phòng mấy?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "EXTRA_WORD",
+        "detail": "Speaker adds hesitation 'Ờm', 'của bệnh viện', and 'ở' before 'phòng mấy?'."
+      },
+      {
+        "type": "WRONG_WORD",
+        "detail": "Speaker clearly pronounces 'điện tiên' instead of 'điện tim'."
+      }
+    ],
+    "uncertain_segments": [
+      "0.0s-0.4s: drawn-out initial hesitation filler ('ờm' / 'à')"
+    ],
+    "confidence": 0.92,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_09",
+    "original_label": "Cảm ơn nhé.",
+    "detected_transcription": "Cảm ơn nhé.",
+    "corrected_label": "Cảm ơn nhé.",
+    "has_mismatch": false,
+    "errors": [],
+    "uncertain_segments": [],
+    "confidence": 0.98,
+    "status": "VERIFIED_MATCH"
+  },
+  {
+    "bench_id": "bench_10",
+    "original_label": "Phòng 410 là phòng gì vậy?",
+    "detected_transcription": "Phòng bốn một không là phòng gì vậy?",
+    "corrected_label": "Phòng bốn một không là phòng gì vậy?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "NUMBER_FORMAT",
+        "detail": "Original label uses Arabic digits '410' instead of spoken Vietnamese words 'bốn một không'."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.97,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_11",
+    "original_label": "Từ từ thôi, vợ tôi đi không nhanh được.",
+    "detected_transcription": "Từ từ thôi, vợ tôi không đi nhanh được.",
+    "corrected_label": "Từ từ thôi, vợ tôi không đi nhanh được.",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "CLAUSE_REORDER",
+        "detail": "Spoken order is 'không đi nhanh được' rather than 'đi không nhanh được'."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.97,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_12",
+    "original_label": "Khoa mắt ở tầng mấy cháu?",
+    "detected_transcription": "...ạ. Khoa mắt ở tầng mấy cháu? Đúng rồi.",
+    "corrected_label": "Khoa mắt ở tầng mấy cháu? Đúng rồi.",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "OFF_SCRIPT",
+        "detail": "Secondary background voice speaks clipped '...ạ' before the main utterance and 'Đúng rồi' after 'cháu?'."
+      },
+      {
+        "type": "EXTRA_WORD",
+        "detail": "Audible off-script confirmation 'Đúng rồi' appears at the end of the clip."
+      },
+      {
+        "type": "TRUNCATED_EDGE",
+        "detail": "Clip opens on a faint clipped background fragment ('...ạ') before the main speaker starts."
+      }
+    ],
+    "uncertain_segments": [
+      "0.0s-0.3s: faint clipped background speech fragment ('...ạ') before 'Khoa mắt'",
+      "2.3s-2.6s: faint trailing syllable/breath after 'Đúng rồi'"
+    ],
+    "confidence": 0.87,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_13",
+    "original_label": "Gọi nhân viên giúp tôi với.",
+    "detected_transcription": "Gọi nhân viên sắp tôi với",
+    "corrected_label": "Gọi nhân viên sắp tôi với",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "WRONG_WORD",
+        "detail": "Syllable after 'nhân viên' sounds acoustically like 'sắp' (or 'xếp') rather than clear 'giúp', with fast/unclear ending."
+      },
+      {
+        "type": "UNINTELLIGIBLE_NOISE",
+        "detail": "Loud microphone handling/thumping noise precedes the speech and trailing syllables are muffled/fast."
+      }
+    ],
+    "uncertain_segments": [
+      "0.0s-0.7s: loud microphone handling/thump noise",
+      "1.4s-2.0s: fast, acoustically ambiguous syllables after 'nhân viên' (sounds like 'sắp tôi với' or slurred 'giúp tôi với' / 'sắp tới')"
+    ],
+    "confidence": 0.55,
+    "status": "NEEDS_REVIEW"
+  },
+  {
+    "bench_id": "bench_14",
+    "original_label": "Phòng 112 ở tầng một hay tầng hai ạ?",
+    "detected_transcription": "Phòng một một hai ở tầng một hay tầng hai ạ?",
+    "corrected_label": "Phòng một một hai ở tầng một hay tầng hai ạ?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "NUMBER_FORMAT",
+        "detail": "Original label uses Arabic digits '112' instead of spoken Vietnamese words 'một một hai'."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.97,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_15",
+    "original_label": "Con không tìm thấy bố, robot giúp con với.",
+    "detected_transcription": "Con không tìm thấy bố, robot giúp con với.",
+    "corrected_label": "Con không tìm thấy bố, robot giúp con với.",
+    "has_mismatch": false,
+    "errors": [],
+    "uncertain_segments": [],
+    "confidence": 0.97,
+    "status": "VERIFIED_MATCH"
+  },
+  {
+    "bench_id": "bench_16",
+    "original_label": "Robot đi chậm thôi, con theo không kịp.",
+    "detected_transcription": "Robot đi chậm thôi, con theo không",
+    "corrected_label": "Robot đi chậm thôi, con theo không",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "TRUNCATED_EDGE",
+        "detail": "Clip cuts off abruptly after 'không', omitting the ending."
+      },
+      {
+        "type": "MISSING_WORD",
+        "detail": "Final word 'kịp' is not audible in the recording."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.94,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_17",
+    "original_label": "Phòng siêu âm số 304 ở đâu?",
+    "detected_transcription": "Phòng siêu âm số ba lẻ tư ở đâu?",
+    "corrected_label": "Phòng siêu âm số ba lẻ tư ở đâu?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "NUMBER_FORMAT",
+        "detail": "Original label uses Arabic digits '304' instead of spoken Vietnamese words 'ba lẻ tư'."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.98,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_18",
+    "original_label": "Phòng siêu âm số 304 ở đâu?",
+    "detected_transcription": "Phòng siêu âm ba không bốn đi",
+    "corrected_label": "Phòng siêu âm ba không bốn đi",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "MISSING_WORD",
+        "detail": "Word 'số' is omitted before 'ba không bốn', and 'ở đâu?' is absent."
+      },
+      {
+        "type": "NUMBER_FORMAT",
+        "detail": "Original label uses Arabic digits '304' instead of spoken 'ba không bốn'."
+      },
+      {
+        "type": "OFF_SCRIPT",
+        "detail": "Speaker utters 'đi' at the end instead of 'ở đâu?'."
+      },
+      {
+        "type": "TRUNCATED_EDGE",
+        "detail": "Audio cuts off immediately after 'đi'."
+      }
+    ],
+    "uncertain_segments": [
+      "1.4s-1.7s: truncated trailing syllable/onset immediately after 'đi'"
+    ],
+    "confidence": 0.90,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_19",
+    "original_label": "Phòng siêu âm số 304 ở đâu?",
+    "detected_transcription": "siêu âm số ba lẻ tư",
+    "corrected_label": "siêu âm số ba lẻ tư",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "TRUNCATED_EDGE",
+        "detail": "Clip is truncated at both boundaries, cutting off 'Phòng' at the start and 'ở đâu?' at the end."
+      },
+      {
+        "type": "MISSING_WORD",
+        "detail": "Words 'Phòng' and 'ở đâu?' are absent from the audio."
+      },
+      {
+        "type": "NUMBER_FORMAT",
+        "detail": "Original label uses Arabic digits '304' instead of spoken 'ba lẻ tư'."
+      },
+      {
+        "type": "UNINTELLIGIBLE_NOISE",
+        "detail": "Strong mechanical/ambient background noise throughout the recording."
+      }
+    ],
+    "uncertain_segments": [
+      "0.0s-0.3s: loud background noise with abrupt onset on 'siêu'",
+      "1.0s-1.3s: abrupt ending immediately after quick 'tư'"
+    ],
+    "confidence": 0.85,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_20",
+    "original_label": "Cho tôi hỏi khoa tim mạch ở đâu?",
+    "detected_transcription": "hỏi",
+    "corrected_label": "",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "UNINTELLIGIBLE_NOISE",
+        "detail": "Severe background clatter and ambient noise dominate the recording, rendering it unusable."
+      },
+      {
+        "type": "MISSING_WORD",
+        "detail": "Only a single isolated syllable 'hỏi' is audible; the remainder of 'Cho tôi hỏi khoa tim mạch ở đâu?' is missing or unintelligible."
+      },
+      {
+        "type": "TRUNCATED_EDGE",
+        "detail": "Speech is severely cut off around the isolated syllable 'hỏi'."
+      }
+    ],
+    "uncertain_segments": [
+      "0.0s-0.9s: loud background clatter and ambient noise with no intelligible speech",
+      "1.1s-1.5s: faint unintelligible trailing sound after isolated syllable 'hỏi'"
+    ],
+    "confidence": 0.90,
+    "status": "UNUSABLE_AUDIO"
+  }
+]

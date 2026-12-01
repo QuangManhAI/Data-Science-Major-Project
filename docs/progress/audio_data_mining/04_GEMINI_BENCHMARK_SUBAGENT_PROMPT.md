@@ -3,10 +3,10 @@
 - **Motivation/Background**: Sau khi tầng Silver hoàn tất xử lý tín hiệu 5 bước (`D-081`), vẫn còn `484 needs_relabel + 2 suspect_corrupt` bản ghi có độ lệch giữa âm thanh nói thật (đặc biệt chế độ tự nhiên `_n`, ồn hành lang `LH_A3`, cắt sát biên) và nhãn tham chiếu. Trước khi quyết định dùng mô hình đa phương thức Gemini (`Hydrogen` / `Neon` / `Carbon`) tự động hỗ trợ gán nhãn hoặc phải nghe tay 100%, nhóm cần đánh giá định lượng trên đúng **20 mẫu lỗi/khó đại diện** đối chiếu với nhãn chuẩn con người (`human_gold_20.json`).
 - **Purpose**: Cung cấp bộ quy trình 3 bước cho con người + **Handoff Prompt chuẩn hóa** dành cho Antigravity Subagent (`Hydrogen`, `Neon`, `Carbon`) nghe trực tiếp `20` tệp WAV mù (`subagent_input_20.csv`) mà không gian lận đọc đáp án khác trong repo.
 - **Overview Pipeline**: Người dùng nghe & gán nhãn chuẩn tại [label_20.html](../../../data/audio/artifacts/benchmarks/gemini_relabel_20/label_20.html) -> xuất `human_gold_20.json` -> chạy lần lượt 3 subagent (`Hydrogen` baseline -> `Neon` -> `Carbon`) theo Prompt chuẩn bên dưới ghi ra `predictions/<model>_predictions_20.json` -> chấm bảng xếp hạng bằng [score_gemini_benchmark.py](../../../src/data/stt/score_gemini_benchmark.py).
-- **Detailed Plan**: §1 Quy trình Thực thi Benchmark 3 Bước; §2 Quy chuẩn Ghi lời Nguyên văn Tiếng Việt (Đồng bộ Con người & AI); §3 Handoff Prompt Chuẩn Dán Thẳng cho Antigravity Subagent; §4 Lệnh Chấm điểm & So sánh Mô hình.
+- **Detailed Plan**: §1 Quy trình Thực thi Benchmark 3 Bước; §2 Quy chuẩn Ghi lời Nguyên văn Tiếng Việt (Đồng bộ Con người & AI); §3 Handoff Prompt Chuẩn Dán Thẳng cho Antigravity Subagent; §4 Lệnh Chấm điểm & So sánh Mô hình; §5 Kết quả Benchmark 20 Mẫu & Phát hiện Lỗi Cắt Đuôi EOF (+1.0s Pad).
 - **References**: [MD_CONVENTION.md](../../../agents/rules/MD_CONVENTION.md), [03_DATA_PREPARATION.md](03_DATA_PREPARATION.md), [gemini_relabel_20/README.md](../../../data/audio/artifacts/benchmarks/gemini_relabel_20/README.md), [subagent_input_20.csv](../../../data/audio/artifacts/benchmarks/gemini_relabel_20/subagent_input_20.csv), [label_20.html](../../../data/audio/artifacts/benchmarks/gemini_relabel_20/label_20.html), [prepare_gemini_benchmark_20.py](../../../src/data/stt/prepare_gemini_benchmark_20.py), [score_gemini_benchmark.py](../../../src/data/stt/score_gemini_benchmark.py).
 - **Created**: 2026-12-01T18:35:00+07:00
-- **Last Updated**: 2026-12-01T18:35:00+07:00
+- **Last Updated**: 2026-12-01T20:57:00+07:00
 
 ---
 
@@ -18,6 +18,7 @@
 - [2. Quy chuẩn Ghi lời Nguyên văn Tiếng Việt (Đồng bộ Con người & AI)](#2-quy-chuẩn-ghi-lời-nguyên-văn-tiếng-việt-đồng-bộ-con-người--ai)
 - [3. Handoff Prompt Chuẩn Dán Thẳng cho Antigravity Subagent](#3-handoff-prompt-chuẩn-dán-thẳng-cho-antigravity-subagent)
 - [4. Lệnh Chấm điểm & So sánh Mô hình](#4-lệnh-chấm-điểm--so-sánh-mô-hình)
+- [5. Kết quả Benchmark 20 Mẫu & Phát hiện Lỗi Cắt Đuôi EOF (+1.0s Pad)](#5-kết-quả-benchmark-20-mẫu--phát-hiện-lỗi-cắt-đuôi-eof-10s-pad)
 
 ---
 
@@ -122,3 +123,22 @@ Sau khi hoàn tất `human_gold_20.json` và chạy xong các subagent (`hydroge
 ```
 
 Kết quả sẽ xuất bảng xếp hạng Markdown so sánh `PhoASR-whisper-small (baseline)` với từng model Gemini theo 5 thước đo: `Verbatim WER`, `Verbatim CER`, `Exact Match %`, `Mismatch Acc / F1`, và tỷ lệ nhận diện `Unusable Audio`.
+
+---
+
+## 5. Kết quả Benchmark 20 Mẫu & Phát hiện Lỗi Cắt Đuôi EOF (+1.0s Pad)
+
+Thử nghiệm thực tế toàn bộ `20/20` mẫu đối chiếu với [human_gold_20.json](../../../data/audio/artifacts/benchmarks/gemini_relabel_20/predictions/human_gold_20.json) (`18` mẫu dùng được + `2` mẫu `UNUSABLE_AUDIO`) cho kết quả như sau:
+
+| Model | Covered | Usable N | Verbatim WER | Verbatim CER | Exact Match % | Mismatch Acc | Mismatch F1 | Unusable Audio |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `PhoASR-whisper-small` (baseline) | 20/20 | 18 | 32.65% | 18.64% | 22.2% | 75.0% | 85.7% | 0/2 (FP=0) |
+| `hydrogen` (`0.2s` pad gốc) | 20/20 | 18 | 9.52% | 9.32% | 66.7% | 95.0% | 96.6% | 0/2 (FP=0) |
+| `neon` (`0.2s` pad gốc) | 20/20 | 18 | 14.97% | 12.20% | 38.9% | 95.0% | 96.8% | 0/2 (FP=0) |
+| `neon_pad1s` (**`+1.0s` khoảng lặng đuôi**) | 20/20 | 18 | **7.48%** | **5.42%** | **61.1%** | **100.0%** | **100.0%** | 0/2 (FP=0) |
+| `carbon` (`0.2s` pad gốc) | 20/20 | 18 | 12.24% | 10.51% | 44.4% | 90.0% | 93.8% | 1/2 (FP=0) |
+| `carbon_pad1s` (**`+1.0s` khoảng lặng đuôi**) | 20/20 | 18 | **6.12%** | **3.73%** | **66.7%** | **95.0%** | **96.8%** | 0/2 (FP=0) |
+
+- **Phát hiện nguyên nhân gốc (EOF Audio-Encoder Framing):** Trên các tệp Silver vốn chỉ chừa `0.20s` khoảng lặng đuôi, cả **Neon (`flash`)** và **Carbon (`pro`)** đều bỏ rơi `~0.3–0.5s` âm tiết cuối sát biên EOF (trên `bench_01`, `bench_04`, `bench_06`, `bench_07`, `bench_12`, `bench_14`, `bench_16`, `bench_18`, `bench_19`, `bench_20`). Kiểm tra trực tiếp năng lượng sóng xác nhận phần âm thanh Silver không hề bị VAD cắt hụt.
+- **Xác nhận thực nghiệm `+1.0s` Trailing Silence:** Khi chèn thêm `1.0s` khoảng lặng đuôi vào bản sao tạm, WER của `Neon` giảm một nửa (`14.97%` -> `7.48%`, đạt **`100.0%` Mismatch F1**), và `Carbon` giảm xuống **`6.12%` WER / `3.73%` CER** (phục hồi trọn vẹn các đuôi câu và phát hiện cả `"Được chưa?"` ở `bench_12`). Trong khi đó, `Hydrogen` (`flash_lite`) không gặp lỗi cắt đuôi nhưng có xu hướng mượn chữ từ `original_label` khi gặp đoạn cắt đầu/nhiễu.
+- **Quy tắc bắt buộc khi mở rộng ra `484 needs_relabel + 2 suspect_corrupt`:** Luôn đưa bản sao WAV có **đệm `+1.0s` khoảng lặng cuối tệp** vào subagent `Neon` (`flash`) hoặc `Carbon` (`pro`) để kiểm định, không đọc trực tiếp tệp `0.20s` pad ở tầng Silver.

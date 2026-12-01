@@ -1,0 +1,292 @@
+[
+  {
+    "bench_id": "bench_01",
+    "original_label": "Chỗ ngồi chờ khám ở đâu ạ?",
+    "detected_transcription": "Em cần nộp phiếu chỉ định ở đâu ạ?",
+    "corrected_label": "Em cần nộp phiếu chỉ định ở đâu ạ?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "OFF_SCRIPT",
+        "detail": "Original label asks about waiting area, but audio asks where to submit clinical indication slips."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_02",
+    "original_label": "Tôi đi làm gấp, muốn khám nhanh thì đăng ký ở đâu?",
+    "detected_transcription": "Tôi đi làm gấp, muốn đăng ký nhanh thì khám ở đâu?",
+    "corrected_label": "Tôi đi làm gấp, muốn đăng ký nhanh thì khám ở đâu?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "CLAUSE_REORDER",
+        "detail": "Speaker swapped clause positions ('đăng ký nhanh' vs 'khám nhanh')."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_03",
+    "original_label": "Nhà thuốc ở đâu?",
+    "detected_transcription": "Phòng thuốc ở đâu?",
+    "corrected_label": "Phòng thuốc ở đâu?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "WRONG_WORD",
+        "detail": "Speaker said 'Phòng thuốc' instead of 'Nhà thuốc'."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_04",
+    "original_label": "Đi chậm lại giúp tôi.",
+    "detected_transcription": "Đi chậm giúp tôi.",
+    "corrected_label": "Đi chậm giúp tôi.",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "MISSING_WORD",
+        "detail": "Speaker omitted the word 'lại'."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_05",
+    "original_label": "Khoa tiêu hóa ở tầng mấy?",
+    "detected_transcription": "Khoa tiêu hóa ở tầng mấy?",
+    "corrected_label": "Khoa tiêu hóa ở tầng mấy?",
+    "has_mismatch": false,
+    "errors": [],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_MATCH"
+  },
+  {
+    "bench_id": "bench_06",
+    "original_label": "Khoa nhi ở tầng mấy?",
+    "detected_transcription": "Cho mình hỏi khoa nhi nằm ở tầng mấy?",
+    "corrected_label": "Cho mình hỏi khoa nhi nằm ở tầng mấy?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "EXTRA_WORD",
+        "detail": "Speaker added polite framing 'Cho mình hỏi ... nằm'."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_07",
+    "original_label": "Cho tôi hỏi khoa tim mạch ở đâu?",
+    "detected_transcription": "Bạn có thể cho mình hỏi khoa chuyên mạch nằm ở đâu?",
+    "corrected_label": "Bạn có thể cho mình hỏi khoa chuyên mạch nằm ở đâu?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "WRONG_WORD",
+        "detail": "Speaker said 'khoa chuyên mạch' instead of 'khoa tim mạch'."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.95,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_08",
+    "original_label": "Phòng điện tim là phòng mấy?",
+    "detected_transcription": "Phòng điện tiên của bệnh viện là ở phòng mấy á?",
+    "corrected_label": "Phòng điện tiên của bệnh viện là ở phòng mấy á?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "TONE_DIACRITIC",
+        "detail": "Speaker pronounced 'điện tiên' (or slight regional slip for điện tim) and added padding words."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.95,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_09",
+    "original_label": "Cảm ơn nhé.",
+    "detected_transcription": "Cảm ơn nhé.",
+    "corrected_label": "Cảm ơn nhé.",
+    "has_mismatch": false,
+    "errors": [],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_MATCH"
+  },
+  {
+    "bench_id": "bench_10",
+    "original_label": "Phòng 410 là phòng gì vậy?",
+    "detected_transcription": "Phòng bốn một không là phòng gì vậy?",
+    "corrected_label": "Phòng bốn một không là phòng gì vậy?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "NUMBER_FORMAT",
+        "detail": "Spoken numbers pronounced as full words 'bốn một không' instead of digits 410."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_11",
+    "original_label": "Từ từ thôi, vợ tôi đi không nhanh được.",
+    "detected_transcription": "Từ từ thôi, vợ tôi không đi nhanh được.",
+    "corrected_label": "Từ từ thôi, vợ tôi không đi nhanh được.",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "CLAUSE_REORDER",
+        "detail": "Speaker said 'không đi nhanh được' instead of 'đi không nhanh được'."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_12",
+    "original_label": "Khoa mắt ở tầng mấy cháu?",
+    "detected_transcription": "Khoa mắt ở tầng mấy cháu?",
+    "corrected_label": "Khoa mắt ở tầng mấy cháu?",
+    "has_mismatch": false,
+    "errors": [],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_MATCH"
+  },
+  {
+    "bench_id": "bench_13",
+    "original_label": "Gọi nhân viên giúp tôi với.",
+    "detected_transcription": "Gọi nhân viên giúp tôi với.",
+    "corrected_label": "Gọi nhân viên giúp tôi với.",
+    "has_mismatch": false,
+    "errors": [],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_MATCH"
+  },
+  {
+    "bench_id": "bench_14",
+    "original_label": "Phòng 112 ở tầng một hay tầng hai ạ?",
+    "detected_transcription": "Phòng một một hai ở tầng một hay tầng hai ạ?",
+    "corrected_label": "Phòng một một hai ở tầng một hay tầng hai ạ?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "NUMBER_FORMAT",
+        "detail": "Spoken numbers pronounced as words 'một một hai' instead of 112."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_15",
+    "original_label": "Con không tìm thấy bố, robot giúp con với.",
+    "detected_transcription": "Con không tìm thấy bố, robot giúp con với.",
+    "corrected_label": "Con không tìm thấy bố, robot giúp con với.",
+    "has_mismatch": false,
+    "errors": [],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_MATCH"
+  },
+  {
+    "bench_id": "bench_16",
+    "original_label": "Robot đi chậm thôi, con theo không kịp.",
+    "detected_transcription": "Robot đi chậm thôi, con theo không kịp.",
+    "corrected_label": "Robot đi chậm thôi, con theo không kịp.",
+    "has_mismatch": false,
+    "errors": [],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_MATCH"
+  },
+  {
+    "bench_id": "bench_17",
+    "original_label": "Phòng siêu âm số 304 ở đâu?",
+    "detected_transcription": "Phòng siêu âm số ba lẻ tư ở đâu?",
+    "corrected_label": "Phòng siêu âm số ba lẻ tư ở đâu?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "NUMBER_FORMAT",
+        "detail": "Spoken numbers pronounced as 'ba lẻ tư' instead of 304."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_18",
+    "original_label": "Phòng siêu âm số 304 ở đâu?",
+    "detected_transcription": "Phòng siêu âm số ba không bốn đi ở đâu?",
+    "corrected_label": "Phòng siêu âm số ba không bốn đi ở đâu?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "NUMBER_FORMAT",
+        "detail": "Spoken numbers pronounced as 'ba không bốn' instead of 304, plus extra word 'đi'."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.98,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_19",
+    "original_label": "Phòng siêu âm số 304 ở đâu?",
+    "detected_transcription": "Phòng siêu âm số ba lẻ tư ở đâu?",
+    "corrected_label": "Phòng siêu âm số ba lẻ tư ở đâu?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "NUMBER_FORMAT",
+        "detail": "Spoken numbers pronounced as 'ba lẻ tư' instead of 304."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_CORRECTED"
+  },
+  {
+    "bench_id": "bench_20",
+    "original_label": "Cho tôi hỏi khoa tim mạch ở đâu?",
+    "detected_transcription": "Hỏi khoa tim mạch ở đâu?",
+    "corrected_label": "Hỏi khoa tim mạch ở đâu?",
+    "has_mismatch": true,
+    "errors": [
+      {
+        "type": "MISSING_WORD",
+        "detail": "Speaker omitted 'Cho tôi'."
+      }
+    ],
+    "uncertain_segments": [],
+    "confidence": 0.99,
+    "status": "VERIFIED_CORRECTED"
+  }
+]

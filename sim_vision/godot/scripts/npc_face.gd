@@ -78,7 +78,79 @@ static func add_eyeballs(face: MeshInstance3D, json_path: String) -> void:
 		face.add_child(eye)
 
 
-static func build_face3d_mesh(json_path: String, tex_path: String) -> ArrayMesh:
+## Uốn cổ đùn của đầu quét theo cổ Rocketbox: mỗi đỉnh có neck_w > 0 dời theo phương ngang (giữ độ cao) về điểm cổ RB
+## gần nhất ở cùng độ cao, mức dời = smoothstep(neck_w) ➔ vòng trên giữ dáng cổ quét, vòng dưới trùng cổ RB (loe ra vai).
+static func _fit_neck_to_rocketbox(verts: PackedVector3Array, neck_w: Array, xf: Transform3D,
+		targets: PackedVector3Array) -> void:
+	var inv: Transform3D = xf.affine_inverse()
+	for i: int in verts.size():
+		var w: float = float(neck_w[i])
+		if w <= 0.0:
+			continue
+		var p: Vector3 = xf * verts[i]
+		var best: float = INF
+		var q := Vector3.ZERO
+		for t: Vector3 in targets:
+			var dy: float = absf(t.y - p.y)
+			if dy > 0.02:
+				continue
+			var d: float = Vector2(t.x - p.x, t.z - p.z).length() + 2.0 * dy
+			if d < best:
+				best = d
+				q = t
+		if best < INF:
+			var a: float = smoothstep(0.0, 1.0, w)
+			verts[i] = inv * Vector3(lerpf(p.x, q.x, a), p.y, lerpf(p.z, q.z, a))
+
+
+## Đỉnh cổ / ngực của lưới đầu Rocketbox (thế giới, tư thế hiện tại): thấp hơn mắt từ below_eyes_m trở xuống.
+static func rocketbox_neck_points(npc: Node3D, sk: Skeleton3D, eye_y: float, below_eyes_m: float = 0.09) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for n: Node in npc.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var m: Material = mi.get_active_material(s)
+			if m is BaseMaterial3D and (m as BaseMaterial3D).albedo_texture != null \
+					and (m as BaseMaterial3D).albedo_texture.resource_path.ends_with("head_color.jpg"):
+				for p: Vector3 in NpcFace._skinned_positions(mi, sk, mi.mesh.surface_get_arrays(s)):
+					if p.y < eye_y - below_eyes_m:
+						out.append(p)
+	return out
+
+
+## Vị trí thế giới của từng đỉnh lưới có skin ở tư thế hiện tại (Σ w · bone_pose · bind_pose · v).
+static func _skinned_positions(mi: MeshInstance3D, sk: Skeleton3D, arr: Array) -> PackedVector3Array:
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var out := PackedVector3Array()
+	out.resize(v.size())
+	var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES] if arr[Mesh.ARRAY_BONES] != null else PackedInt32Array()
+	var weights: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS] if arr[Mesh.ARRAY_WEIGHTS] != null else PackedFloat32Array()
+	var skin: Skin = mi.skin
+	if skin == null or bones.is_empty():
+		for i: int in v.size():
+			out[i] = mi.global_transform * v[i]
+		return out
+	var per: int = bones.size() / v.size()
+	var mats: Array[Transform3D] = []
+	for b: int in skin.get_bind_count():
+		var bi: int = skin.get_bind_bone(b)
+		if bi < 0:
+			bi = sk.find_bone(skin.get_bind_name(b))
+		mats.append(sk.global_transform * sk.get_bone_global_pose(maxi(bi, 0)) * skin.get_bind_pose(b))
+	for i: int in v.size():
+		var p := Vector3.ZERO
+		for k: int in per:
+			var w: float = weights[i * per + k]
+			if w > 0.0:
+				p += (mats[bones[i * per + k]] * v[i]) * w
+		out[i] = p
+	return out
+
+
+static func build_face3d_mesh(json_path: String, tex_path: String, xf: Transform3D = Transform3D(),
+		neck_targets: PackedVector3Array = PackedVector3Array()) -> ArrayMesh:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
 	if typeof(data) != TYPE_DICTIONARY:
 		return null
@@ -91,6 +163,8 @@ static func build_face3d_mesh(json_path: String, tex_path: String) -> ArrayMesh:
 	for i: int in verts.size():
 		verts[i] = Vector3(fv[3 * i], fv[3 * i + 1], fv[3 * i + 2])
 		uvs[i] = Vector2(fuv[2 * i], fuv[2 * i + 1])
+	if not neck_targets.is_empty() and data.has("neck_w"):
+		NpcFace._fit_neck_to_rocketbox(verts, data["neck_w"], xf, neck_targets)
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
@@ -108,7 +182,7 @@ static func build_face3d_mesh(json_path: String, tex_path: String) -> ArrayMesh:
 	mat.albedo_texture = ImageTexture.create_from_image(img)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
 	mat.roughness = 0.7
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.cull_mode = BaseMaterial3D.CULL_BACK
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mesh.surface_set_material(0, mat)
 	return mesh
@@ -215,7 +289,8 @@ static func hide_rocketbox_head(npc: Node3D) -> bool:
 	return ok
 
 
-## Ẩn hẳn lưới đầu Rocketbox (da, tóc vẽ, nhãn cầu, răng) và tấm tóc (opacity_color) khi thay bằng đầu quét.
+## Thay đầu bằng đầu quét (cổ bản quét đã được đùn dài, make_npc_heads_tu.py): ẩn hẳn lưới đầu Rocketbox (da, cổ, tóc vẽ,
+## nhãn cầu, răng) và tấm tóc (opacity_color). Một lưới liền ➔ không có đường nối cổ.
 static func hide_rocketbox_head_all(npc: Node3D) -> bool:
 	var ok: bool = false
 	var hide := StandardMaterial3D.new()
@@ -251,14 +326,6 @@ static func attach_3d(npc: Node3D, look: String, dir: String = FACES3D_DIR, repl
 	var re: int = sk.find_bone("Bip01 REye")
 	if head < 0 or le < 0 or re < 0:
 		return null
-	var mesh: ArrayMesh = NpcFace.build_face3d_mesh(p[0], p[1])
-	if mesh == null:
-		return null
-	if replace_head:
-		if not NpcFace.hide_rocketbox_head_all(npc):
-			push_warning("NpcFace: không tìm thấy lưới đầu head_color của %s" % npc.name)
-	elif not NpcFace.recess_rocketbox_face(npc):
-		push_warning("NpcFace: không tìm thấy lưới đầu head_color của %s (mặt Rocketbox có thể đè lên mặt 3D)" % npc.name)
 	var pl: Vector3 = (sk.global_transform * sk.get_bone_global_pose(le)).origin
 	var pr: Vector3 = (sk.global_transform * sk.get_bone_global_pose(re)).origin
 	var side: Vector3 = (pl - pr).normalized()                 # x lưới = bên trái của người
@@ -269,6 +336,17 @@ static func attach_3d(npc: Node3D, look: String, dir: String = FACES3D_DIR, repl
 	var up: Vector3 = fwd.cross(side).normalized()
 	var s: float = pl.distance_to(pr) * FACE3D_SCALE           # lưới tính theo đơn vị khoảng cách hai mắt
 	var xf := Transform3D(Basis(side * s, up * s, fwd * s), (pl + pr) * 0.5 + fwd * FACE3D_EYE_FRONT_M)
+	var neck := PackedVector3Array()
+	if replace_head:
+		neck = NpcFace.rocketbox_neck_points(npc, sk, pl.y)
+	var mesh: ArrayMesh = NpcFace.build_face3d_mesh(p[0], p[1], xf, neck)
+	if mesh == null:
+		return null
+	if replace_head:
+		if not NpcFace.hide_rocketbox_head_all(npc):
+			push_warning("NpcFace: không tìm thấy lưới đầu head_color của %s" % npc.name)
+	elif not NpcFace.recess_rocketbox_face(npc):
+		push_warning("NpcFace: không tìm thấy lưới đầu head_color của %s (mặt Rocketbox có thể đè lên mặt 3D)" % npc.name)
 	var mi := MeshInstance3D.new()
 	mi.name = "Face3D"
 	mi.mesh = mesh

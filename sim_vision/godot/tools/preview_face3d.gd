@@ -76,12 +76,14 @@ func _init() -> void:
 					lamp.global_position = PERSON_POS + Vector3(0.2, head_y + 0.3, 1.0)   # bên phải người, hơi cao
 					await process_frame
 					await process_frame
+					RenderingServer.force_draw(false)      # cửa sổ bị che (macOS App Nap) ➔ không tự vẽ ➔ ảnh cũ / chờ lâu
 					var img: Image = get_root().get_texture().get_image()
 					img.save_png(out_dir.path_join("%s_%s_%s_v%02d.png" % [look, mode, light, int(v)]))
 					shots.append(img)
 			person.queue_free()
 			await process_frame
 		_grid(shots, 6, out_dir.path_join("%s_grid.png" % look))
+		print("preview: xong %s (%d ảnh)" % [look, shots.size()])
 	print("preview xong ➔ ", out_dir)
 	quit()
 

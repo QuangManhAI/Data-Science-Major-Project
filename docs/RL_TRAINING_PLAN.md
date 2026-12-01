@@ -1,5 +1,19 @@
 # Hospital Helper Robot — RL Training Plan (Phase 1: Single Agent, Multi-Agent Shared-Reward Ready)
 
+- **Motivation/Background**: Defines the Phase 1 hierarchical navigation + tether-escort PPO architecture and surrogate gym bridge for the hospital robot.
+- **Purpose**: Document the completed Phase 1 PPO design, observation space, reward shaping, and Smart Floor-1 routing rules (superseded for next-gen visual RL by D-044).
+- **Overview Pipeline**: Survey hospital layout -> Godot-Python WebSocket bridge + custom PPO -> 10-shift & 1000-seed benchmark.
+- **Detailed Plan**: Design alignment summary; §1 State machine & routing; Training stack & milestones.
+- **References**: [evaluation_report.md](../experiments/results/rl_hospital/evaluation_report.md), [Manh.md](AI-Human-logs/Manh.md), [Vuong.md](AI-Human-logs/Vuong.md)
+- **Created**: 2026-10-23T12:55:51+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: COMPLETED]
+
+---
+
 > [!IMPORTANT]
 > **Design Alignment Summary (Resolved via `/grill-me`)**
 > 1. **Control Scope**: Hierarchical — NLU + [`policy.py`](file:///C:/document/Study%20documents/Robo-helper-in-Hospital/sim_vision/python/nlu/policy.py) extracts patient intent, action, and destination slot, while the **RL Policy (`RLController`)** controls continuous locomotion `(v, omega)` across all task phases (`SEARCH`, `APPROACH`, `GUIDE_ESCORT`, `CALL_STAFF`).

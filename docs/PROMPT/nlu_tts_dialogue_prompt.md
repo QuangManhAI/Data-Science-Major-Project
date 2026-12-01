@@ -1,5 +1,19 @@
 # Kế hoạch & Danh mục Prompt: Hiểu câu hỏi (PhoBERT-base-v2) & Robot trả lời bằng giọng nói (VieNeu-TTS v3 Turbo)
 
+- **Motivation/Background**: Milestone prompt specification governing G18–G23: NLU dataset synthesis, PhoBERT-base-v2 intent fine-tuning, VieNeu-TTS v3 Turbo synthesis, and E2E evaluation.
+- **Purpose**: Preserve the completed G18–G23 engineering contract for PhoBERT NLU and VieNeu-TTS robot voice responses.
+- **Overview Pipeline**: Sequential Prompts G18–G23 building on G1–G17 for spoken NLU + TTS cascade benchmarking.
+- **Detailed Plan**: Shared NLU/TTS contracts and Prompts G18–G23.
+- **References**: [sim_vision/PROGRESS.md](../../sim_vision/PROGRESS.md), [data/nlu/stats.md](../../data/nlu/stats.md)
+- **Created**: 2026-10-22T01:59:32+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: COMPLETED]
+
+---
+
 Tài liệu này theo đúng nguyên tắc và cấu trúc của `docs/lesson_2.md`, nối tiếp `godot_robot_yolo_prompt.md` (G1–G10) và `godot_npc_stt_prompt.md` (G11–G17):
 - **Phân rã chức năng (Decomposition)**: Mỗi tính năng là 1 module Python hoặc 1 script Godot, đơn nhiệm.
 - **Quy trình chuẩn**: `Yêu cầu ➔ Đặc tả (Input/Output/Edge case) ➔ Pseudocode (Hợp đồng) ➔ Prompt có cấu trúc ➔ Kiểm chứng (Test, Verification)`.

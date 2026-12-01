@@ -1,5 +1,19 @@
 # src/models — Model Layer
 
+- **Motivation/Background**: Keeps neural model construction and parameter-group builders isolated from training loops.
+- **Purpose**: Document responsibilities and constraints of the `src/models/` package.
+- **Overview Pipeline**: `src/data/` -> `src/models/` builders -> `src/training/`.
+- **Detailed Plan**: § Overview; § Rules.
+- **References**: [src/README.md](../README.md), [PYTORCH_FRAMEWORK_RULES.md](../../agents/rules/PYTORCH_FRAMEWORK_RULES.md)
+- **Created**: 2026-10-21T13:01:04+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: ACTIVE]
+
+---
+
 What belongs here:
 
 - `build_model.py` — model builders (e.g. torchvision pretrained models,
@@ -14,4 +28,4 @@ What belongs here:
 - Parameter groups for layer-wise LR decay (LLRD) belong here, not in the
   training loop.
 
-See [agents/phases/MODEL.md](../../agents/phases/MODEL.md).
+See [docs/phases/README.md](../../docs/phases/README.md).

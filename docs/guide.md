@@ -1,5 +1,19 @@
 # Hướng dẫn cài đặt và chạy: robot dẫn đường bệnh viện (Sim_Vision + giọng nói)
 
+- **Motivation/Background**: Thành viên nhóm cần tài liệu hướng dẫn cài đặt model cục bộ và chạy thử toàn bộ hệ thống mô phỏng kết hợp giọng nói offline.
+- **Purpose**: Hướng dẫn chi tiết cài đặt môi trường, model offline, WebSocket servers (`8765/8766/8767`) và chạy mô phỏng Godot.
+- **Overview Pipeline**: Cài venv + tải model local -> Chạy YOLO/STT/TTS servers -> Chạy `run_simulation.py` / Godot.
+- **Detailed Plan**: Kiến trúc luồng xử lý, yêu cầu hệ thống, đường dẫn model và lệnh kiểm thử từng bước.
+- **References**: [sim_vision/README.md](../sim_vision/README.md), [sim_vision/PROGRESS.md](../sim_vision/PROGRESS.md), [sim_vision/ASSUMPTIONS.md](../sim_vision/ASSUMPTIONS.md)
+- **Created**: 2026-10-22T02:08:58+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: ACTIVE]
+
+---
+
 Tài liệu cho các thành viên trong nhóm: cài model, chuẩn bị dữ liệu, chạy mô phỏng có hội thoại bằng giọng nói, và những gì đã làm tới ngày 2026-10-22. Chi tiết từng bước kỹ thuật nằm ở `sim_vision/README.md`, `sim_vision/PROGRESS.md` (kết quả kiểm chứng) và `sim_vision/ASSUMPTIONS.md` (các giả định, quyết định).
 
 ## 1. Hệ thống làm gì

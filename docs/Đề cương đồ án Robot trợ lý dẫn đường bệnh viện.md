@@ -1,5 +1,19 @@
 # Đề cương đồ án: Robot trợ lý dẫn đường bệnh viện
 
+- **Motivation/Background**: Định nghĩa bài toán gốc, đối tượng phục vụ và phạm vi mô phỏng của đồ án Robot trợ lý dẫn đường bệnh viện tại Việt Nam.
+- **Purpose**: Lưu trữ bản đề cương gốc làm căn cứ cho kiến trúc mô phỏng Godot, RL dẫn đường và hệ thống hội thoại tiếng Việt.
+- **Overview Pipeline**: Khảo sát nhu cầu thực tế -> Thiết kế mô phỏng Godot + RL + Vision + Voice -> Kiểm chứng chỉ tiêu đề ra.
+- **Detailed Plan**: Bối cảnh & vấn đề; Mục tiêu & phạm vi; Phương án kỹ thuật theo từng phân hệ.
+- **References**: [docs/PURPOSE.md](PURPOSE.md), [docs/OVERVIEW.md](OVERVIEW.md), [01_BUSINESS_UNDERSTANDING.md](progress/audio_data_mining/01_BUSINESS_UNDERSTANDING.md)
+- **Created**: 2026-10-21T16:11:31+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: ACTIVE]
+
+---
+
 Oct 21, 2026 · @Manh
 
 ## Bối cảnh và vấn đề

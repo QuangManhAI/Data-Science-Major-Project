@@ -1,16 +1,17 @@
 # Git, CI, and Release Best Practices
 
-| Field | Value |
-| :--- | :--- |
-| **Document Type** | Engineering Standards & Release Workflow |
-| **Status** | Active Reference |
-| **Owner** | Repository Maintainers & AI Agent |
-| **Scope** | Git Operations, CI, and Release Packaging |
-| **Created** | 2026-08-11T18:15:00+07:00 |
-| **Last Updated** | 2026-09-06T21:05:00+07:00 |
-| **Reference** | [docs/references/README.md](README.md), [.github/workflows/ci.yml](../../.github/workflows/ci.yml) |
+- **Motivation/Background**: Prevents unsafe history rewrites, unreviewed pushes, and inconsistent commit trailers across multi-agent development.
+- **Purpose**: Codify commit message rules, mandatory human approval gates before pushing, and release packaging checks.
+- **Overview Pipeline**: Referenced before staging, committing, or publishing any branch milestone.
+- **Detailed Plan**: § Mandatory Human-Approval Gate; § Commit Standards; § Branch Hygiene & Release Checklists.
+- **References**: [docs/references/README.md](README.md), [COMMIT_CONVENTION.md](../../agents/rules/COMMIT_CONVENTION.md)
+- **Created**: 2026-08-11T18:15:00+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
 
 ---
+
+[STATUS: ACTIVE]
+
 > ## ⚠️ MANDATORY HUMAN-APPROVAL GATE (read this first)
 >
 > **An AI agent must NEVER push source code — no `git push` of commits,
@@ -258,4 +259,3 @@ To fully retract: delete the release, then delete the tag ref
       logs secrets.
 - [ ] Release uses an annotated SemVer tag pointing at a remote-visible commit.
 - [ ] Updating/fixing a release still required human approval for any source push.
-

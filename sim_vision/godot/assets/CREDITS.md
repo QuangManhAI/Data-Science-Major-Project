@@ -1,5 +1,19 @@
 # Nguồn asset
 
+- **Motivation/Background**: Mọi tài nguyên 3D, texture và plugin tích hợp vào Godot phải minh bạch giấy phép nguồn mở (`CC0`, `MIT`).
+- **Purpose**: Ghi nhận đầy đủ tác giả, URL nguồn gốc và giấy phép cho toàn bộ asset trong `sim_vision/godot/assets/`.
+- **Overview Pipeline**: Lựa chọn asset CC0/MIT -> Nhập vào Godot -> Ghi vết bản quyền tại file này.
+- **Detailed Plan**: Bảng kiểm kê asset, tác giả, giấy phép và đường dẫn sử dụng.
+- **References**: [sim_vision/README.md](../../README.md), [godot_robot_yolo_prompt.md](../../../docs/PROMPT/godot_robot_yolo_prompt.md)
+- **Created**: 2026-10-21T18:25:30+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: ACTIVE]
+
+---
+
 Chỉ dùng asset có giấy phép CC0, MIT hoặc tương đương.
 
 | Asset | Nguồn (link) | Tác giả | Giấy phép | Dùng ở |

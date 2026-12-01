@@ -5,10 +5,12 @@
 - **Overview Pipeline**: Copy to `docs/shared/HANDOFF_<TOPIC>.md` upon task interruption, milestone completion, or before session handover.
 - **Detailed Plan**: §1 Checkpoint Metadata; §2 Exact Git Topology; §3 Verification State; §4 Completed & Remaining Work; §5 Exact Resumption Command.
 - **References**: `agents/rules/AGENT_AI.md`, `agents/rules/MD_CONVENTION.md`.
-- **Created**: YYYY-MM-DDTHH:MM:SS±HH:MM
-- **Last Updated**: YYYY-MM-DDTHH:MM:SS±HH:MM
+- **Created**: 2026-10-21T13:01:04+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
 
 ---
+
+[STATUS: ACTIVE]
 
 ## 1. Checkpoint Metadata
 

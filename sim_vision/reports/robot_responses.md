@@ -1,5 +1,19 @@
 # Mọi câu robot có thể nói (G20)
 
+- **Motivation/Background**: Documents the complete deterministic catalog of Vietnamese robot response templates used in Milestone G20.
+- **Purpose**: Ensure transparent auditing of safe, non-clinical hospital robot utterances across all intents.
+- **Overview Pipeline**: Generated from `responses.py` and `hospital_map.json`.
+- **Detailed Plan**: Intent-to-template table covering answer, guide, repeat, refuse, clarify, and emergency actions.
+- **References**: [sim_vision/PROGRESS.md](../PROGRESS.md), [nlu_tts_dialogue_prompt.md](../../docs/PROMPT/nlu_tts_dialogue_prompt.md)
+- **Created**: 2026-10-22T01:59:32+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: COMPLETED]
+
+---
+
 Sinh từ `nlu.policy.all_responses()`: 20 intent ✕ slot (mọi khoa, phòng, tiện ích trong `hospital_map.json` giả lập, hoặc không slot) ✕ số lần hỏi lại ✕ độ tin cậy. Cần người dùng duyệt (U5): không có lời khuyên y khoa, không có địa điểm ngoài bản đồ.
 
 Tổng: 83 câu.

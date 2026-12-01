@@ -1,3 +1,27 @@
+# Manh Decision Log — AI-Assisted Architecture Records
+
+- **Motivation/Background**: Captures attributable architecture, navigation planner, and PPO policy training decisions authored by Manh.
+- **Purpose**: Maintain an immutable provenance log of hospital environment and RL decisions complementing teammate logs.
+- **Overview Pipeline**: Follows [DECISION_LOG_TEMPLATE.md](../../agents/templates/DECISION_LOG_TEMPLATE.md) and [MD_CONVENTION.md](../../agents/rules/MD_CONVENTION.md).
+- **Detailed Plan**: §1 Decision Index; §2 Decision Log Entries (`D-032`).
+- **References**: [DECISION_LOG_TEMPLATE.md](../../agents/templates/DECISION_LOG_TEMPLATE.md), [MD_CONVENTION.md](../../agents/rules/MD_CONVENTION.md), [Vuong.md](Vuong.md).
+- **Created**: 2026-10-21T13:01:04+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: ACTIVE]
+
+## 1. Decision Index
+
+| ID | Title | Decided by | Status |
+| :--- | :--- | :--- | :---: |
+| [D-032](#d-032--main-entrance--robot-dock-grid-path-planner-polite-npcs-and-the-strongest-full-mode-ppo-policy) | Main Entrance + Robot Dock, Grid Path Planner, Polite NPCs, and Strongest Full-Mode PPO Policy | human | accepted |
+
+---
+
+## 2. Decision Log Entries
+
 ### D-032 — Main Entrance + Robot Dock, Grid Path Planner, Polite NPCs, and the Strongest Full-Mode PPO Policy
 - **Status:** accepted
 - **When:** 2026-10-26T17:30:00+07:00

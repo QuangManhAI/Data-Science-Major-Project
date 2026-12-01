@@ -1,5 +1,19 @@
 # Kịch bản thu âm: người bệnh hỏi robot dẫn đường
 
+- **Motivation/Background**: Hệ thống STT/NLU bệnh viện cần kịch bản thu âm chuẩn với mã câu và nhãn intent cố định cho giọng nam, giọng nữ và câu chung.
+- **Purpose**: Cung cấp kịch bản thu âm chính thức và bảng ánh xạ chuẩn (`Mã | Câu | Intent`) được `parse_annotations.py` và `voice/transcripts.py` đọc trực tiếp.
+- **Overview Pipeline**: Hướng dẫn thu âm (`_r` đọc chuẩn, `_n` nói tự nhiên) -> Bảng kịch bản A, B và Câu chung -> [data/audio/gold/annotations.json](../data/audio/gold/annotations.json).
+- **Detailed Plan**: §1 Hướng dẫn thu âm; Bảng Kịch bản A (`30`), Kịch bản B (`30`), và Câu chung (`10`).
+- **References**: [scripts/parse_annotations.py](../scripts/parse_annotations.py), [sim_vision/python/voice/transcripts.py](../sim_vision/python/voice/transcripts.py), [data/audio/gold/README.md](../data/audio/gold/README.md)
+- **Created**: 2026-10-21T21:37:12+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: ACTIVE]
+
+---
+
 Hai kịch bản dành cho hai người thu âm, đều 20 tuổi:
 - **Kịch bản A (nam):** sinh viên đi khám cho mình, và đưa bố đi khám.
 - **Kịch bản B (nữ):** sinh viên đi khám cho mình, và đưa bà đi khám.

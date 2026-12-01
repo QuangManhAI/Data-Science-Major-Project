@@ -1,16 +1,16 @@
 # Optuna SQLite Study Reference & Analysis Guide
 
-| Field | Value |
-| :--- | :--- |
-| **Document Type** | Tool Reference & Analysis SOP |
-| **Status** | Active Reference |
-| **Owner** | AI Agent & Human Practitioner |
-| **Scope** | Hyperparameter Optimization & Study Persistence |
-| **Created** | 2026-08-09T19:40:00+07:00 |
-| **Last Updated** | 2026-09-06T21:05:00+07:00 |
-| **Reference** | [docs/references/README.md](README.md), [agents/rules/LOGGING_CHECKPOINT_RULES.md](../../agents/rules/LOGGING_CHECKPOINT_RULES.md) |
+- **Motivation/Background**: Hyperparameter optimization studies persisted to SQLite require consistent inspection, pruning analysis, and metric reporting.
+- **Purpose**: Provide a quick reference for loading, filtering, and exporting Optuna SQLite studies.
+- **Overview Pipeline**: Consulted when analyzing Optuna HPO runs and exporting best parameters.
+- **Detailed Plan**: Usage snippets for SQLite study loading, trial filtering, and summary export.
+- **References**: [docs/references/README.md](README.md), [LOGGING_CHECKPOINT_RULES.md](../../agents/rules/LOGGING_CHECKPOINT_RULES.md)
+- **Created**: 2026-08-09T19:40:00+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
 
 ---
+
+[STATUS: ACTIVE]
 
 Quick reference for loading, analyzing, and exporting an Optuna SQLite study.
 Read on demand when doing HPO analysis — not part of always-on rules.
@@ -84,4 +84,3 @@ version: `src/utils/optuna_db_report.py`.
 | One trial 10×+ longer than peers | Filter by `duration.total_seconds() < threshold` |
 | Pruned trial has no `.value` | Trial never reported — check for `None` before using |
 | `write_image` fails | Install `kaleido`, or use `write_html` |
-

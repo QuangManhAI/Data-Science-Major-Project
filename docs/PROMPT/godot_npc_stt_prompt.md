@@ -1,5 +1,19 @@
 # Kế hoạch & Danh mục Prompt: STT tiếng Việt (PhoWhisper-small) & NPC tương tác với robot (Sim_Voice)
 
+- **Motivation/Background**: Milestone prompt specification governing G11–G17: patient audio prep, noise-mixed PhoWhisper STT, rule NLU, and dialogue turn loop in Godot.
+- **Purpose**: Preserve the completed G11–G17 engineering contract for real-voice NPC interaction and STT evaluation.
+- **Overview Pipeline**: Sequential Prompts G11–G17 extending G1–G10 with audio/STT/dialogue contracts.
+- **Detailed Plan**: Shared WebSocket STT/dialogue contracts and Prompts G11–G17.
+- **References**: [sim_vision/PROGRESS.md](../../sim_vision/PROGRESS.md), [docs/kich_ban_thu_am.md](../kich_ban_thu_am.md)
+- **Created**: 2026-10-21T22:55:23+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: COMPLETED]
+
+---
+
 Tài liệu này theo đúng nguyên tắc và cấu trúc của `docs/lesson_2.md` và nối tiếp `godot_robot_yolo_prompt.md` (G1–G10):
 - **Phân rã chức năng (Decomposition)**: Mỗi tính năng là 1 module Python hoặc 1 script Godot, đơn nhiệm.
 - **Quy trình chuẩn**: `Yêu cầu ➔ Đặc tả (Input/Output/Edge case) ➔ Pseudocode (Hợp đồng) ➔ Prompt có cấu trúc ➔ Kiểm chứng (Test, Verification)`.

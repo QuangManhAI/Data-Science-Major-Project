@@ -1,16 +1,16 @@
 # Machine Learning Pipeline Reference (v3.0)
 
-| Field | Value |
-| :--- | :--- |
-| **Document Type** | Comprehensive ML Engineering & Pipeline Reference |
-| **Status** | Canonical Reference |
-| **Owner** | AI Agent & Human Practitioner |
-| **Scope** | Global Deep Learning Methodology |
-| **Created** | 2026-07-24T09:00:00+07:00 |
-| **Last Updated** | 2026-09-06T21:05:00+07:00 |
-| **Reference** | [docs/README.md](../README.md), [agents/rules/PYTORCH_FRAMEWORK_RULES.md](../../agents/rules/PYTORCH_FRAMEWORK_RULES.md) |
+- **Motivation/Background**: Original 18-step deep learning pipeline reference retained for historical traceability of baseline template conventions.
+- **Purpose**: Preserve the v3.0 ML engineering checklist while redirecting active work to ML_PIPELINE_REFERENCE_v4.md.
+- **Overview Pipeline**: Created during initial template setup and superseded by v4.0 (Data Mining + Hugging Face/ASR/LLM standards).
+- **Detailed Plan**: Legacy 18-step deep learning checklist superseded by v4.0.
+- **References**: [ML_PIPELINE_REFERENCE_v4.md](ML_PIPELINE_REFERENCE_v4.md), [docs/references/README.md](README.md), [PYTORCH_FRAMEWORK_RULES.md](../../agents/rules/PYTORCH_FRAMEWORK_RULES.md)
+- **Created**: 2026-07-24T09:00:00+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
 
 ---
+
+[STATUS: SUPERSEDED by [ML_PIPELINE_REFERENCE_v4.md](ML_PIPELINE_REFERENCE_v4.md)]
 
 # ML Pipeline Reference
 
@@ -1918,4 +1918,3 @@ test_score = model.fit(X_res, y_res).score(X_test_scaled, y_test)
 ---
 
 *This document covers Steps 1–20 of the course pipeline (general overview through interpretability). Sections marked [inference — verify in class] fill genuine gaps in the lecture notes with standard ML theory and should be checked against course material, not treated as authoritative. Update this document as remaining lecture content (statistical testing depth, error analysis depth, interpretability depth) is taught in full.*
-

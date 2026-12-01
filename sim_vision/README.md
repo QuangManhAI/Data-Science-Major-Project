@@ -1,5 +1,19 @@
 # Sim_Vision: robot tìm người bằng YOLOv8n trong Godot
 
+- **Motivation/Background**: Module `sim_vision/` là môi trường mô phỏng tích hợp Godot 4 + YOLOv8n + STT + NLU + TTS cho đồ án.
+- **Purpose**: Cung cấp hướng dẫn cài đặt, cấu trúc kiến trúc, kiểm thử GUT/pytest và vận hành `sim_vision/`.
+- **Overview Pipeline**: Godot `SubViewport` -> `yolo_server.py` / `stt_server.py` / `tts_server.py` / `rl_policy_server.py`.
+- **Detailed Plan**: Cài đặt, chạy server, điều khiển tương tác và cấu trúc kiểm thử.
+- **References**: [docs/guide.md](../docs/guide.md), [PROGRESS.md](PROGRESS.md), [ASSUMPTIONS.md](ASSUMPTIONS.md), [godot_robot_yolo_prompt.md](../docs/PROMPT/godot_robot_yolo_prompt.md)
+- **Created**: 2026-10-21T18:25:30+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: ACTIVE]
+
+---
+
 Một căn phòng 8 × 6 × 3 m, một người tả thực và một robot. Robot dùng camera và `yolov8n.pt` để tìm người, quay về phía người rồi tiến lại gần. Góc trên bên phải màn hình là ô góc nhìn của robot. Đây là bước đầu của đồ án robot dẫn đường bệnh viện; bộ điều khiển (`controller.gd`) tách riêng để sau này thay bằng policy RL.
 
 ```

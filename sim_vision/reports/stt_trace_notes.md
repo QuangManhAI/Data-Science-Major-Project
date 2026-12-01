@@ -1,5 +1,19 @@
 # Dò vết STT (G13.3) — viết tay, không bị `eval_stt` ghi đè
 
+- **Motivation/Background**: Captures manual error inspection notes for G13.3 without overwriting automated `eval_stt.py` outputs.
+- **Purpose**: Preserve human error trace notes explaining early PhoWhisper failure modes on hospital prompts.
+- **Overview Pipeline**: Hand-written trace log from G13.3 acoustic inspection.
+- **Detailed Plan**: Annotated transcript failures and hypotheses.
+- **References**: [stt_summary.md](stt_summary.md), [sim_vision/PROGRESS.md](../PROGRESS.md)
+- **Created**: 2026-10-21T22:55:23+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: COMPLETED]
+
+---
+
 Nguồn: `stt_eval_20261021_224132.csv` (PhoASR-whisper-small, beam 1, seed 0, lưới default). Không nghe được audio sau mô phỏng bằng tai; nguyên nhân suy ra từ hyp ở các điều kiện khác nhau.
 
 ## 3 clip có WER (gộp mọi điều kiện) cao nhất

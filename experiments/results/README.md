@@ -1,5 +1,19 @@
 # Experiment Results Index (5W1H)
 
+- **Motivation/Background**: Theo `RESULTS_REPORTING.md`, mọi kết quả thực nghiệm tổng hợp trong `experiments/results/` phải có chỉ mục 5W1H rõ ràng.
+- **Purpose**: Lập chỉ mục các bộ kết quả thực nghiệm đã tổng hợp từ `experiments/runs/` và các báo cáo đánh giá liên quan.
+- **Overview Pipeline**: Run artifacts -> consolidated JSON/NPZ & metrics -> `experiments/results/<experiment>/`.
+- **Detailed Plan**: Chỉ mục `rl_hospital/` với ngữ cảnh 5W1H đầy đủ.
+- **References**: [RESULTS_REPORTING.md](../../agents/rules/RESULTS_REPORTING.md), [rl_hospital/evaluation_report.md](rl_hospital/evaluation_report.md), [docs/OVERVIEW.md](../../docs/OVERVIEW.md)
+- **Created**: 2026-10-21T13:01:04+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: ACTIVE]
+
+---
+
 ## `rl_hospital/` — Hospital Helper Robot PPO Curriculum Training
 
 - **What**: Consolidated training history (`training_history.json`), compressed rollout metrics (`rollout_summary.npz`), and best policy metadata for the `PPOHospitalAgent` (`31-D -> 2-D`) controller.

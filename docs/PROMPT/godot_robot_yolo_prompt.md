@@ -1,5 +1,19 @@
 # Kế hoạch & Danh mục Prompt: Robot tìm người bằng YOLOv8n trong Godot (Sim_Vision)
 
+- **Motivation/Background**: Milestone prompt specification governing G1–G10: Godot 4 room, YOLOv8n WebSocket detector, safety controller, and automated GUT/pytest gates.
+- **Purpose**: Preserve the completed G1–G10 engineering contract for Godot–YOLO robot person-finding.
+- **Overview Pipeline**: Prompt breakdown G1–G10 with shared contracts, state enums, and verification gates.
+- **Detailed Plan**: Shared contracts (Mục 2) and sequential Prompts G1–G10.
+- **References**: [sim_vision/PROGRESS.md](../../sim_vision/PROGRESS.md), [sim_vision/README.md](../../sim_vision/README.md)
+- **Created**: 2026-10-21T16:11:31+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: COMPLETED]
+
+---
+
 Tài liệu này theo đúng nguyên tắc và cấu trúc của `docs/lesson_2.md`:
 - **Phân rã chức năng (Decomposition)**: Mỗi tính năng là 1 scene hoặc 1 script Godot (hoặc 1 module Python), đơn nhiệm.
 - **Quy trình chuẩn**: `Yêu cầu ➔ Đặc tả (Input/Output/Edge case) ➔ Pseudocode (Hợp đồng) ➔ Prompt có cấu trúc ➔ Kiểm chứng (Test, Verification)`.

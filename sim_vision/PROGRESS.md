@@ -1,5 +1,19 @@
 # Tiến độ
 
+- **Motivation/Background**: Tracks empirical milestone completion, GUT/pytest pass counts, and latency/WER metrics across prompts G1 through G23.
+- **Purpose**: Record the completed G1–G23 baseline implementation and verification history for `sim_vision/`.
+- **Overview Pipeline**: Prompt-by-prompt verification execution logging GUT and pytest counts and summary reports.
+- **Detailed Plan**: Summary status table (G1–G23) and detailed per-prompt notes.
+- **References**: [sim_vision/README.md](README.md), [ASSUMPTIONS.md](ASSUMPTIONS.md), [docs/OVERVIEW.md](../docs/OVERVIEW.md)
+- **Created**: 2026-10-21T18:25:30+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: COMPLETED]
+
+---
+
 | Prompt | Trạng thái | Test | Ghi chú |
 | :-- | :-- | :-- | :-- |
 | G1 | Xong | GUT 3/3 pass | |

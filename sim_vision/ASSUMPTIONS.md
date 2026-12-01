@@ -1,5 +1,19 @@
 # Giả định
 
+- **Motivation/Background**: Documents explicit engineering assumptions and boundary choices tagged `[G<n>]` made while implementing prompts G1–G23.
+- **Purpose**: Preserve full traceability of implementation assumptions across `sim_vision/` G1–G23.
+- **Overview Pipeline**: Logged incrementally whenever prompt contracts left low-level types or defaults unspecified.
+- **Detailed Plan**: Chronological assumptions grouped by milestone G1–G23.
+- **References**: [PROGRESS.md](PROGRESS.md), [sim_vision/README.md](README.md)
+- **Created**: 2026-10-21T18:25:30+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: COMPLETED]
+
+---
+
 Định dạng: `[G<số>] <giả định> — <lý do>`.
 
 ## G1

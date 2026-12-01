@@ -6,9 +6,11 @@
 - **Detailed Plan**: §1 Decision Index Table; §2 Decision Log Entries (D-001 to D-039).
 - **References**: [agents/templates/DECISION_LOG_TEMPLATE.md](../../agents/templates/DECISION_LOG_TEMPLATE.md), [agents/rules/MD_CONVENTION.md](../../agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-10-21T21:25:00+07:00
-- **Last Updated**: 2026-12-01T08:42:00+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
 
 ---
+
+[STATUS: ACTIVE]
 
 ## 1. Decision Index
 
@@ -772,7 +774,3 @@
 - **Why:** Tách ranh giới vật lý giữa dữ liệu thô bất biến, dữ liệu trung gian, dữ liệu sạch, mẫu cấm dùng (`F30_05`, `Nu_C`) và mã nguồn Python trong `src/`, ngăn chặn rò rỉ dữ liệu và chuẩn bị mặt bằng sạch cho Giai đoạn III làm sạch 7 lớp (`C1`–`C7`).
 - **Touches:** `data/**`, `src/data/stt/**`, `scripts/{convert_audio,evaluate_asr,parse_annotations,test_asr}.py`, `tests/test_smoke.py`, `.gitignore`, `docs/data_reports/audio_history/**`, `docs/AUDIO_DATA_STATE_SUMMARY.md`, `docs/progress/audio_data_mining/**`, `docs/AI-Human-logs/Vuong.md`.
 - **Evidence:** Kiểm kê đủ `1,483` tệp `bronze/real_voice`, `7` `bronze/synthetic_voice`, `17` `.zip` `bronze/archives`, `1,287` `silver/wav/real_voice`, `7` `silver/wav/synthetic_voice`, `8` manifest tầng Silver, `5` tệp tầng Gold, `72+20+1` tệp `quarantine/`, `59` tệp `artifacts/`, `37` báo cáo trong `audio_history/`; `.\.venv\Scripts\python.exe src/data/stt/validate_dataset.py` đạt `PASS (0 errors, 1,297/1,297 audio paths verified OK)`.
-
-
-
-

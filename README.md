@@ -6,8 +6,18 @@
 - **Detailed Plan**: §1 Architecture; §2 Repository Layout; §3 Setup & Models; §4 Running Simulation & ASR; §5 Testing & Verification; §6 Governance.
 - **References**: `agents/rules/`, `docs/`, `pyproject.toml`, `requirements.txt`.
 - **Created**: 2026-07-25T00:00:00+07:00
-- **Last Updated**: 2026-10-21T21:40:00+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
 
+
+---
+
+[STATUS: ACTIVE]
+
+## 📚 Documentation & Data Navigation
+
+- **Master Markdown Index & Active Workstreams:** [docs/MARKDOWN_INDEX.md](docs/MARKDOWN_INDEX.md)
+- **Multi-Track Living Roadmap & Project Brief:** [docs/OVERVIEW.md](docs/OVERVIEW.md) · [docs/PURPOSE.md](docs/PURPOSE.md) · [docs/README.md](docs/README.md)
+- **Medallion Data Directory (`data/`):** [data/README.md](data/README.md) · [data/audio/README.md](data/audio/README.md) · [src/data/stt/README.md](src/data/stt/README.md)
 
 ---
 

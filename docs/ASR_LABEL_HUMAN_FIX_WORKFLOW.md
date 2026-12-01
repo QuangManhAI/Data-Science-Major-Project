@@ -1,4 +1,19 @@
 # Human-in-the-Loop ASR Label Auditing & Correction Architecture
+
+- **Motivation/Background**: Tiếng Việt thu âm thực tế tồn tại nhiều ca sai lệch giữa nhãn kịch bản và lời nói tự nhiên hoặc từ địa phương; nghe lại toàn bộ 100% tốn rất nhiều nhân lực.
+- **Purpose**: Đặc tả kiến trúc Single-File HTML Reviewer dựa trên chênh lệch dự đoán ASR (`< 85%` word similarity) để con người duyệt và xuất JSON `keep`/`edit`/`drop`.
+- **Overview Pipeline**: Audio + Script + ASR Prediction -> Discrepancy Scoring -> Self-contained HTML Reviewer -> Verified JSON Decisions.
+- **Detailed Plan**: §1–§8: 5W1H, Kiến trúc HTML SPA, Thuật toán diff cấp từ, Bộ lọc ưu tiên và Giao thức xuất JSON.
+- **References**: [AUDIO_DATA_STATE_SUMMARY.md](AUDIO_DATA_STATE_SUMMARY.md), [03_DATA_CLEANING_PLAN.md](progress/audio_data_mining/03_DATA_CLEANING_PLAN.md), [PLAN_ASR_LABEL_AUDIT_AND_FINETUNE.md](experiments/PLAN_ASR_LABEL_AUDIT_AND_FINETUNE.md)
+- **Created**: 2026-12-01T08:08:16+07:00
+- **Last Updated**: 2026-12-01T08:52:00+07:00
+
+---
+
+[STATUS: ACTIVE]
+
+---
+
 ### Kiến trúc và Quy trình Soát lỗi Nhãn Âm thanh (ASR Label Human Fix)
 
 > **Tài liệu hướng dẫn kỹ thuật & Thiết kế hệ thống**  

@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Decision Index Table; §2 Decision Log Entries (D-001 to D-039).
 - **References**: [agents/templates/DECISION_LOG_TEMPLATE.md](../../agents/templates/DECISION_LOG_TEMPLATE.md), [agents/rules/MD_CONVENTION.md](../../agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-10-21T21:25:00+07:00
-- **Last Updated**: 2026-12-01T09:35:00+07:00
+- **Last Updated**: 2026-12-01T18:35:00+07:00
 
 ---
 
@@ -62,6 +62,7 @@
 | [D-044](#d-044--grill-me-interview-record-pure-visual-search-rl-architecture-and-new-training-branch) | /grill-me interview record: Pure Visual-Search RL architecture and new training branch | human-approved via /grill-me | accepted |
 | [D-080](#d-080--tái-cấu-trúc-thư-mục-data-và-srcdatastt-theo-kiến-trúc-domain-first-medallion) | Tái cấu trúc `/data` và `src/data/stt/` theo kiến trúc Domain-First Medallion, tách `quarantine`/`synthetic_voice`, dọn backup thừa và chuẩn hóa NFC | human-approved via /grill-me | accepted |
 | [D-081](#d-081--làm-sạch-tín-hiệu-tầng-silver-5-bước-dsp-đặt-tên-ascii-và-hợp-nhất-manifest) | Làm sạch tín hiệu tầng Silver theo pipeline 5 bước DSP, đặt tên ASCII không dấu, hợp nhất `silver_master_manifest.csv` và tạo bộ test 20 mẫu Gemini | human-approved via /grill-me | accepted |
+| [D-082](#d-082--đóng-gói-bộ-kiểm-thử-20-mẫu-gemini-tại-artifactsbenchmarks-và-handoff-prompt-subagent) | Đóng gói bộ kiểm thử `gemini_relabel_20` tại `data/audio/artifacts/benchmarks/`, tạo `label_20.html` chuẩn hóa Verbatim và Handoff Prompt chống gian lận cho Antigravity Subagent | human-approved via /grill-me | accepted |
 
 ---
 
@@ -792,3 +793,20 @@
 - **Why:** Chuẩn hóa đồng bộ vật lý toàn kho giọng thật trước mọi thực nghiệm đánh giá/tinh chỉnh ASR hoặc đối chiếu nhãn tự động bằng Gemini, đồng thời loại bỏ hoàn toàn tình trạng khuyết `script_reference` và đường dẫn không đồng nhất.
 - **Touches:** `configs/voice_scripts.json`, `src/data/stt/{build_silver_dataset,validate_dataset,review_tool}.py`, `data/audio/silver/**`, `data/audio/artifacts/{legacy_manifests,triage}/**`, `docs/progress/audio_data_mining/{00_CRISP_DM_PLAN_AND_FALLBACK,03_DATA_PREPARATION}.md`, `docs/progress/audio_data_mining/{03_data_preparation_pipeline.ipynb,scripts/build_prep_notebook.py,figures/03_data_preparation/*,cache/silver_cleaning_summary_stats.json}`, `docs/AUDIO_DATA_STATE_SUMMARY.md`, `docs/AI-Human-logs/Vuong.md`.
 - **Evidence:** `build_silver_dataset.py` hoàn tất với `1,466` MD5 duy nhất, `trimmed_start=1,002`, `trimmed_end=1,011`, `padded_start=210`, `padded_end=182`, `gain_capped_20db=19`, `agc_dither_applied=102`, `speech_rms_dbfs` giảm độ lệch chuẩn `10×` (`8,075 -> 0,809 dB`), `0` clipping `> -1,00 dBFS`; `validate_dataset.py` đạt `PASS (0 errors, 1,483/1,483 paths OK)`.
+
+---
+
+### D-082 — Đóng gói bộ kiểm thử 20 mẫu Gemini tại artifacts/benchmarks và Handoff Prompt Subagent
+
+- **Status:** accepted
+- **When:** 2026-12-01T18:35:00+07:00
+- **Decided by:** human-approved via /grill-me (Vương + Antigravity)
+- **Trigger:** Người dùng muốn tách `20` tệp audio trong `gemini_relabel_benchmark_20.csv` vào một thư mục riêng trong `/data`, tạo công cụ HTML đơn giản điền sẵn nhãn hiện tại để tự nghe và gán nhãn chuẩn 100%, đồng thời chuẩn bị Handoff Prompt chuẩn hóa cho subagent Gemini nghe kiểm định âm thanh.
+- **Decision:** Xây dựng trọn bộ benchmark độc lập tại [data/audio/artifacts/benchmarks/gemini_relabel_20/](../../data/audio/artifacts/benchmarks/gemini_relabel_20/README.md) và đặc tả tại [04_GEMINI_BENCHMARK_SUBAGENT_PROMPT.md](../progress/audio_data_mining/04_GEMINI_BENCHMARK_SUBAGENT_PROMPT.md):
+  1. **Vị trí Medallion (`data/audio/artifacts/benchmarks/gemini_relabel_20/`):** Tách riêng khỏi `silver/wav/` (`1,466` tệp) để tránh đếm trùng khi validate hoặc train, sao chép ẩn danh thành `wav/bench_01.wav`..`bench_20.wav`.
+  2. **Cách ly mù hoàn toàn cho Antigravity Subagent (`subagent_input_20.csv`):** Bảng đầu vào subagent chỉ gồm đúng `3` cột (`bench_id`, `wav_path`, `original_label`, trong đó `bench_01` giữ `original_label` câu `B09` lệch để thử khả năng phát hiện sai nhãn); Prompt bắt buộc dùng `read_file` trực tiếp trên từng batch `4–5` tệp `.wav`, quy trình nghe mù 2 lượt và cấm đọc các file đáp án khác trong repo.
+  3. **Quy chuẩn đồng bộ `Verbatim Acoustic Vietnamese`:** Cả [label_20.html](../../data/audio/artifacts/benchmarks/gemini_relabel_20/label_20.html) (tự chứa Base64, điền sẵn nhãn Silver hiện tại, có replay/`0.8x`/`Drop/Unusable`) lẫn Handoff Prompt đều viết số theo âm đọc (*"ba lẻ tư"*, *"bốn một không"*), giữ từ đệm tự nhiên, chỉ chép âm tiết nghe thấy khi bị cắt biên và gán `UNUSABLE_AUDIO` khi hỏng không nghe được.
+  4. **Công cụ tạo & chấm điểm tự động:** Thêm [prepare_gemini_benchmark_20.py](../../src/data/stt/prepare_gemini_benchmark_20.py) và [score_gemini_benchmark.py](../../src/data/stt/score_gemini_benchmark.py) (chấm `Verbatim WER/CER/Exact Match/Mismatch F1/Unusable Recall`).
+- **Why:** Đảm bảo đánh giá công bằng và chống rò rỉ đáp án giữa Gemini Hydrogen (baseline), Neon, Carbon và baseline `PhoASR-whisper-small` trên cùng quy chuẩn âm học với nhãn chuẩn của con người.
+- **Touches:** `src/data/stt/{prepare_gemini_benchmark_20,score_gemini_benchmark}.py`, `src/data/stt/README.md`, `data/audio/artifacts/README.md`, `data/audio/artifacts/benchmarks/gemini_relabel_20/**`, `docs/progress/audio_data_mining/{04_GEMINI_BENCHMARK_SUBAGENT_PROMPT,00_CRISP_DM_PLAN_AND_FALLBACK}.md`, `docs/AI-Human-logs/Vuong.md`.
+- **Evidence:** Sinh đủ `20` WAV `bench_01..20.wav`, `subagent_input_20.csv` đúng 3 cột, `label_20.html` (`2,232.1 KB` Base64 tự chứa), `validate_dataset.py` giữ nguyên `PASS (0 errors, 1,483/1,483 paths OK)`.

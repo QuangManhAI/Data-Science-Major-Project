@@ -1,0 +1,21 @@
+bench_id,wav_path,original_label
+bench_01,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_01.wav,Chỗ ngồi chờ khám ở đâu ạ?
+bench_02,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_02.wav,"Tôi đi làm gấp, muốn khám nhanh thì đăng ký ở đâu?"
+bench_03,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_03.wav,Nhà thuốc ở đâu?
+bench_04,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_04.wav,Đi chậm lại giúp tôi.
+bench_05,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_05.wav,Khoa tiêu hóa ở tầng mấy?
+bench_06,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_06.wav,Khoa nhi ở tầng mấy?
+bench_07,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_07.wav,Cho tôi hỏi khoa tim mạch ở đâu?
+bench_08,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_08.wav,Phòng điện tim là phòng mấy?
+bench_09,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_09.wav,Cảm ơn nhé.
+bench_10,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_10.wav,Phòng 410 là phòng gì vậy?
+bench_11,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_11.wav,"Từ từ thôi, vợ tôi đi không nhanh được."
+bench_12,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_12.wav,Khoa mắt ở tầng mấy cháu?
+bench_13,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_13.wav,Gọi nhân viên giúp tôi với.
+bench_14,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_14.wav,Phòng 112 ở tầng một hay tầng hai ạ?
+bench_15,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_15.wav,"Con không tìm thấy bố, robot giúp con với."
+bench_16,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_16.wav,"Robot đi chậm thôi, con theo không kịp."
+bench_17,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_17.wav,Phòng siêu âm số 304 ở đâu?
+bench_18,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_18.wav,Phòng siêu âm số 304 ở đâu?
+bench_19,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_19.wav,Phòng siêu âm số 304 ở đâu?
+bench_20,data/audio/artifacts/benchmarks/gemini_relabel_20/wav/bench_20.wav,Cho tôi hỏi khoa tim mạch ở đâu?

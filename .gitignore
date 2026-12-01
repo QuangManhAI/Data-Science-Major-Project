@@ -97,3 +97,11 @@ voices_quangbinh_nhatrang.zip
 # Ảnh mặt người nổi tiếng VN (fptudsc/face-celeb-vietnamese) + mặt NPC cắt ra: chỉ dùng thử nghiệm nội bộ, không commit
 /data/faces_vn/
 /sim_vision/godot/assets/textures/npc_faces/
+/sim_vision/godot/assets/textures/npc_faces_3d/
+/sim_vision/godot/assets/textures/npc_heads_tu/
+
+# FaceScape (giấy phép NC, không phân phối): không commit
+/models/facescape/
+
+# Ảnh xem thử các phiên bản mặt NPC (mặt người thật + FaceScape: chỉ xem nội bộ, không công bố)
+/face_versions_preview/

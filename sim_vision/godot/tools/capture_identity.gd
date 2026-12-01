@@ -5,6 +5,8 @@ extends SceneTree
 ## Chạy (cần cửa sổ để render, không --headless):
 ##   godot --path sim_vision/godot --resolution 640x480 -s tools/capture_identity.gd -- <thư_mục_ra> [--faces]
 ## --faces: dán ảnh mặt người thật (npc_face.gd, texture từ identity/make_npc_faces.py) lên đầu từng NPC.
+## --faces3d: mặt 3D FaceScape fit theo cùng ảnh đó (NpcFace.attach_3d, identity/make_npc_faces_3d.py).
+## --headstu: thay cả đầu bằng đầu quét FaceScape TU-Model + nhãn cầu (identity/make_npc_heads_tu.py). Chỉ dùng nội bộ.
 
 const IDENTITIES: Dictionary = {
 	"patient_f02": "res://scenes/props/npc_patient_f02.tscn",
@@ -29,6 +31,8 @@ func _init() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var out_dir: String = args[0] if args.size() > 0 else "user://identity_capture"
 	var with_faces: bool = "--faces" in args
+	var with_faces3d: bool = "--faces3d" in args
+	var with_heads_tu: bool = "--headstu" in args
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	var root3d := Node3D.new()
 	get_root().add_child(root3d)
@@ -49,6 +53,8 @@ func _init() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var n: int = 0
+	var n_dup: int = 0
+	var last_hash: int = 0
 	await process_frame
 	for ident: String in IDENTITIES:
 		var person: Node3D = (load(IDENTITIES[ident]) as PackedScene).instantiate()
@@ -65,6 +71,10 @@ func _init() -> void:
 			await process_frame
 		if with_faces and NpcFace.attach(person, NpcFace.load_face(ident)) == null:
 			push_error("không dán được mặt cho %s" % ident)
+		if with_faces3d and NpcFace.attach_3d(person, ident) == null:
+			push_error("không gắn được mặt 3D cho %s" % ident)
+		if with_heads_tu and NpcFace.attach_3d(person, ident, NpcFace.HEADS_TU_DIR, true) == null:
+			push_error("không gắn được đầu TU cho %s" % ident)
 		var anim: AnimationPlayer = _anim_player(person)
 		for pose: String in POSES:
 			for d: float in DISTANCES:
@@ -74,8 +84,15 @@ func _init() -> void:
 					cam.global_position = PERSON_POS + Vector3(d, CAM_H, 0.0)
 					await process_frame
 					await process_frame
+					RenderingServer.force_draw(false)          # cửa sổ bị che / thu nhỏ (macOS) ➔ không vẽ ➔ ảnh cũ
 					var fname: String = "%s_%s_d%.1f_v%+04d.png" % [ident, pose, d, int(view)]
-					get_root().get_texture().get_image().save_png(out_dir.path_join(fname))
+					var img: Image = get_root().get_texture().get_image()
+					var h: int = hash(img.get_data())
+					if h == last_hash:
+						n_dup += 1
+						push_warning("frame trùng frame trước (cửa sổ không vẽ?): %s" % fname)
+					last_hash = h
+					img.save_png(out_dir.path_join(fname))
 					var c: Vector2 = cam.unproject_position(PERSON_POS + Vector3(0, 0.9, 0))
 					var head: Vector2 = cam.unproject_position(PERSON_POS + Vector3(0, 1.6, 0))
 					var feet: Vector2 = cam.unproject_position(PERSON_POS)
@@ -85,7 +102,7 @@ func _init() -> void:
 		person.queue_free()
 		await process_frame
 	meta.close()
-	print("captured %d frames ➔ %s" % [n, out_dir])
+	print("captured %d frames (%d trùng frame trước) ➔ %s" % [n, n_dup, out_dir])
 	quit()
 
 

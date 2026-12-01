@@ -13,6 +13,283 @@ const TEX_EYE_Y: float = 0.42            # mắt trong ảnh cách mép trên / 
 const FRONT_EPS_M: float = 0.002         # ảnh nằm ngay trước mặt hộp (tránh z-fighting)
 
 
+## Mặt 3D (thay đầu hộp): lưới mặt trước FaceScape fit theo ảnh người thật + texture chiếu từ ảnh
+## (sim_vision/python/identity/make_npc_faces_3d.py). Đặt theo hai xương mắt Rocketbox, phủ lên mặt gốc; viền texture
+## trong suốt dần ➔ hoà vào da / tóc / tai Rocketbox. Chỉ dùng nội bộ (giấy phép FaceScape: không công bố ảnh render).
+const FACES3D_DIR: String = "res://assets/textures/npc_faces_3d"
+const FACE3D_EYE_FRONT_M: float = 0.014   # landmark mắt (mặt da) nằm trước tâm nhãn cầu Rocketbox chừng này
+const FACE3D_SCALE: float = 1.0           # nhân thêm lên tỉ lệ theo khoảng cách hai mắt
+
+
+## Đầu quét thật FaceScape TU-Model (cả đầu + cổ, đội mũ bơi): thay hẳn lưới đầu Rocketbox (identity/make_npc_heads_tu.py).
+const HEADS_TU_DIR: String = "res://assets/textures/npc_heads_tu"
+
+
+static func face3d_paths(look: String, dir: String = FACES3D_DIR) -> Array[String]:
+	var j: String = ProjectSettings.globalize_path("%s/%s.json" % [dir, look])
+	var t: String = ProjectSettings.globalize_path("%s/%s.png" % [dir, look])
+	var out: Array[String] = []
+	if FileAccess.file_exists(j) and FileAccess.file_exists(t):
+		out.append_array([j, t])
+	return out
+
+
+## Nhãn cầu cho đầu quét (máy quét không bắt được mắt): lòng trắng, tròng nâu sẫm (~30° quanh trục +Z cục bộ), con ngươi.
+const _EYEBALL_SHADER: String = """
+shader_type spatial;
+uniform vec3 iris_color : source_color = vec3(0.16, 0.09, 0.05);
+uniform float iris_cos = 0.866;    // cos 30°
+uniform float pupil_cos = 0.985;   // cos ~10°
+varying vec3 local_dir;
+void vertex() { local_dir = normalize(VERTEX); }
+void fragment() {
+	float d = dot(normalize(local_dir), vec3(0.0, 0.0, 1.0));
+	vec3 sclera = vec3(0.86, 0.82, 0.78);
+	float iris = smoothstep(iris_cos - 0.01, iris_cos + 0.01, d);
+	float pupil = smoothstep(pupil_cos - 0.004, pupil_cos + 0.004, d);
+	ALBEDO = mix(mix(sclera, iris_color, iris), vec3(0.02), pupil);
+	ROUGHNESS = 0.15;
+	SPECULAR = 0.8;
+}
+"""
+
+
+static func add_eyeballs(face: MeshInstance3D, json_path: String) -> void:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
+	if typeof(data) != TYPE_DICTIONARY or not data.has("eyes"):
+		return
+	var sh := Shader.new()
+	sh.code = _EYEBALL_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	var r: float = float(data["eye_radius"])
+	var sphere := SphereMesh.new()
+	sphere.radius = r
+	sphere.height = 2.0 * r
+	sphere.radial_segments = 24
+	sphere.rings = 12
+	sphere.material = mat
+	for i: int in (data["eyes"] as Array).size():
+		var c: Array = data["eyes"][i]
+		var eye := MeshInstance3D.new()
+		eye.name = "Eyeball%d" % i
+		eye.mesh = sphere
+		eye.position = Vector3(c[0], c[1], c[2])        # trong không gian lưới đầu (đơn vị khoảng cách hai mắt)
+		face.add_child(eye)
+
+
+static func build_face3d_mesh(json_path: String, tex_path: String) -> ArrayMesh:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
+	if typeof(data) != TYPE_DICTIONARY:
+		return null
+	var fv: Array = data["vertices"]
+	var fuv: Array = data["uvs"]
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	verts.resize(fv.size() / 3)
+	uvs.resize(fuv.size() / 2)
+	for i: int in verts.size():
+		verts[i] = Vector3(fv[3 * i], fv[3 * i + 1], fv[3 * i + 2])
+		uvs[i] = Vector2(fuv[2 * i], fuv[2 * i + 1])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(data["indices"])
+	var st := SurfaceTool.new()
+	st.create_from_arrays(arrays, Mesh.PRIMITIVE_TRIANGLES)
+	st.generate_normals()
+	var mesh: ArrayMesh = st.commit()
+	var img := Image.load_from_file(tex_path)
+	if img == null:
+		return null
+	img.generate_mipmaps()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = ImageTexture.create_from_image(img)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+	mat.roughness = 0.7
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mesh.surface_set_material(0, mat)
+	return mesh
+
+
+## Vùng mặt trong UV head_color của Rocketbox (cùng bố cục cho mọi avatar): elip tâm / bán kính theo (u, v).
+const RB_FACE_UV_CENTER: Vector2 = Vector2(0.5, 0.31)
+const RB_FACE_UV_RADIUS: Vector2 = Vector2(0.15, 0.18)
+const RB_FACE_RECESS_M: float = 0.02      # ấn lõm mặt Rocketbox vào trong ➔ mặt 3D nằm ngoài cùng
+## Nhãn cầu / răng / khoang miệng Rocketbox: góc dưới trái atlas UV head_color ➔ lùi thêm, nằm sau phần vá mắt / miệng.
+const RB_EYES_MOUTH_UV_MAX: Vector2 = Vector2(0.36, 1.0)
+const RB_EYES_MOUTH_UV_MIN_V: float = 0.58
+const RB_EYES_MOUTH_RECESS_M: float = 0.015
+
+
+## Ấn lõm vùng mặt của lưới đầu Rocketbox: dời đỉnh thẳng ra sau (về phía gáy, giữ nguyên hình mặt gốc), giảm dần ra
+## viền elip. Không dời theo pháp tuyến: mũi / môi bị ép bẹp ➔ tam giác lật. Tóc / tai / cổ / nhãn cầu (UV ngoài elip)
+## giữ nguyên. Lưới có skin: dời trong không gian lưới (bind pose), xương vẫn kéo như cũ.
+static func recess_rocketbox_face(npc: Node3D, depth_m: float = RB_FACE_RECESS_M) -> bool:
+	for n: Node in npc.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var head_s: int = -1
+		for s: int in mi.mesh.get_surface_count():
+			var m: Material = mi.get_active_material(s)
+			if m is BaseMaterial3D and (m as BaseMaterial3D).albedo_texture != null \
+					and (m as BaseMaterial3D).albedo_texture.resource_path.ends_with("head_color.jpg"):
+				head_s = s
+		if head_s < 0:
+			continue
+		var out := ArrayMesh.new()
+		for s: int in mi.mesh.get_surface_count():
+			var arr: Array = mi.mesh.surface_get_arrays(s)
+			if s == head_s:
+				var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+				# Hướng gáy tính từ chính lưới (đỉnh lưu theo trục 3ds Max, khác trục node): tâm vùng mặt ➔ tâm cả đầu.
+				var c_all := Vector3.ZERO
+				var c_face := Vector3.ZERO
+				var n_face: int = 0
+				for i: int in v.size():
+					c_all += v[i]
+					if ((uv[i] - RB_FACE_UV_CENTER) / RB_FACE_UV_RADIUS).length() < 0.5:
+						c_face += v[i]
+						n_face += 1
+				if n_face == 0:
+					return false
+				var back: Vector3 = (c_all / v.size() - c_face / n_face).normalized()
+				for i: int in v.size():
+					var d: Vector2 = (uv[i] - RB_FACE_UV_CENTER) / RB_FACE_UV_RADIUS
+					var w: float = 1.0 - smoothstep(0.6, 1.0, d.length())
+					if uv[i].x < RB_EYES_MOUTH_UV_MAX.x and uv[i].y > RB_EYES_MOUTH_UV_MIN_V:
+						w = RB_EYES_MOUTH_RECESS_M / maxf(depth_m, 1e-6)
+					if w > 0.0:
+						v[i] += back * depth_m * w
+				arr[Mesh.ARRAY_VERTEX] = v
+			out.add_surface_from_arrays(mi.mesh.surface_get_primitive_type(s), arr)
+			out.surface_set_material(s, mi.mesh.surface_get_material(s))
+		mi.mesh = out
+		return true
+	return false
+
+
+## Shader cho lưới đầu Rocketbox khi thay đầu: chỉ giữ nhãn cầu (ô trong atlas UV), bỏ mọi chỗ khác (răng lòi qua môi TU).
+## Đầu TU có lỗ mắt ➔ nhãn cầu Rocketbox (cùng vị trí xương mắt) lấp vào.
+const _KEEP_EYES_SHADER: String = """
+shader_type spatial;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
+uniform vec4 keep_box = vec4(0.19, 0.62, 0.36, 0.82);   // u0, v0, u1, v1: ô nhãn cầu trong atlas (không lấy răng)
+void fragment() {
+	if (UV.x < keep_box.x || UV.y < keep_box.y || UV.x > keep_box.z || UV.y > keep_box.w) { discard; }
+	ALBEDO = texture(albedo_tex, UV).rgb;
+	ROUGHNESS = 0.3;
+}
+"""
+
+
+## Thay đầu: lưới đầu Rocketbox chỉ còn nhãn cầu; ẩn tấm tóc (opacity_color) vì không khớp đầu mới.
+static func hide_rocketbox_head(npc: Node3D) -> bool:
+	var ok: bool = false
+	for n: Node in npc.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var m: Material = mi.get_active_material(s)
+			if not (m is BaseMaterial3D) or (m as BaseMaterial3D).albedo_texture == null:
+				continue
+			var path: String = (m as BaseMaterial3D).albedo_texture.resource_path
+			if path.ends_with("head_color.jpg"):
+				var sh := Shader.new()
+				sh.code = _KEEP_EYES_SHADER
+				var sm := ShaderMaterial.new()
+				sm.shader = sh
+				sm.set_shader_parameter("albedo_tex", (m as BaseMaterial3D).albedo_texture)
+				mi.set_surface_override_material(s, sm)
+				ok = true
+			elif path.ends_with("opacity_color.png"):
+				var hide := StandardMaterial3D.new()
+				hide.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				hide.albedo_color = Color(0, 0, 0, 0)
+				mi.set_surface_override_material(s, hide)
+	return ok
+
+
+## Ẩn hẳn lưới đầu Rocketbox (da, tóc vẽ, nhãn cầu, răng) và tấm tóc (opacity_color) khi thay bằng đầu quét.
+static func hide_rocketbox_head_all(npc: Node3D) -> bool:
+	var ok: bool = false
+	var hide := StandardMaterial3D.new()
+	hide.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	hide.albedo_color = Color(0, 0, 0, 0)
+	hide.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for n: Node in npc.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var m: Material = mi.get_active_material(s)
+			if not (m is BaseMaterial3D) or (m as BaseMaterial3D).albedo_texture == null:
+				continue
+			var path: String = (m as BaseMaterial3D).albedo_texture.resource_path
+			if path.ends_with("head_color.jpg") or path.ends_with("opacity_color.png"):
+				mi.set_surface_override_material(s, hide)
+				ok = ok or path.ends_with("head_color.jpg")
+	return ok
+
+
+## Gắn mặt 3D cho NPC (đang ở trong cây scene). Trả MeshInstance3D của mặt hoặc null (thiếu file / xương).
+static func attach_3d(npc: Node3D, look: String, dir: String = FACES3D_DIR, replace_head: bool = false) -> MeshInstance3D:
+	var p: Array[String] = NpcFace.face3d_paths(look, dir)
+	if p.is_empty():
+		return null
+	var found: Array[Node] = npc.find_children("*", "Skeleton3D", true, false)
+	if found.is_empty():
+		return null
+	var sk := found[0] as Skeleton3D
+	var head: int = sk.find_bone("Bip01 Head")
+	var le: int = sk.find_bone("Bip01 LEye")
+	var re: int = sk.find_bone("Bip01 REye")
+	if head < 0 or le < 0 or re < 0:
+		return null
+	var mesh: ArrayMesh = NpcFace.build_face3d_mesh(p[0], p[1])
+	if mesh == null:
+		return null
+	if replace_head:
+		if not NpcFace.hide_rocketbox_head_all(npc):
+			push_warning("NpcFace: không tìm thấy lưới đầu head_color của %s" % npc.name)
+	elif not NpcFace.recess_rocketbox_face(npc):
+		push_warning("NpcFace: không tìm thấy lưới đầu head_color của %s (mặt Rocketbox có thể đè lên mặt 3D)" % npc.name)
+	var pl: Vector3 = (sk.global_transform * sk.get_bone_global_pose(le)).origin
+	var pr: Vector3 = (sk.global_transform * sk.get_bone_global_pose(re)).origin
+	var side: Vector3 = (pl - pr).normalized()                 # x lưới = bên trái của người
+	var fwd: Vector3 = side.cross(Vector3.UP).normalized()
+	if fwd.dot(npc.global_basis.z) < 0.0:
+		side = -side
+		fwd = -fwd
+	var up: Vector3 = fwd.cross(side).normalized()
+	var s: float = pl.distance_to(pr) * FACE3D_SCALE           # lưới tính theo đơn vị khoảng cách hai mắt
+	var xf := Transform3D(Basis(side * s, up * s, fwd * s), (pl + pr) * 0.5 + fwd * FACE3D_EYE_FRONT_M)
+	var mi := MeshInstance3D.new()
+	mi.name = "Face3D"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	npc.add_child(mi)
+	var att := BoneAttachment3D.new()
+	att.name = "Face3DAttachment"
+	att.bone_name = "Bip01 Head"
+	sk.add_child(att)
+	att.global_transform = sk.global_transform * sk.get_bone_global_pose(head)
+	var rt := RemoteTransform3D.new()
+	rt.name = "Face3DFollow"
+	att.add_child(rt)
+	rt.global_transform = xf
+	rt.remote_path = rt.get_path_to(mi)
+	mi.global_transform = xf
+	if replace_head:
+		NpcFace.add_eyeballs(mi, p[0])
+	return mi
+
+
 ## Đường dẫn texture mặt cho một NPC (theo tên ngoại hình, vd. "patient_f02"); không có file ➔ "".
 static func face_path(look: String) -> String:
 	var p: String = "%s/%s.png" % [FACES_DIR, look]

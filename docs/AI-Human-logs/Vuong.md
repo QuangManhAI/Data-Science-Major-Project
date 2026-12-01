@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Decision Index Table; §2 Decision Log Entries (D-001 to D-039).
 - **References**: [agents/templates/DECISION_LOG_TEMPLATE.md](../../agents/templates/DECISION_LOG_TEMPLATE.md), [agents/rules/MD_CONVENTION.md](../../agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-10-21T21:25:00+07:00
-- **Last Updated**: 2026-10-30T07:00:00+07:00
+- **Last Updated**: 2026-12-01T08:42:00+07:00
 
 ---
 
@@ -58,6 +58,7 @@
 | [D-042](#d-042--seated-patient-interaction-position-stand-up-transition-and-physics-collision-fix) | Seated patient interaction position, stand-up transition, and physics collision fix | AI-pair (Manh + Antigravity) | accepted |
 | [D-043](#d-043--analysis-of-duty-cycle-flaws-oracle-dispatch-vs-visual-rl-and-pure-rl-vision-roadmap) | Analysis of duty cycle flaws, oracle dispatch vs visual RL, and pure visual-search RL roadmap | human-directed inquiry | accepted |
 | [D-044](#d-044--grill-me-interview-record-pure-visual-search-rl-architecture-and-new-training-branch) | /grill-me interview record: Pure Visual-Search RL architecture and new training branch | human-approved via /grill-me | accepted |
+| [D-080](#d-080--tái-cấu-trúc-thư-mục-data-và-srcdatastt-theo-kiến-trúc-domain-first-medallion) | Tái cấu trúc `/data` và `src/data/stt/` theo kiến trúc Domain-First Medallion, tách `quarantine`/`synthetic_voice`, dọn backup thừa và chuẩn hóa NFC | human-approved via /grill-me | accepted |
 
 ---
 
@@ -750,6 +751,27 @@
 - **Why:** Replaces privileged oracle coordinates with genuine sensorimotor visual acquisition, uniting YOLO perception and PPO control into an authentic end-to-end autonomous robotic agent.
 - **Touches:** `docs/AI-Human-logs/Vuong.md`, `src/training/hospital_env_vision.py`, `src/training/train_visual_rl.py`
 - **Evidence:** Recorded interview consensus; architectural design verified against Pinhole optics, PPO sample complexity, and Godot 3D camera parameters.
+
+---
+
+### D-080 — Tái cấu trúc thư mục data và src/data/stt/ theo kiến trúc Domain-First Medallion
+
+- **Status:** accepted
+- **When:** 2026-12-01T08:42:00+07:00
+- **Decided by:** human-approved via /grill-me (Vương + Antigravity)
+- **Trigger:** Sau giai đoạn Data Understanding (`02_DATA_UNDERSTANDING.md`) và trước khi thực thi kế hoạch làm sạch 7 lớp (`03_DATA_CLEANING_PLAN.md`), người dùng yêu cầu: *"first thing first, re organize the /data dir /grill-me"*.
+- **Decision:** Tổ chức lại toàn bộ dữ liệu phân tán ở `data/raw/`, `data/processed/`, `data/tts_cache/`, `src/data/stt/` và thư mục gốc repo theo kiến trúc **Domain-First Medallion**:
+  1. **Phân miền & 5 tầng Medallion âm thanh (`data/audio/`):** Quy hoạch thành `data/audio/{bronze,silver,gold,quarantine,artifacts}/`, giữ nguyên `data/nlu/` tối giản (`seed.csv`, `stats.md`) và `data/external/` (bỏ qua gói cục bộ `legacy_local_backup_20261130/`, giữ `.gitkeep` & `README.md`); chưa tạo thư mục trống `data/vision/`.
+  2. **Giữ tầng Bronze thô & bất biến:** Chuyển `1,466` tệp âm thanh + `17` `metadata.json` thật vào `data/audio/bronze/real_voice/` (giữ nguyên tên thư mục người thu gốc ở bước này, không gộp hay đổi sang ASCII để bảo toàn truy vết đến Phase III) và `17` `.zip` vào `data/audio/bronze/archives/`.
+  3. **Tách biệt rạch ròi `quarantine/` vs `synthetic_voice/`:**
+     - `data/audio/quarantine/` (nghiêm cấm dùng cho `Train`/`Val`/`Test`): chứa lô rút quyền `withdrawn/F30_05/` (`70` âm thanh + `metadata.json` + `F30_05.zip` = `72` tệp), `duplicates/{raw,wav}/Hoàng Tuấn/Nữ 20 tuổi/` (`10` cặp `Nu_C01..10` trùng MD5 = `20` tệp) và `excluded/metadata.csv` (`10` dòng).
+     - `synthetic_voice/giong_clone/` (`7` bản thô ở `bronze/` và `7` WAV ở `silver/wav/`): cho phép giữ riêng để tăng cường tập `Train` nếu cần, **cấm** vào `Val`/`Test`.
+  4. **Làm sạch `src/data/stt/` thành mã nguồn thuần túy:** Di chuyển [validate_dataset.py](../../src/data/stt/validate_dataset.py) và [review_tool.py](../../src/data/stt/review_tool.py) trực tiếp dưới `src/data/stt/`, bổ sung `__init__.py` và `README.md`; chuyển kết quả đánh giá, triage và cache TTS cục bộ sang `data/audio/artifacts/`.
+  5. **Loại bỏ bản sao lưu thừa & gom `37` báo cáo lịch sử:** Xóa `data/raw/_backup_f30_reimport_2026-10-30/` (`289` tệp) và `28` CSV `.pre_*_backup`/`.backup` (vốn đã lưu an toàn trong lịch sử Git); gom `37` báo cáo `.md` lịch sử (8 từ gốc, 1 từ kho nén, 4 + 1 + 23 từ `src/data/stt/`) về [docs/data_reports/audio_history/](../data_reports/audio_history/README.md).
+  6. **Chuẩn hóa Unicode NFC & cập nhật quy tắc `.gitignore` / kiểm định:** Viết lại toàn bộ `19` CSV + `annotations.json` + `collection_phase_audit_1553.csv` với đường dẫn mới chuẩn **NFC** (xóa dứt điểm `25` lỗi đường dẫn `Male 30` trên Windows), cập nhật `.gitignore` (kể cả giữ `/data/audio/artifacts/tts_cache/` bị ignore sau `!/data/audio/`), cập nhật các script hỗ trợ trong `scripts/`, `tests/test_smoke.py` và bổ sung `11` tệp `README.md` tiếng Việt theo `MD_CONVENTION.md`.
+- **Why:** Tách ranh giới vật lý giữa dữ liệu thô bất biến, dữ liệu trung gian, dữ liệu sạch, mẫu cấm dùng (`F30_05`, `Nu_C`) và mã nguồn Python trong `src/`, ngăn chặn rò rỉ dữ liệu và chuẩn bị mặt bằng sạch cho Giai đoạn III làm sạch 7 lớp (`C1`–`C7`).
+- **Touches:** `data/**`, `src/data/stt/**`, `scripts/{convert_audio,evaluate_asr,parse_annotations,test_asr}.py`, `tests/test_smoke.py`, `.gitignore`, `docs/data_reports/audio_history/**`, `docs/AUDIO_DATA_STATE_SUMMARY.md`, `docs/progress/audio_data_mining/**`, `docs/AI-Human-logs/Vuong.md`.
+- **Evidence:** Kiểm kê đủ `1,483` tệp `bronze/real_voice`, `7` `bronze/synthetic_voice`, `17` `.zip` `bronze/archives`, `1,287` `silver/wav/real_voice`, `7` `silver/wav/synthetic_voice`, `8` manifest tầng Silver, `5` tệp tầng Gold, `72+20+1` tệp `quarantine/`, `59` tệp `artifacts/`, `37` báo cáo trong `audio_history/`; `.\.venv\Scripts\python.exe src/data/stt/validate_dataset.py` đạt `PASS (0 errors, 1,297/1,297 audio paths verified OK)`.
 
 
 

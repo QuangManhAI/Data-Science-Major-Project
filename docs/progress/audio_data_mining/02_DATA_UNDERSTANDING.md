@@ -4,9 +4,9 @@
 - **Purpose**: Trình bày toàn bộ kết quả kiểm toán đa tầng từ dữ liệu thô, bảng phân phối mô tả, danh mục bất thường kỹ thuật và 9 bộ biểu đồ trực quan đã kiểm chứng trên RTX 4060 GPU làm căn cứ trực tiếp cho Giai đoạn III.
 - **Overview Pipeline**: Thực thi [compute_collection_audit.py](scripts/compute_collection_audit.py) (giải mã PyAV cấp gói tin kết hợp suy luận `PhoASR-whisper-small` FP16 CUDA trên 1.553 file) xuất ra [collection_phase_audit_1553.csv](cache/collection_phase_audit_1553.csv) và [collection_phase_summary_stats.json](cache/collection_phase_summary_stats.json), sau đó phân tích trực quan trong [02_data_understanding_eda.ipynb](02_data_understanding_eda.ipynb).
 - **Detailed Plan**: §1 Tổng quan Tập dữ liệu Thu thập & Tính toàn vẹn Định dạng; §2 Nhân khẩu học & Mất cân bằng Thời lượng; §3 Phân tích Phân phối Thống kê, Độ lệch (Skewness) & Ngoại lai Tín hiệu; §4 Kiểm toán Độ khớp Nhãn–Âm thanh & Bẫy Kỹ thuật trên `feat/data`; §5 Yêu cầu Rút ra Chuyển giao cho Giai đoạn III.
-- **References**: [MD_CONVENTION.md](../../../agents/rules/MD_CONVENTION.md), [00_CRISP_DM_PLAN_AND_FALLBACK.md](00_CRISP_DM_PLAN_AND_FALLBACK.md), [01_BUSINESS_UNDERSTANDING.md](01_BUSINESS_UNDERSTANDING.md), [02_data_understanding_eda.ipynb](02_data_understanding_eda.ipynb), [compute_collection_audit.py](scripts/compute_collection_audit.py), [collection_phase_audit_1553.csv](cache/collection_phase_audit_1553.csv), [AUDIO_DATA_STATE_SUMMARY.md](../../../docs/AUDIO_DATA_STATE_SUMMARY.md), [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](../../../docs/ASR_LABEL_HUMAN_FIX_WORKFLOW.md).
+- **References**: [MD_CONVENTION.md](../../../agents/rules/MD_CONVENTION.md), [00_CRISP_DM_PLAN_AND_FALLBACK.md](00_CRISP_DM_PLAN_AND_FALLBACK.md), [01_BUSINESS_UNDERSTANDING.md](01_BUSINESS_UNDERSTANDING.md), [02_data_understanding_eda.ipynb](02_data_understanding_eda.ipynb), [compute_collection_audit.py](scripts/compute_collection_audit.py), [collection_phase_audit_1553.csv](cache/collection_phase_audit_1553.csv), [AUDIO_DATA_STATE_SUMMARY.md](../../../docs/AUDIO_DATA_STATE_SUMMARY.md), [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](../../../docs/ASR_LABEL_HUMAN_FIX_WORKFLOW.md), [data/audio/README.md](../../../data/audio/README.md).
 - **Created**: 2026-12-01T07:56:00+07:00
-- **Last Updated**: 2026-12-01T07:56:00+07:00
+- **Last Updated**: 2026-12-01T08:42:00+07:00
 
 ---
 
@@ -24,11 +24,11 @@
 
 ## 1. Tổng quan Tập dữ liệu Thu thập & Tính toàn vẹn Định dạng
 
-Toàn bộ [data/raw/real_voice/](../../../data/raw/real_voice/) trên nhánh `feat/data` (`ebb8e1c`) lưu trữ **1.553 file âm thanh thô** (`1,856 giờ` tổng thời lượng) kèm `18 metadata.json` trong 26 thư mục con. Tất cả `1.553/1.553` file giải mã thành công bằng PyAV (`decode_error = 0`), sau khi sàng lọc theo trạng thái sử dụng thu được cấu trúc sau:
+Toàn bộ `1.553` bản ghi thô (`1,856 giờ` tổng thời lượng, kèm `18 metadata.json` trong `26` thư mục thu thập ban đầu trên `feat/data` `ebb8e1c`) đã được quy hoạch theo quyết định `D-080` về [data/audio/bronze/real_voice/](../../../data/audio/bronze/real_voice/) (`1.466` tệp hợp lệ), [bronze/synthetic_voice/](../../../data/audio/bronze/synthetic_voice/giong_clone/) (`7` tệp), [quarantine/withdrawn/F30_05/](../../../data/audio/quarantine/withdrawn/F30_05/) (`70` tệp) và [quarantine/duplicates/](../../../data/audio/quarantine/duplicates/raw/Ho%C3%A0ng%20Tu%E1%BA%A5n/N%E1%BB%AF%2020%20tu%E1%BB%95i/) (`10` tệp). Tất cả `1.553/1.553` tệp giải mã thành công bằng PyAV (`decode_error = 0`), với phân bổ trạng thái như sau:
 
 | Nhóm Phân loại (`pool_status`) | Số file | Tỷ lệ | Thời lượng / Ghi chú |
 | :--- | :---: | :---: | :--- |
-| **Hợp lệ — Đã chuyển WAV (`usable_processed`)** | **1.287** | `82,9%` | Đã có bản 16 kHz mono trong `src/data/stt/processed/real_voice/wav/`. |
+| **Hợp lệ — Đã chuyển WAV (`usable_processed`)** | **1.287** | `82,9%` | Đã có bản 16 kHz mono trong `data/audio/silver/wav/real_voice/`. |
 | **Hợp lệ — Chưa chuyển WAV (`usable_unprocessed`)** | **179** | `11,5%` | `B7` (`80`), `B8` (`79`, thiếu `B_B_08_n`), `M50` (`10`), `F50` (`10`, `realAge=62`). |
 | **Rút quyền dữ liệu (`withdrawn_subject`)** | **70** | `4,5%` | `F30_05` — giữ lưu trữ thô, **tuyệt đối không xử lý hay huấn luyện**. |
 | **Bản sao trùng nội dung (`duplicate_alias`)** | **10** | `0,6%` | `Nu_C01..10` trùng MD5 từng byte PCM với `B_C01..10_r`. |
@@ -107,9 +107,9 @@ Bảng tổng hợp độ lệch (**Skewness $\gamma_1$**) và độ nhọn (**K
 
 ![Hình 9: Thẩm định Độ lệch Audio–Nhãn bằng GPU PhoASR-whisper-small](figures/02_data_understanding/fig09_asr_label_discrepancy_skewness.png)
 
-Kết hợp rà soát CSV trên `src/data/stt/` và suy luận toàn bộ `1.553` file bằng `PhoASR-whisper-small` trên GPU `RTX 4060` đã khẳng định **6 nhóm vấn đề lõi**:
+Kết hợp rà soát manifest nay đặt tại `data/audio/silver/` và suy luận toàn bộ `1.553` file bằng `PhoASR-whisper-small` trên GPU `RTX 4060` đã khẳng định **6 nhóm vấn đề lõi**:
 
-1. **Lỗi ánh xạ & bỏ trống trong [unannotated/metadata.csv](../../../src/data/stt/finetuning/datasets/unannotated/metadata.csv):**
+1. **Lỗi ánh xạ & bỏ trống trong [unannotated/metadata.csv](../../../data/audio/silver/manifests/unannotated/metadata.csv):**
    - **`30` file Trẻ em (`KID_M10_A_01..15_r`, `KID_F10_A_01..15_r`) gán nhầm Kịch bản `A` thay vì Kịch bản `K`:** Khi sửa đúng sang Kịch bản `K`, WER đo bằng PhoASR gốc lập tức giảm từ **`65,88% -> 12,53%`** (`PU_M10`) và **`72,83% -> 20,15%`** (`PU_F10`).
    - **`326` file tuổi 30 bị trống `script_reference`:** Gồm `301` câu mã `T01..T25` và **`25` file `Male 30` (`Mơ Nướng`..`Mơ Nướng 25`)** — kết quả GPU PhoASR đạt **`12,38%` WER** khi khớp đúng theo thứ tự `T01..T25`.
    - **`20` file `Lê Hà/Nữ 20/B3` (`C01..C10`)** bị bỏ trống `script_reference`, cùng `178` (+1 = `179`) file thuộc `B7`, `B8`, `M50`, `F50` chưa được đưa vào manifest.
@@ -117,7 +117,7 @@ Kết hợp rà soát CSV trên `src/data/stt/` và suy luận toàn bộ `1.553
 3. **Khác biệt bản chất giữa `_r` và `_n` (`Hình 9A–9B`):**
    - **Đọc chuẩn (`_r`, `n = 750`):** `Median WER = 0,00%`, `Mean WER = 9,89%`, `56,9%` khớp 100%, chỉ `10,3%` (`77` file) lệch `>= 30%`.
    - **Tự nhiên (`_n`, `n = 681`):** `Median WER = 11,11%`, **`Mean WER = 19,97%`**, tới **`25,4%` (`173` file) lệch `>= 30%`** và **`51` câu nói dư `>= +3` từ đệm/biến thể** (so với chỉ `1` câu ở `_r`). Tổng cộng trên tập hợp lệ có **`445` file (`256 _n + 179 _r + 10 _u`) có `word_sim < 0,85`** cần rà soát.
-4. **Lỗi đường dẫn Unicode NFD trên Windows (`25` file `Male 30`):** Tên file trong CSV lưu dạng **NFD** khiến [validate_dataset.py](../../../src/data/stt/finetuning/scripts/validate_dataset.py) báo `25` lỗi `missing audio_path` dù file thật tồn tại dạng **NFC** trên NTFS.
+4. **Lỗi đường dẫn Unicode NFD trên Windows (`25` file `Male 30` — đã xử lý ở `D-080`):** Tên file trong CSV ban đầu lưu dạng **NFD** khiến [validate_dataset.py](../../../src/data/stt/validate_dataset.py) báo `25` lỗi `missing audio_path` trên NTFS; toàn bộ đường dẫn manifest hiện đã được chuẩn hóa về **NFC** (`0 errors`).
 5. **Chữ số trong văn bản (`76` file hợp lệ):** Các mã phòng/số như `304`, `205`, `112` trong nhãn gốc cần đồng bộ sang dạng đọc tiếng Việt ở văn bản đích khi huấn luyện để tránh phạt sai cross-entropy.
 6. **Chênh lệch 19 Intent (`Hình 8A`):** Ý định nhiều nhất (`hoi_phong`: `253`) gấp hơn `10×` ý định hiếm (`ho_tro_di_chuyen`: `23`, `dieu_chinh_am_luong`: `27`).
 

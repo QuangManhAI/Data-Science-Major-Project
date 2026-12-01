@@ -1,7 +1,7 @@
 """Test script to verify offline PhoASR-whisper-small model without Hugging Face cache.
 
 Loads model and processor directly from models/PhoASR-whisper-small using local_files_only=True.
-Tests transcription on real voice samples (e.g. data/raw/real_voice/A_01_n.m4a or data/processed/real_voice/A_01_n.wav).
+Tests transcription on real voice samples (e.g. data/audio/bronze/real_voice/A_01_n.m4a or data/audio/silver/wav/real_voice/A_01_n.wav).
 """
 
 from __future__ import annotations
@@ -16,9 +16,9 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_DIR = ROOT / "models" / "PhoASR-whisper-small"
-DEFAULT_WAV = ROOT / "data" / "processed" / "real_voice" / "A_01_n.wav"
-DEFAULT_RAW = ROOT / "data" / "raw" / "real_voice" / "A_01_n.m4a"
-ANNOTATIONS_FILE = ROOT / "data" / "annotations.json"
+DEFAULT_WAV = ROOT / "data" / "audio" / "silver" / "wav" / "real_voice" / "A_01_n.wav"
+DEFAULT_RAW = ROOT / "data" / "audio" / "bronze" / "real_voice" / "A_01_n.m4a"
+ANNOTATIONS_FILE = ROOT / "data" / "audio" / "gold" / "annotations.json"
 
 
 def load_audio(path: str | Path, target_sr: int = 16000) -> np.ndarray:

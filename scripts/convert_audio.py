@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW_DIR = ROOT / "data" / "raw" / "real_voice"
-PROCESSED_DIR = ROOT / "data" / "processed" / "real_voice"
+RAW_DIR = ROOT / "data" / "audio" / "bronze" / "real_voice"
+PROCESSED_DIR = ROOT / "data" / "audio" / "silver" / "wav" / "real_voice"
 
 
 def convert_file(src_path: Path, dest_path: Path, target_sr: int = 16000) -> bool:

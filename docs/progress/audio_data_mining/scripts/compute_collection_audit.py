@@ -5,7 +5,7 @@ Combines:
      files, truncated ADTS packets, exact PCM-MD5 duplicates, and missing processed WAVs).
   2. Acoustic signal profiling (duration, speech/lead/trail silence, boundary truncation,
      pre-norm speech RMS, peak, clipping, SNR, effective bandwidth, median F0).
-  3. Cross-audit of `src/data/stt/` manifests (NFD-vs-NFC path bugs, missing batches
+  3. Cross-audit of Medallion silver/quarantine manifests (NFD-vs-NFC path bugs, missing batches
      B7/B8/M50/F50, wrong/blank script references, withdrawn/synthetic exclusions).
   4. Batched GPU `PhoASR-whisper-small` discrepancy scoring on RTX 4060 (`float16`).
 
@@ -36,9 +36,10 @@ from scipy import stats as scipy_stats
 from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
 
 ROOT = Path(__file__).resolve().parents[4]
-RAW_ROOT = ROOT / "data" / "raw" / "real_voice"
-PROC_ROOT = ROOT / "src" / "data" / "stt" / "processed" / "real_voice" / "wav"
-STT_DATASETS = ROOT / "src" / "data" / "stt" / "finetuning" / "datasets"
+RAW_ROOT = ROOT / "data" / "audio" / "bronze" / "real_voice"
+PROC_ROOT = ROOT / "data" / "audio" / "silver" / "wav" / "real_voice"
+STT_DATASETS = ROOT / "data" / "audio" / "silver" / "manifests"
+QUARANTINE_EXCLUDED = ROOT / "data" / "audio" / "quarantine" / "excluded" / "metadata.csv"
 MODEL_DIR = ROOT / "models" / "PhoASR-whisper-small"
 
 OUT_DIR = Path(__file__).resolve().parents[1] / "cache"
@@ -100,7 +101,7 @@ def load_manifest_index() -> tuple[dict[str, dict[str, Any]], dict[str, dict[str
     nfc_idx: dict[str, dict[str, Any]] = {}
     buckets = ("pending_review", "pending_transcripts", "excluded", "unannotated")
     for bucket in buckets:
-        csv_path = STT_DATASETS / bucket / "metadata.csv"
+        csv_path = QUARANTINE_EXCLUDED if bucket == "excluded" else STT_DATASETS / bucket / "metadata.csv"
         if not csv_path.exists():
             continue
         with csv_path.open("r", encoding="utf-8", newline="") as f:

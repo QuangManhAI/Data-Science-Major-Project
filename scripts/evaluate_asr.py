@@ -32,8 +32,8 @@ from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_DIR = ROOT / "models" / "PhoASR-whisper-small"
-WAV_DIR = ROOT / "data" / "processed" / "real_voice"
-ANNOTATIONS_FILE = ROOT / "data" / "annotations.json"
+WAV_DIR = ROOT / "data" / "audio" / "silver" / "wav" / "real_voice"
+ANNOTATIONS_FILE = ROOT / "data" / "audio" / "gold" / "annotations.json"
 RESULTS_DIR = ROOT / "experiments" / "results"
 OUT_CSV = RESULTS_DIR / "asr_benchmark_70_samples.csv"
 OUT_JSON = RESULTS_DIR / "asr_summary.json"

@@ -43,7 +43,7 @@ def main() -> None:
 - **Tài liệu Thấu hiểu Nghiệp vụ**: [`01_BUSINESS_UNDERSTANDING.md`](01_BUSINESS_UNDERSTANDING.md)
 - **Script Kiểm toán Dữ liệu**: [`scripts/compute_collection_audit.py`](scripts/compute_collection_audit.py)
 - **Dữ liệu Kiểm toán 1.553 File**: [`cache/collection_phase_audit_1553.csv`](cache/collection_phase_audit_1553.csv)
-- **Dữ liệu Thô Gốc**: [`data/raw/real_voice/`](../../../data/raw/real_voice/)
+- **Dữ liệu Thô Gốc (Medallion Bronze)**: [`data/audio/bronze/real_voice/`](../../../data/audio/bronze/real_voice/)
 - **Chuẩn Tiêu đề Notebook**: [`agents/rules/NOTEBOOK_HEADER_CONVENTION.md`](../../../agents/rules/NOTEBOOK_HEADER_CONVENTION.md)
 """))
 
@@ -90,7 +90,7 @@ print(f"Các cột dữ liệu ({len(df.columns)}): {list(df.columns[:18])} ..."
 
     cells.append(md("""
 **Nhận xét Khởi tạo & Kiểm tra Schema:**
-- Bảng kiểm toán [collection_phase_audit_1553.csv](cache/collection_phase_audit_1553.csv) bao phủ trọn vẹn **1.553 file âm thanh thô** (`1,856 giờ`) thuộc 26 thư mục trong `data/raw/real_voice/`, không ghi nhận bất kỳ file nào bị hỏng hoàn toàn không giải mã được (`decode_error = 0`).
+- Bảng kiểm toán [collection_phase_audit_1553.csv](cache/collection_phase_audit_1553.csv) bao phủ trọn vẹn **1.553 file âm thanh thô** (`1,856 giờ`) thuộc 26 thư mục thu thập gốc (sau `D-080` đã quy hoạch vào `data/audio/bronze/` và `data/audio/quarantine/`), không ghi nhận bất kỳ file nào bị hỏng hoàn toàn không giải mã được (`decode_error = 0`).
 - Khi loại trừ `70` file rút quyền sử dụng (`F30_05`), `10` bản sao trùng nội dung (`Nu_C*` trùng MD5 với `B_C*_r`) và `7` file giọng tổng hợp (`Giọng clone`), nguồn giọng người thật hợp lệ (`usable`) còn lại **1.466 file (`1,733 giờ`, `24 người nói`)** để đưa vào phân tích phân phối bên dưới.
 """))
 
@@ -163,7 +163,7 @@ plt.show()
 - **99,6% file `.wav` là container giả danh:** Trong `1.165` file mang đuôi `.wav`, chỉ có đúng **5 file** (đều là giọng clone `Giọng clone`) là `PCM 16-bit`, còn lại **1.000 file thực chất là WebM/Opus (`48 kHz`)** và **160 file là AAC (`48 kHz`)** do trình duyệt thu âm xuất trực tiếp với phần mở rộng `.wav`. Tổng cộng có **1.160 file** sai lệch đuôi file (`extension_mismatch`).
 - **Chênh lệch tần số lấy mẫu:** `1.382` file (`89,0%`) thu ở `48 kHz`, chỉ `166` file (`10,7%`) ở `16 kHz` (chuẩn Whisper) và `5` file ở `24 / 44,1 kHz`. Nếu không giải mã bằng PyAV (`resampler 16 kHz mono s16`), các thư viện đọc `.wav` thuần như `scipy.io.wavfile` hay `soundfile` sẽ thất bại hàng loạt.
 - **Lỗi gói tin ADTS cục bộ (`70` file):** Toàn bộ `70/70` file `.aac` trong `Hoàng Tuấn/Nam 20 tuổi/` đều có đúng **1 gói tin cuối bị cắt cụt** (`Input buffer exhausted before END element found`), đòi hỏi cơ chế giải mã chịu lỗi từng packet trong Giai đoạn III.
-- **Khối lượng chờ chuẩn hóa:** Có **179 file hợp lệ** (`B7`: 80, `B8`: 79, `M50`: 10, `F50`: 10) hiện chưa có bản WAV 16 kHz trong `src/data/stt/processed/`.
+- **Khối lượng chờ chuẩn hóa:** Có **179 file hợp lệ** (`B7`: 80, `B8`: 79, `M50`: 10, `F50`: 10) hiện chưa có bản WAV 16 kHz trong `data/audio/silver/wav/real_voice/`.
 """))
 
     # ------------------------------------------------------------------ Fig 02
@@ -599,7 +599,7 @@ plt.show()
   - **`326` file tuổi 30 bị trống nhãn (`blank_script_T`)** gồm `301` file mã `T01..T25` và **`25` file `Male 30` (`Mơ Nướng 1..25`)** vốn cũng đọc đúng `T01..T25` theo thứ tự!
   - **`30` file trẻ em (`KID_M10`/`KID_F10`)** đang bị gán nhầm nhãn **Kịch bản người lớn `A_01..15`** dù audio đọc **Kịch bản trẻ em `K01..15`**.
   - **`20` file `B3` (`C01..C10`)** bị bỏ trống `script_reference`.
-  - **`178` file (+1 ca lệch `B_09_r` = `179`)** thuộc 4 batch mới (`B7`, `B8`, `M50`, `F50`) chưa được xử lý vào `src/data/stt/`.
+  - **`178` file (+1 ca lệch `B_09_r` = `179`)** thuộc 4 batch mới (`B7`, `B8`, `M50`, `F50`) chưa được xử lý vào `data/audio/silver/`.
   - Ngoài ra: **`25` đường dẫn `Male 30`** bị lưu dạng Unicode **NFD** gây lỗi `validate_dataset.py` trên Windows, và **`100+` câu hợp lệ có chứa chữ số** (`304`, `205`, `112`) dễ xung đột cách viết khi fine-tune.
 """))
 

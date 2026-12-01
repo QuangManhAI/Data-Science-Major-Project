@@ -1,8 +1,8 @@
 """Parse docs/kich_ban_thu_am.md into structured annotations for STT and Intent testing.
 
 Outputs:
-  - data/annotations.json
-  - data/annotations.csv
+  - data/audio/gold/annotations.json
+  - data/audio/gold/annotations.csv
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC_PATH = ROOT / "docs" / "kich_ban_thu_am.md"
-OUT_JSON = ROOT / "data" / "annotations.json"
-OUT_CSV = ROOT / "data" / "annotations.csv"
+OUT_JSON = ROOT / "data" / "audio" / "gold" / "annotations.json"
+OUT_CSV = ROOT / "data" / "audio" / "gold" / "annotations.csv"
 
 
 def parse_script() -> tuple[list[dict], list[dict]]:
@@ -64,8 +64,8 @@ def parse_script() -> tuple[list[dict], list[dict]]:
                 "mode_label": "reading",
                 "intent": item["intent"],
                 "text": item["text"],
-                "expected_raw_file": f"data/raw/real_voice/{file_id}.m4a",
-                "expected_wav_file": f"data/processed/real_voice/{file_id}.wav",
+                "expected_raw_file": f"data/audio/bronze/real_voice/{file_id}.m4a",
+                "expected_wav_file": f"data/audio/silver/wav/real_voice/{file_id}.wav",
             })
             # Also keep A_C01_r format as alias
             for mode, mode_label in [("r", "reading"), ("n", "natural")]:
@@ -78,8 +78,8 @@ def parse_script() -> tuple[list[dict], list[dict]]:
                     "mode_label": mode_label,
                     "intent": item["intent"],
                     "text": item["text"],
-                    "expected_raw_file": f"data/raw/real_voice/{alias_id}.m4a",
-                    "expected_wav_file": f"data/processed/real_voice/{alias_id}.wav",
+                    "expected_raw_file": f"data/audio/bronze/real_voice/{alias_id}.m4a",
+                    "expected_wav_file": f"data/audio/silver/wav/real_voice/{alias_id}.wav",
                 })
         else:
             for mode, mode_label in [("r", "reading"), ("n", "natural")]:
@@ -92,8 +92,8 @@ def parse_script() -> tuple[list[dict], list[dict]]:
                     "mode_label": mode_label,
                     "intent": item["intent"],
                     "text": item["text"],
-                    "expected_raw_file": f"data/raw/real_voice/{file_id}.m4a",
-                    "expected_wav_file": f"data/processed/real_voice/{file_id}.wav",
+                    "expected_raw_file": f"data/audio/bronze/real_voice/{file_id}.m4a",
+                    "expected_wav_file": f"data/audio/silver/wav/real_voice/{file_id}.wav",
                 })
 
     return items, records
@@ -101,7 +101,7 @@ def parse_script() -> tuple[list[dict], list[dict]]:
 
 def main() -> None:
     items, records = parse_script()
-    os.makedirs(ROOT / "data", exist_ok=True)
+    os.makedirs(OUT_JSON.parent, exist_ok=True)
 
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump(

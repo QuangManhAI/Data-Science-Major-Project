@@ -1,152 +1,127 @@
-# AUDIO_DATA_STATE_SUMMARY.md — Current State & Label-Alignment Audit on `feat/data`
+# AUDIO_DATA_STATE_SUMMARY.md — Hiện trạng Dữ liệu Âm thanh & Kiểm toán Nhãn trên `feat/data`
 
-- **Motivation/Background**: Work has shifted to the canonical dataset branch `feat/data` (`ebb8e1c`), where raw and processed STT audio assets are published via Git LFS alongside 2026-11-19 U50 additions (`M50`, `F50`), while 1,832 legacy local untracked files have been moved out into a gitignored archive ([data/external/legacy_local_backup_20261130/](../data/external/legacy_local_backup_20261130/README.md)). Any downstream agent cleaning labels or preparing ASR fine-tuning needs an exact, up-to-date map of what exists on `feat/data`, what remains unprocessed, what still lives on `origin/feat/fine-tuning`, and every verified manifest/audio-label error.
-- **Purpose**: Provide the authoritative state report of `feat/data` (`ebb8e1c`), its 26 raw speaker folders, `src/data/stt/` manifests, unprocessed batches, and the six categories of audio-vs-label errors blocking ASR fine-tuning.
-- **Overview Pipeline**: Audited every tracked directory and Git LFS binary on checked-out `feat/data` (`ebb8e1c`), inspected all CSVs under `src/data/stt/`, cross-checked against `origin/feat/fine-tuning` (`c438c82`), and compared `unannotated/metadata.csv` `model_prediction` and `eval_epoch1_test_real/predictions.csv` against script prompts (`origin/feat/fine-tuning:configs/voice_scripts.json`).
-- **Detailed Plan**: §1 Current Branch State & Physical Inventory on `feat/data`; §2 Complete 26-Folder Audio Inventory & Processing Gaps; §3 Current State of `src/data/stt/` Manifests & Tools; §4 Concrete Manifest & Audio-vs-Label Errors Blocking Fine-Tuning; §5 Prioritized Action Plan for the Next Agent on `feat/data`.
-- **References**: [MD_CONVENTION.md](../agents/rules/MD_CONVENTION.md), [NAMING_CONVENTION.md](../agents/rules/NAMING_CONVENTION.md), [GITHUB_DATA_BRANCH_REPORT.md](../GITHUB_DATA_BRANCH_REPORT.md), [LE_HA_U50_IMPORT_REPORT.md](../data/raw/archives/L%C3%AA%20H%C3%A0/LE_HA_U50_IMPORT_REPORT.md), [REPORT DATA.md](../REPORT%20DATA.md), [audio_inventory.csv](../audio_inventory.csv), [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](ASR_LABEL_HUMAN_FIX_WORKFLOW.md), [NATURAL_SPEECH_GT_REPORT.md](../src/data/stt/NATURAL_SPEECH_GT_REPORT.md), [STT_QUALITY_AUDIT_REPORT.md](../src/data/stt/STT_QUALITY_AUDIT_REPORT.md), [STT_FINETUNING_READINESS_REPORT.md](../src/data/stt/STT_FINETUNING_READINESS_REPORT.md), [SCRIPT_MAPPING_AUDIT.md](../src/data/stt/finetuning/reports/SCRIPT_MAPPING_AUDIT.md), [validate_dataset.py](../src/data/stt/finetuning/scripts/validate_dataset.py).
+- **Motivation/Background**: Công việc đã chuyển sang nhánh dữ liệu chuẩn `feat/data` (`ebb8e1c` + tái cấu trúc Medallion `D-080`), nơi toàn bộ tệp thu âm và manifest được quản lý tập trung dưới kiến trúc **Domain-First Medallion** (`data/audio/{bronze,silver,gold,quarantine,artifacts}/`), `1,832` tệp cục bộ cũ ngoài Git đã được nén sang [data/external/README.md](../data/external/README.md), và `37` báo cáo lịch sử đã được gom về [docs/data_reports/audio_history/README.md](data_reports/audio_history/README.md). Bất kỳ agent nào thực thi Giai đoạn III làm sạch dữ liệu hoặc fine-tuning ASR đều cần bản đồ chính xác tài nguyên hiện hành, các lô chưa giải mã và toàn bộ lỗi audio–nhãn đã kiểm chứng.
+- **Purpose**: Cung cấp báo cáo hiện trạng chuẩn xác nhất cho nhánh `feat/data` sau tái cấu trúc `D-080`, liệt kê số lượng tệp từng tầng Medallion, trạng thái các manifest tầng Silver/Gold/Quarantine, 179 tệp chưa chuyển WAV và 6 nhóm lỗi nội dung/nhãn đang chặn fine-tuning ASR.
+- **Overview Pipeline**: Tổng hợp kết quả kiểm toán 1.553 bản ghi thô bằng PyAV + GPU `PhoASR-whisper-small`, đối chiếu với `origin/feat/fine-tuning` (`c438c82`), rà soát manifest sau tái cấu trúc `D-080` và kiểm định toàn vẹn bằng [validate_dataset.py](../src/data/stt/validate_dataset.py).
+- **Detailed Plan**: §1 Hiện trạng nhánh & Tài sản vật lý sau `D-080`; §2 Bảng kiểm kê 26 thư mục gốc & Khoảng trống tiền xử lý; §3 Hiện trạng Manifest & Công cụ STT (`data/audio/{silver,gold,quarantine}` & `src/data/stt/`); §4 Sáu nhóm lỗi Audio–Nhãn đang chặn Fine-Tuning; §5 Lộ trình ưu tiên cho Giai đoạn III.
+- **References**: [MD_CONVENTION.md](../agents/rules/MD_CONVENTION.md), [NAMING_CONVENTION.md](../agents/rules/NAMING_CONVENTION.md), [data/README.md](../data/README.md), [data/audio/README.md](../data/audio/README.md), [audio_history/README.md](data_reports/audio_history/README.md), [GITHUB_DATA_BRANCH_REPORT.md](data_reports/audio_history/GITHUB_DATA_BRANCH_REPORT.md), [LE_HA_U50_IMPORT_REPORT.md](data_reports/audio_history/LE_HA_U50_IMPORT_REPORT.md), [REPORT_DATA_20261101.md](data_reports/audio_history/REPORT_DATA_20261101.md), [audio_inventory.csv](../data/audio/silver/manifests/audio_inventory.csv), [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](ASR_LABEL_HUMAN_FIX_WORKFLOW.md), [SCRIPT_MAPPING_AUDIT.md](data_reports/audio_history/SCRIPT_MAPPING_AUDIT.md), [00_CRISP_DM_PLAN_AND_FALLBACK.md](progress/audio_data_mining/00_CRISP_DM_PLAN_AND_FALLBACK.md), [02_DATA_UNDERSTANDING.md](progress/audio_data_mining/02_DATA_UNDERSTANDING.md), [03_DATA_CLEANING_PLAN.md](progress/audio_data_mining/03_DATA_CLEANING_PLAN.md), [validate_dataset.py](../src/data/stt/validate_dataset.py).
 - **Created**: 2026-11-30T22:07:00+07:00
-- **Last Updated**: 2026-11-30T22:32:00+07:00
+- **Last Updated**: 2026-12-01T08:42:00+07:00
 
 ---
 
 [STATUS: ACTIVE]
 
-## Table of Contents
+## Mục lục
 
-- [1. Current Branch State & Physical Inventory on `feat/data`](#1-current-branch-state--physical-inventory-on-featdata)
-- [2. Complete 26-Folder Audio Inventory & Processing Gaps](#2-complete-26-folder-audio-inventory--processing-gaps)
-- [3. Current State of `src/data/stt/` Manifests & Tools](#3-current-state-of-srcdatastt-manifests--tools)
-- [4. Concrete Manifest & Audio-vs-Label Errors Blocking Fine-Tuning](#4-concrete-manifest--audio-vs-label-errors-blocking-fine-tuning)
-- [5. Prioritized Action Plan for the Next Agent on `feat/data`](#5-prioritized-action-plan-for-the-next-agent-on-featdata)
+- [1. Hiện trạng Nhánh & Tài sản Vật lý sau Tái cấu trúc `D-080`](#1-hiện-trạng-nhánh--tài-sản-vật-lý-sau-tái-cấu-trúc-d-080)
+- [2. Bảng Kiểm kê 26 Thư mục Thu thập & Khoảng trống Xử lý](#2-bảng-kiểm-kê-26-thư-mục-thu-thập--khoảng-trống-xử-lý)
+- [3. Hiện trạng Manifest & Công cụ `src/data/stt/`](#3-hiện-trạng-manifest--công-cụ-srcdatastt)
+- [4. Sáu Nhóm Lỗi Audio–Nhãn Đang Chặn Fine-Tuning](#4-sáu-nhóm-lỗi-audionhãn-đang-chặn-fine-tuning)
+- [5. Kế hoạch Hành động Ưu tiên cho Giai đoạn III](#5-kế-hoạch-hành-động-ưu-tiên-cho-giai-đoạn-iii)
 
 ---
 
-## 1. Current Branch State & Physical Inventory on `feat/data`
+## 1. Hiện trạng Nhánh & Tài sản Vật lý sau Tái cấu trúc `D-080`
 
-- **Checked-Out Branch:** `feat/data` at commit `ebb8e1c` (`feat(data): add Le Ha U50 male and female voice datasets`, 2026-11-19).
-- **Git LFS Status:** **100% of tracked audio binaries are pulled locally as real media files** (`0` unpulled LFS pointer stubs in `data/raw/real_voice/` or `src/data/stt/processed/`).
-- **Workspace Cleanup:** **1,832 leftover untracked local files** (including `1,669` simulation NPC clips from `data/processed/wav/`, `70` duplicate flat Speaker `A` `.m4a`s, `70` old `data/processed/real_voice/` WAVs, `2` Godot SFX WAVs, and RL scratch/benchmark files) were moved out of the active workspace and compressed into gitignored [data/external/legacy_local_backup_20261130/](../data/external/legacy_local_backup_20261130/README.md) (`legacy_local_files_20261130.zip`). Note that [data/processed/manifest.csv](../data/processed/manifest.csv) on `feat/data` is a tracked header-only file (0 rows) and remains in place.
+- **Nhánh Git hiện hành:** `feat/data` (gốc dữ liệu từ commit `ebb8e1c`, kết hợp không gian khai phá `audio_data_mining` tại `8326ae9` và tái cấu trúc Medallion `D-080`).
+- **Trạng thái Git LFS:** **100% tệp nhị phân âm thanh đã tải cục bộ đầy đủ** (`0` pointer stub trong [data/audio/bronze/](../data/audio/bronze/README.md) và [data/audio/silver/](../data/audio/silver/README.md)).
+- **Dọn dẹp tệp thừa & sao lưu:** `1,832` tệp cục bộ cũ không theo dõi đã được nén gọn vào [data/external/](../data/external/README.md) (`legacy_local_backup_20261130/legacy_local_files_20261130.zip`, bị `.gitignore` bỏ qua); thư mục sao lưu trước Git `data/raw/_backup_f30_reimport_2026-10-30/` (`289` tệp) và `28` CSV `.pre_*_backup`/`.backup` thừa đã được gỡ bỏ sạch; `37` báo cáo lịch sử đã quy hoạch về [docs/data_reports/audio_history/](data_reports/audio_history/README.md).
 
-### 1.1 Physical Assets on Disk (`feat/data`)
+### 1.1 Phân bổ Tài sản Trên Đĩa theo Tầng Medallion (`data/audio/`)
 
-| Directory | Contents | Count / Volume | Role on `feat/data` |
+| Tầng & Đường dẫn | Thành phần | Số lượng sau `D-080` | Vai trò & Chính sách |
 | :--- | :--- | :---: | :--- |
-| [data/raw/real_voice/](../data/raw/real_voice/) | Original collector recordings (`26` folders) | **1,553 audio** + `18 metadata.json` | Authoritative raw sources (includes `B7`, `B8`, `M50`, `F50`, withdrawn `F30_05`, synthetic `Giọng clone`). |
-| [data/raw/archives/](../data/raw/archives/) | Collector ZIP archives + U50 report | **18 `.zip`** + [LE_HA_U50_IMPORT_REPORT.md](../data/raw/archives/L%C3%AA%20H%C3%A0/LE_HA_U50_IMPORT_REPORT.md) | Provenance archives (`M50.zip`, `F50.zip`, `A*`, `B*`, `M30`, `F30_01..05`). |
-| [src/data/stt/processed/real_voice/wav/](../src/data/stt/processed/real_voice/wav/) | Converted 16 kHz / mono / PCM-16 WAVs | **1,304 `.wav`** | Standardized ASR input WAVs (`1,287` usable real + `7` clone + `10` `Nu_C` alias copies). Missing `B7`, `B8`, `M50`, `F50`. |
-| [data/raw/_backup_f30_reimport_2026-10-30/](../data/raw/_backup_f30_reimport_2026-10-30/) | Historical `F30` audit backup | `280 audio` + `3 zip` + `4 csv` | Audit trail only — **never include in training or eval**. |
-| [data/annotations.json](../data/annotations.json) | Initial 180-clip JSON annotations | `180 records` | Covers only Speaker `A` (`HT_M20` + `Nam_C`), Speaker `B` (`PU_F20_B` + `Nu_C`), and `A_01..30` / `B_01..30`. |
+| [data/audio/bronze/real_voice/](../data/audio/bronze/real_voice/) | Ghi âm giọng người thật gốc (`24` thư mục hoạt động) | **1,466 âm thanh** + `17 metadata.json` (`1,483`) | Nguồn thô bất biến (gồm `179` tệp chưa giải mã WAV ở `B7, B8, M50, F50`). |
+| [data/audio/bronze/synthetic_voice/giong_clone/](../data/audio/bronze/synthetic_voice/giong_clone/) | Giọng nhân bản (`Phương Uyên/Giọng clone`) | **7 âm thanh** | Chỉ dùng tăng cường `Train` nếu cần; **cấm** vào `Val`/`Test`. |
+| [data/audio/bronze/archives/](../data/audio/bronze/archives/) | Kho `.zip` gốc theo cây `Lê Hà/<nhóm tuổi>/` | **17 `.zip`** | Lưu trữ nguồn gốc (`F30_05.zip` đã tách sang `quarantine/`). |
+| [data/audio/silver/wav/real_voice/](../data/audio/silver/wav/real_voice/) | WAV chuẩn hóa `16 kHz / mono / PCM-16` | **1,287 `.wav`** | Giọng thật đã giải mã; còn thiếu `179` WAV của `B7, B8, M50, F50`. |
+| [data/audio/silver/wav/synthetic_voice/giong_clone/](../data/audio/silver/wav/synthetic_voice/giong_clone/) | WAV tổng hợp `16 kHz / mono / PCM-16` | **7 `.wav`** | Tương ứng `7` tệp giọng nhân bản ở Bronze. |
+| [data/audio/silver/manifests/](../data/audio/silver/manifests/) | Manifest rà soát & bảng kiểm kê | **8 `.csv`** | Gồm `pending_review` (`90`), `pending_transcripts` (`80`), `unannotated` (`1,117`) và `5` bảng kiểm kê. |
+| [data/audio/gold/](../data/audio/gold/README.md) | Kịch bản chuẩn & tập split chính thức | `annotations.{json,csv}` (`180`) + `3` split (`0` dòng) | Nguồn duy nhất cho huấn luyện sau khi hậu kiểm hoàn tất. |
+| [data/audio/quarantine/](../data/audio/quarantine/README.md) | `withdrawn/F30_05/` (`72`), `duplicates/` (`20` `Nu_C`), `excluded/` (`1`) | **93 tệp** (`10` dòng excluded) | **Cách ly vĩnh viễn** — nghiêm cấm đưa vào train/val/test. |
+| [data/audio/artifacts/](../data/audio/artifacts/README.md) | `evaluation/` (`10`), `triage/` (`3`), `tts_cache/` (`46` cục bộ) | **59 tệp** | Kết quả benchmark lịch sử, hàng đợi triage & cache TTS (ignored). |
 
-### 1.2 What Lives ONLY on `origin/feat/fine-tuning` (`c438c82`, NOT on `feat/data`)
+### 1.2 Tài sản Chỉ Nằm Trên `origin/feat/fine-tuning` (`c438c82`)
 
-Downstream agents working on `feat/data` should know that the following assets are **not checked out on `feat/data`**:
-
-- **`origin/feat/fine-tuning:configs/voice_scripts.json`** — The canonical **110-prompt** text + intent dictionary (`COMMON`: 10, `K`: 15, `A`: 30, `B`: 30, `T`: 25, `N`: 25, `G`: 20 — 19 intents total). Without pulling this file, `feat/data` lacks text templates for `T01..T25`, `N01..N25`, and `K01..K15`.
-- **`origin/feat/fine-tuning:data/raw/minio_app_voice/`** — **7 MinIO web-app speakers** (`APP_1603b1`, `APP_5ac354`, `APP_f91703`, `APP_c5de7e`, `APP_112ba0`, `APP_2ff99b`, `APP_ba76d1`; `296` usable clips + `13` excluded test tones).
-- **Modern ASR Pipeline Scripts:** `origin/feat/fine-tuning:scripts/prepare_voice_dataset.py`, `origin/feat/fine-tuning:scripts/build_dataset_v2.py`, `origin/feat/fine-tuning:scripts/train_asr_finetune.py`, `origin/feat/fine-tuning:scripts/eval_asr_comprehensive.py`, `origin/feat/fine-tuning:docs/VOICE_DATASET_EDA.md`, and `origin/feat/fine-tuning:experiments/results/eval_epoch1_test_real/predictions.csv` (1,726-utterance Epoch-1 evaluation).
+Các tài nguyên sau chưa hợp nhất trực tiếp thành tệp huấn luyện trên `feat/data`:
+- **`origin/feat/fine-tuning:configs/voice_scripts.json`** (**110 prompt** gồm `COMMON:10`, `K:15`, `A:30`, `B:30`, `T:25`, `N:25`, `G:20` — `19` intent): bản trích xuất chỉ đọc đã được lưu sẵn tại [voice_scripts_ref.json](progress/audio_data_mining/cache/voice_scripts_ref.json).
+- **`origin/feat/fine-tuning:data/raw/minio_app_voice/`**: `7` người nói web app (`APP_*`; `296` clip dùng được + `13` clip test).
+- **Các script huấn luyện ASR hiện đại:** `prepare_voice_dataset.py`, `build_dataset_v2.py`, `train_asr_finetune.py`, `eval_asr_comprehensive.py` và bảng dự đoán 1.726 câu Epoch-1.
 
 ---
 
-## 2. Complete 26-Folder Audio Inventory & Processing Gaps
+## 2. Bảng Kiểm kê 26 Thư mục Thu thập & Khoảng trống Xử lý
 
-| # | Folder under [data/raw/real_voice/](../data/raw/real_voice/) | Raw Audio | Processed WAVs | Manifest Allocation (`src/data/stt/`) | True Script Set | Actual Raw Container | State & Action Needed |
+Tổng tập thu thập ban đầu gồm **1.553 tệp âm thanh thô** (`1,856 giờ`) nay được phân bổ rõ giữa [bronze/real_voice/](../data/audio/bronze/real_voice/) (`1,466` âm thanh), [bronze/synthetic_voice/](../data/audio/bronze/synthetic_voice/) (`7`), [quarantine/withdrawn/](../data/audio/quarantine/withdrawn/) (`70` âm thanh `F30_05`) và [quarantine/duplicates/](../data/audio/quarantine/duplicates/) (`10` `Nu_C`):
+
+| # | Nhóm thu (theo thư mục thu thập gốc) | Thô (`1,553`) | WAV Silver/Quarantine | Phân bổ Manifest | Bộ kịch bản đúng | Container gốc | Hiện trạng & Hành động |
 | :---: | :--- | :---: | :---: | :--- | :--- | :--- | :--- |
-| 1–3 | `Lê Hà/Nam 20/{A, A2, A3}` | 80 × 3 = **240** | **240** | `240` (`unannotated`) | `A` + `COMMON` | WebM/Opus (`.wav`) | Processed; `A3` is noisy (SNR ~23 dB, heavy errors). |
-| 4 | `Lê Hà/Nam 20/A4` | **1** | **1** | `1` (`unannotated`) | `A` (`A_01_r`) | WebM/Opus (`.wav`) | Incomplete session (`1/80` prompts only). |
-| 5 | `Lê Hà/Nam 30/M30` | **70** | **70** | `70` (`unannotated`) | `T` + `COMMON` | WebM/Opus (`.wav`) | Processed; `50` `M30_T*` rows have **blank `script_reference`**. |
-| 6 | `Lê Hà/Nam 50/M50` *(new `ebb8e1c`)* | **10** | **0** | **0** *(missing from all manifests)* | `N` + `COMMON` | WebM/Opus (`.wav`) | **UNPROCESSED**: `M50_C01..05_r`, `M50_N01..05_r` (age 50, Bắc / Quảng Ninh). |
-| 7–10 | `Lê Hà/Nữ 20/{B, B1, B2, B3}` | 80 × 4 = **320** | **320** | `320` (`unannotated`) | `B` + `COMMON` | Opus (`B,B3`) / AAC (`B1,B2`) | Processed; `B2` is Northern (Hải Phòng); `B3` has **20 `C*` rows blank**. |
-| 11 | `Lê Hà/Nữ 20/B7` | **80** | **0** | **0** *(missing)* | `B` + `COMMON` | WebM/Opus (`.wav`) | **UNPROCESSED**: raw + `metadata.json` + `B7.zip` ready; `in_manifest=False`. |
-| 12 | `Lê Hà/Nữ 20/B8` | **79** | **0** | **0** *(missing)* | `B` + `COMMON` | WebM/Opus (`.wav`) | **UNPROCESSED**: missing `B_B_08_n.wav`; **`B_B_09_r.wav` speaks `B_08`**. |
-| 13–16 | `Lê Hà/Nữ 30/{F30_01..F30_04}` | 70 × 4 = **280** | **280** | `280` (`unannotated`) | `T` + `COMMON` | WebM/Opus (`.wav`) | Processed; `200` `F30_T*` rows **blank**; `F30_04` is **81% end-cut**. |
-| 17 | `Lê Hà/Nữ 30/F30_05` | **70** | **0** | **0** *(intentionally excluded)* | `T` + `COMMON` | WebM/Opus (`.wav`) | **WITHDRAWN (`withdrawn_subject`)**: raw archive only; **do NOT process or train**. |
-| 18 | `Lê Hà/Nữ 50/F50` *(new `ebb8e1c`)* | **10** | **0** | **0** *(missing from all manifests)* | `N` + `COMMON` | WebM/Opus (`.wav`) | **UNPROCESSED**: **`realAge: 62`** (Bắc / Quảng Ninh); `F50_C01_n`, `C02..05_r`, `N01..05_r`. |
-| 19 | `Female 30` (`X_F30`) | **71** | **71** | `71` (`unannotated`) | `T` + `COMMON` | AAC/M4A | Includes `F30_T08_n_wrong-order.m4a`; `51` `T*` rows **blank**; 31 noisy (<30 dB). |
-| 20 | `Male 30` (`X_M30`) | **25** | **25** | `25` (`unannotated`) | `T` (`T01..T25`) | AAC/M4A | Named `Mơ Nướng.m4a`…`25.m4a`; `script_reference` **blank** despite matching `T01..T25`. |
-| 21 | `Hoàng Tuấn/Nam 20 tuổi` | **70** | **70** | `30 r` (`pending_review`) + `30 n` (`pending_transcripts`) + `10` (`Nam_C`) | `A` + `COMMON` | `.aac` (48 kHz) | Covered in `data/annotations.json`; 36 end-truncated takes. |
-| 22 | `Hoàng Tuấn/Nữ 20 tuổi` | **10** | **10** | `10` (`excluded` as `Nu_C` alias) | `COMMON` | `.m4a` (AAC) | **Duplicate audio**: byte-identical (PCM/MD5) to `Phương Uyên/Nữ 20 tuổi/B_C01..10_r`. |
-| 23 | `Phương Uyên/Nữ 20 tuổi` | **160** | **160** | `50 r` + `50 n` + `60 (1)` (`unannotated`) | `A` (60) + `B` (100) | `.m4a` (AAC) | `B` in benchmark; `A_*_(1)` are separate takes (68% end-cut); likely same speaker (`F0` ~211 Hz). |
-| 24–25 | `Phương Uyên/Trẻ con/{Nam 10, Nữ 10}` | 25 + 25 = **50** | **50** | `50` (`unannotated` as `KID_*`) | **`K`** + `COMMON` | `.m4a` (AAC) | **CRITICAL**: `A_01..15_r` clips actually read **Script `K`**, but manifest labeled **30 rows with Script `A`**! |
-| 26 | `Phương Uyên/Giọng clone` | **7** | **7** | **0** *(excluded)* | Synthetic | WAV + M4A | Synthetic celebrity clones (`Trường Giang`, `Trần Thành`); **keep excluded**. |
-| **Total** | **26 Raw Directories** | **1,553** | **1,304** | `90 + 80 + 10 + 1,117 = 1,297` (+7 clone = 1,304) | — | — | **1,466 unique usable real-voice clips** once `B7, B8, M50, F50` (`+179`) are converted and `Giọng clone` (`-7`) + `Nu_C` (`-10`) are excluded (`1,287 + 179 = 1,466`). |
+| 1–3 | `Lê Hà/Nam 20/{A, A2, A3}` | 80 × 3 = **240** | **240** | `240` (`unannotated`) | `A` + `COMMON` | WebM/Opus (`.wav`) | Đã có WAV; `A3` nhiễu nặng (`SNR ~23 dB`). |
+| 4 | `Lê Hà/Nam 20/A4` | **1** | **1** | `1` (`unannotated`) | `A` (`A_01_r`) | WebM/Opus (`.wav`) | Phiên thu dở (`1/80` câu), chỉ xếp `Train` nếu dùng. |
+| 5 | `Lê Hà/Nam 30/M30` | **70** | **70** | `70` (`unannotated`) | `T` + `COMMON` | WebM/Opus (`.wav`) | Đã có WAV; `50` dòng `M30_T*` bị **trống `script_reference`**. |
+| 6 | `Lê Hà/Nam 50/M50` *(mới `ebb8e1c`)* | **10** | **0** | **0** *(chưa vào manifest)* | `N` + `COMMON` | WebM/Opus (`.wav`) | **CHƯA CONVERT:** `M50_C01..05_r`, `M50_N01..05_r` (tuổi 50, Bắc / Quảng Ninh). |
+| 7–10 | `Lê Hà/Nữ 20/{B, B1, B2, B3}` | 80 × 4 = **320** | **320** | `320` (`unannotated`) | `B` + `COMMON` | Opus (`B,B3`) / AAC (`B1,B2`) | Đã có WAV; `B2` giọng Bắc (Hải Phòng); `B3` thiếu `20` nhãn `C*`. |
+| 11 | `Lê Hà/Nữ 20/B7` | **80** | **0** | **0** *(chưa vào manifest)* | `B` + `COMMON` | WebM/Opus (`.wav`) | **CHƯA CONVERT:** bản thô + `metadata.json` + `B7.zip` sẵn sàng. |
+| 12 | `Lê Hà/Nữ 20/B8` | **79** | **0** | **0** *(chưa vào manifest)* | `B` + `COMMON` | WebM/Opus (`.wav`) | **CHƯA CONVERT:** thiếu `B_B_08_n.wav`; **`B_B_09_r.wav` đọc câu `B_08`**. |
+| 13–16 | `Lê Hà/Nữ 30/{F30_01..F30_04}` | 70 × 4 = **280** | **280** | `280` (`unannotated`) | `T` + `COMMON` | WebM/Opus (`.wav`) | Đã có WAV; `200` dòng `T*` **trống**; `F30_04` bị **cắt cuối 81%**. |
+| 17 | `Lê Hà/Nữ 30/F30_05` *(đã tách sang `quarantine/`)* | **70** | **0** | **0** *(cách ly)* | `T` + `COMMON` | WebM/Opus (`.wav`) | **RÚT QUYỀN (`withdrawn_subject`)**: nằm tại [quarantine/withdrawn/F30_05/](../data/audio/quarantine/withdrawn/F30_05/); **cấm xử lý/huấn luyện**. |
+| 18 | `Lê Hà/Nữ 50/F50` *(mới `ebb8e1c`)* | **10** | **0** | **0** *(chưa vào manifest)* | `N` + `COMMON` | WebM/Opus (`.wav`) | **CHƯA CONVERT:** **`realAge: 62`** (Bắc / Quảng Ninh); `F50_C01_n`, `C02..05_r`, `N01..05_r`. |
+| 19 | `Female 30` (`X_F30`) | **71** | **71** | `71` (`unannotated`) | `T` + `COMMON` | AAC/M4A | Gồm `F30_T08_n_wrong-order.m4a`; `51` `T*` **trống**; 31 ca ồn `<30 dB`. |
+| 20 | `Male 30` (`X_M30`) | **25** | **25** | `25` (`unannotated`) | `T` (`T01..T25`) | AAC/M4A | Tên `Mơ Nướng.m4a`…`25.m4a`; `script_reference` **trống** dù khớp `T01..T25`. |
+| 21 | `Hoàng Tuấn/Nam 20 tuổi` | **70** | **70** | `30 r` (`pending_review`) + `30 n` (`pending_transcripts`) + `10` (`Nam_C`) | `A` + `COMMON` | `.aac` (48 kHz) | Đã có trong `annotations.json`; 36 ca cắt cụt cuối; 1 gói ADTS cắt cụt ở mỗi tệp. |
+| 22 | `Hoàng Tuấn/Nữ 20 tuổi` *(tách sang `quarantine/`)* | **10** | **10** | `10` (`quarantine/excluded`) | `COMMON` | `.m4a` (AAC) | **Trùng lặp MD5:** y hệt từng byte PCM với `Phương Uyên/Nữ 20 tuổi/B_C01..10_r`. |
+| 23 | `Phương Uyên/Nữ 20 tuổi` | **160** | **160** | `50 r` + `50 n` + `60 (1)` (`unannotated`) | `A` (60) + `B` (100) | `.m4a` (AAC) | `B` trong benchmark; `A_*_(1)` là lượt thu riêng (68% cắt cuối); khả năng cao **cùng 1 người nói** (`F0 ~211 Hz`). |
+| 24–25 | `Phương Uyên/Trẻ con/{Nam 10, Nữ 10}` | 25 + 25 = **50** | **50** | `50` (`unannotated` dạng `KID_*`) | **`K`** + `COMMON` | `.m4a` (AAC) | **NGHIÊM TRỌNG:** `A_01..15_r` thực chất đọc **Kịch bản `K`**, nhưng manifest gắn sai **30 dòng là `A`**. |
+| 26 | `Phương Uyên/Giọng clone` *(tách `synthetic_voice/`)* | **7** | **7** | **0** *(synthetic pool)* | Tổng hợp | WAV + M4A | Giọng nhân bản (`Trường Giang`, `Trần Thành`); **chỉ augment Train, cấm Val/Test**. |
+| **Tổng** | **26 thư mục nguồn (`1,466` thật hợp lệ)** | **1,553** | **1,304** (`1,287`+`7`+`10`) | `90 + 80 + 10 + 1,117 = 1,297` | — | — | Đạt **`1,466` clip giọng thật hợp lệ** sau khi convert `B7, B8, M50, F50` (`+179`) vào `silver/wav/real_voice/`. |
 
-*(Note: [audio_inventory.csv](../audio_inventory.csv) still lists the pre-`ebb8e1c` snapshot of `4,469` rows / `1,533` raw files — it does not yet reflect the `+20` `M50`/`F50` files nor their `2` archives `M50.zip`/`F50.zip`.)*
-
----
-
-## 3. Current State of `src/data/stt/` Manifests & Tools
-
-All ASR dataset tracking on `feat/data` resides under `src/data/stt/`:
-
-- **Canonical Tracked Inventories:**
-  - [stt_dataset_manifest.csv](../src/data/stt/manifests/stt_dataset_manifest.csv): **1,304 rows** matching the `1,304` processed WAVs (prior to `B7`, `B8`, `M50`, `F50`).
-  - [download_manifest.csv](../src/data/stt/manifests/download_manifest.csv): **1,867 rows** recording Drive provenance, MD5s, and durations (also prior to `M50`/`F50` — see [LE_HA_U50_IMPORT_REPORT.md](../data/raw/archives/L%C3%AA%20H%C3%A0/LE_HA_U50_IMPORT_REPORT.md)).
-- **Fine-Tuning Splits Under `src/data/stt/finetuning/datasets/`:**
-  - [train/metadata.csv](../src/data/stt/finetuning/datasets/train/metadata.csv), [validation/metadata.csv](../src/data/stt/finetuning/datasets/validation/metadata.csv), [test/metadata.csv](../src/data/stt/finetuning/datasets/test/metadata.csv): **0 rows each** — intentionally emptied until human verification completes (enforced by [validate_dataset.py](../src/data/stt/finetuning/scripts/validate_dataset.py)).
-  - [pending_review/metadata.csv](../src/data/stt/finetuning/datasets/pending_review/metadata.csv): **90 rows** (`_r` + `Nam_C` pilot candidates, all `verification_status=pending_review`).
-  - [pending_transcripts/metadata.csv](../src/data/stt/finetuning/datasets/pending_transcripts/metadata.csv): **80 rows** (Speaker `A`/`B` `_n` natural takes, all `transcript_status=pending_transcription`, empty `verbatim_transcript`).
-  - [excluded/metadata.csv](../src/data/stt/finetuning/datasets/excluded/metadata.csv): **10 rows** (`Nu_C01..10`, `excluded_duplicate` of `B_C01..10_r`).
-  - [unannotated/metadata.csv](../src/data/stt/finetuning/datasets/unannotated/metadata.csv): **1,117 rows** across all newer batches (`Female 30`, `Male 30`, `Trẻ con`, `A`, `A2–A4`, `B`, `B1–B3`, `M30`, `F30_01–04`, `PU (1)`), **all `pending_transcription`** (`16` columns cleanly aligned). Notice **`B7`, `B8`, `M50`, and `F50` (`179` files) are not in this CSV yet**.
-- **Existing Review & Validation Scripts:**
-  - [validate_dataset.py](../src/data/stt/finetuning/scripts/validate_dataset.py): Read-only integrity validator verifying disk paths, 16 kHz mono PCM-16 WAV properties, cross-split MD5 uniqueness, and verification gates. **Current Windows run result:** `1,272` paths OK, `25` `missing audio_path` errors on `Male 30/Mơ Nướng*.wav` (explained by NFD vs. NFC Unicode mismatch in §4.6), and `1` expected warning (`supervised splits are EMPTY`).
-  - [review_tool.py](../src/data/stt/finetuning/scripts/review_tool.py): CLI reviewer built for macOS (`afplay`). For Windows / team-wide label fixing, follow the standalone browser SPA architecture in [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](ASR_LABEL_HUMAN_FIX_WORKFLOW.md).
+*(Lưu ý: [audio_inventory.csv](../data/audio/silver/manifests/audio_inventory.csv) là ảnh chụp trước `ebb8e1c` nên chưa ghi nhận `+20` tệp `M50`/`F50` và `2` gói `.zip` mới, sẽ được làm mới cuối Giai đoạn III.)*
 
 ---
 
-## 4. Concrete Manifest & Audio-vs-Label Errors Blocking Fine-Tuning
+## 3. Hiện trạng Manifest & Công cụ `src/data/stt/`
 
-Auditing both [unannotated/metadata.csv](../src/data/stt/finetuning/datasets/unannotated/metadata.csv) on `feat/data` and the `1,726`-utterance `PhoASR-whisper-small` predictions (`origin/feat/fine-tuning:experiments/results/eval_epoch1_test_real/predictions.csv`) isolates **six verified error classes**:
+Toàn bộ manifest và dữ liệu đã tách khỏi `src/data/stt/` sang `data/audio/`:
 
-### 4.1 Wrong & Missing `script_reference` in `unannotated/metadata.csv` (`376` Rows Broken Locally on `feat/data`)
-
-1. **`Phương Uyên/Trẻ con` (`30` rows have WRONG labels):** Files `A_01..15_r.m4a` in `Nam 10` (`KID_M10_*`) and `Nữ 10` (`KID_F10_*`) are assigned **Adult Script `A_01..15`** in `script_reference`, **but the audio actually reads Child Script `K01..K15`** (confirmed directly in the CSV's `model_prediction` column!):
-   - `KID_M10_A_01_r`: Assigned *"Chào bạn, cho mình hỏi chỗ đăng ký khám ở đâu vậy?"* (`A_01`) vs. `model_prediction` *"Robot ơi, chỗ khám cho dễ con ở đâu?"* (**true prompt: `K01`**).
-   - `KID_M10_A_02_r`: Assigned *"Mình khám lần đầu thì phải làm thủ tục gì trước?"* (`A_02`) vs. `model_prediction` *"Con bị sốt, mẹ bảo đi khám như ở đâu ạ?"* (**true prompt: `K02`**).
-   - `KID_M10_A_04_r`: Assigned *"Mình quên mang thẻ bảo hiểm..."* (`A_04`) vs. `model_prediction` *"Ngô bốt ơi, con bị lạc mẹ rồi"* (**true prompt: `K04`**).
-   *(Meanwhile `KID_*_A_C01..10_r` (`20` rows) correctly use `C01..C10`.)*
-2. **`301` Age-30 `T01..T25` rows are blank:** `Female 30` (`51` `F30_T*`), `Lê Hà/Nam 30/M30` (`50` `M30_T*`), and `Lê Hà/Nữ 30/F30_01..04` (`200` `F30_T*`) all have empty `script_reference`, even though their exact prompt text table (`T01..T25`) exists in `origin/feat/fine-tuning:configs/voice_scripts.json`.
-3. **`Male 30` (`Mơ Nướng.m4a` … `Mơ Nướng 25.m4a`, `25` rows) solved:** Previously considered unmapped free-speech ([SCRIPT_MAPPING_AUDIT.md](../src/data/stt/finetuning/reports/SCRIPT_MAPPING_AUDIT.md)), but checking `model_prediction` inside `unannotated/metadata.csv` proves **`Mơ Nướng` (=1) through `Mơ Nướng 25` match Script `T01` through `T25` in exact numeric order** (e.g., `Mơ Nướng 10` $\to$ *"Phòng chụp cộng hưởng từ ở đâu?"* = `T10`; `Mơ Nướng 11` $\to$ *"Khoa da liễu đi lối nào?"* = `T11`; `Mơ Nướng 12` $\to$ *"Dẫn hai mẹ con tôi lên khoa vũ sản với"* = `T12`).
-4. **`Lê Hà/Nữ 20/B3` (`20` rows):** Common prompts `B_C01_n_dup4` … `B_C10_r_dup4` were left with blank `script_reference` despite having identical `C01..C10` texts as `B`, `B1`, `B2`.
-
-### 4.2 Systematic Natural-Mode (`_n`) Script-vs-Spoken Paraphrase Mismatch
-
-- Speakers in `_n` mode were encouraged to paraphrase and add fillers (*ờ, dạ, cho tôi hỏi, nha, ạ*), so static prompt scripts **do not match spoken audio**.
-- Across `823` `_n` utterances evaluated on `origin/feat/fine-tuning`, only **51.0%** match script text verbatim; **197 files (23.9%) have WER $\ge 0.30$** and **59 files have $\ge 3$ extra spoken words** (e.g., `PU_F20_A__C06_n`: Script *"Nhà thuốc ở đâu?"* vs. spoken *"Cho tôi hỏi nhà thuốc nằm ở đâu vậy?"*, **WER 125%**; `PU_F20_B__C10_n`: *"Cảm ơn nhé."* vs. *"Ok, ok, mình cảm ơn."*, **WER 133%**).
-
-### 4.3 Shifted / Reordered Read-Mode (`_r` / `_n`) Takes
-
-- **`Lê Hà/Nữ 20/B8/B_B_09_r.wav`:** In folder `B8` (`79/80` files, missing `B_B_08_n.wav`), file `B_B_09_r.wav` is named/indexed as `B_09` (*"Chỗ ngồi chờ khám ở đâu ạ?"*), **but the speaker recorded `B_08` verbatim** (*"Em cần nộp phiếu chỉ định ở đâu ạ?"* — **100% match to `B_08`**, **86% WER** against `B_09`), while `B_B_09_n.wav` matches `B_09`.
-- **`Female 30/F30_T08_n_wrong-order.m4a`:** Filename flags clause swapping in spoken audio (*"muốn đăng ký nhanh thì khám ở đâu?"* vs. Script `T08` *"muốn khám nhanh thì đăng ký ở đâu?"*).
-
-### 4.4 Boundary Truncation Cutting Off Label Words (`~18%` of Clips)
-
-- **End truncation (`< 0.1 s` trailing silence):** Concentrated heavily in **`LH_F30_04` (57/70 = 81%)** and **`PU_F20_A` (54/80 = 68%)**, cutting off final syllables/particles present in the script label.
-- **Start truncation (`< 0.1 s` leading silence):** Clips initial words in short takes (e.g., `LH_A3__C01_r` missing *"Cho tôi"*, `LH_B1__C10_r` missing *"Cảm"*).
-
-### 4.5 Low-SNR Noise & Off-Script Recordings
-
-- **`LH_A3` (`Lê Hà/Nam 20/A3`, 80 files, SNR ~23 dB):** Exhibits **30.92% `_r` WER** and **52.70% `_n` WER** (including `LH_A3__C06_n` at 1.08 s saying *"Dạ vâng"* for *"Nhà thuốc ở đâu?"*, and `LH_A3__C08_n` failing completely).
-- **Incomplete / Special Files:** `A4` has only `1/80` takes (`A_A_01_r.wav`); `M50`/`F50` have only `10/70` prompts recorded (`C01..05` + `N01..05`).
-
-### 4.6 Container & Text-Normalization Pitfalls
-
-- **Mislabelled `.wav` containers (`~790+` files):** All `Lê Hà` browser-exported `.wav` files (including `B7`, `B8`, `M50`, `F50`) are **48 kHz WebM/Opus or AAC/M4A** streams under `.wav` extensions; `soundfile` / `scipy.io.wavfile` cannot read the raw files directly without `ffmpeg`/PyAV decoding ([convert_audio.py](../scripts/convert_audio.py)).
-- **Digits vs. spoken Vietnamese numbers:** Script texts contain digits (`304`, `205`, `112`), whereas speakers read *"ba lẻ bốn"*, *"ba không bốn"*, or *"hai trăm linh lăm"* — training decoder targets must use spoken number text (or explicit normalization) so Whisper is not penalized for valid orthography.
-- **Unicode NFD vs. NFC path mismatch (`25` `Male 30` files on Windows/Linux):** On macOS APFS, [unannotated/metadata.csv](../src/data/stt/finetuning/datasets/unannotated/metadata.csv) recorded the `25` `Male 30/Mơ Nướng*.wav` paths in **NFD** (decomposed Unicode), while Git on Windows NTFS checks out the `25` `.wav` files in **NFC** (`Mơ Nướng 10.wav` exists on disk, `NFC=True`). As a result, [validate_dataset.py](../src/data/stt/finetuning/scripts/validate_dataset.py) currently reports **25 `missing audio_path` errors** on Windows (`1,272 OK`, `25 FAIL`) until manifest strings are normalized to NFC (`unicodedata.normalize("NFC", ...)`).
-- **`F50` folder vs. age metadata:** `Lê Hà/Nữ 50/F50/metadata.json` records `realAge: 62` — downstream demographic grouping must inspect `metadata.json` rather than folder name.
+- **Các bảng kiểm kê tầng Silver (`data/audio/silver/manifests/`):**
+  - [stt_dataset_manifest.csv](../data/audio/silver/manifests/stt_dataset_manifest.csv): **1,304 dòng** khớp `1,304` WAV chuyển đổi đợt trước (chưa có `B7`, `B8`, `M50`, `F50`).
+  - [download_manifest.csv](../data/audio/silver/manifests/download_manifest.csv): **1,867 dòng** ghi nguồn Drive/cục bộ, MD5 và thời lượng (trước `M50`/`F50` — xem [LE_HA_U50_IMPORT_REPORT.md](data_reports/audio_history/LE_HA_U50_IMPORT_REPORT.md)).
+  - [proposed_finetune_splits.csv](../data/audio/silver/manifests/proposed_finetune_splits.csv): **180 dòng** đề xuất chia tập ban đầu.
+- **Các tập rà soát & split (`gold/`, `silver/manifests/`, `quarantine/excluded/`):**
+  - [train/metadata.csv](../data/audio/gold/splits/train/metadata.csv), [validation/metadata.csv](../data/audio/gold/splits/validation/metadata.csv), [test/metadata.csv](../data/audio/gold/splits/test/metadata.csv): **0 dòng** — cố ý giữ trống cho tới khi hậu kiểm con người hoàn tất.
+  - [pending_review/metadata.csv](../data/audio/silver/manifests/pending_review/metadata.csv): **90 dòng** (`_r` + `Nam_C`, `verification_status=pending_review`).
+  - [pending_transcripts/metadata.csv](../data/audio/silver/manifests/pending_transcripts/metadata.csv): **80 dòng** (lượt nói tự nhiên `_n` của `A`/`B`, `transcript_status=pending_transcription`).
+  - [excluded/metadata.csv](../data/audio/quarantine/excluded/metadata.csv): **10 dòng** (`Nu_C01..10`, lý do `excluded_duplicate` của `B_C01..10_r`).
+  - [unannotated/metadata.csv](../data/audio/silver/manifests/unannotated/metadata.csv): **1,117 dòng** (`Female 30`, `Male 30`, `Trẻ con`, `A`, `A2–A4`, `B`, `B1–B3`, `M30`, `F30_01–04`, `PU (1)`), **đều đang `pending_transcription`**. Nhóm `B7, B8, M50, F50` (`179` tệp) chưa có trong CSV này.
+- **Công cụ mã nguồn thuần Python (`src/data/stt/`):**
+  - [validate_dataset.py](../src/data/stt/validate_dataset.py): Bộ kiểm định chỉ đọc kiểm tra đường dẫn, chuẩn `16 kHz mono WAV`, độ duy nhất MD5 liên tập và điều kiện duyệt. **Kết quả chạy hiện tại trên Windows sau `D-080`:** **PASS (`0 errors`, `1 warning` do 3 tập Gold đang trống)** với **`1,297/1,297` đường dẫn âm thanh hợp lệ** (toàn bộ `25` đường dẫn `Male 30` đã chuẩn hóa NFC thành công).
+  - [review_tool.py](../src/data/stt/review_tool.py): Công cụ CLI rà soát nhãn (`--set r/n/u`). Trên Windows / làm việc nhóm, dùng quy trình HTML SPA tại [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](ASR_LABEL_HUMAN_FIX_WORKFLOW.md).
 
 ---
 
-## 5. Prioritized Action Plan for the Next Agent on `feat/data`
+## 4. Sáu Nhóm Lỗi Audio–Nhãn Đang Chặn Fine-Tuning
 
-1. **Pull Prompt Definitions (`configs/voice_scripts.json`):** Bring `origin/feat/fine-tuning:configs/voice_scripts.json` onto the audio workspace so every `C`, `K`, `A`, `B`, `T`, `N`, `G` script code maps cleanly to canonical text and intent. *(Optionally import the 7 `APP_*` speakers from `origin/feat/fine-tuning:data/raw/minio_app_voice/` if expanding speaker diversity beyond `feat/data`.)*
-2. **Convert the `179` Unprocessed Real-Voice Files (`B7`, `B8`, `M50`, `F50`):** Decode via `ffmpeg`/PyAV to 16 kHz, mono, PCM-16 WAVs inside [src/data/stt/processed/real_voice/wav/](../src/data/stt/processed/real_voice/wav/) (maintaining speaker folders; **do NOT touch `F30_05` or mix `Giọng clone`**), and normalize speech loudness consistently (`-23 dBFS`).
-3. **Fix Deterministic Manifest & Label Bugs First:**
-   - Re-populate `30` `Phương Uyên/Trẻ con` (`A_01..15` $\to$ **`K01..K15`**), `301` blank `T01..T25` rows, `25` `Male 30` (`Mơ Nướng`..`Mơ Nướng 25` $\to$ **`T01..T25`**), and `20` blank `B3` `C01..10` rows, plus add the `179` new rows from `B7`, `B8`, `M50`, `F50`.
-   - Re-tag `Lê Hà/Nữ 20/B8/B_B_09_r.wav` from `B_09` to `B_08` (after audio confirmation) and verify `F30_T08_n_wrong-order.m4a`.
-4. **Run GPU `PhoASR-whisper-small` Discrepancy Audit + HTML Human Review ([ASR_LABEL_HUMAN_FIX_WORKFLOW.md](ASR_LABEL_HUMAN_FIX_WORKFLOW.md)):**
-   - Run `models/PhoASR-whisper-small` via `.\.venv\Scripts\python.exe` (RTX 4060 GPU) on all **1,466** unique real-voice WAVs (excluding `Nu_C` duplicates and `Giọng clone`).
-   - Flag every utterance with word similarity $< 0.85$, all `_n` takes, `LH_A3`, `Male 30`, and `< 0.1 s` boundary-truncated takes into a standalone browser HTML reviewer (`asr_review.html`) supporting `keep` / `edit` (verbatim transcription) / `drop` (corrupted/clipped/unintelligible).
-5. **Reconcile Verified Manifest & Validate:**
-   - Apply exported JSON decisions (`keep`/`edit`/`drop`) to emit verified `train` / `validation` / `test` splits (strictly speaker-disjoint AND keeping held-out prompts separated), normalize numbers to spoken forms on training targets, refresh [audio_inventory.csv](../audio_inventory.csv), and run [validate_dataset.py](../src/data/stt/finetuning/scripts/validate_dataset.py) to confirm **0 errors** before fine-tuning.
+Kết hợp kiểm toán toàn bộ `1,553` bản ghi trong [02_DATA_UNDERSTANDING.md](progress/audio_data_mining/02_DATA_UNDERSTANDING.md) và đối chiếu suy luận `PhoASR-whisper-small` trên GPU `RTX 4060` cho thấy **6 nhóm lỗi nội dung/tín hiệu còn tồn đọng**:
+
+1. **Sai & Trống `script_reference` trong [unannotated/metadata.csv](../data/audio/silver/manifests/unannotated/metadata.csv) (`376` dòng):**
+   - `30` dòng `Phương Uyên/Trẻ con` (`KID_M10/F10_A_01..15_r`) bị gắn nhầm kịch bản người lớn **`A`** thay vì kịch bản trẻ em **`K01..K15`** (`WER` giảm từ `66–73%` xuống `12,5–20,2%` khi sửa đúng).
+   - `301` dòng tuổi 30 mã `T01..T25` (`Female 30`, `M30`, `F30_01..04`) và **`25` tệp `Male 30` (`Mơ Nướng 1..25` khớp đúng `T01..T25`)** đang trống `script_reference`.
+   - `20` dòng `Lê Hà/Nữ 20/B3` (`C01..C10`) bị trống `script_reference`, cộng `179` tệp `B7, B8, M50, F50` chưa đưa vào manifest.
+2. **Độ lệch diễn đạt ở chế độ tự nhiên (`_n`):** Ở chế độ nói tự nhiên (`681` câu hợp lệ), người nói chèn từ đệm và biến thể nên `mean WER = 19,97%`, `25,4%` (`173` tệp) lệch `>= 30%`; tổng cộng **`445` ca hợp lệ (`256 _n + 179 _r + 10 _u`) có `word_sim < 0,85`** cần nghe rà soát nguyên văn.
+3. **Đọc nhầm / Đổi trật tự câu (`_r` / `_n`):** `Lê Hà/Nữ 20/B8/B_B_09_r.wav` thực chất đọc câu **`B_08`**; `Female 30/F30_T08_n_wrong-order.m4a` bị đảo trật tự mệnh đề.
+4. **Cắt cụt biên câu (`~18%` số clip):** `266` ca (`18,1%`) có khoảng lặng đầu `< 0,1 s` và `257` ca (`17,5%`) có khoảng lặng cuối `< 0,1 s`, tập trung ở `LH_F30_04` (`81,4%` cắt cuối), `LH_F50` (`70,0%`), `PU_F20_A` (`67,5%`), `HT_M20` (`51,4%`) và `LH_B3` (`87,5%` cắt đầu).
+5. **Nhiễu nền `< 30 dB`, mất dải cao & chênh âm lượng:** `139` tệp (`9,5%`) có SNR `< 30 dB` (như `LH_A3` ~23 dB), `210` tệp (`14,3%`) suy hao băng thông `< 7 kHz`, biên độ trải rộng `43,56 dB` (`Skew = -0,946`) và `8` tệp `LH_B1` có clipping `> 0,1%`.
+6. **Chính tả chữ số & Rò rỉ nhân khẩu học:** `76` câu chứa chữ số (`304`, `205`, `112`), `PU_F20_A` & `PU_F20_B` trùng cao độ `F0` (`210–213 Hz`, nghi cùng một người nói), và `LH_F50` ghi `realAge = 62` trong `metadata.json`. *(Lưu ý: `25` đường dẫn NFD `Male 30` và phân tách `F30_05`/`Nu_C`/`Giọng clone` đã được khắc phục ở tầng cấu trúc trong `D-080`.)*
+
+---
+
+## 5. Kế hoạch Hành động Ưu tiên cho Giai đoạn III
+
+Thực hiện tuần tự theo đặc tả 7 lớp `C1`–`C7` trong [03_DATA_CLEANING_PLAN.md](progress/audio_data_mining/03_DATA_CLEANING_PLAN.md):
+
+1. **Giải mã `179` tệp mới (`B7`, `B8`, `M50`, `F50`) bằng PyAV:** Xuất `16 kHz / Mono / PCM-16` WAV vào [data/audio/silver/wav/real_voice/](../data/audio/silver/wav/real_voice/) (tuyệt đối không giải mã `F30_05` trong `quarantine/`).
+2. **Xử lý biên & chuẩn hóa âm lượng có trần (`C3`–`C4`):** Cắt im lặng dư thừa chừa đệm Collar VAD `0,25 s`, gắn cờ 3 cấp cho `523` ca cắt sát biên, chuẩn hóa RMS `-23 dBFS` kèm trần khuếch đại `+20 dB` với mẫu ồn `< 35 dB SNR` và dither `-65 dBFS` cho cụm AGC tuyệt đối.
+3. **Vá sạch `376` nhãn xác định + hợp nhất danh tính (`C5`–`C6`):** Khôi phục `KID -> K`, `T01..T25`, `Mơ Nướng -> T01..T25`, `B3 C*`, dịch `B8/B_09_r -> B_08`, gộp `SPK_PU_F20`, chuẩn hóa song song chính tả chữ số.
+4. **Rà soát HTML cho `445` ca lệch (`word_sim < 0,85`) & toàn bộ `Val`/`Test` ([ASR_LABEL_HUMAN_FIX_WORKFLOW.md](ASR_LABEL_HUMAN_FIX_WORKFLOW.md)):** Áp dụng quyết định `keep` / `edit` / `drop` theo người nghe thực tế.
+5. **Chia tập chống rò rỉ (`C7`) & Cổng kiểm định [validate_dataset.py](../src/data/stt/validate_dataset.py):** Đẩy dữ liệu đã xác nhận vào [data/audio/gold/splits/](../data/audio/gold/README.md) bảo toàn nhóm thiểu số (`Bắc`, `Trẻ em`, `50+/62`, `Nam 30`), làm mới [audio_inventory.csv](../data/audio/silver/manifests/audio_inventory.csv) và xác nhận `0 errors` trước khi fine-tune.

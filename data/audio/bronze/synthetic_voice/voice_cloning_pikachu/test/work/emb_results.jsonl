@@ -1,0 +1,24 @@
+{"key": "Female 30::F30_C01_r", "similarity": 0.9472, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nam 20_A2::A_A_04_n", "similarity": 0.9613, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nữ 20_B8::B_B_20_r", "similarity": 0.9567, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Hoàng Tuấn_Nam 20 tuổi::A_01_r", "similarity": 0.8652, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Hoàng Tuấn_Nữ 20 tuổi::Nu_C01", "similarity": 0.9243, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nam 20_A::A_A_08_n", "similarity": 0.9197, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nam 20_A3::A_A_20_r", "similarity": 0.9442, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nam 30_M30::M30_C01_r", "similarity": 0.7788, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nam 50_M50::M50_N04_r", "similarity": 0.9232, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nữ 20_B::B_B_24_r", "similarity": 0.9711, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nữ 20_B1::B_B_27_n", "similarity": 0.9339, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nữ 20_B2::B_B_04_n", "similarity": 0.9709, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nữ 20_B3::B_B_17_r", "similarity": 0.9446, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nữ 20_B7::B_B_29_n", "similarity": 0.9168, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nữ 30_F30_01::F30_C09_n", "similarity": 0.8838, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nữ 30_F30_02::F30_C04_r", "similarity": 0.963, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nữ 30_F30_03::F30_C04_n", "similarity": 0.9027, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nữ 30_F30_04::F30_C04_r", "similarity": 0.958, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nữ 30_F30_05::F30_C04_r", "similarity": 0.9156, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Lê Hà_Nữ 50_F50::F50_N05_r", "similarity": 0.862, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Male 30::Mơ Nướng", "similarity": 0.9697, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Phương Uyên_Nữ 20 tuổi::A_C04_r", "similarity": 0.9179, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Phương Uyên_Trẻ con_Nam 10::A_08_r", "similarity": 0.9225, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}
+{"key": "Phương Uyên_Trẻ con_Nữ 10::A_02_r", "similarity": 0.9168, "status": "ok", "model": "microsoft/wavlm-base-plus-sv"}

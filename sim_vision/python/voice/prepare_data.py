@@ -190,7 +190,7 @@ def prepare(data_dir: Path, script_md: Path, src_dirs: list[Path] | None = None)
     seen: set[str] = set()
     new_cache: dict = {}
     counts = {"converted": 0, "reused": 0}
-    files = sorted(p for d in (src_dirs or [data_dir / config.RAW_SUBDIR]) for p in d.iterdir()
+    files = sorted(p for d in (src_dirs or [data_dir / config.RAW_SUBDIR]) for p in d.rglob("*")
                    if p.is_file() and not p.name.startswith("."))
     for f in files:
         rel = f.relative_to(data_dir).as_posix() if f.is_relative_to(data_dir) else Path(f).as_posix()

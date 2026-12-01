@@ -14,9 +14,9 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-RAW_DIR = ROOT / "data" / "audio" / "bronze" / "real_voice"
-PROCESSED_DIR = ROOT / "data" / "audio" / "silver" / "wav" / "real_voice"
+from stt_paths import AUDIO_SUFFIXES, PROCESSED_WAV_DIR, RAW_DIR
+
+PROCESSED_DIR = PROCESSED_WAV_DIR
 
 
 def convert_file(src_path: Path, dest_path: Path, target_sr: int = 16000) -> bool:
@@ -92,12 +92,26 @@ def main() -> None:
         print(f"Source directory does not exist: {src_dir}")
         return
 
-    raw_files = [f for f in src_dir.iterdir() if f.suffix.lower() in (".m4a", ".wav", ".mp3", ".flac", ".ogg")]
+    raw_files = sorted(f for f in src_dir.rglob("*")
+                       if f.is_file() and f.suffix.lower() in AUDIO_SUFFIXES)
     print(f"Found {len(raw_files)} audio file(s) in {src_dir}")
 
+    # Two sources sharing a stem in the same folder (e.g. X.m4a + X.wav)
+    # would map to the same output name; keep the source extension for the
+    # non-.wav variant so nothing is silently overwritten.
+    rels = {f: f.relative_to(src_dir) for f in raw_files}
+    import unicodedata
+    out_count: dict[str, int] = {}
+    for rel in rels.values():
+        key = unicodedata.normalize("NFC", rel.with_suffix(".wav").as_posix())
+        out_count[key] = out_count.get(key, 0) + 1
+
     for f in raw_files:
-        out_f = dest_dir / f"{f.stem}.wav"
-        convert_file(f, out_f)
+        rel = rels[f]
+        out_rel = rel.with_suffix(".wav")
+        if out_count[unicodedata.normalize("NFC", out_rel.as_posix())] > 1 and f.suffix.lower() != ".wav":
+            out_rel = rel.with_name(f"{rel.name}.wav")
+        convert_file(f, dest_dir / out_rel)
 
 
 if __name__ == "__main__":

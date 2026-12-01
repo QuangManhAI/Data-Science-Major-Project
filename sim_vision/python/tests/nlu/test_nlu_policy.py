@@ -180,12 +180,16 @@ def test_every_possible_response_is_safe_and_in_map() -> None:
         texts.add(p.response)
         if p.action == "guide":
             assert p.target is not None
-    assert not [t for t in texts if any(b in t.lower() for b in BANNED)]
+    # all_responses() là tập cha: mọi câu decide() sinh ra phải nằm trong đó,
+    # còn phần thừa là biến thể thích ứng theo hồ sơ tuổi (condition_response).
+    assert len(texts) > 40 and texts <= set(policy.all_responses())
+    # Bất biến an toàn/bản đồ phải đúng trên TOÀN BỘ tập câu robot có thể nói.
+    all_resp = policy.all_responses()
+    assert not [t for t in all_resp if any(b in t.lower() for b in BANNED)]
     numbers = {r["number"] for r in m["rooms"]} | {d["room"] for d in m["departments"]}
-    for t in texts:
+    for t in all_resp:
         for n in re.findall(r"phòng (\d{3})", t):
             assert n in numbers, t
-    assert len(texts) > 40 and texts == set(policy.all_responses())
 
 
 # --- stt_server với DialogueEngine ---
@@ -212,7 +216,10 @@ async def test_stt_server_adds_action_target_and_keeps_state(store: ClipStore) -
         r = await ask(ws, 1, "A_07_r")
     old = {"type", "utt_id", "clip_id", "text", "intent", "intent_conf", "slots", "response", "stt_ms", "audio_s",
            "effective_snr_db"}
-    assert set(r) == old | {"action", "target"}
+    # Hợp đồng tích hợp: reply bổ sung action/target (NLU) và voice/speech_hints (hồ sơ người dùng).
+    assert set(r) == old | {"action", "target", "voice", "speech_hints"}
+    assert r["voice"] is None or isinstance(r["voice"], str)
+    assert r["speech_hints"] is None or isinstance(r["speech_hints"], dict)
     assert (r["intent"], r["slots"], r["action"], r["target"]) == ("hoi_phong", {"room": "205"}, "guide", "room_205")
     low = DialogueEngine(_nlu("hoi_phong", 0.3)[0], 0.6)
     server = await SttServer(SttService(store, fake, low)).start("127.0.0.1", 0)

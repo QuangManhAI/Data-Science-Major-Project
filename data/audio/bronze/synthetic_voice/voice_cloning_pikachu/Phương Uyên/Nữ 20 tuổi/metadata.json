@@ -1,0 +1,32 @@
+{
+  "speaker_id": "Phương Uyên_Nữ 20 tuổi",
+  "age_group": "Phương Uyên",
+  "source_directory": "data/raw/real_voice/Phương Uyên/Nữ 20 tuổi",
+  "reference_audio": {
+    "source_file": "A_07_n (1).m4a",
+    "selected_file": "data/processed/voice_cloning/Phương Uyên/Nữ 20 tuổi/reference/reference_selected.wav",
+    "duration_seconds": 3.953,
+    "sample_rate": 192000,
+    "channels": 1,
+    "preprocessing": [
+      "mono_conversion",
+      "resample_24k",
+      "silence_trim",
+      "atrim_10s",
+      "loudnorm_-20LUFS"
+    ]
+  },
+  "model": {
+    "name": "g-group-ai-lab/g-omnivoice",
+    "method": "zero-shot-voice-cloning",
+    "runtime": "omnivoice 0.2.1",
+    "device": "cpu"
+  },
+  "generation": {
+    "sentences_total": 5,
+    "sentences_successful": 5,
+    "sentences_failed": 0
+  },
+  "status": "completed",
+  "elapsed_s": 19.3
+}

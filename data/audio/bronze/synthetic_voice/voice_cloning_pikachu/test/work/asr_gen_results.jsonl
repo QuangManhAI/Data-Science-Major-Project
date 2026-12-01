@@ -1,0 +1,24 @@
+{"key": "GEN::Female 30::F30_C01_r", "text": "Cho tôi hỏi khoa tim mạch ở đâu?", "status": "ok"}
+{"key": "GEN::Lê Hà_Nam 20_A2::A_A_04_n", "text": "Mình quên mang thẻ bảo hiểm, dùng căn cứ công dân được không?", "status": "ok"}
+{"key": "GEN::Lê Hà_Nữ 20_B8::B_B_20_r", "text": "Bạn dẫn bà em tới khoa cơ xương khớp giúp em với...", "status": "ok"}
+{"key": "GEN::Hoàng Tuấn_Nam 20 tuổi::A_01_r", "text": "Chào bạn, cho mình hỏi chỗ đăng ký khám ở đâu vậy?", "status": "ok"}
+{"key": "GEN::Hoàng Tuấn_Nữ 20 tuổi::Nu_C01", "text": "À, cho tôi hỏi Khoa tin mặt ở đâu?", "status": "ok"}
+{"key": "GEN::Lê Hà_Nam 20_A::A_A_08_n", "text": "Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?", "status": "ok"}
+{"key": "GEN::Lê Hà_Nam 20_A3::A_A_20_r", "text": "Bố mình đi lại hơi khó, bệnh viện có cho mượn xe lăng không?", "status": "ok"}
+{"key": "GEN::Lê Hà_Nam 30_M30::M30_C01_r", "text": "cho tôi hỏi khoa tim mạch ở đâu", "status": "ok"}
+{"key": "GEN::Lê Hà_Nam 50_M50::M50_N04_r", "text": "có mắt ở tầng mấy", "status": "ok"}
+{"key": "GEN::Lê Hà_Nữ 20_B::B_B_24_r", "text": "Có thang máy không? Bà em không leo cầu thang được", "status": "ok"}
+{"key": "GEN::Lê Hà_Nữ 20_B1::B_B_27_n", "text": "Khám xong thì quay lại chỗ bác sĩ để đọc kết quả hả bạn?", "status": "ok"}
+{"key": "GEN::Lê Hà_Nữ 20_B2::B_B_04_n", "text": "Em bị sốt với đau họng thì khám khoa nào ạ?", "status": "ok"}
+{"key": "GEN::Lê Hà_Nữ 20_B3::B_B_17_r", "text": "Ba em lớn tuổi rồi, có quầy ưu tiên cho người già không ạ?", "status": "ok"}
+{"key": "GEN::Lê Hà_Nữ 20_B7::B_B_29_n", "text": "Em không hiểu, bạn chỉ lại đường giúp em được không?", "status": "ok"}
+{"key": "GEN::Lê Hà_Nữ 30_F30_01::F30_C09_n", "text": "Gọi nhân viên giúp tôi với...", "status": "ok"}
+{"key": "GEN::Lê Hà_Nữ 30_F30_02::F30_C04_r", "text": "Phòng siêu âm số 304 ở đâu?", "status": "ok"}
+{"key": "GEN::Lê Hà_Nữ 30_F30_03::F30_C04_n", "text": "Phòng siêu âm số ba câu ở đâu?", "status": "ok"}
+{"key": "GEN::Lê Hà_Nữ 30_F30_04::F30_C04_r", "text": "Phòng siêu âm số 304 ở đâu?", "status": "ok"}
+{"key": "GEN::Lê Hà_Nữ 30_F30_05::F30_C04_r", "text": "Phòng siêu âm số 304 ở đâu?", "status": "ok"}
+{"key": "GEN::Lê Hà_Nữ 50_F50::F50_N05_r", "text": "Được chứ, thẻ bảo hiểm của tôi sắp hết hạn, gia hạn ở đâu?", "status": "ok"}
+{"key": "GEN::Male 30::Mơ Nướng", "text": "Cho hỏi đã lấy qua app rồi chắc Ian ở đâu.", "status": "ok"}
+{"key": "GEN::Phương Uyên_Nữ 20 tuổi::A_C04_r", "text": "Phòng siêu âm số 304 ở đâu?", "status": "ok"}
+{"key": "GEN::Phương Uyên_Trẻ con_Nam 10::A_08_r", "text": "Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?", "status": "ok"}
+{"key": "GEN::Phương Uyên_Trẻ con_Nữ 10::A_02_r", "text": "Mình khám lần đầu thì phải làm thủ tục gì trước?", "status": "ok"}

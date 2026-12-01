@@ -6,10 +6,14 @@ Mọi câu trả lời lấy từ `voice.responses` (G14) hoặc bảng G20.1; k
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from nlu import config, slots as slot_lib
 from nlu.nlu import IntentResult
 from voice import responses
+
+if TYPE_CHECKING:
+    from user_profile.profile import UserProfile
 
 CLARIFY: str = "Dạ, anh chị nói lại giúp tôi được không ạ?"
 CALL_STAFF: str = "Tôi sẽ gọi nhân viên hỗ trợ anh chị ạ."
@@ -17,6 +21,8 @@ ASK_DEPARTMENT: str = "Dạ, anh chị muốn đến khoa nào ạ?"
 ACTIONS: tuple[str, ...] = ("answer", "guide", "clarify", "call_staff", "emergency", "refuse", "repeat", "adjust")
 ADJUST_INTENTS: frozenset[str] = frozenset({"dieu_chinh_toc_do", "dieu_chinh_am_luong", "dung_lai", "tiep_tuc"})
 PLACE_INTENTS: frozenset[str] = frozenset({"hoi_khoa", "hoi_phong", "dan_duong"})
+ADDRESS_DEFAULT: str = "anh chị"
+ADDRESS_BY_AGE: dict[str, str] = {"child": "em", "senior": "bác"}
 
 
 @dataclass(frozen=True)
@@ -72,9 +78,27 @@ def decide(r: IntentResult, clarify_count: int, last_response: str | None,
     return PolicyResult("answer", responses.build(r.intent, r.slots))
 
 
+def condition_response(p: PolicyResult, profile: UserProfile | None = None) -> PolicyResult:
+    """Điều chỉnh câu trả lời theo UserProfile: đại từ xưng hô theo nhóm tuổi
+    ("anh chị" ➔ "em" với trẻ em, "bác" với người cao tuổi). Hàm thuần giống
+    `decide`; action/target giữ nguyên. Profile None hoặc không cần thích ứng
+    ➔ trả nguyên p."""
+    if profile is None or not profile.needs_adaptation():
+        return p
+    address = ADDRESS_BY_AGE.get(profile.age_group)
+    if not address:
+        return p
+    text = p.response.replace(ADDRESS_DEFAULT, address).replace(ADDRESS_DEFAULT.capitalize(), address.capitalize())
+    if text == p.response:
+        return p
+    return PolicyResult(p.action, text, p.target)
+
+
 def all_responses() -> list[str]:
     """Mọi câu robot có thể nói: intent ✕ slot (mọi khoa, phòng, tiện ích trong bản đồ, hoặc không slot)
-    ✕ clarify_count ✕ độ tin cậy cao/thấp. Dùng để duyệt câu (G20) và sinh sẵn giọng nói (G21)."""
+    ✕ clarify_count ✕ độ tin cậy cao/thấp ✕ nhóm tuổi cần thích ứng. Dùng để duyệt câu (G20)
+    và sinh sẵn giọng nói (G21)."""
+    from user_profile.profile import UserProfile
     from voice.intent import load_map
 
     m = load_map()
@@ -82,10 +106,17 @@ def all_responses() -> list[str]:
     slot_options += [{"department": d["name"].lower()} for d in m["departments"]]
     slot_options += [{"room": r["number"]} for r in m["rooms"]]
     slot_options += [{"facility": f["key"]} for f in m["facilities"]]
+    profiles: list[UserProfile | None] = [
+        None,
+        UserProfile(age_group="child"),
+        UserProfile(age_group="senior"),
+    ]
     out: set[str] = set()
     for intent in config.INTENTS:
         for s in slot_options:
             for cc in (0, config.MAX_CLARIFY):
                 for conf in (0.0, 1.0):
-                    out.add(decide(IntentResult(intent, conf, s, "phobert", []), cc, None, 0.5).response)
+                    base = decide(IntentResult(intent, conf, s, "phobert", []), cc, None, 0.5)
+                    for prof in profiles:
+                        out.add(condition_response(base, prof).response)
     return sorted(out)

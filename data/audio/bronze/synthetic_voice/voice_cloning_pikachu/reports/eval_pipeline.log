@@ -1,0 +1,27 @@
+2026-11-27 00:03:04,157 INFO speakers=25 script_refs=275 pilot=True
+2026-11-27 00:03:08,326 INFO NumExpr defaulting to 10 threads.
+2026-11-27 00:03:10,412 INFO HTTP Request: GET https://huggingface.co/api/models/openai/whisper-large-v3-turbo "HTTP/1.1 200 OK"
+2026-11-27 00:03:10,899 INFO HTTP Request: GET https://huggingface.co/api/models/openai/whisper-large-v3-turbo/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-11-27 00:03:11,205 INFO HTTP Request: GET https://huggingface.co/api/models/openai/whisper-large-v3-turbo/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-11-27 00:03:11,510 INFO HTTP Request: HEAD https://huggingface.co/openai/whisper-large-v3-turbo/resolve/41f01f3fe87f28c78e2fbf8b568835947dd65ed9/chat_template.jinja "HTTP/1.1 404 Not Found"
+2026-11-27 00:03:11,884 INFO HTTP Request: HEAD https://huggingface.co/openai/whisper-large-v3-turbo/resolve/41f01f3fe87f28c78e2fbf8b568835947dd65ed9/processor_config.json "HTTP/1.1 404 Not Found"
+2026-11-27 00:03:12,204 INFO HTTP Request: HEAD https://huggingface.co/openai/whisper-large-v3-turbo/resolve/41f01f3fe87f28c78e2fbf8b568835947dd65ed9/video_preprocessor_config.json "HTTP/1.1 404 Not Found"
+2026-11-27 00:03:12,207 INFO models loaded
+2026-11-27 00:03:56,595 INFO speakers=25 script_refs=275 pilot=True
+2026-11-27 00:04:00,007 INFO NumExpr defaulting to 10 threads.
+2026-11-27 00:04:01,896 INFO HTTP Request: GET https://huggingface.co/api/models/openai/whisper-large-v3-turbo "HTTP/1.1 200 OK"
+2026-11-27 00:04:02,382 INFO HTTP Request: GET https://huggingface.co/api/models/openai/whisper-large-v3-turbo/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+2026-11-27 00:04:02,694 INFO HTTP Request: GET https://huggingface.co/api/models/openai/whisper-large-v3-turbo/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-11-27 00:04:02,772 INFO models loaded
+2026-11-27 00:15:38,390 INFO Phase A done: 3 speakers, 3 with GT
+2026-11-27 00:15:55,878 INFO worker_asr.py rc=0 tail=asr jobs=3 todo=3 | [asr] GT::Female 30::F30_C01_r -> ok | [asr] GT::Lê Hà_Nam 20_A2::A_A_04_n -> ok | [asr] GT::Lê Hà_Nữ 20_B8::B_B_20_r -> ok | ASR DONE | 
+2026-11-27 00:17:20,613 INFO worker_gen.py rc=0 tail=gen jobs=3 todo=3 | [gen] Female 30/F30_C01_r 27s | [gen] Lê Hà_Nam 20_A2/A_A_04_n 25s | [gen] Lê Hà_Nữ 20_B8/B_B_20_r 28s | GEN DONE | 
+2026-11-27 00:17:38,420 INFO worker_asr.py rc=0 tail=asr jobs=3 todo=3 | [asr] GEN::Female 30::F30_C01_r -> ok | [asr] GEN::Lê Hà_Nam 20_A2::A_A_04_n -> ok | [asr] GEN::Lê Hà_Nữ 20_B8::B_B_20_r -> ok | ASR DONE | 
+2026-11-27 00:18:47,200 INFO worker_emb.py rc=0 tail=emb pairs=3 todo=3 | [emb] Female 30::F30_C01_r  | [emb] Lê Hà_Nam 20_A2::A_A_04_n  | [emb] Lê Hà_Nữ 20_B8::B_B_20_r  | EMB DONE | 
+2026-11-27 00:18:47,467 INFO DONE {"speakers_total": 3, "speakers_evaluable": 3, "generated_ok": 3, "generated_failed": 0, "wer_mean": 0.0256, "cer_mean": 0.0164, "similarity_mean": null, "rtf_mean": 6.349, "model": "g-group-ai-lab/g-omnivoice (omnivoice 0.2.1, cpu, fp32)", "asr": "openai/whisper-large-v3-turbo", "speaker_embedding": "microsoft/wavlm-base-plus-sv"}
+2026-11-27 00:19:46,256 INFO Phase A done: 25 speakers, 24 with GT
+2026-11-27 00:20:58,079 INFO worker_asr.py rc=0 tail=4::F30_C04_r -> ok | [asr] GT::Lê Hà_Nữ 30_F30_05::F30_C04_r -> ok | [asr] GT::Lê Hà_Nữ 50_F50::F50_N05_r -> ok | [asr] GT::Male 30::Mơ Nướng -> ok | [asr] GT::Phương Uyên_Nữ 20 tuổi::A_C04_r -> ok | [asr] GT::Phương Uyên_Trẻ con_Nam 10::A_08_r -> ok | [asr] GT::Phương Uyên_Trẻ con_Nữ 10::A_02_r -> ok | ASR DONE | 
+2026-11-27 00:30:47,960 INFO worker_gen.py rc=0 tail=_F30_03/F30_C04_n 32s | [gen] Lê Hà_Nữ 30_F30_04/F30_C04_r 27s | [gen] Lê Hà_Nữ 30_F30_05/F30_C04_r 29s | [gen] Lê Hà_Nữ 50_F50/F50_N05_r 33s | [gen] Male 30/Mơ Nướng 25s | [gen] Phương Uyên_Nữ 20 tuổi/A_C04_r 29s | [gen] Phương Uyên_Trẻ con_Nam 10/A_08_r 28s | [gen] Phương Uyên_Trẻ con_Nữ 10/A_02_r 36s | GEN DONE | 
+2026-11-27 00:32:48,504 INFO worker_asr.py rc=0 tail=_C04_r -> ok | [asr] GEN::Lê Hà_Nữ 30_F30_05::F30_C04_r -> ok | [asr] GEN::Lê Hà_Nữ 50_F50::F50_N05_r -> ok | [asr] GEN::Male 30::Mơ Nướng -> ok | [asr] GEN::Phương Uyên_Nữ 20 tuổi::A_C04_r -> ok | [asr] GEN::Phương Uyên_Trẻ con_Nam 10::A_08_r -> ok | [asr] GEN::Phương Uyên_Trẻ con_Nữ 10::A_02_r -> ok | ASR DONE | 
+2026-11-27 00:33:02,596 INFO worker_emb.py rc=0 tail=] Lê Hà_Nữ 30_F30_04::F30_C04_r 0.958 | [emb] Lê Hà_Nữ 30_F30_05::F30_C04_r 0.9156 | [emb] Lê Hà_Nữ 50_F50::F50_N05_r 0.862 | [emb] Male 30::Mơ Nướng 0.9697 | [emb] Phương Uyên_Nữ 20 tuổi::A_C04_r 0.9179 | [emb] Phương Uyên_Trẻ con_Nam 10::A_08_r 0.9225 | [emb] Phương Uyên_Trẻ con_Nữ 10::A_02_r 0.9168 | EMB DONE | 
+2026-11-27 00:33:04,977 INFO DONE {"speakers_total": 25, "speakers_evaluable": 24, "generated_ok": 24, "generated_failed": 0, "wer_mean": 0.0509, "cer_mean": 0.0417, "similarity_mean": 0.9237, "rtf_mean": 8.877, "model": "g-group-ai-lab/g-omnivoice (omnivoice 0.2.1, cpu, fp32)", "asr": "openai/whisper-large-v3-turbo", "speaker_embedding": "microsoft/wavlm-base-plus-sv"}

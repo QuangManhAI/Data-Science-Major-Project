@@ -12,6 +12,12 @@ from voice import config
 log = logging.getLogger("transcriber")
 
 MAX_AUDIO_S: float = 30.0
+# Đỉnh tín hiệu dưới mức này coi như không có tiếng nói (im lặng kỹ thuật số hoặc nhiễu nền
+# cực nhỏ); giọng rất xa (gain ~0.02 ở 50 m) vẫn cao hơn nhiều lần nên không bị chặn.
+MIN_PEAK_AMPLITUDE: float = 1e-4
+# Tỉ số đỉnh-phổ/trung-vị (crest): ồn trắng thuần đo ≈16–17 còn tone/speech — kể cả trộn ồn
+# trắng ở SNR −10 dB — đo ≥53, nên ngưỡng 30 chỉ loại nhiễu băng rộng không cấu trúc phổ.
+MIN_SPECTRAL_CREST: float = 30.0
 
 
 class Transcriber(Protocol):
@@ -32,6 +38,25 @@ def check_audio(audio: np.ndarray, sr: int) -> np.ndarray:
     if audio.size > limit:
         log.warning("audio %.1f s > %.0f s, truncated", audio.size / sr, MAX_AUDIO_S)
         audio = audio[:limit]
+    return audio
+
+
+class NoSpeechError(ValueError):
+    """Audio không có tín hiệu tiếng nói — không nên gọi model (dễ sinh transcript ảo)."""
+
+
+def check_speech(audio: np.ndarray) -> np.ndarray:
+    """Im lặng/rỗng hoặc nhiễu băng rộng không đỉnh phổ ➔ NoSpeechError. Gọi sau check_audio."""
+    if audio.size == 0 or float(np.abs(audio).max()) < MIN_PEAK_AMPLITUDE:
+        raise NoSpeechError("audio is silent (no speech signal)")
+    n = min(512, audio.size)
+    win = np.hanning(n)
+    crest = 0.0
+    for s in range(0, audio.size - n + 1, max(1, n // 4)):
+        p = np.square(np.abs(np.fft.rfft(audio[s:s + n] * win)))
+        crest = max(crest, float(p.max() / (np.median(p) + 1e-12)))
+    if crest < MIN_SPECTRAL_CREST:
+        raise NoSpeechError("audio is broadband noise (no spectral peak)")
     return audio
 
 
@@ -63,11 +88,13 @@ class PhoWhisperTranscriber:
         self.model_id: str = model_id
         self.processor = WhisperProcessor.from_pretrained(model_id)
         self.model = WhisperForConditionalGeneration.from_pretrained(model_id).to(self.device).eval()
-        # Lần chạy đầu trên MPS chậm vài giây (biên dịch kernel) ➔ chạy nháp 1 s im lặng.
-        self.transcribe(np.zeros(config.SAMPLE_RATE, dtype=np.float32), config.SAMPLE_RATE)
+        # Lần chạy đầu trên MPS chậm vài giây (biên dịch kernel) ➔ chạy nháp 1 s tín hiệu
+        # nhỏ (không dùng im lặng vì check_speech từ chối, và model cần thực sự chạy).
+        warm = np.full(config.SAMPLE_RATE, 0.01, dtype=np.float32)
+        self.transcribe(warm, config.SAMPLE_RATE)
 
     def transcribe(self, audio: np.ndarray, sr: int, clip_id: str | None = None) -> str:
-        audio = check_audio(audio, sr)
+        audio = check_speech(check_audio(audio, sr))
         feats = self.processor(audio, sampling_rate=sr, return_tensors="pt").input_features.to(self.device)
         with self._torch.no_grad():
             ids = self.model.generate(feats, language="vi", task="transcribe", num_beams=self.beams)

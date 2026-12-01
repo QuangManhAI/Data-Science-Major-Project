@@ -1,0 +1,32 @@
+{
+  "speaker_id": "Male 30",
+  "age_group": "Male 30",
+  "source_directory": "data/raw/real_voice/Male 30",
+  "reference_audio": {
+    "source_file": "Mơ Nướng 9.m4a",
+    "selected_file": "data/processed/voice_cloning/Male 30/reference/reference_selected.wav",
+    "duration_seconds": 2.746,
+    "sample_rate": 192000,
+    "channels": 1,
+    "preprocessing": [
+      "mono_conversion",
+      "resample_24k",
+      "silence_trim",
+      "atrim_10s",
+      "loudnorm_-20LUFS"
+    ]
+  },
+  "model": {
+    "name": "g-group-ai-lab/g-omnivoice",
+    "method": "zero-shot-voice-cloning",
+    "runtime": "omnivoice 0.2.1",
+    "device": "cpu"
+  },
+  "generation": {
+    "sentences_total": 5,
+    "sentences_successful": 5,
+    "sentences_failed": 0
+  },
+  "status": "completed",
+  "elapsed_s": 3.1
+}

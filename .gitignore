@@ -95,3 +95,6 @@ logs/
 
 # Colab deployment bundle (~110 MB regenerable zip)
 /data/audio/artifacts/colab/*.zip
+
+# Hugging Face export staging directory (~180 MB regenerable WAV copy)
+/data/audio/artifacts/hf_dataset/

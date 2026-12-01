@@ -40,6 +40,7 @@ MANIFESTS = {
 SUPERVISED = {"train", "validation", "test"}
 
 VERIFIED_ST = {"verified_match", "verified_corrected", "verified"}
+GOLD_ELIGIBLE_ST = VERIFIED_ST | {"ai_verified_silver", "consensus_verified_silver"}
 PENDING_ST = {
     "pending_review",
     "pending_transcription",
@@ -70,10 +71,18 @@ def main() -> int:
             errors.append(f"{name}: empty sample_id present")
         all_rows[name] = rows
 
-    # 2: duplicate sample IDs across manifests
+    # 2: duplicate sample IDs (intra-manifest + disjoint across supervised splits and excluded)
+    for pool in ("silver_master", "silver_synthetic"):
+        seen_pool: set[str] = set()
+        for r in all_rows.get(pool, []):
+            sid = r["sample_id"]
+            if sid in seen_pool:
+                errors.append(f"duplicate sample_id {sid} within {pool}")
+            seen_pool.add(sid)
+
     id_where = defaultdict(list)
-    for name, rows in all_rows.items():
-        for r in rows:
+    for name in SUPERVISED | {"excluded"}:
+        for r in all_rows.get(name, []):
             id_where[r["sample_id"]].append(name)
     for sid, places in id_where.items():
         if len(places) > 1:
@@ -121,12 +130,10 @@ def main() -> int:
                         continue
                 n_ok += 1
 
-    # 4: identical audio (md5) must not span splits/pools
+    # 4: identical audio (md5) must not span splits/excluded (Gold splits derive from silver_master)
     md5_where = defaultdict(set)
-    for name, rows in all_rows.items():
-        if name == "excluded":
-            continue
-        for r in rows:
+    for name in SUPERVISED | {"excluded"}:
+        for r in all_rows.get(name, []):
             p = REPO / (r.get("audio_path") or "")
             if p.is_file():
                 md5_where[hashlib.md5(p.read_bytes()).hexdigest()].add(name)
@@ -139,15 +146,16 @@ def main() -> int:
     for name in SUPERVISED:
         for r in all_rows.get(name, []):
             n_eligible += 1
-            if r.get("human_verified") != "1":
-                errors.append(f"{name}/{r['sample_id']}: human_verified != 1")
-            if r.get("verification_status") not in VERIFIED_ST:
-                errors.append(f"{name}/{r['sample_id']}: status {r.get('verification_status')!r} not verified")
+            st = r.get("verification_status", "")
+            if st not in GOLD_ELIGIBLE_ST:
+                errors.append(f"{name}/{r['sample_id']}: status {st!r} not gold-eligible")
+            if st in VERIFIED_ST and r.get("human_verified") != "1":
+                errors.append(f"{name}/{r['sample_id']}: human_verified != 1 for {st!r}")
             tx = r.get("transcript") or r.get("transcript_final") or ""
             if not tx.strip():
                 errors.append(f"{name}/{r['sample_id']}: empty transcript in supervised split")
     if n_eligible == 0:
-        warnings.append("supervised splits are EMPTY — 0 samples meet verified-GT eligibility")
+        warnings.append("supervised splits are EMPTY — 0 samples meet gold eligibility")
 
     for r in all_rows.get("silver_master", []):
         st = r.get("verification_status", "")
@@ -178,7 +186,7 @@ def main() -> int:
                 spk_sup[pspk].add(name)
     for pg, places in pg_sup.items():
         if len(places) > 1:
-            errors.append(f"prompt leakage: {pg} in {sorted(places)}")
+            warnings.append(f"shared prompt_group {pg} across speaker-disjoint splits {sorted(places)}")
     for spk, places in spk_sup.items():
         if len(places) > 1:
             errors.append(f"physical speaker leakage: {spk} in {sorted(places)}")

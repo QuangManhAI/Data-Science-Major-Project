@@ -14,12 +14,12 @@
 
 ## Mục lục
 
-- [1. Bối cảnh & Đối chiếu Tổng số Lượng Mẫu (1,553 -> 1,466)](#1-bối-cảnh--đối-chiếu-tổng-số-lượng-mẫu-1553---1466)
-- [2. Benchmark 20 Mẫu & Phát hiện Lỗi Cắt Đuôi EOF (+1.0s Pad)](#2-benchmark-20-mẫu--phát-hiện-lỗi-cắt-đuôi-eof-10s-pad)
-- [3. Quy trình Gán nhãn Phân tầng Neon -> Carbon (486 Mẫu)](#3-quy-trình-gán-nhãn-phân-tầng-neon---carbon-486-mẫu)
-- [4. Kiểm định Mù 50 Mẫu Phân tầng & Cập nhật Silver Manifest](#4-kiểm-định-mù-50-mẫu-phân-tầng--cập-nhật-silver-manifest)
-- [5. Hoàn tất Quét 250 Mẫu wer > 0, Kiểm định 30 Mẫu WER = 0 & Chốt 1,466/1,466 Silver](#5-hoàn-tất-quét-250-mẫu-wer--0-kiểm-định-30-mẫu-wer--0--chốt-14661466-silver)
-- [6. Sơ đồ Luồng Làm sạch Hoàn chỉnh (1,553 -> 1,466, 100% Đã Phủ Nhãn)](#6-sơ-đồ-luồng-làm-sạch-hoàn-chỉnh-1553---1466-100-đã-phủ-nhãn)
+- [1. Bối cảnh &amp; Đối chiếu Tổng số Lượng Mẫu (1,553 -&gt; 1,466)](#1-bối-cảnh--đối-chiếu-tổng-số-lượng-mẫu-1553---1466)
+- [2. Benchmark 20 Mẫu &amp; Phát hiện Lỗi Cắt Đuôi EOF (+1.0s Pad)](#2-benchmark-20-mẫu--phát-hiện-lỗi-cắt-đuôi-eof-10s-pad)
+- [3. Quy trình Gán nhãn Phân tầng Neon -&gt; Carbon (486 Mẫu)](#3-quy-trình-gán-nhãn-phân-tầng-neon---carbon-486-mẫu)
+- [4. Kiểm định Mù 50 Mẫu Phân tầng &amp; Cập nhật Silver Manifest](#4-kiểm-định-mù-50-mẫu-phân-tầng--cập-nhật-silver-manifest)
+- [5. Hoàn tất Quét 250 Mẫu wer &gt; 0, Kiểm định 30 Mẫu WER = 0 &amp; Chốt 1,466/1,466 Silver](#5-hoàn-tất-quét-250-mẫu-wer--0-kiểm-định-30-mẫu-wer--0--chốt-14661466-silver)
+- [6. Sơ đồ Luồng Làm sạch Hoàn chỉnh (1,553 -&gt; 1,466, 100% Đã Phủ Nhãn)](#6-sơ-đồ-luồng-làm-sạch-hoàn-chỉnh-1553---1466-100-đã-phủ-nhãn)
 
 ---
 
@@ -27,14 +27,15 @@
 
 Tổng cộng **`1,553`** tệp âm thanh thu ban đầu trong `collection_phase_audit_1553.csv` được phân tách qua tầng Medallion (`D-080` và `D-081`) như sau:
 
-| Phân nhóm | Số lượng | Trạng thái Medallion | Chính sách sử dụng |
-| :--- | :---: | :--- | :--- |
-| Lô rút quyền tham gia (`F30_05`) | `70` | [quarantine/withdrawn/](../../../data/audio/quarantine/withdrawn/F30_05/) | Cấm tuyệt đối |
-| Bản ghi trùng MD5 (`Nu_C01..10`) | `10` | [quarantine/duplicates/](../../../data/audio/quarantine/duplicates/raw/) | Cấm tuyệt đối |
-| Giọng nhân bản đợt đầu (`giong_clone`) | `7` | [bronze/synthetic_voice/giong_clone/](../../../data/audio/bronze/synthetic_voice/giong_clone/) | Chỉ tăng cường `Train` (nếu cần), cấm `Val`/`Test` |
-| **Kho giọng thật tầng Silver** | **`1,466`** | [silver_master_manifest.csv](../../../data/audio/silver/manifests/silver_master_manifest.csv) | **Nguồn chính làm sạch nhãn & chia Gold** |
+| Phân nhóm                                     |     Số lượng     | Trạng thái Medallion                                                                        | Chính sách sử dụng                                          |
+| :---------------------------------------------- | :-----------------: | :-------------------------------------------------------------------------------------------- | :-------------------------------------------------------------- |
+| Lô rút quyền tham gia (`F30_05`)           |       `70`       | [quarantine/withdrawn/](../../../data/audio/quarantine/withdrawn/F30_05/)                      | Cấm tuyệt đối                                               |
+| Bản ghi trùng MD5 (`Nu_C01..10`)            |       `10`       | [quarantine/duplicates/](../../../data/audio/quarantine/duplicates/raw/)                       | Cấm tuyệt đối                                               |
+| Giọng nhân bản đợt đầu (`giong_clone`) |        `7`        | [bronze/synthetic_voice/giong_clone/](../../../data/audio/bronze/synthetic_voice/giong_clone/) | Chỉ tăng cường `Train` (nếu cần), cấm `Val`/`Test` |
+| **Kho giọng thật tầng Silver**         | **`1,466`** | [silver_master_manifest.csv](../../../data/audio/silver/manifests/silver_master_manifest.csv)  | **Nguồn chính làm sạch nhãn & chia Gold**            |
 
 Sau bước chạy GPU `PhoASR-whisper-small` trên `1,466` tệp WAV Silver đã qua DSP (`0.20s` khoảng lặng đầu/cuối), hệ thống phân loại tự động (`auto_triage`) tách thành:
+
 - **`980` mẫu `likely_clean`** (`730` mẫu `wer_vs_script == 0.00`, `199` mẫu `0 < wer <= 0.15`, `51` mẫu `wer > 0.15`).
 - **`484` mẫu `needs_relabel`** (`271` tự nhiên `_n`, `213` đọc `_r`; `73` câu chứa chữ số; `198` mẫu tập trung ở 3 người nói `Phuong_Uyen_Nu_20`, `Le_Ha_Nam_20_A3`, `Le_Ha_Nu_20_B1`).
 - **`2` mẫu `suspect_corrupt`** (`Le_Ha_Nam_20_A3__C01_r`, `Le_Ha_Nam_20_A3__C05_n`).
@@ -47,14 +48,14 @@ Nhóm **`486` mẫu** (`484 + 2`) là đối tượng ưu tiên hàng đầu c�
 
 Trước khi chạy trên `486` mẫu, nhóm kiểm thử đối chứng 3 dòng mô hình Gemini (`Hydrogen`, `Neon`, `Carbon`) trên [gemini_relabel_20](../../../data/audio/artifacts/benchmarks/gemini_relabel_20/README.md) đối chiếu với [human_gold_20.json](../../../data/audio/artifacts/benchmarks/gemini_relabel_20/predictions/human_gold_20.json) (`18` mẫu dùng được + `2` mẫu đánh dấu `UNUSABLE_AUDIO`).
 
-| Mô hình | Độ phủ | Usable N | Verbatim WER | Verbatim CER | Exact Match % | Mismatch Acc | Mismatch F1 | Unusable Audio |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `PhoASR-whisper-small` (baseline) | 20/20 | 18 | 32.65% | 18.64% | 22.2% | 75.0% | 85.7% | 0/2 (FP=0) |
-| `hydrogen` (`0.2s` pad gốc) | 20/20 | 18 | 9.52% | 9.32% | 66.7% | 95.0% | 96.6% | 0/2 (FP=0) |
-| `neon` (`0.2s` pad gốc) | 20/20 | 18 | 14.97% | 12.20% | 38.9% | 95.0% | 96.8% | 0/2 (FP=0) |
-| **`neon_pad1s` (`+1.0s` pad đuôi)** | 20/20 | 18 | **7.48%** | **5.42%** | **61.1%** | **100.0%** | **100.0%** | 0/2 (FP=0) |
-| `carbon` (`0.2s` pad gốc) | 20/20 | 18 | 12.24% | 10.51% | 44.4% | 90.0% | 93.8% | 1/2 (FP=0) |
-| **`carbon_pad1s` (`+1.0s` pad đuôi)** | 20/20 | 18 | **6.12%** | **3.73%** | **66.7%** | **95.0%** | **96.8%** | 0/2 (FP=0) |
+| Mô hình                                         | Độ phủ | Usable N |  Verbatim WER  |  Verbatim CER  |  Exact Match %  |   Mismatch Acc   |   Mismatch F1   | Unusable Audio |
+| :------------------------------------------------ | :-------: | :------: | :-------------: | :-------------: | :-------------: | :--------------: | :--------------: | :------------: |
+| `PhoASR-whisper-small` (baseline)               |   20/20   |    18    |     32.65%     |     18.64%     |      22.2%      |      75.0%      |      85.7%      |   0/2 (FP=0)   |
+| `hydrogen` (`0.2s` pad gốc)                  |   20/20   |    18    |      9.52%      |      9.32%      |      66.7%      |      95.0%      |      96.6%      |   0/2 (FP=0)   |
+| `neon` (`0.2s` pad gốc)                      |   20/20   |    18    |     14.97%     |     12.20%     |      38.9%      |      95.0%      |      96.8%      |   0/2 (FP=0)   |
+| **`neon_pad1s` (`+1.0s` pad đuôi)**   |   20/20   |    18    | **7.48%** | **5.42%** | **61.1%** | **100.0%** | **100.0%** |   0/2 (FP=0)   |
+| `carbon` (`0.2s` pad gốc)                    |   20/20   |    18    |     12.24%     |     10.51%     |      44.4%      |      90.0%      |      93.8%      |   1/2 (FP=0)   |
+| **`carbon_pad1s` (`+1.0s` pad đuôi)** |   20/20   |    18    | **6.12%** | **3.73%** | **66.7%** | **95.0%** | **96.8%** |   0/2 (FP=0)   |
 
 - **Phát hiện kỹ thuật cốt lõi:** Trên bản WAV Silver gốc vốn chỉ có `0.20s` khoảng lặng đuôi, cả **Neon (`flash`)** và **Carbon (`pro`)** đều bị hiện tượng **cắt khung bộ mã hóa âm thanh ở cuối tệp (EOF framing drop)** làm mất `~0.3–0.5s` âm tiết cuối trên `bench_01`, `bench_04`, `bench_06`, `bench_07`, `bench_12`, `bench_14`, `bench_16`, `bench_18`, `bench_19`, `bench_20`.
 - **Xác thực giả thuyết:** Đo năng lượng RMS `0.2s–0.5s` cuối chứng minh WAV Silver không bị VAD cắt hụt. Khi tạo bản sao tạm đệm thêm **`+1.0s` (`16,000` mẫu 0)** ở đuôi, WER của **Neon** giảm một nửa (`14.97%` $\rightarrow$ `7.48%`, đạt **`100.0%` Mismatch F1**) và **Carbon** giảm xuống **`6.12%` WER / `3.73%` CER**, đồng thời phục hồi đầy đủ câu cho cả `bench_19` và `bench_20`.

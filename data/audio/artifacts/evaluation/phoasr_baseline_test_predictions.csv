@@ -1,0 +1,266 @@
+sample_id,physical_speaker_id,true_age,gender,region,recording_mode,prompt_code,verification_status,human_verified,script_reference,transcript_final,phoasr_prediction,sample_wer_vs_gt,sample_wer_vs_raw
+Le_Ha_Nam_20_A__A01_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A01,ai_verified_silver,0,"Chào bạn, cho mình hỏi chỗ đăng ký khám ở đâu vậy?","Chào bạn, cho mình hỏi chỗ đăng ký khám ở đâu vậy?","Chào bạn, giờ mình hỏi chú đăng ký khám ở đâu vậy?",0.1667,0.1667
+Le_Ha_Nam_20_A__A01_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A01,consensus_verified_silver,0,"Chào bạn, cho mình hỏi chỗ đăng ký khám ở đâu vậy?","Chào bạn, cho mình hỏi chỗ đăng ký khám ở đâu vậy?","Chào bạn, cho mình hỏi chỗ đăng ký khám ở đâu vậy?",0.0,0.0
+Le_Ha_Nam_20_A__A02_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A02,consensus_verified_silver,0,Mình khám lần đầu thì phải làm thủ tục gì trước?,Mình khám lần đầu thì phải làm thủ tục gì trước?,Mình khám lần đầu thì phải làm thủ tục gì trước?,0.0,0.0
+Le_Ha_Nam_20_A__A02_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A02,consensus_verified_silver,0,Mình khám lần đầu thì phải làm thủ tục gì trước?,Mình khám lần đầu thì phải làm thủ tục gì trước?,Mình khám lần đầu thì phải làm thủ tục gì trước?,0.0,0.0
+Le_Ha_Nam_20_A__A03_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A03,ai_verified_silver,0,"Mình có bảo hiểm y tế, đưa thẻ ở quầy nào?","Mình có thẻ bảo hiểm y tế, đưa thẻ ở quầy nào?",Mình có thể bảo hiểm y tế tiêu thụ ở quầy nào.,0.25,0.2727
+Le_Ha_Nam_20_A__A03_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A03,ai_verified_silver,0,"Mình có bảo hiểm y tế, đưa thẻ ở quầy nào?","Mình có thẻ bảo hiểm y tế, đưa thẻ ở quầy nào?",Mình có thể bảo hiểm y tế đưa thẻ ở quầy nào?,0.0833,0.0909
+Le_Ha_Nam_20_A__A04_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A04,ai_verified_silver,0,"Mình quên mang thẻ bảo hiểm, dùng căn cước công dân được không?","Mình quên mang thẻ bảo hiểm y tế, dùng căn cước công dân được không?",Mình quên mang thẻ bảo hiểm y tế dùng căn cước công dân được không?,0.0,0.1538
+Le_Ha_Nam_20_A__A04_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A04,ai_verified_silver,0,"Mình quên mang thẻ bảo hiểm, dùng căn cước công dân được không?","Mình quên mang thẻ bảo hiểm y tế, dùng căn cước công dân được không?",Mình quên mang thẻ bảo hiểm y tế dùng căn cước công dân được không?,0.0,0.1538
+Le_Ha_Nam_20_A__A05_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A05,consensus_verified_silver,0,Mình bị đau bụng mấy hôm nay thì nên khám khoa nào?,Mình bị đau bụng mấy hôm nay thì nên khám khoa nào?,Mình bị đau bụng mấy hôm nay thì nên khám khoa nào?,0.0,0.0
+Le_Ha_Nam_20_A__A05_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A05,consensus_verified_silver,0,Mình bị đau bụng mấy hôm nay thì nên khám khoa nào?,Mình bị đau bụng mấy hôm nay thì nên khám khoa nào?,Mình bị đau bụng mấy hôm nay thì nên khám khoa nào?,0.0,0.0
+Le_Ha_Nam_20_A__A06_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A06,consensus_verified_silver,0,Khoa tiêu hóa ở tầng mấy?,Khoa tiêu hóa ở tầng mấy?,Khoa tiêu hóa ở tầng mấy?,0.0,0.0
+Le_Ha_Nam_20_A__A06_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A06,consensus_verified_silver,0,Khoa tiêu hóa ở tầng mấy?,Khoa tiêu hóa ở tầng mấy?,Khoa tiêu hóa ở tầng mấy?,0.0,0.0
+Le_Ha_Nam_20_A__A07_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A07,verified_corrected,1,Phòng khám số 205 đi đường nào?,Phòng khám số hai linh năm đi đường nào?,Phòng khám số Hai Linh Năm đi đường nào?,0.0,0.4286
+Le_Ha_Nam_20_A__A07_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A07,ai_verified_silver,0,Phòng khám số 205 đi đường nào?,Phòng khám số hai linh năm đi đường nào?,Phòng khám số Hai Linh Năm đi đường nào?,0.0,0.4286
+Le_Ha_Nam_20_A__A08_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A08,consensus_verified_silver,0,"Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?","Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?","Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?",0.0,0.0
+Le_Ha_Nam_20_A__A08_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A08,consensus_verified_silver,0,"Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?","Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?","Bác sĩ bảo mình đi nội soi dạ dày, phòng nội soi ở đâu?",0.0,0.0
+Le_Ha_Nam_20_A__A09_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A09,consensus_verified_silver,0,Xét nghiệm máu thì lấy máu ở đâu?,Xét nghiệm máu thì lấy máu ở đâu?,Xét nghiệm máu thì lấy máu ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__A09_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A09,consensus_verified_silver,0,Xét nghiệm máu thì lấy máu ở đâu?,Xét nghiệm máu thì lấy máu ở đâu?,Xét nghiệm máu thì lấy máu ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__A10_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A10,consensus_verified_silver,0,Mình phải nhịn ăn trước khi xét nghiệm không?,Mình phải nhịn ăn trước khi xét nghiệm không?,Mình phải nhịn ăn trước khi xét nghiệm không?,0.0,0.0
+Le_Ha_Nam_20_A__A10_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A10,consensus_verified_silver,0,Mình phải nhịn ăn trước khi xét nghiệm không?,Mình phải nhịn ăn trước khi xét nghiệm không?,Mình phải nhịn ăn trước khi xét nghiệm không?,0.0,0.0
+Le_Ha_Nam_20_A__A11_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A11,consensus_verified_silver,0,Bao lâu thì có kết quả xét nghiệm?,Bao lâu thì có kết quả xét nghiệm?,Bao lâu thì có kết quả xét nghiệm?,0.0,0.0
+Le_Ha_Nam_20_A__A11_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A11,consensus_verified_silver,0,Bao lâu thì có kết quả xét nghiệm?,Bao lâu thì có kết quả xét nghiệm?,Bao lâu thì có kết quả xét nghiệm?,0.0,0.0
+Le_Ha_Nam_20_A__A12_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A12,consensus_verified_silver,0,Lấy kết quả ở đâu vậy bạn?,Lấy kết quả ở đâu vậy bạn?,Lấy kết quả ở đâu vậy bạn?,0.0,0.0
+Le_Ha_Nam_20_A__A12_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A12,consensus_verified_silver,0,Lấy kết quả ở đâu vậy bạn?,Lấy kết quả ở đâu vậy bạn?,Lấy kết quả ở đâu vậy bạn?,0.0,0.0
+Le_Ha_Nam_20_A__A13_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A13,ai_verified_silver,0,Đóng tiền viện phí ở quầy nào?,Đóng tiền viện phí ở quầy nào?,Đóng tiền miễn phí ở quầy nào?,0.1429,0.1429
+Le_Ha_Nam_20_A__A13_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A13,consensus_verified_silver,0,Đóng tiền viện phí ở quầy nào?,Đóng tiền viện phí ở quầy nào?,Đóng tiền viện phí ở quầy nào.,0.0,0.0
+Le_Ha_Nam_20_A__A14_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A14,consensus_verified_silver,0,Ở đây có thanh toán bằng chuyển khoản không?,Ở đây có thanh toán bằng chuyển khoản không?,Ở đây có thanh toán bằng chuyển khoản không?,0.0,0.0
+Le_Ha_Nam_20_A__A14_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A14,consensus_verified_silver,0,Ở đây có thanh toán bằng chuyển khoản không?,Ở đây có thanh toán bằng chuyển khoản không?,Ở đây có thanh toán bằng chuyển khoản không?,0.0,0.0
+Le_Ha_Nam_20_A__A15_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A15,consensus_verified_silver,0,Nhà thuốc bệnh viện ở đâu?,Nhà thuốc bệnh viện ở đâu?,Nhà thuốc bệnh viện ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__A15_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A15,consensus_verified_silver,0,Nhà thuốc bệnh viện ở đâu?,Nhà thuốc bệnh viện ở đâu?,Nhà thuốc bệnh viện ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__A16_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A16,consensus_verified_silver,0,Thang máy gần nhất ở đâu?,Thang máy gần nhất ở đâu?,Thang máy gần nhất ở đâu.,0.0,0.0
+Le_Ha_Nam_20_A__A16_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A16,consensus_verified_silver,0,Thang máy gần nhất ở đâu?,Thang máy gần nhất ở đâu?,Thang máy gần nhất ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__A17_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A17,consensus_verified_silver,0,Cho mình hỏi nhà vệ sinh nam ở đâu?,Cho mình hỏi nhà vệ sinh nam ở đâu?,Cho mình hỏi nhà vệ sinh nam ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__A17_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A17,consensus_verified_silver,0,Cho mình hỏi nhà vệ sinh nam ở đâu?,Cho mình hỏi nhà vệ sinh nam ở đâu?,Cho mình hỏi nhà vệ sinh nam ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__A18_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A18,consensus_verified_silver,0,Mình muốn gửi xe máy thì gửi ở đâu?,Mình muốn gửi xe máy thì gửi ở đâu?,Mình muốn gửi xe máy thì gửi ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__A18_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A18,consensus_verified_silver,0,Mình muốn gửi xe máy thì gửi ở đâu?,Mình muốn gửi xe máy thì gửi ở đâu?,Mình muốn gửi xe máy thì gửi ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__A19_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A19,consensus_verified_silver,0,"Bố mình bị đau ngực, khám tim mạch ở đâu?","Bố mình bị đau ngực, khám tim mạch ở đâu?",Bố mình bị đau ngực khám tim mạch ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__A19_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A19,ai_verified_silver,0,"Bố mình bị đau ngực, khám tim mạch ở đâu?","Bố mình bị đau ngực, khám tim mạch ở đâu?","Bố mình bị đau ngực, khoám tim mạch ở đâu?",0.1,0.1
+Le_Ha_Nam_20_A__A20_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A20,consensus_verified_silver,0,"Bố mình đi lại hơi khó, bệnh viện có cho mượn xe lăn không?","Bố mình đi lại hơi khó, bệnh viện có cho mượn xe lăn không?","Bố mình đi lại hơi khó, bệnh viện có cho mượn xe lăn không?",0.0,0.0
+Le_Ha_Nam_20_A__A20_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A20,consensus_verified_silver,0,"Bố mình đi lại hơi khó, bệnh viện có cho mượn xe lăn không?","Bố mình đi lại hơi khó, bệnh viện có cho mượn xe lăn không?","Bố mình đi lại hơi khó, bệnh viện có cho mượn xe lăn không?",0.0,0.0
+Le_Ha_Nam_20_A__A21_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A21,consensus_verified_silver,0,Bạn dẫn bố con mình đến phòng siêu âm tim được không?,Bạn dẫn bố con mình đến phòng siêu âm tim được không?,Bạn dẫn bố con mình đến phòng siêu âm tim được không?,0.0,0.0
+Le_Ha_Nam_20_A__A21_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A21,consensus_verified_silver,0,Bạn dẫn bố con mình đến phòng siêu âm tim được không?,Bạn dẫn bố con mình đến phòng siêu âm tim được không?,Bạn dẫn bố con mình đến phòng siêu âm tim được không.,0.0,0.0
+Le_Ha_Nam_20_A__A22_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A22,consensus_verified_silver,0,"Đi chậm thôi nhé, bố mình đi không nhanh được.","Đi chậm thôi nhé, bố mình đi không nhanh được.","Đi chậm thôi nhé, bố mình đi không nhanh được.",0.0,0.0
+Le_Ha_Nam_20_A__A22_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A22,ai_verified_silver,0,"Đi chậm thôi nhé, bố mình đi không nhanh được.","Đi chậm thôi nhé, bố mình không đi nhanh được.","Đi chậm thôi nhé, bố mình không đi nhanh được.",0.0,0.2
+Le_Ha_Nam_20_A__A23_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A23,consensus_verified_silver,0,"Khoan, dừng lại chút, bố mình mệt.","Khoan, dừng lại chút, bố mình mệt.",Khoan dừng lại chút bố mình mệt,0.0,0.0
+Le_Ha_Nam_20_A__A23_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A23,ai_verified_silver,0,"Khoan, dừng lại chút, bố mình mệt.","Khoan, dừng lại một chút, bố mình mệt.","Khoan dừng lại một chút, bố mình mệt.",0.0,0.1429
+Le_Ha_Nam_20_A__A24_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A24,consensus_verified_silver,0,"Được rồi, đi tiếp đi.","Được rồi, đi tiếp đi.","Được rồi, đi tiếp đi",0.0,0.0
+Le_Ha_Nam_20_A__A24_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A24,consensus_verified_silver,0,"Được rồi, đi tiếp đi.","Được rồi, đi tiếp đi.","Được rồi, đi tiếp đi",0.0,0.0
+Le_Ha_Nam_20_A__A25_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A25,consensus_verified_silver,0,"Bố mình đang khó thở quá, gọi bác sĩ giúp mình với!","Bố mình đang khó thở quá, gọi bác sĩ giúp mình với!",Bố mình đang khó thở quá gọi bác sĩ giúp mình với.,0.0,0.0
+Le_Ha_Nam_20_A__A25_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A25,consensus_verified_silver,0,"Bố mình đang khó thở quá, gọi bác sĩ giúp mình với!","Bố mình đang khó thở quá, gọi bác sĩ giúp mình với!","Bố mình đang khó thở quá, gọi bác sĩ giúp mình với.",0.0,0.0
+Le_Ha_Nam_20_A__A26_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A26,consensus_verified_silver,0,Khoa cấp cứu ở đâu?,Khoa cấp cứu ở đâu?,Khoa Cấp cứu ở đâu.,0.0,0.0
+Le_Ha_Nam_20_A__A26_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A26,consensus_verified_silver,0,Khoa cấp cứu ở đâu?,Khoa cấp cứu ở đâu?,Khoa cấp cứu ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__A27_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A27,consensus_verified_silver,0,Mình muốn gặp nhân viên hướng dẫn.,Mình muốn gặp nhân viên hướng dẫn.,Mình muốn gặp nhân viên hướng dẫn.,0.0,0.0
+Le_Ha_Nam_20_A__A27_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A27,consensus_verified_silver,0,Mình muốn gặp nhân viên hướng dẫn.,Mình muốn gặp nhân viên hướng dẫn.,Mình muốn gặp nhân viên hướng dẫn.,0.0,0.0
+Le_Ha_Nam_20_A__A28_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A28,ai_verified_silver,0,Phòng điện tim là phòng mấy?,Phòng điện tim là phòng mấy?,Phòng điện tim là phòng máy,0.1667,0.1667
+Le_Ha_Nam_20_A__A28_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A28,ai_verified_silver,0,Phòng điện tim là phòng mấy?,Phòng điện tim là phòng mấy?,Phòng điện tim là phòng máy,0.1667,0.1667
+Le_Ha_Nam_20_A__A29_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A29,consensus_verified_silver,0,Bây giờ còn bao nhiêu người nữa thì tới số của mình?,Bây giờ còn bao nhiêu người nữa thì tới số của mình?,Bây giờ còn bao nhiêu người nữa thì tới số của mình.,0.0,0.0
+Le_Ha_Nam_20_A__A29_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A29,consensus_verified_silver,0,Bây giờ còn bao nhiêu người nữa thì tới số của mình?,Bây giờ còn bao nhiêu người nữa thì tới số của mình?,Bây giờ còn bao nhiêu người nữa thì tới số của mình?,0.0,0.0
+Le_Ha_Nam_20_A__A30_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,A30,consensus_verified_silver,0,"Ok, cảm ơn bạn nhiều nha.","Ok, cảm ơn bạn nhiều nha.","Ok, cảm ơn bạn nhiều nha!",0.0,0.0
+Le_Ha_Nam_20_A__A30_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,A30,consensus_verified_silver,0,"Ok, cảm ơn bạn nhiều nha.","Ok, cảm ơn bạn nhiều nha.","Ok, cảm ơn bạn nhiều nha!",0.0,0.0
+Le_Ha_Nam_20_A__C01_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,C01,consensus_verified_silver,0,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi khoa tim mạch ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__C01_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,C01,consensus_verified_silver,0,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi khoa tim mạch ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__C02_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,C02,verified_match,1,Khoa nhi ở tầng mấy?,Khoa nhi ở tầng mấy?,Khoa Nhi ở tầng mấy?,0.0,0.0
+Le_Ha_Nam_20_A__C02_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,C02,consensus_verified_silver,0,Khoa nhi ở tầng mấy?,Khoa nhi ở tầng mấy?,Khoa Nhi ở tầng mấy.,0.0,0.0
+Le_Ha_Nam_20_A__C03_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,C03,consensus_verified_silver,0,Phòng xét nghiệm máu đi đường nào?,Phòng xét nghiệm máu đi đường nào?,Phòng xét nghiệm máu đi đường nào?,0.0,0.0
+Le_Ha_Nam_20_A__C03_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,C03,consensus_verified_silver,0,Phòng xét nghiệm máu đi đường nào?,Phòng xét nghiệm máu đi đường nào?,Phòng xét nghiệm máu đi đường nào?,0.0,0.0
+Le_Ha_Nam_20_A__C04_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,C04,ai_verified_silver,0,Phòng siêu âm số 304 ở đâu?,Phòng siêu âm số ba lẻ tư ở đâu?,Phòng siêu âm số Ba Lẻ Tư ở đâu?,0.0,0.4286
+Le_Ha_Nam_20_A__C04_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,C04,ai_verified_silver,0,Phòng siêu âm số 304 ở đâu?,Phòng siêu âm số ba lẻ tư ở đâu?,Phòng siêu âm số ba lẻ tư ở đâu?,0.0,0.4286
+Le_Ha_Nam_20_A__C05_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,C05,consensus_verified_silver,0,Quầy thu ngân ở đâu?,Quầy thu ngân ở đâu?,Quầy thu ngân ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__C05_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,C05,ai_verified_silver,0,Quầy thu ngân ở đâu?,Quầy thu ngân ở đâu?,Cục Quầy thu ngân ở đâu.,0.2,0.2
+Le_Ha_Nam_20_A__C06_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,C06,consensus_verified_silver,0,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__C06_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,C06,consensus_verified_silver,0,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,0.0,0.0
+Le_Ha_Nam_20_A__C07_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,C07,consensus_verified_silver,0,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến Khoa Sản được không?,0.0,0.0
+Le_Ha_Nam_20_A__C07_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,C07,consensus_verified_silver,0,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến Khoa Sản được không?,0.0,0.0
+Le_Ha_Nam_20_A__C08_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,C08,consensus_verified_silver,0,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi,0.0,0.0
+Le_Ha_Nam_20_A__C08_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,C08,consensus_verified_silver,0,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi,0.0,0.0
+Le_Ha_Nam_20_A__C09_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,C09,consensus_verified_silver,0,Gọi nhân viên giúp tôi với.,Gọi nhân viên giúp tôi với.,Gọi nhân viên giúp tôi với,0.0,0.0
+Le_Ha_Nam_20_A__C09_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,C09,consensus_verified_silver,0,Gọi nhân viên giúp tôi với.,Gọi nhân viên giúp tôi với.,Gọi nhân viên giúp tôi với.,0.0,0.0
+Le_Ha_Nam_20_A__C10_n,Le_Ha_Nam_20_A,20,Nam,Nam,n,C10,consensus_verified_silver,0,Cảm ơn nhé.,Cảm ơn nhé.,Cảm ơn nhé!,0.0,0.0
+Le_Ha_Nam_20_A__C10_r,Le_Ha_Nam_20_A,20,Nam,Nam,r,C10,consensus_verified_silver,0,Cảm ơn nhé.,Cảm ơn nhé.,Cảm ơn nhé!,0.0,0.0
+Le_Ha_Nu_20_B7__B01_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B01,consensus_verified_silver,0,Dạ cho em hỏi lấy số khám bệnh ở đâu ạ?,Dạ cho em hỏi lấy số khám bệnh ở đâu ạ?,Dạ cho em hỏi lấy số khám bệnh ở đâu ạ?,0.0,0.0
+Le_Ha_Nu_20_B7__B01_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B01,consensus_verified_silver,0,Dạ cho em hỏi lấy số khám bệnh ở đâu ạ?,Dạ cho em hỏi lấy số khám bệnh ở đâu ạ?,Dạ cho em hỏi lấy số khám bệnh ở đâu ạ?,0.0,0.0
+Le_Ha_Nu_20_B7__B02_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B02,ai_verified_silver,0,Em có đặt lịch khám online rồi thì đến quầy nào ạ?,Em có đặt lịch khám online rồi thì đến quầy nào ạ?,Em có đọc luật khám online rồi thi đất quầy nào không?,0.4167,0.4167
+Le_Ha_Nu_20_B7__B02_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B02,ai_verified_silver,0,Em có đặt lịch khám online rồi thì đến quầy nào ạ?,Em có đặt lịch khám online rồi thì đến quầy nào ạ?,Em có đặt lịch sống online rồi thì đến quầy nào à?,0.1667,0.1667
+Le_Ha_Nu_20_B7__B03_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B03,consensus_verified_silver,0,Thẻ bảo hiểm của em ở tỉnh khác thì có dùng được không ạ?,Thẻ bảo hiểm của em ở tỉnh khác thì có dùng được không ạ?,Thẻ bảo hiểm của em ở tỉnh khác thì có dùng được không ạ.,0.0,0.0
+Le_Ha_Nu_20_B7__B03_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B03,consensus_verified_silver,0,Thẻ bảo hiểm của em ở tỉnh khác thì có dùng được không ạ?,Thẻ bảo hiểm của em ở tỉnh khác thì có dùng được không ạ?,Thẻ bảo hiểm của em ở tỉnh khác thì có dùng được không ạ?,0.0,0.0
+Le_Ha_Nu_20_B7__B04_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B04,ai_verified_silver,0,Em bị sốt với đau họng thì khám khoa nào ạ?,"Em, em bị sốt với đau họng thì khám khoa nào ạ?",Em bị sốt với đau họng thiệt khám khoa nào ạ?,0.1667,0.0909
+Le_Ha_Nu_20_B7__B04_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B04,ai_verified_silver,0,Em bị sốt với đau họng thì khám khoa nào ạ?,Em bị sốt với đau họng thì khám khoa nào ạ?,Em bị sốt với đau họng thì khám khoa nào?,0.0909,0.0909
+Le_Ha_Nu_20_B7__B05_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B05,ai_verified_silver,0,Khoa tai mũi họng đi lối nào vậy ạ?,Khoa tai mũi họng đi lối nào vậy ạ?,Khoa tan mũi họng đi lấy đào về.,0.5556,0.5556
+Le_Ha_Nu_20_B7__B05_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B05,ai_verified_silver,0,Khoa tai mũi họng đi lối nào vậy ạ?,Khoa tai mũi họng đi lối nào vậy ạ?,Hoa tai mũi họng đi lối nào về ạ?,0.2222,0.2222
+Le_Ha_Nu_20_B7__B06_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B06,ai_verified_silver,0,Phòng 112 ở tầng một hay tầng hai ạ?,Phòng một một hai ở tầng một hay tầng hai ạ?,Phòng một vòng hai ở tầng một hay tầng hai ạ.,0.0909,0.3333
+Le_Ha_Nu_20_B7__B06_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B06,ai_verified_silver,0,Phòng 112 ở tầng một hay tầng hai ạ?,Phòng một một hai ở tầng một hay tầng hai ạ?,Sòng một một hai ở tầng một hay tầng hai ạ.,0.0909,0.4444
+Le_Ha_Nu_20_B7__B07_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B07,ai_verified_silver,0,Chụp X-quang phổi ở đâu ạ?,Chụp X-quang phổi ở đâu ạ?,Chụp mười quang phổi ở đâu ạ?,0.1429,0.1429
+Le_Ha_Nu_20_B7__B07_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B07,ai_verified_silver,0,Chụp X-quang phổi ở đâu ạ?,Chụp X-quang phổi ở đâu ạ?,Chụp x-quen phổi ở đâu ạ?,0.1429,0.1429
+Le_Ha_Nu_20_B7__B08_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B08,ai_verified_silver,0,Em cần nộp phiếu chỉ định ở đâu ạ?,Em cần nộp phiếu chỉ định ở đâu ạ?,Em cần nộp phí chỉ định ở đâu ạ?,0.1111,0.1111
+Le_Ha_Nu_20_B7__B08_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B08,ai_verified_silver,0,Em cần nộp phiếu chỉ định ở đâu ạ?,Em cần nộp phiếu chỉ định ở đâu ạ?,Em còn nộp phiếu chỉ định ở đâu ạ?,0.1111,0.1111
+Le_Ha_Nu_20_B7__B09_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B09,ai_verified_silver,0,Chỗ ngồi chờ khám ở đâu ạ?,Chỗ ngồi khờ chờ khám ở đâu ạ?,Cháu ngồi khỏi chợ khám ở đâu ạ?,0.375,0.4286
+Le_Ha_Nu_20_B7__B09_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B09,consensus_verified_silver,0,Chỗ ngồi chờ khám ở đâu ạ?,Chỗ ngồi chờ khám ở đâu ạ?,Chỗ ngồi chờ khám ở đâu ạ?,0.0,0.0
+Le_Ha_Nu_20_B7__B10_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B10,ai_verified_silver,0,Em có cần đeo khẩu trang không ạ?,Em có cần đeo khẩu trang không ạ?,Em có cần để khẩu trang không ạ.,0.125,0.125
+Le_Ha_Nu_20_B7__B10_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B10,verified_match,1,Em có cần đeo khẩu trang không ạ?,Em có cần đeo khẩu trang không ạ?,Em có còn được hỗ trợ không ạ?,0.5,0.5
+Le_Ha_Nu_20_B7__B11_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B11,ai_verified_silver,0,"Em đợi lâu quá rồi mà chưa tới lượt, hỏi ai ạ?","Em đợi lâu quá rồi mà chưa tới lượt, hỏi ai ạ?",Em đợi lâu quá rồi mà chưa tới lượt hỏi ai à.,0.0833,0.0833
+Le_Ha_Nu_20_B7__B11_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B11,ai_verified_silver,0,"Em đợi lâu quá rồi mà chưa tới lượt, hỏi ai ạ?","Em đợi lâu quá rồi mà chưa tới lượt, hỏi ai ạ?","Em đợi lâu quá rồi mà chưa tới lượt, hỏi ai à?",0.0833,0.0833
+Le_Ha_Nu_20_B7__B12_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B12,ai_verified_silver,0,Em muốn trả tiền bằng thẻ ngân hàng được không ạ?,Em muốn trả tiền bằng thẻ ngân hàng được không ạ?,Em muốn trả tiền bằng thẻ giao hàng được không ạ?,0.0909,0.0909
+Le_Ha_Nu_20_B7__B12_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B12,ai_verified_silver,0,Em muốn trả tiền bằng thẻ ngân hàng được không ạ?,Em muốn trả bằng thẻ ngân hàng được không ạ?,Em muốn trả bằng thẻ ngân hàng được không ạ?,0.0,0.0909
+Le_Ha_Nu_20_B7__B13_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B13,ai_verified_silver,0,Lấy thuốc bảo hiểm ở đâu ạ?,Lấy thuốc bảo hiểm ở đâu vậy ạ?,Lấy thuốc bảo hiểm ở đâu về.,0.25,0.1429
+Le_Ha_Nu_20_B7__B13_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B13,ai_verified_silver,0,Lấy thuốc bảo hiểm ở đâu ạ?,Lấy thuốc bảo hiểm ở đâu vậy ạ?,Lấy thuốc bảo hiểm ở đâu vậy ạ?,0.0,0.1429
+Le_Ha_Nu_20_B7__B14_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B14,ai_verified_silver,0,Nhà vệ sinh nữ ở đâu ạ?,Nhà vệ sinh nữ ở đâu vậy ạ?,Nhà vệ sinh ở ở đâu về ạ?,0.25,0.2857
+Le_Ha_Nu_20_B7__B14_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B14,ai_verified_silver,0,Nhà vệ sinh nữ ở đâu ạ?,Nhà vệ sinh nữ ở đâu vậy ạ?,Nhà vệ sinh nữ ở đâu về ạ?,0.125,0.1429
+Le_Ha_Nu_20_B7__B15_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B15,consensus_verified_silver,0,Ở đây có chỗ bán đồ ăn không ạ?,Ở đây có chỗ bán đồ ăn không ạ?,Ở đây có chỗ bán đồ ăn không ạ?,0.0,0.0
+Le_Ha_Nu_20_B7__B15_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B15,consensus_verified_silver,0,Ở đây có chỗ bán đồ ăn không ạ?,Ở đây có chỗ bán đồ ăn không ạ?,Ở đây có chỗ bán đồ ăn không ạ?,0.0,0.0
+Le_Ha_Nu_20_B7__B16_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B16,ai_verified_silver,0,"Bà em bị đau đầu gối, đi khám xương khớp ở đâu ạ?","Bà em bị đau đầu gối, đi khám xương khớp ở đâu ạ?",Vợ em bị đau đầu gối đi khám xương khớp bắt đầu ạ.,0.2308,0.2308
+Le_Ha_Nu_20_B7__B16_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B16,ai_verified_silver,0,"Bà em bị đau đầu gối, đi khám xương khớp ở đâu ạ?","Bà em bị đau đầu gối, đi khám xương khớp ở đâu ạ?",Ba em bị đau đầu gối đi khám sức sức gốc ở đâu ạ?,0.3077,0.3077
+Le_Ha_Nu_20_B7__B17_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B17,consensus_verified_silver,0,"Bà em lớn tuổi rồi, có quầy ưu tiên cho người già không ạ?","Bà em lớn tuổi rồi, có quầy ưu tiên cho người già không ạ?",Bà em lớn tuổi rồi có quầy ưu tiên cho người già không ạ?,0.0,0.0
+Le_Ha_Nu_20_B7__B17_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B17,ai_verified_silver,0,"Bà em lớn tuổi rồi, có quầy ưu tiên cho người già không ạ?","Bà em lớn tuổi rồi, có quầy ưu tiên cho người già không ạ?",Ba em lớn tuổi rồi có quầy ưu tiên cho người già không ạ?,0.0714,0.0714
+Le_Ha_Nu_20_B7__B18_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B18,ai_verified_silver,0,"Bà em nghe không rõ, bạn nói to hơn được không?","Bà em nghe không rõ, bạn nói to hơn được không?",Và em nghe không rõ bạn nói to hơn được không?,0.0909,0.0909
+Le_Ha_Nu_20_B7__B18_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B18,consensus_verified_silver,0,"Bà em nghe không rõ, bạn nói to hơn được không?","Bà em nghe không rõ, bạn nói to hơn được không?",Bà em nghe không rõ bạn nói to hơn được không?,0.0,0.0
+Le_Ha_Nu_20_B7__B19_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B19,consensus_verified_silver,0,"Bạn nói lại lần nữa được không, em chưa nghe kịp.","Bạn nói lại lần nữa được không, em chưa nghe kịp.",Bạn nói lại lần nữa được không em chưa nghe kịp?,0.0,0.0
+Le_Ha_Nu_20_B7__B19_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B19,consensus_verified_silver,0,"Bạn nói lại lần nữa được không, em chưa nghe kịp.","Bạn nói lại lần nữa được không, em chưa nghe kịp.",Bạn nói lại lần nữa được không? Em chưa nghe kịp.,0.0,0.0
+Le_Ha_Nu_20_B7__B20_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B20,ai_verified_silver,0,Bạn dẫn bà em tới khoa cơ xương khớp giúp em với.,Bạn dẫn bà em tới khoa xương khớp giúp em với.,Bạn nhẫn mà em rất là xương khớp giúp em với,0.3636,0.4167
+Le_Ha_Nu_20_B7__B20_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B20,ai_verified_silver,0,Bạn dẫn bà em tới khoa cơ xương khớp giúp em với.,Bạn dẫn bà em đi tới khoa xương khớp giúp em với.,Bạn dẫn bà em đi tới khoa Sơn khóc giúp em với,0.1667,0.3333
+Le_Ha_Nu_20_B7__B21_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B21,ai_verified_silver,0,Đi chậm chậm thôi bạn ơi.,Đi chậm chậm thôi bạn ơi.,Đi chậm chậm thôi các bạn ơi.,0.1667,0.1667
+Le_Ha_Nu_20_B7__B21_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B21,consensus_verified_silver,0,Đi chậm chậm thôi bạn ơi.,Đi chậm chậm thôi bạn ơi.,Đi chậm chậm thôi bạn ơi,0.0,0.0
+Le_Ha_Nu_20_B7__B22_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B22,ai_verified_silver,0,Bà em muốn ngồi nghỉ một chút.,Bà em muốn ngồi nghỉ một chút.,Và em muốn ngồi nghỉ một chút,0.1429,0.1429
+Le_Ha_Nu_20_B7__B22_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B22,ai_verified_silver,0,Bà em muốn ngồi nghỉ một chút.,Bà em muốn ngồi nghỉ một chút.,Và em muốn ngồi nghỉ một chút,0.1429,0.1429
+Le_Ha_Nu_20_B7__B23_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B23,consensus_verified_silver,0,"Rồi, mình đi tiếp nha.","Rồi, mình đi tiếp nha.",Rồi mình đi tiếp nha,0.0,0.0
+Le_Ha_Nu_20_B7__B23_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B23,consensus_verified_silver,0,"Rồi, mình đi tiếp nha.","Rồi, mình đi tiếp nha.",Rồi mình đi tiếp nha.,0.0,0.0
+Le_Ha_Nu_20_B7__B24_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B24,ai_verified_silver,0,"Có thang máy không, bà em không leo cầu thang được.","Có thang máy không, bà em không leo cầu thang được.",Có than máy không và em không lau vào than được,0.4545,0.4545
+Le_Ha_Nu_20_B7__B24_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B24,ai_verified_silver,0,"Có thang máy không, bà em không leo cầu thang được.","Có thang máy không, bà em không leo cầu thang được.",Có thang mới không? Bà em không lẽ bò thang được?,0.2727,0.2727
+Le_Ha_Nu_20_B7__B25_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B25,ai_verified_silver,0,"Bà em bị chóng mặt, sắp ngã rồi, giúp em với!","Bà em bị chóng mặt, sắp ngã rồi, giúp em với!","Và em bị chóng mặt, sắp ngã rồi, giúp em với.",0.0909,0.0909
+Le_Ha_Nu_20_B7__B25_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B25,consensus_verified_silver,0,"Bà em bị chóng mặt, sắp ngã rồi, giúp em với!","Bà em bị chóng mặt, sắp ngã rồi, giúp em với!","Bà em bị chóng mặt, sắp ngã rồi, giúp em với.",0.0,0.0
+Le_Ha_Nu_20_B7__B26_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B26,ai_verified_silver,0,Phòng vật lý trị liệu ở đâu ạ?,Phòng vật lý trị liệu ở đâu ạ?,Phần vật lý trị liệu ở đâu ạ?,0.125,0.125
+Le_Ha_Nu_20_B7__B26_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B26,consensus_verified_silver,0,Phòng vật lý trị liệu ở đâu ạ?,Phòng vật lý trị liệu ở đâu ạ?,Phòng vật lý trị liệu ở đâu ạ?,0.0,0.0
+Le_Ha_Nu_20_B7__B27_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B27,consensus_verified_silver,0,Khám xong thì quay lại chỗ bác sĩ để đọc kết quả hả bạn?,Khám xong thì quay lại chỗ bác sĩ để đọc kết quả hả bạn?,Khám xong thì quay lại chỗ bác sĩ để đọc kết quả hả bạn.,0.0,0.0
+Le_Ha_Nu_20_B7__B27_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B27,consensus_verified_silver,0,Khám xong thì quay lại chỗ bác sĩ để đọc kết quả hả bạn?,Khám xong thì quay lại chỗ bác sĩ để đọc kết quả hả bạn?,Khám xong thì quay lại chỗ bác sĩ để đọc kết quả hả bạn?,0.0,0.0
+Le_Ha_Nu_20_B7__B28_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B28,ai_verified_silver,0,Mấy giờ thì bệnh viện nghỉ trưa ạ?,Mấy giờ thì bệnh viện nghỉ trưa ạ?,Mấy giờ thì bệnh viện yếu trưa ạ?,0.125,0.125
+Le_Ha_Nu_20_B7__B28_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B28,consensus_verified_silver,0,Mấy giờ thì bệnh viện nghỉ trưa ạ?,Mấy giờ thì bệnh viện nghỉ trưa ạ?,Mấy giờ thì bệnh viện nghỉ trưa ạ.,0.0,0.0
+Le_Ha_Nu_20_B7__B29_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B29,ai_verified_silver,0,"Em không hiểu, bạn chỉ lại đường giúp em được không?","Em không hiểu, bạn chỉ lại đường giúp em được không ạ?",Em không hiểu bạn chỉ lại rời giúp em được không ạ?,0.0833,0.1818
+Le_Ha_Nu_20_B7__B29_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B29,ai_verified_silver,0,"Em không hiểu, bạn chỉ lại đường giúp em được không?","Em không hiểu, bạn chỉ lại đường giúp em được không ạ?",Em không hiểu bạn chỉ lại đường giúp em được không ạ?,0.0,0.0909
+Le_Ha_Nu_20_B7__B30_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,B30,consensus_verified_silver,0,Dạ em cảm ơn ạ.,Dạ em cảm ơn ạ.,Dạ em cảm ơn ạ.,0.0,0.0
+Le_Ha_Nu_20_B7__B30_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,B30,ai_verified_silver,0,Dạ em cảm ơn ạ.,Dạ em cảm ơn ạ.,Dạ em cám ơn ạ.,0.2,0.2
+Le_Ha_Nu_20_B7__C01_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,C01,ai_verified_silver,0,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi coi tim mạch ở đâu?,0.125,0.125
+Le_Ha_Nu_20_B7__C01_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,C01,ai_verified_silver,0,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi Khuâ Thi Mạnh ở đâu?,0.375,0.375
+Le_Ha_Nu_20_B7__C02_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,C02,consensus_verified_silver,0,Khoa nhi ở tầng mấy?,Khoa nhi ở tầng mấy?,Khoa Nhi ở tầng mấy.,0.0,0.0
+Le_Ha_Nu_20_B7__C02_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,C02,ai_verified_silver,0,Khoa nhi ở tầng mấy?,Khoa nhi ở tầng mấy?,Hoa nhi ở tầng mấy?,0.2,0.2
+Le_Ha_Nu_20_B7__C03_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,C03,consensus_verified_silver,0,Phòng xét nghiệm máu đi đường nào?,Phòng xét nghiệm máu đi đường nào?,Phòng xét nhiễm máu đi đường nào?,0.1429,0.1429
+Le_Ha_Nu_20_B7__C03_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,C03,ai_verified_silver,0,Phòng xét nghiệm máu đi đường nào?,Phòng xét nghiệm máu đi đường nào?,Không xét nhiễm máu đi đường nào,0.2857,0.2857
+Le_Ha_Nu_20_B7__C04_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,C04,ai_verified_silver,0,Phòng siêu âm số 304 ở đâu?,Phòng siêu âm số ba lẻ bốn ở đâu?,Hồng siêu âm số ba lẻ bốn ở đâu?,0.1111,0.5714
+Le_Ha_Nu_20_B7__C04_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,C04,ai_verified_silver,0,Phòng siêu âm số 304 ở đâu?,Phòng siêu âm số ba lẻ bốn ở đâu?,Phòng siêu âm số ba lẻ bốn ở đâu?,0.0,0.4286
+Le_Ha_Nu_20_B7__C05_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,C05,ai_verified_silver,0,Quầy thu ngân ở đâu?,Quầy thu ngân ở đâu?,Ngoài thu ngân ở đâu.,0.2,0.2
+Le_Ha_Nu_20_B7__C05_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,C05,ai_verified_silver,0,Quầy thu ngân ở đâu?,Quầy thu ngân ở đâu?,Ngoài thu ngân ở đâu?,0.2,0.2
+Le_Ha_Nu_20_B7__C06_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,C06,consensus_verified_silver,0,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,0.0,0.0
+Le_Ha_Nu_20_B7__C06_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,C06,consensus_verified_silver,0,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,0.0,0.0
+Le_Ha_Nu_20_B7__C07_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,C07,consensus_verified_silver,0,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến khoa sản được không?,0.0,0.0
+Le_Ha_Nu_20_B7__C07_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,C07,consensus_verified_silver,0,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến Khoa Sản được không?,0.0,0.0
+Le_Ha_Nu_20_B7__C08_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,C08,consensus_verified_silver,0,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi,0.0,0.0
+Le_Ha_Nu_20_B7__C08_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,C08,consensus_verified_silver,0,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi,0.0,0.0
+Le_Ha_Nu_20_B7__C09_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,C09,consensus_verified_silver,0,Gọi nhân viên giúp tôi với.,Gọi nhân viên giúp tôi với.,Gọi nhân viên giúp tôi với,0.0,0.0
+Le_Ha_Nu_20_B7__C09_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,C09,ai_verified_silver,0,Gọi nhân viên giúp tôi với.,Gọi nhân viên giúp tôi với.,Mọi nhân viên giúp tôi với,0.1667,0.1667
+Le_Ha_Nu_20_B7__C10_n,Le_Ha_Nu_20_B7,20,Nu,Nam,n,C10,consensus_verified_silver,0,Cảm ơn nhé.,Cảm ơn nhé.,Cảm ơn nhé.,0.0,0.0
+Le_Ha_Nu_20_B7__C10_r,Le_Ha_Nu_20_B7,20,Nu,Nam,r,C10,ai_verified_silver,0,Cảm ơn nhé.,Cảm ơn nhé.,Cảm ơn nhé.,0.0,0.0
+Le_Ha_Nu_30_F30_04__C01_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,C01,ai_verified_silver,0,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi khoa tiền mặt ở đâu?,0.25,0.25
+Le_Ha_Nu_30_F30_04__C01_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,C01,ai_verified_silver,0,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi qua tiêm mạch ở đâu?,0.25,0.25
+Le_Ha_Nu_30_F30_04__C02_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,C02,consensus_verified_silver,0,Khoa nhi ở tầng mấy?,Khoa nhi ở tầng mấy?,Khoa Nhi ở tầng mấy?,0.0,0.0
+Le_Ha_Nu_30_F30_04__C02_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,C02,ai_verified_silver,0,Khoa nhi ở tầng mấy?,Khoa nhi ở tầng mấy?,Khoa Nhi ở tầng máy.,0.2,0.2
+Le_Ha_Nu_30_F30_04__C03_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,C03,ai_verified_silver,0,Phòng xét nghiệm máu đi đường nào?,Phòng xét nghiệm máu đi đường nào?,Không xét nhẹ máu đi đường nào,0.2857,0.2857
+Le_Ha_Nu_30_F30_04__C03_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,C03,ai_verified_silver,0,Phòng xét nghiệm máu đi đường nào?,Phòng xét nghiệm máu đi đường nào?,Không xét nghiệm máu đi đường nào,0.1429,0.1429
+Le_Ha_Nu_30_F30_04__C04_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,C04,ai_verified_silver,0,Phòng siêu âm số 304 ở đâu?,Phòng siêu âm số ba lẻ bốn ở đâu?,Hồng siêu âm số ba lẻ bốn ở đâu?,0.1111,0.5714
+Le_Ha_Nu_30_F30_04__C04_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,C04,verified_corrected,1,Phòng siêu âm số 304 ở đâu?,Phòng siêu âm số ba lẻ bốn ở đâu?,Phòng siêu âm số ba lẻ bốn ở đâu?,0.0,0.4286
+Le_Ha_Nu_30_F30_04__C05_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,C05,verified_match,1,Quầy thu ngân ở đâu?,Quầy thu ngân ở đâu?,Quầy thuốc ngưng ở đâu?,0.4,0.4
+Le_Ha_Nu_30_F30_04__C05_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,C05,consensus_verified_silver,0,Quầy thu ngân ở đâu?,Quầy thu ngân ở đâu?,Quầy thu ngân ở đâu?,0.0,0.0
+Le_Ha_Nu_30_F30_04__C06_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,C06,consensus_verified_silver,0,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,0.0,0.0
+Le_Ha_Nu_30_F30_04__C06_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,C06,consensus_verified_silver,0,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,0.0,0.0
+Le_Ha_Nu_30_F30_04__C07_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,C07,consensus_verified_silver,0,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến khoa sản được không?,0.0,0.0
+Le_Ha_Nu_30_F30_04__C07_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,C07,consensus_verified_silver,0,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến Khoa Sản được không?,0.0,0.0
+Le_Ha_Nu_30_F30_04__C08_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,C08,consensus_verified_silver,0,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi,0.0,0.0
+Le_Ha_Nu_30_F30_04__C08_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,C08,consensus_verified_silver,0,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi,0.0,0.0
+Le_Ha_Nu_30_F30_04__C09_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,C09,ai_verified_silver,0,Gọi nhân viên giúp tôi với.,Gọi nhân viên giúp tôi với.,Họ nhân viên giúp tôi với,0.1667,0.1667
+Le_Ha_Nu_30_F30_04__C09_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,C09,consensus_verified_silver,0,Gọi nhân viên giúp tôi với.,Gọi nhân viên giúp tôi với.,Gọi nhân viên giúp tôi với,0.0,0.0
+Le_Ha_Nu_30_F30_04__C10_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,C10,ai_verified_silver,0,Cảm ơn nhé.,Cảm ơn nhé.,Cảm ơn nhí.,0.3333,0.3333
+Le_Ha_Nu_30_F30_04__C10_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,C10,consensus_verified_silver,0,Cảm ơn nhé.,Cảm ơn nhé.,Cảm ơn nhé!,0.0,0.0
+Le_Ha_Nu_30_F30_04__T01_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T01,ai_verified_silver,0,Cho hỏi đặt lịch qua app rồi thì check-in ở đâu?,Cho hỏi đặt lịch qua app rồi thì check-in ở đâu?,Cho hỏi các lịch qua app rồi thì check in khó đông,0.25,0.25
+Le_Ha_Nu_30_F30_04__T01_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T01,ai_verified_silver,0,Cho hỏi đặt lịch qua app rồi thì check-in ở đâu?,Cho hỏi đặt lịch qua app rồi thì check-in ở đâu?,Tra hỏi đặt lịch qua app rồi thì chị em ở đâu?,0.25,0.25
+Le_Ha_Nu_30_F30_04__T02_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T02,ai_verified_silver,0,"Con tôi bị ho mấy hôm nay, khám nhi ở tầng nào?","Con tôi bị ho mấy hôm nay, khám nhi ở tầng nào?",Con tôi bị ho mấy hôm nay khám nhiệt ở tầng nào?,0.0833,0.0833
+Le_Ha_Nu_30_F30_04__T02_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T02,ai_verified_silver,0,"Con tôi bị ho mấy hôm nay, khám nhi ở tầng nào?","Con tôi bị ho mấy hôm nay, khám nhi ở tầng nào?","Con tôi bị ho mấy hôm nay, khám gì ở tầng nào?",0.0833,0.0833
+Le_Ha_Nu_30_F30_04__T03_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T03,ai_verified_silver,0,Phòng tiêm chủng cho trẻ em ở đâu?,Phòng tiêm chủng cho trẻ em ở đâu?,Vòng tiêm chủng cho trẻ em ở đâu?,0.125,0.125
+Le_Ha_Nu_30_F30_04__T03_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T03,consensus_verified_silver,0,Phòng tiêm chủng cho trẻ em ở đâu?,Phòng tiêm chủng cho trẻ em ở đâu?,Phòng tiêm chủng cho trẻ em ở đâu?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T04_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T04,consensus_verified_silver,0,"Vợ tôi đang mang bầu, khám thai ở khoa nào?","Vợ tôi đang mang bầu, khám thai ở khoa nào?",Vợ tôi đang mang bầu khám thai ở khoa nào?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T04_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T04,ai_verified_silver,0,"Vợ tôi đang mang bầu, khám thai ở khoa nào?","Vợ tôi đang mang bầu, khám thai ở khoa nào?",Vợ tôi đang mang bầu khánh thai ở khoa nào?,0.1,0.1
+Le_Ha_Nu_30_F30_04__T05_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T05,ai_verified_silver,0,Chỗ gửi ô tô ở đâu vậy em?,Cho gửi ô tô ở đâu vậy em?,Cho gửi ô tô ở đâu vậy em?,0.0,0.125
+Le_Ha_Nu_30_F30_04__T05_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T05,ai_verified_silver,0,Chỗ gửi ô tô ở đâu vậy em?,Chỗ gửi ô tô ở đâu vậy em?,Cháu gửi ô tô ở đâu? Và em,0.25,0.25
+Le_Ha_Nu_30_F30_04__T06_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T06,ai_verified_silver,0,Thanh toán bằng mã QR được không?,Thanh toán bằng mã QR được không?,Tam tán màng lại QR được không?,0.5714,0.5714
+Le_Ha_Nu_30_F30_04__T06_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T06,consensus_verified_silver,0,Thanh toán bằng mã QR được không?,Thanh toán bằng mã QR được không?,Thanh toán bằng mã QR được không?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T07_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T07,consensus_verified_silver,0,Lấy kết quả xét nghiệm ở quầy nào?,Lấy kết quả xét nghiệm ở quầy nào?,Lấy kết quả xét nghiệm ở quầy nào?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T07_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T07,consensus_verified_silver,0,Lấy kết quả xét nghiệm ở quầy nào?,Lấy kết quả xét nghiệm ở quầy nào?,Lấy kết quả xét nghiệm ở quầy nào?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T08_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T08,ai_verified_silver,0,"Tôi đi làm gấp, muốn khám nhanh thì đăng ký ở đâu?","Tôi đang đi làm gấp, muốn khám nhanh thì đăng ký ở đâu?","Do đang đi làm gốc, muốn khám nhân thì đăng ký ở đâu?",0.2308,0.3333
+Le_Ha_Nu_30_F30_04__T08_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T08,ai_verified_silver,0,"Tôi đi làm gấp, muốn khám nhanh thì đăng ký ở đâu?","Tôi đang đi làm gấp, muốn khám nhanh thì đăng ký ở đâu?","Tôi đang đi làm gốc, muốn khám nhanh thì đăng ký ở đâu?",0.0769,0.1667
+Le_Ha_Nu_30_F30_04__T09_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T09,ai_verified_silver,0,Thẻ bảo hiểm trên ứng dụng VNeID dùng được không?,Thẻ bảo hiểm trên ứng dụng VNeID dùng được không?,Cái bao khiển trên ứng dụng VNEID dùng được không?,0.3,0.3
+Le_Ha_Nu_30_F30_04__T09_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T09,consensus_verified_silver,0,Thẻ bảo hiểm trên ứng dụng VNeID dùng được không?,Thẻ bảo hiểm trên ứng dụng VNeID dùng được không?,Thẻ bảo hiểm trên ứng dụng VNEID dùng được không?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T10_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T10,consensus_verified_silver,0,Phòng chụp cộng hưởng từ ở đâu?,Phòng chụp cộng hưởng từ ở đâu?,Phòng chụp cộng hưởng từ ở đâu?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T10_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T10,ai_verified_silver,0,Phòng chụp cộng hưởng từ ở đâu?,Phòng chụp cộng hưởng từ ở đâu?,Vòng chụp cộng hưởng từ ở đâu?,0.1429,0.1429
+Le_Ha_Nu_30_F30_04__T11_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T11,ai_verified_silver,0,Khoa da liễu đi lối nào?,Khoa da liễu đi lối nào?,Qua da liễu đi lối nào?,0.1667,0.1667
+Le_Ha_Nu_30_F30_04__T11_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T11,ai_verified_silver,0,Khoa da liễu đi lối nào?,Khoa da liễu đi lối nào?,Qua da liễu đi lối nào?,0.1667,0.1667
+Le_Ha_Nu_30_F30_04__T12_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T12,consensus_verified_silver,0,Dẫn hai mẹ con tôi lên khoa sản với.,Dẫn hai mẹ con tôi lên khoa sản với.,Dẫn hai mẹ con tôi lên khoa sản với,0.0,0.0
+Le_Ha_Nu_30_F30_04__T12_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T12,consensus_verified_silver,0,Dẫn hai mẹ con tôi lên khoa sản với.,Dẫn hai mẹ con tôi lên khoa sản với.,Dẫn hai mẹ con tôi lên khoa sản với,0.0,0.0
+Le_Ha_Nu_30_F30_04__T13_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T13,verified_corrected,1,"Từ từ thôi, vợ tôi đi không nhanh được.","Từ từ thôi, vợ tôi không đi nhanh được.","Từ từ thôi, vợ tôi không đi nhăn đồ.",0.2222,0.4444
+Le_Ha_Nu_30_F30_04__T13_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T13,ai_verified_silver,0,"Từ từ thôi, vợ tôi đi không nhanh được.","Từ từ thôi, vợ tôi không đi nhanh được.","Từ từ thôi, vợ tôi không đi nhanh được.",0.0,0.2222
+Le_Ha_Nu_30_F30_04__T14_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T14,consensus_verified_silver,0,"Đợi chút, con tôi đang khóc.","Đợi chút, con tôi đang khóc.","Đợi chút, con tôi đang khóc.",0.0,0.0
+Le_Ha_Nu_30_F30_04__T14_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T14,consensus_verified_silver,0,"Đợi chút, con tôi đang khóc.","Đợi chút, con tôi đang khóc.",Đợi chút con tôi đang khóc,0.0,0.0
+Le_Ha_Nu_30_F30_04__T15_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T15,consensus_verified_silver,0,"Ok, đi tiếp đi em.","Ok, đi tiếp đi em.","Ok, đi tiếp đi em.",0.0,0.0
+Le_Ha_Nu_30_F30_04__T15_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T15,consensus_verified_silver,0,"Ok, đi tiếp đi em.","Ok, đi tiếp đi em.","Ok, đi tiếp đi em.",0.0,0.0
+Le_Ha_Nu_30_F30_04__T16_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T16,consensus_verified_silver,0,Có xe đẩy cho em bé không?,Có xe đẩy cho em bé không?,Có xe đẩy cho em bé không?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T16_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T16,consensus_verified_silver,0,Có xe đẩy cho em bé không?,Có xe đẩy cho em bé không?,Có xe đẩy cho em bé không?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T17_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T17,consensus_verified_silver,0,Phòng cho con bú ở đâu?,Phòng cho con bú ở đâu?,Phòng cho con bú ở đâu.,0.0,0.0
+Le_Ha_Nu_30_F30_04__T17_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T17,consensus_verified_silver,0,Phòng cho con bú ở đâu?,Phòng cho con bú ở đâu?,Phòng cho con bú ở đâu?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T18_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T18,ai_verified_silver,0,"Con tôi đang co giật, gọi bác sĩ gấp!","Con tôi đang co giật, gọi bác sĩ gấp!",Con tôi đang co giật gọi bác sĩ gốc,0.1111,0.1111
+Le_Ha_Nu_30_F30_04__T18_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T18,ai_verified_silver,0,"Con tôi đang co giật, gọi bác sĩ gấp!","Con tôi đang co giật, gọi bác sĩ gấp!",Con tôi đang co giật gọi bác sĩ gốc,0.1111,0.1111
+Le_Ha_Nu_30_F30_04__T19_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T19,ai_verified_silver,0,Bé nhà tôi uống thuốc hạ sốt mấy lần một ngày?,Bé nhà tôi uống thuốc hạ sốt mấy lần một ngày?,Bên nhà tôi uống thuốc hạ sốt mấy lần một ngày.,0.0909,0.0909
+Le_Ha_Nu_30_F30_04__T19_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T19,consensus_verified_silver,0,Bé nhà tôi uống thuốc hạ sốt mấy lần một ngày?,Bé nhà tôi uống thuốc hạ sốt mấy lần một ngày?,Bé nhà tôi uống thuốc hạ sốt mấy lần một ngày.,0.0,0.0
+Le_Ha_Nu_30_F30_04__T20_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T20,consensus_verified_silver,0,Chờ khám nhi khoảng bao lâu nữa?,Chờ khám nhi khoảng bao lâu nữa?,Chờ khám nhi khoảng bao lâu nữa?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T20_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T20,consensus_verified_silver,0,Chờ khám nhi khoảng bao lâu nữa?,Chờ khám nhi khoảng bao lâu nữa?,Chờ khám Nhi khoảng bao lâu nữa?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T21_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T21,consensus_verified_silver,0,Tôi muốn gặp nhân viên chăm sóc khách hàng.,Tôi muốn gặp nhân viên chăm sóc khách hàng.,Tôi muốn gặp nhân viên chăm sóc khách hàng,0.0,0.0
+Le_Ha_Nu_30_F30_04__T21_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T21,consensus_verified_silver,0,Tôi muốn gặp nhân viên chăm sóc khách hàng.,Tôi muốn gặp nhân viên chăm sóc khách hàng.,Tôi muốn gặp nhân viên chăm sóc khách hàng,0.0,0.0
+Le_Ha_Nu_30_F30_04__T22_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T22,ai_verified_silver,0,"Nói to lên chút, ở đây ồn quá.","Nói to lên chút, ở đây ồn quá.","Nó to lên chút, ở đây ồn quá.",0.125,0.125
+Le_Ha_Nu_30_F30_04__T22_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T22,consensus_verified_silver,0,"Nói to lên chút, ở đây ồn quá.","Nói to lên chút, ở đây ồn quá.","Nói to lên chút, ở đây ồn quá.",0.0,0.0
+Le_Ha_Nu_30_F30_04__T23_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T23,verified_corrected,1,Phòng 410 là phòng gì vậy?,Phòng bốn một không là phòng gì vậy?,"Vòng bốn, một không là phòng gì vậy?",0.125,0.6667
+Le_Ha_Nu_30_F30_04__T23_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T23,ai_verified_silver,0,Phòng 410 là phòng gì vậy?,Phòng bốn một không là phòng gì vậy?,Phòng bốn một không là phòng gì vậy?,0.0,0.5
+Le_Ha_Nu_30_F30_04__T24_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T24,consensus_verified_silver,0,Nhà thuốc có bán sữa cho trẻ sơ sinh không?,Nhà thuốc có bán sữa cho trẻ sơ sinh không?,Nhà thuốc có bán sữa cho trẻ sơ sinh không?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T24_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T24,consensus_verified_silver,0,Nhà thuốc có bán sữa cho trẻ sơ sinh không?,Nhà thuốc có bán sữa cho trẻ sơ sinh không?,Nhà thuốc có bán sữa cho trẻ sơ sinh không?,0.0,0.0
+Le_Ha_Nu_30_F30_04__T25_n,Le_Ha_Nu_30_F30_04,30,Nu,Trung,n,T25,verified_match,1,Cảm ơn em nhé.,Cảm ơn em nhé.,Cảm ơn em nhé!,0.0,0.0
+Le_Ha_Nu_30_F30_04__T25_r,Le_Ha_Nu_30_F30_04,30,Nu,Trung,r,T25,consensus_verified_silver,0,Cảm ơn em nhé.,Cảm ơn em nhé.,Cảm ơn em nhé.,0.0,0.0
+Le_Ha_Nu_62_F50__C01_n,Le_Ha_Nu_62_F50,62,Nu,Bac,n,C01,consensus_verified_silver,0,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi Khoa Tim mạch ở đâu?,0.0,0.0
+Le_Ha_Nu_62_F50__C02_r,Le_Ha_Nu_62_F50,62,Nu,Bac,r,C02,ai_verified_silver,0,Khoa nhi ở tầng mấy?,Khoa nhi ở tầng mấy?,Hoa Nhi ở tầng mấy?,0.2,0.2
+Le_Ha_Nu_62_F50__C03_r,Le_Ha_Nu_62_F50,62,Nu,Bac,r,C03,consensus_verified_silver,0,Phòng xét nghiệm máu đi đường nào?,Phòng xét nghiệm máu đi đường nào?,Phòng xét nghiệm máu đi đường nào?,0.0,0.0
+Le_Ha_Nu_62_F50__C04_r,Le_Ha_Nu_62_F50,62,Nu,Bac,r,C04,ai_verified_silver,0,Phòng siêu âm số 304 ở đâu?,Phòng siêu âm số ba lẻ bốn ở đâu?,Phòng siêu âm số ba lẻ bốn ở đâu?,0.0,0.4286
+Le_Ha_Nu_62_F50__C05_r,Le_Ha_Nu_62_F50,62,Nu,Bac,r,C05,consensus_verified_silver,0,Quầy thu ngân ở đâu?,Quầy thu ngân ở đâu?,Quầy thu ngân ở đâu?,0.0,0.0
+Le_Ha_Nu_62_F50__N01_r,Le_Ha_Nu_62_F50,62,Nu,Bac,r,N01,consensus_verified_silver,0,Tôi đến tái khám theo lịch hẹn thì vào quầy nào?,Tôi đến tái khám theo lịch hẹn thì vào quầy nào?,Tôi đến tái khám theo lịch hẹn thì vào quầy nào?,0.0,0.0
+Le_Ha_Nu_62_F50__N02_r,Le_Ha_Nu_62_F50,62,Nu,Bac,r,N02,ai_verified_silver,0,"Tôi bị tiểu đường, khám nội tiết ở đâu?","Từ từ, tôi bị tiểu đường, khám nội tiết ở đâu?","Tôi bị tiểu đường, khoám nội tiết ở đâu?",0.2727,0.1111
+Le_Ha_Nu_62_F50__N03_r,Le_Ha_Nu_62_F50,62,Nu,Bac,r,N03,ai_verified_silver,0,Đo huyết áp ở chỗ nào?,Đo huyết áp ở chỗ nào? Đúng rồi.,Đo huyết áp ở chỗ nào? Đúng rồi.,0.0,0.3333
+Le_Ha_Nu_62_F50__N04_r,Le_Ha_Nu_62_F50,62,Nu,Bac,r,N04,verified_corrected,1,Khoa mắt ở tầng mấy cháu?,"Khoa mắt ở tầng mấy cháu, đúng rồi được chưa?",Khoa Mắt ở tầng mấy cháu đúng giờ được chưa?,0.1,0.6667
+Le_Ha_Nu_62_F50__N05_r,Le_Ha_Nu_62_F50,62,Nu,Bac,r,N05,ai_verified_silver,0,"Thẻ bảo hiểm của tôi sắp hết hạn, gia hạn ở đâu?","Thẻ bảo hiểm của tôi sắp hết hạn, gia hạn ở đâu?","Thẻ bảo hiểm của tôi sắp hết hạn, ra hạn ở đâu?",0.0833,0.0833
+Phuong_Uyen_Nu_10__C01_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,C01,ai_verified_silver,0,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi khoa tim mạch ở đâu?,Cho tôi hỏi hoa sim mệt ở đâu?,0.375,0.375
+Phuong_Uyen_Nu_10__C02_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,C02,ai_verified_silver,0,Khoa nhi ở tầng mấy?,Khoa nhi ở tầng mấy?,Mai Nhi ở Toàn Máy.,0.6,0.6
+Phuong_Uyen_Nu_10__C03_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,C03,ai_verified_silver,0,Phòng xét nghiệm máu đi đường nào?,Phòng xét nghiệm máu đi đường nào?,Phòng xét nghiệm hướng đi đường nào?,0.1429,0.1429
+Phuong_Uyen_Nu_10__C04_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,C04,ai_verified_silver,0,Phòng siêu âm số 304 ở đâu?,Phòng siêu âm số ba trăm linh bốn ở đâu?,Phòng siêu âm số ba trăm linh bốn ở đâu?,0.0,0.5714
+Phuong_Uyen_Nu_10__C05_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,C05,ai_verified_silver,0,Quầy thu ngân ở đâu?,Quầy thu ngân ở đâu?,Vậy Thu Ngân ở đâu?,0.2,0.2
+Phuong_Uyen_Nu_10__C06_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,C06,consensus_verified_silver,0,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,Nhà thuốc ở đâu?,0.0,0.0
+Phuong_Uyen_Nu_10__C07_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,C07,ai_verified_silver,0,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến khoa sản được không?,Dẫn tôi đến hoa sẫy được không?,0.2857,0.2857
+Phuong_Uyen_Nu_10__C08_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,C08,consensus_verified_silver,0,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi.,Đi chậm lại giúp tôi,0.0,0.0
+Phuong_Uyen_Nu_10__C09_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,C09,consensus_verified_silver,0,Gọi nhân viên giúp tôi với.,Gọi nhân viên giúp tôi với.,Gọi nhân viên giúp tôi với,0.0,0.0
+Phuong_Uyen_Nu_10__C10_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,C10,ai_verified_silver,0,Cảm ơn nhé.,Cảm ơn nhé.,Lỗi ô nhét,1.0,1.0
+Phuong_Uyen_Nu_10__K01_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K01,ai_verified_silver,0,"Robot ơi, chỗ khám cho trẻ con ở đâu?","Robot ơi, chỗ khám cho trẻ con ở đâu?","Robot ơi, chỗ Khánh cho trẻ con ở đâu?",0.1111,0.1111
+Phuong_Uyen_Nu_10__K02_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K02,ai_verified_silver,0,"Con bị sốt, mẹ bảo đi khám nhi, ở đâu ạ?","Con bị sốt, mẹ bảo đi khám nhi, ở đâu ạ?","Con bị sốt, mẹ bảo đi khám nghi ở đâu ạ?",0.0909,0.0909
+Phuong_Uyen_Nu_10__K03_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K03,ai_verified_silver,0,Nhà vệ sinh ở đâu ạ? Con buồn đi vệ sinh lắm.,Nhà vệ sinh ở đâu ạ? Con buồn ị đi vệ sinh lắm.,Nhà vệ sinh ở đâu ạ? Còn bố ý đi vệ sinh lắm.,0.2308,0.25
+Phuong_Uyen_Nu_10__K04_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K04,ai_verified_silver,0,"Robot ơi, con bị lạc mẹ rồi.","Robot ơi, con bị lạc mẹ rồi.","Cô bối ơi, con bị lạc mẹ rồi",0.2857,0.2857
+Phuong_Uyen_Nu_10__K05_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K05,ai_verified_silver,0,"Con không tìm thấy bố, robot giúp con với.","Con không tìm thấy bố, robot giúp con với.",Con không tìm thấy bố rủ bó giúp con với,0.2222,0.2222
+Phuong_Uyen_Nu_10__K06_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K06,consensus_verified_silver,0,Chỗ uống nước ở đâu ạ?,Chỗ uống nước ở đâu ạ?,Chỗ uống nước ở đâu ạ?,0.0,0.0
+Phuong_Uyen_Nu_10__K07_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K07,ai_verified_silver,0,"Con đói, ở đây có chỗ bán đồ ăn không?","Con đói, ở đây có chỗ nào bán đồ ăn không?",Con đói ở đây có chỗ nào bán đồ ăn không?,0.0,0.1
+Phuong_Uyen_Nu_10__K08_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K08,consensus_verified_silver,0,Phòng tiêm ở đâu ạ? Con sợ tiêm lắm.,Phòng tiêm ở đâu ạ? Con sợ tiêm lắm.,Phòng tiêm ở đâu ạ? Con sợ tiêm lắm.,0.0,0.0
+Phuong_Uyen_Nu_10__K09_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K09,ai_verified_silver,0,Robot dẫn con ra quầy đăng ký được không?,Robot dẫn con ra quầy đăng ký được không?,Rô bốt vẫn còn ra quầy đăng ký được không?,0.4444,0.4444
+Phuong_Uyen_Nu_10__K10_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K10,verified_match,1,"Robot đi chậm thôi, con theo không kịp.","Robot đi chậm thôi, con theo không kịp.",Rô bốt đi trạm xe còn theo không kịp,0.625,0.625
+Phuong_Uyen_Nu_10__K11_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K11,ai_verified_silver,0,"Robot nói lại đi, con chưa nghe rõ.","Robot nói lại đi, con chưa nghe rõ.","Đô bốt nói lại đi, con chưa nghe rõ",0.25,0.25
+Phuong_Uyen_Nu_10__K12_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K12,ai_verified_silver,0,"Em con bị ngã chảy máu rồi, cứu với!","Em con bị ngã chảy máu rồi, cứu với!",Em còn bị ngã chảy máu rồi cứu với,0.1111,0.1111
+Phuong_Uyen_Nu_10__K13_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K13,ai_verified_silver,0,Con có phải uống thuốc đắng không ạ?,Con có phải uống nước thuốc đắng không ạ?,Con có phải uống nước xúc đắng không ạ?,0.1111,0.25
+Phuong_Uyen_Nu_10__K14_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K14,ai_verified_silver,0,Chỗ chơi cho trẻ con ở đâu ạ?,Chỗ chơi cho trẻ em ở đâu ạ?,Chỗ chơi cho trẻ em ở đâu ạ?,0.0,0.125
+Phuong_Uyen_Nu_10__K15_r,Phuong_Uyen_Nu_10,10,Nu,unknown,r,K15,consensus_verified_silver,0,Con cảm ơn robot ạ.,Con cảm ơn robot ạ.,Con cảm ơn robot ạ!,0.0,0.0

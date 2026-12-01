@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Decision Index Table; §2 Decision Log Entries (D-001 to D-039).
 - **References**: [agents/templates/DECISION_LOG_TEMPLATE.md](../../agents/templates/DECISION_LOG_TEMPLATE.md), [agents/rules/MD_CONVENTION.md](../../agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-10-21T21:25:00+07:00
-- **Last Updated**: 2026-12-01T22:10:00+07:00
+- **Last Updated**: 2026-12-01T23:04:00+07:00
 
 ---
 
@@ -65,6 +65,7 @@
 | [D-082](#d-082--đóng-gói-bộ-kiểm-thử-20-mẫu-gemini-tại-artifactsbenchmarks-và-handoff-prompt-subagent) | Đóng gói bộ kiểm thử `gemini_relabel_20` tại `data/audio/artifacts/benchmarks/`, tạo `label_20.html` chuẩn hóa Verbatim và Handoff Prompt chống gian lận cho Antigravity Subagent | human-approved via /grill-me | accepted |
 | [D-083](#d-083--gán-nhãn-tầng-silver-bằng-gemini-phân-tầng-10s-pad-và-kiểm-định-con-người-50-mẫu) | Chạy Neon->Carbon (`+1.0s` pad) sửa nhãn `486` mẫu triage, kiểm định mù `50` mẫu đạt `100%` khớp, lưu `65` `human_verified=1` + `421` `ai_verified_silver` và lập sơ đồ luồng `1,553 -> 1,466` | human-approved via /grill-me | accepted |
 | [D-084](#d-084--hoàn-tất-chuẩn-hóa-nhãn-14661466-tầng-silver-250-wer0-30-spot-check-và-700-consensus) | Quét `250` mẫu `wer_vs_script > 0` (`85` ca sửa thực), kiểm định con người `30/30` nhóm `WER = 0` (`100%` khớp) và chốt `700` `consensus_verified_silver`, phủ kín `1,466/1,466` Silver (`95` human + `671` AI + `700` consensus) | human-approved via /grill-me | accepted |
+| [D-085](#d-085--xây-dựng-bộ-gold-tách-người-nói-946255265-baseline-phoasr-và-notebook-colab-lora--optuna) | Chia Gold `946 / 255 / 265` không rò rỉ người nói, chấm Baseline Zero-Shot `PhoASR-whisper-small` (`Val 15.43%` / `Test 8.22%` WER), xuất 3 biểu đồ Trước/Sau và notebook Colab LoRA + Optuna HPO | human-approved via /grill-me | accepted |
 
 ---
 
@@ -845,3 +846,19 @@
 - **Why:** Bảo đảm toàn bộ `1,466/1,466` bản ghi Silver đều có `transcript_final` sạch với mức khớp thực nghiệm `100%` trên tổng `80` mẫu nghe mù (`50 + 30`), đồng thời phân biệt rạch ròi nguồn gốc kiểm chứng (`95` người / `671` Gemini / `700` đồng thuận kép) sẵn sàng cho Phase IV chia `Gold`.
 - **Touches:** `src/data/stt/{finalize_gemini_relabel_280,finalize_silver_consensus_1466,validate_dataset}.py`, `data/audio/artifacts/triage/{gemini_relabel_280.*,spotcheck_zero_wer_30.html,human_spotcheck_30.json}`, `data/audio/silver/manifests/silver_master_manifest.csv`, `docs/progress/audio_data_mining/05_GEMINI_SILVER_RELABELING.md`, `docs/AI-Human-logs/Vuong.md`.
 - **Evidence:** `finalize_gemini_relabel_280.py` phủ đủ `280/280`; `human_spotcheck_30.json` đạt `30/30 CONFIRMED`; `finalize_silver_consensus_1466.py` đạt `1,466/1,466` `transcript_final` khác rỗng (`95` human + `671` AI + `700` consensus, `0` pending); `validate_dataset.py` đạt `PASS (0 errors, 1,483/1,483 paths OK)` và `pytest tests/test_smoke.py -q` đạt `4 passed`.
+
+---
+
+### D-085 — Xây dựng bộ Gold tách người nói (946/255/265), Baseline PhoASR và Notebook Colab LoRA + Optuna
+
+- **Status:** accepted
+- **When:** 2026-12-01T23:04:00+07:00
+- **Decided by:** human-approved via /grill-me (Vương + Antigravity)
+- **Trigger:** Sau khi hoàn tất `1,466/1,466` nhãn tầng Silver (`D-084`), người dùng yêu cầu trực quan hóa so sánh Trước vs. Sau làm sạch, chia tập `Gold` để huấn luyện trên Google Colab GPU qua Google Drive kèm tối ưu Optuna/Early Stopping và đo Baseline chính thức trước khi fine-tune.
+- **Decision:** Triển khai kiến trúc chống rò rỉ và quy trình huấn luyện v1:
+  1. **Chia Gold tách tuyệt đối người nói (`946 / 255 / 265`, `0` rò rỉ):** Vì `95` mẫu `human_verified=1` rải đều trên `22/23` người nói, dùng chúng trực tiếp làm `Test` sẽ làm lộ `22/22` giọng nói sang `Train`. Do đó tách `23` `physical_speaker_id` thành **Train (`946` mẫu, `13` người, thuần giọng thật)**, **Validation (`255` mẫu, `5` người lạ)** và **Test (`265` mẫu, `5` người lạ)**, giữ riêng `human_gold_95_manifest.csv` làm bộ chẩn đoán phụ trợ và giữ `synthetic_voice/` cho ablation v2 ([build_gold_splits_and_colab_bundle.py](../../src/data/stt/build_gold_splits_and_colab_bundle.py)).
+  2. **Baseline Zero-Shot `PhoASR-whisper-small` (`vinai/PhoWhisper-small`, RTX 4060 FP16):** Đạt **Validation WER `15.43%` (`8.00%` CER)** và **Test WER `8.22%` (`4.45%` CER, `61.13%` Exact Match)** — chứng minh việc làm sạch nhãn giảm sai số giả `-3.06 pp` (Val), `-3.35 pp` (Test) và `-19.17 pp` (`human_gold_95`: `38.22% -> 19.05%`) ([evaluate_gold_baseline.py](../../src/data/stt/evaluate_gold_baseline.py)).
+  3. **Trực quan hóa Trước vs. Sau & Notebook Colab LoRA + Optuna:** Xuất 3 biểu đồ PNG tại `docs/progress/audio_data_mining/figures/05_before_after_cleaning/` ([generate_before_after_viz.py](../../src/data/stt/generate_before_after_viz.py)), đóng gói [gold_asr_colab_bundle.zip](../../data/audio/artifacts/colab/gold_asr_colab_bundle.zip) (`107.3 MB`, gitignored trong `.gitignore`), tạo notebook [04_phoasr_whisper_lora_colab_optuna.ipynb](../../notebooks/04_phoasr_whisper_lora_colab_optuna.ipynb) (`Optuna + EarlyStopping` chỉ tối ưu trên `Validation WER`, lưu DB/checkpoint trên Google Drive) và báo cáo [06_MODELING_AND_FINETUNE_PLAN.md](../progress/audio_data_mining/06_MODELING_AND_FINETUNE_PLAN.md).
+- **Why:** Ngăn chặn tuyệt đối rò rỉ người nói và rò rỉ siêu tham số sang tập `Test`, tạo đường cơ sở sạch cho fine-tune LoRA trên phần cứng Google Colab thông qua gói nén di động trên Drive.
+- **Touches:** `.gitignore`, `src/data/stt/{validate_dataset,build_gold_splits_and_colab_bundle,evaluate_gold_baseline,generate_before_after_viz}.py`, `data/audio/gold/splits/{train,validation,test}/metadata.csv`, `data/audio/artifacts/evaluation/{human_gold_95_manifest.csv,phoasr_baseline_gold_val_test.json,phoasr_baseline_test_predictions.csv}`, `notebooks/04_phoasr_whisper_lora_colab_optuna.ipynb`, `docs/progress/audio_data_mining/{06_MODELING_AND_FINETUNE_PLAN.md,figures/05_before_after_cleaning/*.png}`, `docs/AI-Human-logs/Vuong.md`.
+- **Evidence:** `validate_dataset.py` đạt `PASS (0 errors, 2,949/2,949 paths OK, 1,466 supervised-eligible)`; `pytest tests/test_smoke.py -q` đạt `4 passed`; notebook vượt kiểm tra cú pháp JSON/Python (`8` cell); `0` broken links trong `06_MODELING_AND_FINETUNE_PLAN.md`.

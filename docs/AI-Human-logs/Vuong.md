@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Decision Index Table; §2 Decision Log Entries (D-001 to D-039).
 - **References**: [agents/templates/DECISION_LOG_TEMPLATE.md](../../agents/templates/DECISION_LOG_TEMPLATE.md), [agents/rules/MD_CONVENTION.md](../../agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-10-21T21:25:00+07:00
-- **Last Updated**: 2026-12-01T18:35:00+07:00
+- **Last Updated**: 2026-12-01T22:10:00+07:00
 
 ---
 
@@ -63,6 +63,8 @@
 | [D-080](#d-080--tái-cấu-trúc-thư-mục-data-và-srcdatastt-theo-kiến-trúc-domain-first-medallion) | Tái cấu trúc `/data` và `src/data/stt/` theo kiến trúc Domain-First Medallion, tách `quarantine`/`synthetic_voice`, dọn backup thừa và chuẩn hóa NFC | human-approved via /grill-me | accepted |
 | [D-081](#d-081--làm-sạch-tín-hiệu-tầng-silver-5-bước-dsp-đặt-tên-ascii-và-hợp-nhất-manifest) | Làm sạch tín hiệu tầng Silver theo pipeline 5 bước DSP, đặt tên ASCII không dấu, hợp nhất `silver_master_manifest.csv` và tạo bộ test 20 mẫu Gemini | human-approved via /grill-me | accepted |
 | [D-082](#d-082--đóng-gói-bộ-kiểm-thử-20-mẫu-gemini-tại-artifactsbenchmarks-và-handoff-prompt-subagent) | Đóng gói bộ kiểm thử `gemini_relabel_20` tại `data/audio/artifacts/benchmarks/`, tạo `label_20.html` chuẩn hóa Verbatim và Handoff Prompt chống gian lận cho Antigravity Subagent | human-approved via /grill-me | accepted |
+| [D-083](#d-083--gán-nhãn-tầng-silver-bằng-gemini-phân-tầng-10s-pad-và-kiểm-định-con-người-50-mẫu) | Chạy Neon->Carbon (`+1.0s` pad) sửa nhãn `486` mẫu triage, kiểm định mù `50` mẫu đạt `100%` khớp, lưu `65` `human_verified=1` + `421` `ai_verified_silver` và lập sơ đồ luồng `1,553 -> 1,466` | human-approved via /grill-me | accepted |
+| [D-084](#d-084--hoàn-tất-chuẩn-hóa-nhãn-14661466-tầng-silver-250-wer0-30-spot-check-và-700-consensus) | Quét `250` mẫu `wer_vs_script > 0` (`85` ca sửa thực), kiểm định con người `30/30` nhóm `WER = 0` (`100%` khớp) và chốt `700` `consensus_verified_silver`, phủ kín `1,466/1,466` Silver (`95` human + `671` AI + `700` consensus) | human-approved via /grill-me | accepted |
 
 ---
 
@@ -810,3 +812,36 @@
 - **Why:** Đảm bảo đánh giá công bằng và chống rò rỉ đáp án giữa Gemini Hydrogen (baseline), Neon, Carbon và baseline `PhoASR-whisper-small` trên cùng quy chuẩn âm học với nhãn chuẩn của con người.
 - **Touches:** `src/data/stt/{prepare_gemini_benchmark_20,score_gemini_benchmark}.py`, `src/data/stt/README.md`, `data/audio/artifacts/README.md`, `data/audio/artifacts/benchmarks/gemini_relabel_20/**`, `docs/progress/audio_data_mining/{04_GEMINI_BENCHMARK_SUBAGENT_PROMPT,00_CRISP_DM_PLAN_AND_FALLBACK}.md`, `docs/AI-Human-logs/Vuong.md`.
 - **Evidence:** Sinh đủ `20` WAV `bench_01..20.wav`, `subagent_input_20.csv` đúng 3 cột, `label_20.html` (`2,232.1 KB` Base64 tự chứa), `validate_dataset.py` giữ nguyên `PASS (0 errors, 1,483/1,483 paths OK)`.
+
+---
+
+### D-083 — Gán nhãn tầng Silver bằng Gemini phân tầng (+1.0s Pad) và kiểm định con người 50 mẫu
+
+- **Status:** accepted
+- **When:** 2026-12-01T21:46:00+07:00
+- **Decided by:** human-approved via /grill-me (Vương + Antigravity)
+- **Trigger:** Sau khi hợp nhất kho giọng tổng hợp tại `data/audio/bronze/synthetic_voice/` (`351` tệp) và chạy đối chứng 3 dòng Gemini (`Hydrogen`, `Neon`, `Carbon`) trên `20` mẫu benchmark, người dùng phê duyệt chạy sửa nhãn cho `486` mẫu triage (`484 needs_relabel + 2 suspect_corrupt`), kiểm định mù 50 mẫu phân tầng (`human_qa_50.json`, xác nhận `50/50 = 100% CONFIRMED_GEMINI`), ghi nhận `65` `human_verified=1` + `421` `ai_verified_silver` và lập sơ đồ luồng xác nhận độ khớp `>= 99%` cho toàn kho.
+- **Decision:** Thực thi quy trình kiểm định & ghi nhận 4 bước:
+  1. **Khắc phục lỗi cắt đuôi EOF (`+1.0s` Trailing Silence):** Chứng minh thực nghiệm việc chèn `1.0s` khoảng lặng đuôi trên bản sao tạm giúp `Neon` giảm WER `14.97% -> 7.48%` (`100.0%` Mismatch F1) và `Carbon` giảm `12.24% -> 6.12%` WER (`3.73%` CER).
+  2. **Chạy phân tầng Neon (`flash`) $\rightarrow$ Carbon (`pro`) trên `486` mẫu:** `Neon` quét đủ `486/486` (`25` shard); tự động leo thang **`126` mẫu** (`NEEDS_REVIEW`, `conf < 0.90`, `TRUNCATED_EDGE`, hoặc `word_sim(Neon, PhoASR) < 0.65`) sang `Carbon` (`9` shard). Kết quả: `277` `VERIFIED_MATCH`, `204` `VERIFIED_CORRECTED`, `5` `NEEDS_REVIEW`, `0` `UNUSABLE_AUDIO`.
+  3. **Kiểm định mù 50 mẫu phân tầng (`25` low + `25` high `word_sim`):** Rút ngẫu nhiên có phân tầng qua [verify_relabel_50.html](../../data/audio/artifacts/triage/verify_relabel_50.html) (ẩn stratum khi review). Kết quả người dùng nghe kiểm tra ([human_qa_50.json](../../data/audio/artifacts/triage/human_qa_50.json)) đạt **`50/50 CONFIRMED_GEMINI (100.0% khớp, 0.00% WER/CER)`**.
+  4. **Cập nhật [silver_master_manifest.csv](../../data/audio/silver/manifests/silver_master_manifest.csv) & Lập tài liệu kèm Flowchart:** Hợp nhất `human_qa_50.json` + `human_gold_20.json` (`5` mẫu giao) thành **`65` mẫu `human_verified=1`** (`25 verified_match`, `40 verified_corrected`), nâng **`421` mẫu** còn lại lên `transcript_final` với `verification_status="ai_verified_silver"` (`human_verified=0`), giữ `980` mẫu `likely_clean` ở `pending_review`, cập nhật [validate_dataset.py](../../src/data/stt/validate_dataset.py) và xuất báo cáo [05_GEMINI_SILVER_RELABELING.md](../progress/audio_data_mining/05_GEMINI_SILVER_RELABELING.md) với sơ đồ Mermaid `1,553 -> 1,466` + kế hoạch xử lý `250` mẫu `wer_vs_script > 0` còn lại.
+- **Why:** Tận dụng tốc độ của `Neon` cùng độ chính xác của `Carbon` (khi đệm `+1.0s` tránh mất âm tiết cuối), kiểm chứng thực nghiệm bằng bộ 50 mẫu mù phân tầng `100%` khớp trước khi mở rộng sang `250` mẫu `likely_clean` có sai lệch nhẹ, giữ ranh giới chặt chẽ giữa nhãn `human_verified=1` và `ai_verified_silver`.
+- **Touches:** `src/data/stt/{finalize_gemini_relabel_486,apply_human_qa_50,validate_dataset}.py`, `data/audio/artifacts/triage/{gemini_relabel_486.json,gemini_relabel_486.csv,verify_relabel_50_manifest.csv,verify_relabel_50.html,human_qa_50.json}`, `data/audio/silver/manifests/silver_master_manifest.csv`, `docs/progress/audio_data_mining/05_GEMINI_SILVER_RELABELING.md`, `docs/AI-Human-logs/Vuong.md`.
+- **Evidence:** `finalize_gemini_relabel_486.py` phủ đủ `486/486`; `human_qa_50.json` đạt `50/50 CONFIRMED_GEMINI`; `apply_human_qa_50.py` cập nhật `65` `human_verified=1` + `421` `ai_verified_silver` (`486` `transcript_final` khác rỗng); `.\.venv\Scripts\python.exe src/data/stt/validate_dataset.py` đạt `PASS (0 errors, 1,483/1,483 paths OK)`.
+
+---
+
+### D-084 — Hoàn tất chuẩn hóa nhãn 1,466/1,466 tầng Silver (250 wer>0, 30 spot-check và 700 consensus)
+
+- **Status:** accepted
+- **When:** 2026-12-01T22:10:00+07:00
+- **Decided by:** human-approved via /grill-me (Vương + Antigravity)
+- **Trigger:** Sau `D-083`, còn `980` mẫu `likely_clean` (`250` có `PhoASR wer_vs_script > 0` và `730` có `wer_vs_script == 0.00`). Người dùng phê duyệt chạy nốt hai bước kiểm tra (`250` + rút mẫu `30/730`), tự nghe xác nhận `30/30` đạt `100%` ([human_spotcheck_30.json](../../data/audio/artifacts/triage/human_spotcheck_30.json)), và chọn chốt nhóm `700` mẫu `WER = 0` còn lại theo trạng thái riêng `consensus_verified_silver`.
+- **Decision:** Hoàn thiện 100% nhãn tầng Silver theo mô hình 3 lớp kiểm chứng:
+  1. **Quét Neon $\rightarrow$ Carbon (`+1.0s` pad) trên `250` mẫu `wer_vs_script > 0` (`14` shard + `5` ca leo thang Carbon):** Thu được `165 VERIFIED_MATCH`, `84 VERIFIED_CORRECTED`, `1 NEEDS_REVIEW`, `0 UNUSABLE_AUDIO` (`85/250 = 34.0%` sai khác thực tế như từ đệm/nuốt chữ được sửa chính xác).
+  2. **Kiểm chứng kép nhóm `730` mẫu `WER = 0` (`30` mẫu rút ngẫu nhiên):** `Neon` (`+1.0s` pad) đạt `30/30 VERIFIED_MATCH` (`0` leo thang Carbon) và người dùng nghe kiểm tra qua [spotcheck_zero_wer_30.html](../../data/audio/artifacts/triage/spotcheck_zero_wer_30.html) đạt **`30/30 CONFIRMED (100.0%)`**.
+  3. **Hợp nhất & Chốt toàn kho `1,466/1,466` ([finalize_silver_consensus_1466.py](../../src/data/stt/finalize_silver_consensus_1466.py)):** Thăng hạng `30` mẫu kiểm tra lên `human_verified=1` (tổng **`95`** mẫu `human_verified=1`: `55 verified_match` + `40 verified_corrected`), giữ **`671` mẫu `ai_verified_silver`** (`human_verified=0`), gán **`700` mẫu `WER = 0` còn lại** thành `consensus_verified_silver` (`human_verified=0`, `transcript_final = script_reference`), và cập nhật [validate_dataset.py](../../src/data/stt/validate_dataset.py).
+- **Why:** Bảo đảm toàn bộ `1,466/1,466` bản ghi Silver đều có `transcript_final` sạch với mức khớp thực nghiệm `100%` trên tổng `80` mẫu nghe mù (`50 + 30`), đồng thời phân biệt rạch ròi nguồn gốc kiểm chứng (`95` người / `671` Gemini / `700` đồng thuận kép) sẵn sàng cho Phase IV chia `Gold`.
+- **Touches:** `src/data/stt/{finalize_gemini_relabel_280,finalize_silver_consensus_1466,validate_dataset}.py`, `data/audio/artifacts/triage/{gemini_relabel_280.*,spotcheck_zero_wer_30.html,human_spotcheck_30.json}`, `data/audio/silver/manifests/silver_master_manifest.csv`, `docs/progress/audio_data_mining/05_GEMINI_SILVER_RELABELING.md`, `docs/AI-Human-logs/Vuong.md`.
+- **Evidence:** `finalize_gemini_relabel_280.py` phủ đủ `280/280`; `human_spotcheck_30.json` đạt `30/30 CONFIRMED`; `finalize_silver_consensus_1466.py` đạt `1,466/1,466` `transcript_final` khác rỗng (`95` human + `671` AI + `700` consensus, `0` pending); `validate_dataset.py` đạt `PASS (0 errors, 1,483/1,483 paths OK)` và `pytest tests/test_smoke.py -q` đạt `4 passed`.

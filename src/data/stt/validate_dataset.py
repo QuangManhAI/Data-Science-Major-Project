@@ -40,7 +40,16 @@ MANIFESTS = {
 SUPERVISED = {"train", "validation", "test"}
 
 VERIFIED_ST = {"verified_match", "verified_corrected", "verified"}
-PENDING_ST = {"pending_review", "pending_transcription", "needs_manual_review", "unusable_audio"}
+PENDING_ST = {
+    "pending_review",
+    "pending_transcription",
+    "needs_manual_review",
+    "unusable_audio",
+    "ai_relabeled_pending_qa",
+    "ai_flagged_unusable",
+    "ai_verified_silver",
+    "consensus_verified_silver",
+}
 
 
 def main() -> int:

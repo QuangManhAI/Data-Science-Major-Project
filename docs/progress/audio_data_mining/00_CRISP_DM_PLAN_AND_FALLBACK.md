@@ -1,0 +1,102 @@
+# 00_CRISP_DM_PLAN_AND_FALLBACK.md — Kế hoạch Tổng thể CRISP-DM & Bộ nhớ Dự phòng cho Khai phá Dữ liệu Âm thanh
+
+- **Motivation/Background**: Quy trình khai phá và tiền xử lý dữ liệu âm thanh cho module Nhận dạng Giọng nói Tiếng Việt (STT) của Robot trợ lý dẫn đường bệnh viện kéo dài qua nhiều giai đoạn phân tích tín hiệu, kiểm định nhãn và trực quan hóa phân phối. Tài liệu này đóng vai trò "bộ nhớ dài hạn" bất biến giữa các phiên làm việc (context fallback), giúp bất kỳ agent hay kỹ sư nào có thể tiếp nối công việc chính xác dù ngữ cảnh hội thoại bị rút gọn hoặc khởi tạo mới.
+- **Purpose**: Thiết lập kiến trúc chuẩn 6 giai đoạn CRISP-DM cho dữ liệu giọng nói nhánh `feat/data`, khóa cứng các sự thật hạ tầng/dữ liệu đã kiểm chứng, đặc tả chi tiết Giai đoạn III (`Data Preparation`) cho phiên kế tiếp, và theo dõi tiến độ thực thi theo thời gian thực.
+- **Overview Pipeline**: Tổng hợp toàn bộ phát hiện từ [AUDIO_DATA_STATE_SUMMARY.md](../../../docs/AUDIO_DATA_STATE_SUMMARY.md), ánh xạ yêu cầu nghiệp vụ từ đề cương dự án sang bài toán khai phá dữ liệu âm thanh, và tổ chức thành không gian làm việc khép kín tại [docs/progress/audio_data_mining/](.).
+- **Detailed Plan**: §1 Cơ chế Phục hồi Tri thức (Knowledge Fallback); §2 Sự thật Hạ tầng & Bẫy Kỹ thuật Bắt buộc Nhớ; §3 Kiến trúc 6 Giai đoạn CRISP-DM cho Module Âm thanh; §4 Bảng Theo dõi Tiến độ Thực thi (Live Checklist).
+- **References**: [MD_CONVENTION.md](../../../agents/rules/MD_CONVENTION.md), [NOTEBOOK_HEADER_CONVENTION.md](../../../agents/rules/NOTEBOOK_HEADER_CONVENTION.md), [AUDIO_DATA_STATE_SUMMARY.md](../../../docs/AUDIO_DATA_STATE_SUMMARY.md), [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](../../../docs/ASR_LABEL_HUMAN_FIX_WORKFLOW.md), [Đề cương đồ án](../../../docs/%C4%90%E1%BB%81%20c%C6%B0%C6%A1ng%20%C4%91%E1%BB%93%20%C3%A1n%20Robot%20tr%E1%BB%A3%20l%C3%BD%20d%E1%BA%ABn%20%C4%91%C6%B0%E1%BB%9Dng%20b%E1%BB%87nh%20vi%E1%BB%87n.md), [hospital_map.json](../../../sim_vision/python/voice/hospital_map.json), [validate_dataset.py](../../../src/data/stt/finetuning/scripts/validate_dataset.py), [convert_audio.py](../../../scripts/convert_audio.py), `voice_scripts_ref.json`.
+- **Created**: 2026-12-01T07:45:00+07:00
+- **Last Updated**: 2026-12-01T08:08:00+07:00
+
+---
+
+[STATUS: ACTIVE]
+
+## Mục lục
+
+- [1. Cơ chế Phục hồi Tri thức (Knowledge Fallback)](#1-cơ-chế-phục-hồi-tri-thức-knowledge-fallback)
+- [2. Sự thật Hạ tầng & Bẫy Kỹ thuật Bắt buộc Nhớ](#2-sự-thật-hạ-tầng--bẫy-kỹ-thuật-bắt-buộc-nhớ)
+- [3. Kiến trúc 6 Giai đoạn CRISP-DM cho Module Âm thanh](#3-kiến-trúc-6-giai-đoạn-crisp-dm-cho-module-âm-thanh)
+- [4. Bảng Theo dõi Tiến độ Thực thi (Live Checklist)](#4-bảng-theo-dõi-tiến-độ-thực-thi-live-checklist)
+
+---
+
+## 1. Cơ chế Phục hồi Tri thức (Knowledge Fallback)
+
+Khi một phiên làm việc mới được mở hoặc ngữ cảnh hội thoại bị nén (`/compact`), agent tiếp quản phải thực hiện đúng 3 bước sau trước khi viết code hoặc chạy pipeline:
+
+1. **Đọc tài liệu này** ([00_CRISP_DM_PLAN_AND_FALLBACK.md](00_CRISP_DM_PLAN_AND_FALLBACK.md)) và bảng trạng thái tại [§4](#4-bảng-theo-dõi-tiến-độ-thực-thi-live-checklist) để biết chính xác giai đoạn nào đã `[x]` hoàn tất và giai đoạn nào đang mở.
+2. **Kiểm tra cache kiểm toán đã tính sẵn** (khi có): đọc `cache/collection_phase_audit_1553.csv` và `cache/voice_scripts_ref.json` thay vì giải mã lại toàn bộ 1.553 file từ đầu nếu dữ liệu thô chưa đổi.
+3. **Tuân thủ nguyên tắc bất biến trên nhánh `feat/data`:** Trong suốt Giai đoạn I và II (**Business & Data Understanding**), tuyệt đối **chỉ đọc (read-only)** đối với [data/raw/real_voice/](../../../data/raw/real_voice/) và [src/data/stt/](../../../src/data/stt/); mọi file trung gian, hình vẽ và notebook đều phải đặt gọn trong thư mục `docs/progress/audio_data_mining/`.
+
+---
+
+## 2. Sự thật Hạ tầng & Bẫy Kỹ thuật Bắt buộc Nhớ
+
+Các điểm cốt lõi dưới đây đã được kiểm chứng trực tiếp trên máy chủ Windows + Git `feat/data`:
+
+1. **Môi trường Python & GPU bắt buộc:**
+   - Phải luôn chạy bằng `.\.venv\Scripts\python.exe` (có `torch 2.6.0+cu124` trên GPU `NVIDIA GeForce RTX 4060 Laptop GPU`, `av 19.0.2`, `soundfile`, `librosa`, `scipy`, `pandas`, `matplotlib`, `seaborn`, `jiwer`, `jupyter`, `nbclient`).
+   - Python hệ thống toàn cục là bản CPU-only — không dùng để chạy `models/PhoASR-whisper-small/`.
+2. **Giải mã âm thanh trên Windows (CẤM gọi CLI `ffmpeg`):**
+   - `ffmpeg` và `ffprobe` **không có trong PATH** của Windows hiện tại.
+   - ~790+ file `.wav` trong `data/raw/real_voice/Lê Hà/` thực chất là stream **WebM/Opus 48 kHz** hoặc **AAC/M4A** gắn đuôi `.wav` giả; `soundfile` và `librosa.load()` sẽ lỗi ngay.
+   - Các file `.aac` trong `Hoàng Tuấn/Nam 20 tuổi/` có gói tin cuối bị cắt cụt gây lỗi `av.error.InvalidDataError` nếu đọc toàn luồng một lần.
+   - **Giải pháp chuẩn duy nhất:** Giải mã qua **PyAV (`import av`)** ở mức gói tin (`for packet in container.demux(stream): try ... except Exception: corrupted_packets += 1`) giống cơ chế đã dùng trong [convert_audio.py](../../../scripts/convert_audio.py), đồng thời đếm `corrupted_packets` như một chỉ số chất lượng thu âm.
+3. **Hiện trạng Dữ liệu Thu thập (Collection Phase) trên `feat/data` (`ebb8e1c`):**
+   - **1.553 file âm thanh thô** + 18 `metadata.json` trải trên **26 thư mục** trong [data/raw/real_voice/](../../../data/raw/real_voice/) (100% file Git LFS đã tải nhị phân đầy đủ, không còn pointer stub).
+   - **1.304 file WAV đã chuyển đổi** (16 kHz, mono, PCM-16) trong `src/data/stt/processed/real_voice/wav/`, trong đó `1.287` file thực dùng được, `10` bản sao trùng nội dung (`Nu_C01..10 == B_C01..10_r`), `7` file giọng tổng hợp `Giọng clone` (phải loại khỏi tập huấn luyện giọng thật).
+   - **179 file mới chưa tiền xử lý:** `Lê Hà/Nữ 20/B7` (`80`), `B8` (`79`, thiếu `B_B_08_n.wav`), `Nam 50/M50` (`10`), `Nữ 50/F50` (`10`, `metadata.json` ghi `realAge: 62`).
+   - **70 file rút quyền sử dụng:** `Lê Hà/Nữ 30/F30_05` (`withdrawn_subject`) — tuyệt đối giữ nguyên bản lưu trữ thô, không đưa vào tập xử lý hay huấn luyện.
+   - **Lỗi nhãn & manifest nghiêm trọng:** `30` dòng trẻ con `KID_*_A_01..15_r` trong [unannotated/metadata.csv](../../../src/data/stt/finetuning/datasets/unannotated/metadata.csv) bị gán sai sang Kịch bản `A` thay vì Kịch bản trẻ em `K`; `301` dòng tuổi 30 (`T01..T25`) bị trống `script_reference`; `25` file `Male 30` (`Mơ Nướng 1..25`) khớp tuần tự `T01..T25`; `20` dòng `B3` (`C01..10`) bị trống nhãn; `LH_B8__B_09_r.wav` đọc nội dung `B_08`; ~48% câu `_n` chưa có bản chép nguyên văn (verbatim); và `25` đường dẫn `Male 30` lưu dạng **Unicode NFD** khiến [validate_dataset.py](../../../src/data/stt/finetuning/scripts/validate_dataset.py) báo lỗi trên Windows NTFS (vốn dùng NFC).
+4. **Thành phần chỉ nằm trên nhánh `origin/feat/fine-tuning` (`c438c82`):**
+   - `configs/voice_scripts.json` (110 câu kịch bản thuộc 7 bộ `COMMON/K/A/B/T/N/G`, 19 intent) đã được trích xuất read-only vào `cache/voice_scripts_ref.json`.
+   - `7` người nói web app (`APP_*` trong `data/raw/minio_app_voice/`) và các script huấn luyện vẫn nằm trên `origin/feat/fine-tuning`.
+
+---
+
+## 3. Kiến trúc 6 Giai đoạn CRISP-DM cho Module Âm thanh
+
+```mermaid
+flowchart LR
+    P1["I. Business Understanding<br/>01_BUSINESS_UNDERSTANDING.md"] --> P2["II. Data Understanding<br/>02_DATA_UNDERSTANDING.md<br/>02_data_understanding_eda.ipynb"]
+    P2 --> P3["III. Data Preparation (Phiên kế tiếp)<br/>03_DATA_PREPARATION.md<br/>03_data_preparation_pipeline.ipynb"]
+    P3 --> P4["IV. Modeling<br/>PhoASR-whisper-small Fine-tuning"]
+    P4 --> P5["V. Evaluation<br/>WER_r / Verbatim WER_n / Lexicon / Noise"]
+    P5 --> P6["VI. Deployment<br/>WebSocket Port 8766 (STT + PhoBERT NLU)"]
+```
+
+### Giai đoạn I — Thấu hiểu Nghiệp vụ (`01_BUSINESS_UNDERSTANDING.md`)
+- Định nghĩa bài toán nghiệp vụ robot dẫn đường bệnh viện, phân tích chi phí sai số bất đối xứng (nhầm phòng/số, từ khóa cấp cứu, thuật ngữ y khoa) và chuyển hóa thành các chỉ số kỹ thuật đo lường được (`WER`, `CER`, `Lexicon Recall`, `RTF`, độ bền với nhiễu `< 30 dB`).
+
+### Giai đoạn II — Thấu hiểu Dữ liệu (`02_DATA_UNDERSTANDING.md` + `02_data_understanding_eda.ipynb`)
+- Kiểm toán 100% **1.553 file thô** bằng PyAV + GPU `PhoASR-whisper-small`, tính thống kê mô tả, độ lệch phân phối (**Skewness $\gamma_1$, Kurtosis**), ngoại lai và xuất **9 bộ biểu đồ** trong `figures/02_data_understanding/`:
+  - Toàn cảnh container/codec giả danh, gói tin lỗi và trùng lặp nội dung MD5.
+  - Mất cân bằng nhân khẩu học (giới, tuổi, vùng miền) và bất bình đẳng thời lượng giữa người nói (hệ số Gini).
+  - Phân phối & skewness của thời lượng, tốc độ nói, âm lượng (chênh lệch ~35 dB), khoảng lặng/cắt cụt đầu-cuối (~18%), SNR, băng thông, cao độ F0, độ phủ intent và độ lệch audio–nhãn giữa chế độ đọc (`_r`) và tự nhiên (`_n`).
+
+### Giai đoạn III — Chuẩn bị Dữ liệu (Kế hoạch Chi tiết cho Phiên kế tiếp)
+Khi thực hiện Phase III, tạo `03_DATA_PREPARATION.md`, `03_data_preparation_pipeline.ipynb` và thư mục `figures/03_data_preparation/` theo đúng 6 bước:
+1. **Chuẩn hóa định dạng & Tần số lấy mẫu:** Dùng PyAV chuyển `B7, B8, M50, F50` (`179` file) và minh họa chuyển đổi đồng nhất toàn tập về **WAV RIFF, PCM 16-bit, 16 kHz, Mono** (kèm biểu đồ phổ trước/sau chuẩn hóa).
+2. **Chuẩn hóa âm lượng & Kiểm soát cắt cụt (VAD):** Cân bằng RMS phần có tiếng về **−23 dBFS** với giới hạn đỉnh **−1 dBFS**; vẽ biểu đồ so sánh **trước vs. sau chuẩn hóa** (chứng minh phương sai và skewness giảm mạnh); gắn cờ hoặc cắt gọn khoảng lặng thừa đầu/cuối (>0,3 s) đồng thời cô lập nhóm `< 0,1 s` bị cụt âm tiết.
+3. **Trích xuất đặc trưng đầu vào mô hình & Tăng cường nhiễu bệnh viện:** Minh họa **Log-Mel Spectrogram 80 kênh** của Whisper trên các ca sạch vs. nhiễu hành lang vs. băng thông hẹp, cùng pipeline pha tạp âm bệnh viện (`SNR 0–20 dB`) và mô phỏng codec.
+4. **Sửa lỗi nhãn xác định (Deterministic Repair) & Chuẩn hóa Unicode/Số:** Chuẩn hóa đường dẫn sang **NFC** (`Male 30`), sửa 30 nhãn trẻ em `KID` (`A -> K`), điền `301` nhãn `T01..T25`, ánh xạ `25` file `Mơ Nướng -> T01..T25`, điền `20` nhãn `B3`, sửa `LH_B8__B_09_r -> B_08`, chuyển chữ số sang dạng đọc tiếng Việt (`304 -> ba lẻ bốn`) cho tập nhãn huấn luyện.
+5. **Rà soát sai lệch có sự tham gia của con người (Human-in-the-Loop Review):** Sinh công cụ HTML độc lập theo [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](../../../docs/ASR_LABEL_HUMAN_FIX_WORKFLOW.md) cho các mẫu có độ giống từ `< 85%` (toàn bộ `_n`, mẫu ồn `LH_A3`, mẫu cắt cụt) với 3 quyết định `keep / edit / drop`.
+6. **Chia tập chống rò rỉ dữ liệu (Leakage-Free Split):** Loại bỏ `F30_05`, `Giọng clone`, `Nu_C` trùng lặp; chia tập **tách biệt đồng thời cả người nói (speaker-disjoint) lẫn câu kịch bản (prompt-disjoint `test_newtext`)** và kiểm định bằng [validate_dataset.py](../../../src/data/stt/finetuning/scripts/validate_dataset.py).
+
+### Giai đoạn IV–VI — Huấn luyện, Đánh giá & Triển khai (Định hướng sau Phase III)
+- **Modeling:** Fine-tune `models/PhoASR-whisper-small/` (LoRA hoặc full decoder + giữ ổn định kiến thức tiếng Việt tổng quát).
+- **Evaluation:** Đánh giá phân tầng theo `_r`, `_n` (đã có nhãn verbatim), SNR `< 30 dB`, `test_newtext`, và từ vựng chuyên ngành y tế.
+- **Deployment:** Tích hợp checkpoint tối ưu vào [stt_server.py](../../../sim_vision/python/voice/stt_server.py) (WebSocket Port `8766`).
+
+---
+
+## 4. Bảng Theo dõi Tiến độ Thực thi (Live Checklist)
+
+| Giai đoạn CRISP-DM | Trạng thái | Sản phẩm Chính (Deliverables) | Ghi chú / Chỉ số Xác thực |
+| :--- | :---: | :--- | :--- |
+| **0. Khởi tạo & Bộ nhớ Dự phòng** | `[x]` | [00_CRISP_DM_PLAN_AND_FALLBACK.md](00_CRISP_DM_PLAN_AND_FALLBACK.md), `cache/voice_scripts_ref.json` | Đã khóa môi trường RTX 4060 + PyAV và tách bạch tài liệu. |
+| **I. Thấu hiểu Nghiệp vụ (Business Understanding)** | `[x]` | [01_BUSINESS_UNDERSTANDING.md](01_BUSINESS_UNDERSTANDING.md) | Hoàn tất: 19 intents, ma trận rủi ro & 6 KPIs nghiệm thu STT. |
+| **II. Thấu hiểu Dữ liệu (Data Understanding)** | `[x]` | [02_DATA_UNDERSTANDING.md](02_DATA_UNDERSTANDING.md), [02_data_understanding_eda.ipynb](02_data_understanding_eda.ipynb), [collection_phase_audit_1553.csv](cache/collection_phase_audit_1553.csv), [figures/02_data_understanding/](figures/02_data_understanding/) | Hoàn tất 1.553 file (0 lỗi decode, `1.466` hợp lệ, 9 hình EDA + Skewness/WER GPU). |
+| **III. Chuẩn bị & Làm sạch Dữ liệu (Data Preparation)** | `[~]` *(Kế hoạch đã xong)* | [03_DATA_CLEANING_PLAN.md](03_DATA_CLEANING_PLAN.md), `03_data_preparation_pipeline.ipynb`, `figures/03_data_preparation/` | Đã thiết kế xong kiến trúc làm sạch 7 tầng (`C1`–`C7`); sẵn sàng thực thi pipeline tiền xử lý ở bước kế tiếp. |
+| **IV–VI. Modeling, Evaluation, Deployment** | `[ ]` | Fine-tune `PhoASR-whisper-small`, báo cáo phân tầng, triển khai Port `8766` | Thực hiện sau khi hoàn tất Giai đoạn III. |

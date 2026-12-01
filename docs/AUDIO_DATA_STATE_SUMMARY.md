@@ -4,9 +4,9 @@
 - **Purpose**: Cung cấp báo cáo hiện trạng chuẩn xác nhất cho nhánh `feat/data` sau tái cấu trúc `D-080`, liệt kê số lượng tệp từng tầng Medallion, trạng thái các manifest tầng Silver/Gold/Quarantine, 179 tệp chưa chuyển WAV và 6 nhóm lỗi nội dung/nhãn đang chặn fine-tuning ASR.
 - **Overview Pipeline**: Tổng hợp kết quả kiểm toán 1.553 bản ghi thô bằng PyAV + GPU `PhoASR-whisper-small`, đối chiếu với `origin/feat/fine-tuning` (`c438c82`), rà soát manifest sau tái cấu trúc `D-080` và kiểm định toàn vẹn bằng [validate_dataset.py](../src/data/stt/validate_dataset.py).
 - **Detailed Plan**: §1 Hiện trạng nhánh & Tài sản vật lý sau `D-080`; §2 Bảng kiểm kê 26 thư mục gốc & Khoảng trống tiền xử lý; §3 Hiện trạng Manifest & Công cụ STT (`data/audio/{silver,gold,quarantine}` & `src/data/stt/`); §4 Sáu nhóm lỗi Audio–Nhãn đang chặn Fine-Tuning; §5 Lộ trình ưu tiên cho Giai đoạn III.
-- **References**: [MD_CONVENTION.md](../agents/rules/MD_CONVENTION.md), [NAMING_CONVENTION.md](../agents/rules/NAMING_CONVENTION.md), [data/README.md](../data/README.md), [data/audio/README.md](../data/audio/README.md), [audio_history/README.md](data_reports/audio_history/README.md), [GITHUB_DATA_BRANCH_REPORT.md](data_reports/audio_history/GITHUB_DATA_BRANCH_REPORT.md), [LE_HA_U50_IMPORT_REPORT.md](data_reports/audio_history/LE_HA_U50_IMPORT_REPORT.md), [REPORT_DATA_20261101.md](data_reports/audio_history/REPORT_DATA_20261101.md), [audio_inventory.csv](../data/audio/silver/manifests/audio_inventory.csv), [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](ASR_LABEL_HUMAN_FIX_WORKFLOW.md), [SCRIPT_MAPPING_AUDIT.md](data_reports/audio_history/SCRIPT_MAPPING_AUDIT.md), [00_CRISP_DM_PLAN_AND_FALLBACK.md](progress/audio_data_mining/00_CRISP_DM_PLAN_AND_FALLBACK.md), [02_DATA_UNDERSTANDING.md](progress/audio_data_mining/02_DATA_UNDERSTANDING.md), [03_DATA_CLEANING_PLAN.md](progress/audio_data_mining/03_DATA_CLEANING_PLAN.md), [validate_dataset.py](../src/data/stt/validate_dataset.py).
+- **References**: [MD_CONVENTION.md](../agents/rules/MD_CONVENTION.md), [NAMING_CONVENTION.md](../agents/rules/NAMING_CONVENTION.md), [data/README.md](../data/README.md), [data/audio/README.md](../data/audio/README.md), [audio_history/README.md](data_reports/audio_history/README.md), [GITHUB_DATA_BRANCH_REPORT.md](data_reports/audio_history/GITHUB_DATA_BRANCH_REPORT.md), [LE_HA_U50_IMPORT_REPORT.md](data_reports/audio_history/LE_HA_U50_IMPORT_REPORT.md), [REPORT_DATA_20261101.md](data_reports/audio_history/REPORT_DATA_20261101.md), [silver_master_manifest.csv](../data/audio/silver/manifests/silver_master_manifest.csv), [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](ASR_LABEL_HUMAN_FIX_WORKFLOW.md), [SCRIPT_MAPPING_AUDIT.md](data_reports/audio_history/SCRIPT_MAPPING_AUDIT.md), [00_CRISP_DM_PLAN_AND_FALLBACK.md](progress/audio_data_mining/00_CRISP_DM_PLAN_AND_FALLBACK.md), [02_DATA_UNDERSTANDING.md](progress/audio_data_mining/02_DATA_UNDERSTANDING.md), [03_DATA_CLEANING_PLAN.md](progress/audio_data_mining/03_DATA_CLEANING_PLAN.md), [03_DATA_PREPARATION.md](progress/audio_data_mining/03_DATA_PREPARATION.md), [validate_dataset.py](../src/data/stt/validate_dataset.py), [build_silver_dataset.py](../src/data/stt/build_silver_dataset.py).
 - **Created**: 2026-11-30T22:07:00+07:00
-- **Last Updated**: 2026-12-01T08:42:00+07:00
+- **Last Updated**: 2026-12-01T09:35:00+07:00
 
 ---
 
@@ -17,8 +17,8 @@
 - [1. Hiện trạng Nhánh & Tài sản Vật lý sau Tái cấu trúc `D-080`](#1-hiện-trạng-nhánh--tài-sản-vật-lý-sau-tái-cấu-trúc-d-080)
 - [2. Bảng Kiểm kê 26 Thư mục Thu thập & Khoảng trống Xử lý](#2-bảng-kiểm-kê-26-thư-mục-thu-thập--khoảng-trống-xử-lý)
 - [3. Hiện trạng Manifest & Công cụ `src/data/stt/`](#3-hiện-trạng-manifest--công-cụ-srcdatastt)
-- [4. Sáu Nhóm Lỗi Audio–Nhãn Đang Chặn Fine-Tuning](#4-sáu-nhóm-lỗi-audionhãn-đang-chặn-fine-tuning)
-- [5. Kế hoạch Hành động Ưu tiên cho Giai đoạn III](#5-kế-hoạch-hành-động-ưu-tiên-cho-giai-đoạn-iii)
+- [4. Những Lỗi Đã Sửa vs. Phần Nhãn Còn Chờ Thẩm định (`C6.3`–`C7`)](#4-những-lỗi-đã-sửa-vs-phần-nhãn-còn-chờ-thẩm-định-c63c7)
+- [5. Kế hoạch Hành động Tiếp theo (Lên Tầng Gold & Fine-Tuning)](#5-kế-hoạch-hành-động-tiếp-theo-lên-tầng-gold--fine-tuning)
 
 ---
 
@@ -35,12 +35,12 @@
 | [data/audio/bronze/real_voice/](../data/audio/bronze/real_voice/) | Ghi âm giọng người thật gốc (`24` thư mục hoạt động) | **1,466 âm thanh** + `17 metadata.json` (`1,483`) | Nguồn thô bất biến (gồm `179` tệp chưa giải mã WAV ở `B7, B8, M50, F50`). |
 | [data/audio/bronze/synthetic_voice/giong_clone/](../data/audio/bronze/synthetic_voice/giong_clone/) | Giọng nhân bản (`Phương Uyên/Giọng clone`) | **7 âm thanh** | Chỉ dùng tăng cường `Train` nếu cần; **cấm** vào `Val`/`Test`. |
 | [data/audio/bronze/archives/](../data/audio/bronze/archives/) | Kho `.zip` gốc theo cây `Lê Hà/<nhóm tuổi>/` | **17 `.zip`** | Lưu trữ nguồn gốc (`F30_05.zip` đã tách sang `quarantine/`). |
-| [data/audio/silver/wav/real_voice/](../data/audio/silver/wav/real_voice/) | WAV chuẩn hóa `16 kHz / mono / PCM-16` | **1,287 `.wav`** | Giọng thật đã giải mã; còn thiếu `179` WAV của `B7, B8, M50, F50`. |
-| [data/audio/silver/wav/synthetic_voice/giong_clone/](../data/audio/silver/wav/synthetic_voice/giong_clone/) | WAV tổng hợp `16 kHz / mono / PCM-16` | **7 `.wav`** | Tương ứng `7` tệp giọng nhân bản ở Bronze. |
-| [data/audio/silver/manifests/](../data/audio/silver/manifests/) | Manifest rà soát & bảng kiểm kê | **8 `.csv`** | Gồm `pending_review` (`90`), `pending_transcripts` (`80`), `unannotated` (`1,117`) và `5` bảng kiểm kê. |
+| [data/audio/silver/wav/real_voice/](../data/audio/silver/wav/real_voice/) | WAV chuẩn hóa `16 kHz / mono / PCM-16` qua **5 bước DSP** | **1,466 `.wav`** (`24` thư mục ASCII) | Đã nạp đủ `179` tệp `B7, B8, M50, F50`, đặt tên ASCII không dấu (`D-081`). |
+| [data/audio/silver/wav/synthetic_voice/giong_clone/](../data/audio/silver/wav/synthetic_voice/giong_clone/) | WAV tổng hợp `16 kHz / mono / PCM-16` qua 5 bước DSP | **7 `.wav`** (`Giong_Clone__*`) | Tương ứng `7` tệp giọng nhân bản ở Bronze (Train-only). |
+| [data/audio/silver/manifests/](../data/audio/silver/manifests/) | Manifest hợp nhất tầng Silver | **2 `.csv`** (`1,466` + `7`) | [silver_master_manifest.csv](../data/audio/silver/manifests/silver_master_manifest.csv) và [silver_synthetic_manifest.csv](../data/audio/silver/manifests/silver_synthetic_manifest.csv) (manifest cũ đã chuyển sang `artifacts/legacy_manifests/`). |
 | [data/audio/gold/](../data/audio/gold/README.md) | Kịch bản chuẩn & tập split chính thức | `annotations.{json,csv}` (`180`) + `3` split (`0` dòng) | Nguồn duy nhất cho huấn luyện sau khi hậu kiểm hoàn tất. |
 | [data/audio/quarantine/](../data/audio/quarantine/README.md) | `withdrawn/F30_05/` (`72`), `duplicates/` (`20` `Nu_C`), `excluded/` (`1`) | **93 tệp** (`10` dòng excluded) | **Cách ly vĩnh viễn** — nghiêm cấm đưa vào train/val/test. |
-| [data/audio/artifacts/](../data/audio/artifacts/README.md) | `evaluation/` (`10`), `triage/` (`3`), `tts_cache/` (`46` cục bộ) | **59 tệp** | Kết quả benchmark lịch sử, hàng đợi triage & cache TTS (ignored). |
+| [data/audio/artifacts/](../data/audio/artifacts/README.md) | `evaluation/` (`10`), `triage/` (`4`), `legacy_manifests/` (`8`), `tts_cache/` (`46` cục bộ) | Lịch sử & bộ test | Bao gồm bộ 20 mẫu test Gemini ([gemini_relabel_benchmark_20.csv](../data/audio/artifacts/triage/gemini_relabel_benchmark_20.csv)). |
 
 ### 1.2 Tài sản Chỉ Nằm Trên `origin/feat/fine-tuning` (`c438c82`)
 
@@ -76,52 +76,42 @@ Tổng tập thu thập ban đầu gồm **1.553 tệp âm thanh thô** (`1,856 
 | 26 | `Phương Uyên/Giọng clone` *(tách `synthetic_voice/`)* | **7** | **7** | **0** *(synthetic pool)* | Tổng hợp | WAV + M4A | Giọng nhân bản (`Trường Giang`, `Trần Thành`); **chỉ augment Train, cấm Val/Test**. |
 | **Tổng** | **26 thư mục nguồn (`1,466` thật hợp lệ)** | **1,553** | **1,304** (`1,287`+`7`+`10`) | `90 + 80 + 10 + 1,117 = 1,297` | — | — | Đạt **`1,466` clip giọng thật hợp lệ** sau khi convert `B7, B8, M50, F50` (`+179`) vào `silver/wav/real_voice/`. |
 
-*(Lưu ý: [audio_inventory.csv](../data/audio/silver/manifests/audio_inventory.csv) là ảnh chụp trước `ebb8e1c` nên chưa ghi nhận `+20` tệp `M50`/`F50` và `2` gói `.zip` mới, sẽ được làm mới cuối Giai đoạn III.)*
+*(Lưu ý: Bảng [audio_inventory.csv](../data/audio/artifacts/legacy_manifests/audio_inventory.csv) cùng các manifest cũ trước `D-081` đã được lưu trữ trong `data/audio/artifacts/legacy_manifests/`; manifest hiện hành là [silver_master_manifest.csv](../data/audio/silver/manifests/silver_master_manifest.csv).)*
 
 ---
 
 ## 3. Hiện trạng Manifest & Công cụ `src/data/stt/`
 
-Toàn bộ manifest và dữ liệu đã tách khỏi `src/data/stt/` sang `data/audio/`:
+Sau tái cấu trúc `D-080` và làm sạch tín hiệu `D-081`, toàn bộ manifest tầng Silver đã được hợp nhất:
 
-- **Các bảng kiểm kê tầng Silver (`data/audio/silver/manifests/`):**
-  - [stt_dataset_manifest.csv](../data/audio/silver/manifests/stt_dataset_manifest.csv): **1,304 dòng** khớp `1,304` WAV chuyển đổi đợt trước (chưa có `B7`, `B8`, `M50`, `F50`).
-  - [download_manifest.csv](../data/audio/silver/manifests/download_manifest.csv): **1,867 dòng** ghi nguồn Drive/cục bộ, MD5 và thời lượng (trước `M50`/`F50` — xem [LE_HA_U50_IMPORT_REPORT.md](data_reports/audio_history/LE_HA_U50_IMPORT_REPORT.md)).
-  - [proposed_finetune_splits.csv](../data/audio/silver/manifests/proposed_finetune_splits.csv): **180 dòng** đề xuất chia tập ban đầu.
-- **Các tập rà soát & split (`gold/`, `silver/manifests/`, `quarantine/excluded/`):**
-  - [train/metadata.csv](../data/audio/gold/splits/train/metadata.csv), [validation/metadata.csv](../data/audio/gold/splits/validation/metadata.csv), [test/metadata.csv](../data/audio/gold/splits/test/metadata.csv): **0 dòng** — cố ý giữ trống cho tới khi hậu kiểm con người hoàn tất.
-  - [pending_review/metadata.csv](../data/audio/silver/manifests/pending_review/metadata.csv): **90 dòng** (`_r` + `Nam_C`, `verification_status=pending_review`).
-  - [pending_transcripts/metadata.csv](../data/audio/silver/manifests/pending_transcripts/metadata.csv): **80 dòng** (lượt nói tự nhiên `_n` của `A`/`B`, `transcript_status=pending_transcription`).
-  - [excluded/metadata.csv](../data/audio/quarantine/excluded/metadata.csv): **10 dòng** (`Nu_C01..10`, lý do `excluded_duplicate` của `B_C01..10_r`).
-  - [unannotated/metadata.csv](../data/audio/silver/manifests/unannotated/metadata.csv): **1,117 dòng** (`Female 30`, `Male 30`, `Trẻ con`, `A`, `A2–A4`, `B`, `B1–B3`, `M30`, `F30_01–04`, `PU (1)`), **đều đang `pending_transcription`**. Nhóm `B7, B8, M50, F50` (`179` tệp) chưa có trong CSV này.
+- **Bộ kịch bản chuẩn đầy đủ ([configs/voice_scripts.json](../configs/voice_scripts.json)):** `110` prompt (`COMMON:10`, `K:15`, `A:30`, `B:30`, `T:25`, `N:25`, `G:20`) với `19` intents đã được đưa chính thức lên `configs/`.
+- **Các tập rà soát & split hiện hành (`gold/`, `silver/manifests/`, `quarantine/excluded/`):**
+  - [train/metadata.csv](../data/audio/gold/splits/train/metadata.csv), [validation/metadata.csv](../data/audio/gold/splits/validation/metadata.csv), [test/metadata.csv](../data/audio/gold/splits/test/metadata.csv): **0 dòng** — cố ý giữ trống cho tới khi thẩm định nhãn (`human_verified=1`) hoàn tất.
+  - [silver_master_manifest.csv](../data/audio/silver/manifests/silver_master_manifest.csv): **`1,466` dòng giọng thật** (đã có đủ `B7`, `B8`, `M50`, `F50`, tên tệp ASCII không dấu, `0` dòng trống `script_reference`, kèm chỉ số DSP trước/sau, `transcript_spoken_draft`, `phoasr_prediction`, `qa_flags`, `auto_triage` gồm `980 likely_clean`, `484 needs_relabel`, `2 suspect_corrupt`).
+  - [silver_synthetic_manifest.csv](../data/audio/silver/manifests/silver_synthetic_manifest.csv): **`7` dòng** `Giong_Clone__*` (dành riêng cho tăng cường `Train`).
+  - [excluded/metadata.csv](../data/audio/quarantine/excluded/metadata.csv): **`10` dòng** (`Nu_C01..10`, lý do `excluded_duplicate` của `B_C01..10_r`).
+  - *Các CSV phân mảnh cũ* (`pending_review`, `pending_transcripts`, `unannotated`, `download_manifest`, `stt_dataset_manifest`, `proposed_finetune_splits`, `audio_inventory`) đã được lưu trữ ở [artifacts/legacy_manifests/](../data/audio/artifacts/legacy_manifests/).
 - **Công cụ mã nguồn thuần Python (`src/data/stt/`):**
-  - [validate_dataset.py](../src/data/stt/validate_dataset.py): Bộ kiểm định chỉ đọc kiểm tra đường dẫn, chuẩn `16 kHz mono WAV`, độ duy nhất MD5 liên tập và điều kiện duyệt. **Kết quả chạy hiện tại trên Windows sau `D-080`:** **PASS (`0 errors`, `1 warning` do 3 tập Gold đang trống)** với **`1,297/1,297` đường dẫn âm thanh hợp lệ** (toàn bộ `25` đường dẫn `Male 30` đã chuẩn hóa NFC thành công).
-  - [review_tool.py](../src/data/stt/review_tool.py): Công cụ CLI rà soát nhãn (`--set r/n/u`). Trên Windows / làm việc nhóm, dùng quy trình HTML SPA tại [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](ASR_LABEL_HUMAN_FIX_WORKFLOW.md).
+  - [build_silver_dataset.py](../src/data/stt/build_silver_dataset.py): Tái tạo tầng Silver 5 bước DSP, đặt tên ASCII, vá nhãn xác định, suy luận `PhoASR` hậu DSP và tạo bộ test 20 mẫu Gemini.
+  - [validate_dataset.py](../src/data/stt/validate_dataset.py): Bộ kiểm định chỉ đọc. **Kết quả sau `D-081`:** **PASS (`0 errors`, `1 warning` do 3 tập Gold đang trống)** với **`1,483/1,483` đường dẫn hợp lệ (`1,466` Silver thật + `7` tổng hợp + `10` Quarantine)**, `100%` ASCII ở Silver/Gold và `0` dòng trống `script_reference`.
+  - [review_tool.py](../src/data/stt/review_tool.py): Công cụ CLI đa nền tảng duyệt trực tiếp `silver_master_manifest.csv` (`--set s`). Quy trình HTML SPA nếu cần duyệt tay xem [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](ASR_LABEL_HUMAN_FIX_WORKFLOW.md).
 
 ---
 
-## 4. Sáu Nhóm Lỗi Audio–Nhãn Đang Chặn Fine-Tuning
+## 4. Những Lỗi Đã Sửa vs. Phần Nhãn Còn Chờ Thẩm định (`C6.3`–`C7`)
 
-Kết hợp kiểm toán toàn bộ `1,553` bản ghi trong [02_DATA_UNDERSTANDING.md](progress/audio_data_mining/02_DATA_UNDERSTANDING.md) và đối chiếu suy luận `PhoASR-whisper-small` trên GPU `RTX 4060` cho thấy **6 nhóm lỗi nội dung/tín hiệu còn tồn đọng**:
-
-1. **Sai & Trống `script_reference` trong [unannotated/metadata.csv](../data/audio/silver/manifests/unannotated/metadata.csv) (`376` dòng):**
-   - `30` dòng `Phương Uyên/Trẻ con` (`KID_M10/F10_A_01..15_r`) bị gắn nhầm kịch bản người lớn **`A`** thay vì kịch bản trẻ em **`K01..K15`** (`WER` giảm từ `66–73%` xuống `12,5–20,2%` khi sửa đúng).
-   - `301` dòng tuổi 30 mã `T01..T25` (`Female 30`, `M30`, `F30_01..04`) và **`25` tệp `Male 30` (`Mơ Nướng 1..25` khớp đúng `T01..T25`)** đang trống `script_reference`.
-   - `20` dòng `Lê Hà/Nữ 20/B3` (`C01..C10`) bị trống `script_reference`, cộng `179` tệp `B7, B8, M50, F50` chưa đưa vào manifest.
-2. **Độ lệch diễn đạt ở chế độ tự nhiên (`_n`):** Ở chế độ nói tự nhiên (`681` câu hợp lệ), người nói chèn từ đệm và biến thể nên `mean WER = 19,97%`, `25,4%` (`173` tệp) lệch `>= 30%`; tổng cộng **`445` ca hợp lệ (`256 _n + 179 _r + 10 _u`) có `word_sim < 0,85`** cần nghe rà soát nguyên văn.
-3. **Đọc nhầm / Đổi trật tự câu (`_r` / `_n`):** `Lê Hà/Nữ 20/B8/B_B_09_r.wav` thực chất đọc câu **`B_08`**; `Female 30/F30_T08_n_wrong-order.m4a` bị đảo trật tự mệnh đề.
-4. **Cắt cụt biên câu (`~18%` số clip):** `266` ca (`18,1%`) có khoảng lặng đầu `< 0,1 s` và `257` ca (`17,5%`) có khoảng lặng cuối `< 0,1 s`, tập trung ở `LH_F30_04` (`81,4%` cắt cuối), `LH_F50` (`70,0%`), `PU_F20_A` (`67,5%`), `HT_M20` (`51,4%`) và `LH_B3` (`87,5%` cắt đầu).
-5. **Nhiễu nền `< 30 dB`, mất dải cao & chênh âm lượng:** `139` tệp (`9,5%`) có SNR `< 30 dB` (như `LH_A3` ~23 dB), `210` tệp (`14,3%`) suy hao băng thông `< 7 kHz`, biên độ trải rộng `43,56 dB` (`Skew = -0,946`) và `8` tệp `LH_B1` có clipping `> 0,1%`.
-6. **Chính tả chữ số & Rò rỉ nhân khẩu học:** `76` câu chứa chữ số (`304`, `205`, `112`), `PU_F20_A` & `PU_F20_B` trùng cao độ `F0` (`210–213 Hz`, nghi cùng một người nói), và `LH_F50` ghi `realAge = 62` trong `metadata.json`. *(Lưu ý: `25` đường dẫn NFD `Male 30` và phân tách `F30_05`/`Nu_C`/`Giọng clone` đã được khắc phục ở tầng cấu trúc trong `D-080`.)*
+1. **Đã xử lý triệt để ở `D-081` (Signal & Deterministic Manifest):**
+   - `179` tệp `B7, B8, M50, F50` đã được giải mã vào Silver; `70` gói ADTS lỗi ở `Hoang_Tuan_Nam_20` được cứu nguyên vẹn; `0` tệp clipping (`peak <= -1,00 dBFS`); độ lệch chuẩn âm lượng `speech_rms_dbfs` giảm `10×` (`8,07 -> 0,81 dB`); `102` ca nền AGC `-120 dBFS` đã dither `-65 dBFS`; `210` ca cắt đầu & `182` ca cắt cuối `< 0,10 s` đã được đệm `0,20 s` room-tone.
+   - Đã vá sạch `376` nhãn trống/sai (`30 KID -> K`, `301 T*`, `25 Mơ Nướng -> T01..T25`, `20 B3 C*`, `Le_Ha_Nu_20_B8__B08_r_take2`, `Khac_Nu_30_F30__T08_n_take2`) và gộp `physical_speaker_id = Phuong_Uyen_Nu_20` cho `PU_F20_A/B`.
+2. **Phần nhãn còn chờ thẩm định trước khi đưa vào Gold (`484 needs_relabel` + `2 suspect_corrupt`):**
+   - Lời nói tự nhiên (`_n`) thêm từ đệm/biến thể, ca ồn nặng (`LH_A3`), ca cắt sát biên bị mất chữ thực tế, và đồng bộ cách đọc chữ số (`304`, `205`, `112`, `410`) cần điền chuẩn `transcript_final` và xác nhận `human_verified=1` (thử nghiệm benchmark Gemini trên [gemini_relabel_benchmark_20.csv](../data/audio/artifacts/triage/gemini_relabel_benchmark_20.csv) hoặc duyệt thủ công).
 
 ---
 
-## 5. Kế hoạch Hành động Ưu tiên cho Giai đoạn III
+## 5. Kế hoạch Hành động Tiếp theo (Lên Tầng Gold & Fine-Tuning)
 
-Thực hiện tuần tự theo đặc tả 7 lớp `C1`–`C7` trong [03_DATA_CLEANING_PLAN.md](progress/audio_data_mining/03_DATA_CLEANING_PLAN.md):
+Thực hiện theo đặc tả Giai đoạn III còn lại (`C6.3`–`C7`) trong [03_DATA_CLEANING_PLAN.md](progress/audio_data_mining/03_DATA_CLEANING_PLAN.md) và [03_DATA_PREPARATION.md](progress/audio_data_mining/03_DATA_PREPARATION.md):
 
-1. **Giải mã `179` tệp mới (`B7`, `B8`, `M50`, `F50`) bằng PyAV:** Xuất `16 kHz / Mono / PCM-16` WAV vào [data/audio/silver/wav/real_voice/](../data/audio/silver/wav/real_voice/) (tuyệt đối không giải mã `F30_05` trong `quarantine/`).
-2. **Xử lý biên & chuẩn hóa âm lượng có trần (`C3`–`C4`):** Cắt im lặng dư thừa chừa đệm Collar VAD `0,25 s`, gắn cờ 3 cấp cho `523` ca cắt sát biên, chuẩn hóa RMS `-23 dBFS` kèm trần khuếch đại `+20 dB` với mẫu ồn `< 35 dB SNR` và dither `-65 dBFS` cho cụm AGC tuyệt đối.
-3. **Vá sạch `376` nhãn xác định + hợp nhất danh tính (`C5`–`C6`):** Khôi phục `KID -> K`, `T01..T25`, `Mơ Nướng -> T01..T25`, `B3 C*`, dịch `B8/B_09_r -> B_08`, gộp `SPK_PU_F20`, chuẩn hóa song song chính tả chữ số.
-4. **Rà soát HTML cho `445` ca lệch (`word_sim < 0,85`) & toàn bộ `Val`/`Test` ([ASR_LABEL_HUMAN_FIX_WORKFLOW.md](ASR_LABEL_HUMAN_FIX_WORKFLOW.md)):** Áp dụng quyết định `keep` / `edit` / `drop` theo người nghe thực tế.
-5. **Chia tập chống rò rỉ (`C7`) & Cổng kiểm định [validate_dataset.py](../src/data/stt/validate_dataset.py):** Đẩy dữ liệu đã xác nhận vào [data/audio/gold/splits/](../data/audio/gold/README.md) bảo toàn nhóm thiểu số (`Bắc`, `Trẻ em`, `50+/62`, `Nam 30`), làm mới [audio_inventory.csv](../data/audio/silver/manifests/audio_inventory.csv) và xác nhận `0 errors` trước khi fine-tune.
+1. **Thử nghiệm Gemini gán nhãn tự động trên 20 mẫu khó ([gemini_relabel_benchmark_20.csv](../data/audio/artifacts/triage/gemini_relabel_benchmark_20.csv)):** Dùng Gemini Hydrogen làm baseline, so sánh với Neon và Carbon; nếu độ chính xác đạt yêu cầu thì nhân rộng điền `transcript_final` cho nhóm `needs_relabel`, nếu chưa đạt thì chuyển sang rà soát thủ công theo [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](ASR_LABEL_HUMAN_FIX_WORKFLOW.md).
+2. **Phân loại các ca `suspect_corrupt` / cắt mất âm tiết:** Chuyển các mẫu không thể phục hồi (`drop`) sang `data/audio/quarantine/`, còn mẫu nghe rõ `>= 3` từ bị thiếu biên chỉ cho phép vào `Train` (cấm `Val`/`Test`).
+3. **Nâng cấp lên tầng Gold (`C7`) & Cổng kiểm định:** Nâng cấp `annotations.{json,csv}` theo full 110 câu từ [configs/voice_scripts.json](../configs/voice_scripts.json), chia tập `train` / `validation` / `test` tách biệt `physical_speaker_id` lẫn `heldout_text` (`test_newtext`) bảo toàn nhóm thiểu số (`Bắc`, `Trẻ em`, `50+/62`, `Khac_Nam_30`), và xác nhận [validate_dataset.py](../src/data/stt/validate_dataset.py) đạt **`0 errors` và `0 warnings`** trước khi fine-tune `PhoASR-whisper-small`.

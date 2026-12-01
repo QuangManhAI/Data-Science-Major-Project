@@ -1,23 +1,24 @@
 """Interactive review helper for STT transcript verification (read/append-only).
 
-Plays each pending sample's WAV via macOS `afplay` (built-in, no deps),
+Plays each pending sample's WAV (winsound on Windows, afplay on macOS, aplay on Linux),
 shows script reference + model prediction, and lets the reviewer type the
-verbatim transcript and a status. Writes results back into the same manifest
-CSV (UTF-8 preserved, stable sample IDs untouched).
+verbatim transcript and a status. Writes results back into the unified Silver master
+manifest CSV (UTF-8 preserved, stable sample IDs untouched).
 
 It NEVER auto-fills a transcript and NEVER auto-marks verified; every
 verified status requires a human keystroke.
 
 Usage (run from repo root):
-  python src/data/stt/review_tool.py --set r   # 90 script-read takes
-  python src/data/stt/review_tool.py --set n   # 80 natural takes
-  python src/data/stt/review_tool.py --set r --no-audio   # text-only triage
+  python src/data/stt/review_tool.py                   # review silver_master_manifest.csv
+  python src/data/stt/review_tool.py --no-audio        # text-only triage
+  python src/data/stt/review_tool.py --set s --dry-run # dry-run preview
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -28,25 +29,11 @@ SILVER_MANIFESTS = REPO / "data" / "audio" / "silver" / "manifests"
 
 SETS = {
     # set -> (manifest, transcript field, status field, allowed statuses)
-    "r": (
-        SILVER_MANIFESTS / "pending_review/metadata.csv",
-        "transcript_verified",
+    "s": (
+        SILVER_MANIFESTS / "silver_master_manifest.csv",
+        "transcript_final",
         "verification_status",
         ["pending_review", "verified_match", "verified_corrected",
-         "unusable_audio", "needs_manual_review"],
-    ),
-    "n": (
-        SILVER_MANIFESTS / "pending_transcripts/metadata.csv",
-        "verbatim_transcript",
-        "transcript_status",
-        ["pending_transcription", "transcribed", "verified",
-         "unusable_audio", "needs_manual_review"],
-    ),
-    "u": (  # unannotated groups: kids, Female 30, Male 30, "(1)" second takes
-        SILVER_MANIFESTS / "unannotated/metadata.csv",
-        "verbatim_transcript",
-        "transcript_status",
-        ["pending_transcription", "transcribed", "verified",
          "unusable_audio", "needs_manual_review"],
     ),
 }
@@ -54,10 +41,18 @@ SETS = {
 
 def play(wav_rel: str) -> None:
     p = REPO / wav_rel
-    if p.is_file():
-        subprocess.run(["afplay", str(p)], check=False)
-    else:
+    if not p.is_file():
         print(f"  !! missing audio: {wav_rel}")
+        return
+    if sys.platform == "win32":
+        import winsound
+        winsound.PlaySound(str(p), winsound.SND_FILENAME)
+    elif sys.platform == "darwin" and shutil.which("afplay"):
+        subprocess.run(["afplay", str(p)], check=False)
+    elif shutil.which("aplay"):
+        subprocess.run(["aplay", "-q", str(p)], check=False)
+    else:
+        print("  !! no audio player available on this platform")
 
 
 _MODEL = None  # lazily loaded (processor, model, device) or None if unavailable
@@ -132,12 +127,12 @@ def auto_loop(rows, path, fields, s_field, args) -> bool:
                 break
             count += 1
             print("=" * 70)
-            print(f"[{i + 1}/{len(rows)}] {row['sample_id']}  speaker={row.get('speaker_id') or row.get('voice_group')}")
+            print(f"[{i + 1}/{len(rows)}] {row['sample_id']}  speaker={row.get('speaker_slug') or row.get('speaker_id') or row.get('voice_group')}")
             print(f"  {row['audio_path']}")
             print(f"  script: {row['script_reference'] or '(none)'}")
             if not args.no_audio:
                 play(row["audio_path"])
-            pred = row.get("model_prediction") or transcribe(row["audio_path"])
+            pred = row.get("phoasr_prediction") or row.get("model_prediction") or transcribe(row["audio_path"])
             if pred:
                 row["model_prediction"] = pred  # prediction field only, never transcript
                 dirty = True
@@ -149,15 +144,16 @@ def auto_loop(rows, path, fields, s_field, args) -> bool:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--set", choices=["r", "n", "u"], required=True)
-    ap.add_argument("--no-audio", action="store_true", help="skip afplay playback")
+    ap.add_argument("--set", choices=["s"], default="s")
+    ap.add_argument("--no-audio", action="store_true", help="skip audio playback")
     ap.add_argument("--auto", action="store_true", help="auto-advance: play + ASR, no Enter needed")
     ap.add_argument("--limit", type=int, default=0, help="max records to process (0 = all pending)")
     ap.add_argument("--dry-run", action="store_true", help="run the flow without writing the manifest")
     args = ap.parse_args()
 
     path, t_field, s_field, allowed = SETS[args.set]
-    rows = list(csv.DictReader(open(path, encoding="utf-8")))
+    with open(path, encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
     fields = list(rows[0].keys())
 
     if args.auto:
@@ -168,8 +164,6 @@ def main() -> int:
         elif dirty:
             print("(dry-run) changes not written")
         return 0
-    rows = list(csv.DictReader(open(path, encoding="utf-8")))
-    fields = list(rows[0].keys())
     pending = [r for r in rows if r[s_field].startswith("pending")]
     print(f"{len(pending)} pending rows in {path.relative_to(REPO)}")
     print("Commands: [Enter]=skip  r=replay  q=save&quit  else type verbatim transcript.\n")
@@ -179,9 +173,10 @@ def main() -> int:
         if not row[s_field].startswith("pending"):
             continue
         print("=" * 70)
-        print(f"[{i + 1}/{len(rows)}] {row['sample_id']}  speaker={row.get('speaker_id')}  {row['audio_path']}")
+        spk = row.get("speaker_slug") or row.get("speaker_id") or ""
+        print(f"[{i + 1}/{len(rows)}] {row['sample_id']}  speaker={spk}  {row['audio_path']}")
         print(f"  script: {row['script_reference']}")
-        print(f"  model : {row['model_prediction']}")
+        print(f"  model : {row.get('phoasr_prediction') or row.get('model_prediction') or ''}")
         if not args.no_audio:
             play(row["audio_path"])
         while True:
@@ -194,15 +189,15 @@ def main() -> int:
             if ans == "":
                 break
             row[t_field] = ans
-            if t_field == "transcript_verified":
-                match = " (script text differs)" if ans != row["script_reference"] else ""
-                default = "verified_match" if not match else "verified_corrected"
-            else:
-                default = "transcribed"
-                match = ""
+            if "human_verified" in row:
+                row["human_verified"] = "1"
+            match = " (script text differs)" if ans != row["script_reference"] else ""
+            default = "verified_match" if not match else "verified_corrected"
             st = input(f"status [{default}{match}] (Enter=accept, or one of {allowed}): ").strip() or default
             if st not in allowed:
                 print(f"  invalid status {st!r}; row left pending")
+                if "human_verified" in row:
+                    row["human_verified"] = "0"
                 break
             row[s_field] = st
             row["verification_timestamp"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -214,13 +209,12 @@ def main() -> int:
         if ans == "q":
             break
 
-    if dirty:
-        with open(path, "w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=fields)
-            w.writeheader()
-            w.writerows(rows)
+    if dirty and not args.dry_run:
+        save_csv(path, fields, rows)
         done = sum(1 for r in rows if not r[s_field].startswith("pending"))
         print(f"\nSaved {path} — {done}/{len(rows)} reviewed.")
+    elif dirty:
+        print("\n(dry-run) changes not written.")
     else:
         print("\nNo changes.")
     return 0

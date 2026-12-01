@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Tổng quan 5 tầng Medallion; §2 Quy tắc nguồn tổng hợp và cách ly; §3 Kiểm định tự động.
 - **References**: [bronze/README.md](bronze/README.md), [silver/README.md](silver/README.md), [gold/README.md](gold/README.md), [quarantine/README.md](quarantine/README.md), [artifacts/README.md](artifacts/README.md), [audio_history/README.md](../../docs/data_reports/audio_history/README.md), [03_DATA_CLEANING_PLAN.md](../../docs/progress/audio_data_mining/03_DATA_CLEANING_PLAN.md), [validate_dataset.py](../../src/data/stt/validate_dataset.py)
 - **Created**: 2026-12-01T08:35:00+07:00
-- **Last Updated**: 2026-12-01T08:40:00+07:00
+- **Last Updated**: 2026-12-01T09:35:00+07:00
 
 ---
 
@@ -25,7 +25,7 @@
 | Tầng | Đường dẫn | Nội dung chính | Chính sách sử dụng |
 | :--- | :--- | :--- | :--- |
 | **Bronze** | [bronze/](bronze/README.md) | `1,466` tệp âm thanh thô + `17` `metadata.json` (`real_voice/`), `7` tệp `synthetic_voice/giong_clone/`, `17` `.zip` (`archives/`) | Chỉ đọc, bất biến, giữ nguyên tên thư mục người thu |
-| **Silver** | [silver/](silver/README.md) | `1,287` WAV thật + `7` WAV tổng hợp (`16 kHz mono`) và `8` manifest kiểm kê/rút trích | Dữ liệu làm việc phục vụ nghe duyệt và làm sạch |
+| **Silver** | [silver/](silver/README.md) | `1,466` WAV thật + `7` WAV tổng hợp (`16 kHz mono`, tên ASCII sau DSP 5 bước) và `2` manifest hợp nhất ([silver_master_manifest.csv](silver/manifests/silver_master_manifest.csv), [silver_synthetic_manifest.csv](silver/manifests/silver_synthetic_manifest.csv)) | Dữ liệu sạch tín hiệu, sẵn sàng cho bước gán/duyệt nhãn |
 | **Gold** | [gold/](gold/README.md) | Kịch bản chuẩn ([annotations.json](gold/annotations.json), [annotations.csv](gold/annotations.csv)) và `splits/{train,validation,test}/metadata.csv` | Nguồn duy nhất cho fine-tune và benchmark |
 | **Quarantine** | [quarantine/](quarantine/README.md) | `F30_05` rút lui (`72` tệp), `Nu_C01..10` trùng lặp (`20` tệp), [excluded/metadata.csv](quarantine/excluded/metadata.csv) (`10` dòng) | Tuyệt đối không đưa vào train/val/test |
 | **Artifacts** | [artifacts/](artifacts/README.md) | Benchmark ASR (`evaluation/`), hàng đợi triage (`triage/`), bộ đệm TTS (`tts_cache/`, bị gitignore) | Kết quả phân tích phụ trợ, không dùng làm dữ liệu gốc |

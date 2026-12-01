@@ -1,12 +1,12 @@
-# Tầng Silver (`data/audio/silver/`) — WAV Chuẩn hóa & Manifest Rà soát
+# Tầng Silver (`data/audio/silver/`) — WAV Đã Xử lý Tín hiệu & Manifest Hợp nhất
 
-- **Motivation/Background**: Dữ liệu thô ở tầng Bronze có đa dạng tần số lấy mẫu, container sai đuôi (`.wav` chứa `webm/opus`), mã hóa ký tự Unicode không đồng nhất (NFD vs NFC trên Windows) và nhãn chưa được con người xác nhận toàn bộ.
-- **Purpose**: Lưu trữ toàn bộ tệp âm thanh đã giải mã chuẩn **16 kHz mono PCM WAV** cùng các manifest đang chờ duyệt nhãn (`pending_review`, `pending_transcripts`, `unannotated`) và bảng kiểm kê trích xuất.
-- **Overview Pipeline**: Giải mã từ [../bronze/README.md](../bronze/README.md) -> lưu `wav/` + cập nhật `manifests/` -> con người nghe và xác nhận bằng [review_tool.py](../../../src/data/stt/review_tool.py) -> kiểm định qua [validate_dataset.py](../../../src/data/stt/validate_dataset.py) -> nâng cấp bản sạch vào [../gold/README.md](../gold/README.md).
-- **Detailed Plan**: §1 Cấu trúc dữ liệu Silver; §2 Danh mục Manifest kiểm kê và rà soát; §3 Lưu ý chuẩn hóa Unicode NFC.
-- **References**: [../bronze/README.md](../bronze/README.md), [../gold/README.md](../gold/README.md), [../../../src/data/stt/README.md](../../../src/data/stt/README.md), [validate_dataset.py](../../../src/data/stt/validate_dataset.py), [review_tool.py](../../../src/data/stt/review_tool.py), [03_DATA_CLEANING_PLAN.md](../../../docs/progress/audio_data_mining/03_DATA_CLEANING_PLAN.md)
+- **Motivation/Background**: Dữ liệu thô ở tầng Bronze có đa dạng tần số lấy mẫu, container sai đuôi (`.wav` chứa `webm/opus`), `39,5%` khoảng lặng chết, `~18%` cắt sát biên, chênh âm lượng `42,8 dB`, nền `-120 dBFS` do AGC, tên tệp tiếng Việt có dấu và `376 + 179` dòng thiếu/sai nhãn kịch bản.
+- **Purpose**: Lưu trữ toàn bộ **`1.466` WAV giọng thật + `7` WAV tổng hợp** đã qua quy trình xử lý tín hiệu 5 bước (DSP) với đường dẫn **ASCII tiếng Việt không dấu**, cùng một bảng điều phối hợp nhất duy nhất ([silver_master_manifest.csv](manifests/silver_master_manifest.csv)).
+- **Overview Pipeline**: Giải mã từ [../bronze/README.md](../bronze/README.md) bằng [build_silver_dataset.py](../../../src/data/stt/build_silver_dataset.py) -> thực thi 5 bước DSP vào `wav/` + sinh `manifests/` -> kiểm định bằng [validate_dataset.py](../../../src/data/stt/validate_dataset.py) -> thẩm định nhãn (thử nghiệm Gemini / [review_tool.py](../../../src/data/stt/review_tool.py)) -> nâng cấp lên [../gold/README.md](../gold/README.md).
+- **Detailed Plan**: §1 Cấu trúc Tầng Silver Sau Làm sạch; §2 Quy trình Xử lý Tín hiệu 5 Bước (`C2`–`C4`); §3 Danh mục Manifest Hợp nhất.
+- **References**: [../bronze/README.md](../bronze/README.md), [../gold/README.md](../gold/README.md), [../../../src/data/stt/README.md](../../../src/data/stt/README.md), [build_silver_dataset.py](../../../src/data/stt/build_silver_dataset.py), [validate_dataset.py](../../../src/data/stt/validate_dataset.py), [03_DATA_PREPARATION.md](../../../docs/progress/audio_data_mining/03_DATA_PREPARATION.md), [03_data_preparation_pipeline.ipynb](../../../docs/progress/audio_data_mining/03_data_preparation_pipeline.ipynb)
 - **Created**: 2026-12-01T08:35:00+07:00
-- **Last Updated**: 2026-12-01T08:40:00+07:00
+- **Last Updated**: 2026-12-01T09:35:00+07:00
 
 ---
 
@@ -14,35 +14,35 @@
 
 ## Mục lục
 
-- [1. Cấu trúc dữ liệu Silver](#1-cấu-trúc-dữ-liệu-silver)
-- [2. Danh mục Manifest kiểm kê và rà soát](#2-danh-mục-manifest-kiểm-kê-và-rà-soát)
-- [3. Lưu ý chuẩn hóa Unicode NFC](#3-lưu-ý-chuẩn-hóa-unicode-nfc)
+- [1. Cấu trúc Tầng Silver Sau Làm sạch](#1-cấu-trúc-tầng-silver-sau-làm-sạch)
+- [2. Quy trình Xử lý Tín hiệu 5 Bước (`C2`–`C4`)](#2-quy-trình-xử-lý-tín-hiệu-5-bước-c2c4)
+- [3. Danh mục Manifest Hợp nhất](#3-danh-mục-manifest-hợp-nhất)
 
 ---
 
-## 1. Cấu trúc dữ liệu Silver
+## 1. Cấu trúc Tầng Silver Sau Làm sạch
 
-- [wav/real_voice/](wav/real_voice/): `1,287` tệp WAV chuẩn `16 kHz mono` từ giọng người thật (đã tách `10` tệp trùng `Nu_C01..10` sang [../quarantine/README.md](../quarantine/README.md) và `7` tệp `Giọng clone` sang [wav/synthetic_voice/giong_clone/](wav/synthetic_voice/giong_clone/)).
-- [wav/synthetic_voice/giong_clone/](wav/synthetic_voice/giong_clone/): `7` tệp WAV giọng tổng hợp (chỉ cho phép mở rộng tập `Train`).
-- [manifests/](manifests/): Chứa các bảng điều phối đang chờ con người xác minh và danh mục lịch sử chuyển đổi.
+- [wav/real_voice/](wav/real_voice/): **`1.466` tệp WAV chuẩn `16 kHz / Mono / PCM-16`** chia trong **`24` thư mục ASCII không dấu** (`Collector_Gender_TrueAge[_Batch]__<PromptCode>_<r|n>[_take2].wav`), đại diện **`23` người nói vật lý** (`Phuong_Uyen_Nu_20_LoA` và `LoB` dùng chung `physical_speaker_id = Phuong_Uyen_Nu_20`). Bao gồm đủ `179` tệp mới (`B7, B8, M50, F50`).
+- [wav/synthetic_voice/giong_clone/](wav/synthetic_voice/giong_clone/): **`7` tệp WAV giọng tổng hợp** (`Giong_Clone__*.wav`) đã qua cùng pipeline DSP (chỉ cho phép tăng cường tập `Train`, cấm vào `Val`/`Test`).
+- [manifests/](manifests/): Chỉ giữ 2 manifest chuẩn hợp nhất (các manifest lịch sử cũ đã được chuyển sang [../artifacts/legacy_manifests/](../artifacts/legacy_manifests/)).
 
 ---
 
-## 2. Danh mục Manifest kiểm kê và rà soát
+## 2. Quy trình Xử lý Tín hiệu 5 Bước (`C2`–`C4`)
 
-| Tệp Manifest | Số dòng | Trạng thái / Mục đích |
+Mọi tệp trong `wav/` đều được tái tạo bất biến từ Bronze theo 5 bước sau (chi tiết công thức & biểu đồ xem [03_DATA_PREPARATION.md](../../../docs/progress/audio_data_mining/03_DATA_PREPARATION.md)):
+
+1. **PyAV Packet-Tolerant Decode (`16 kHz / Mono / PCM-16`):** Giải mã từng gói tin từ mọi container WebM/Opus/AAC, cứu nguyên vẹn `70/70` tệp `.aac` lỗi gói cuối ở `Hoang_Tuan_Nam_20`.
+2. **Collar VAD Silence Trimming (`0,22 s`):** Cắt khoảng lặng đầu/cuối vượt `0,40 s` nhưng giữ đệm bảo vệ `0,22 s` + fade `10 ms` (thực hiện trên `1.002` đầu / `1.011` cuối, giảm `silence_ratio` trung bình từ `39,5%` xuống `19,2%`).
+3. **Ambient Room-Tone Edge Padding (`0,20 s`):** Nếu đầu hoặc cuối trước khi xử lý cắt sát `< 0,10 s`, chèn `0,20 s` nhiễu phòng tự nhiên (trích `p05–p20` overlap-add của chính clip + crossfade `10 ms`) cho `210` mép đầu và `182` mép cuối.
+4. **Gain-Capped `-23,0 dBFS` Speech RMS + `-1,0 dBFS` Peak Ceiling:** Đưa âm lượng giọng nói về `-23,0 dBFS` với trần đỉnh `-1,0 dBFS` (`0` mẫu clipping) và khóa trần khuếch đại `+20 dB` cho `19` ca ồn `SNR < 35 dB`; độ lệch chuẩn âm lượng giảm `10×` từ `8,07 dB` còn `0,81 dB`.
+5. **Thermal Dither `-65,0 dBFS` cho Đáy AGC:** Bơm nền nhiệt `-65 dBFS` cho `102` bản ghi bị noise-gate kéo đáy về `< -85 dBFS` (chủ yếu ở `Le_Ha_Nam_18_A2`) để chặn Whisper ảo giác trên khoảng `0.0` tuyệt đối.
+
+---
+
+## 3. Danh mục Manifest Hợp nhất
+
+| Tệp Manifest | Số dòng | Nội dung & Trạng thái |
 | :--- | :--- | :--- |
-| [manifests/pending_review/metadata.csv](manifests/pending_review/metadata.csv) | `90` | Các lượt đọc theo kịch bản (`_r`) chờ đối chiếu nguyên văn |
-| [manifests/pending_transcripts/metadata.csv](manifests/pending_transcripts/metadata.csv) | `80` | Các lượt nói tự nhiên (`_n`, `C01..10`) chờ chép lời nguyên văn |
-| [manifests/unannotated/metadata.csv](manifests/unannotated/metadata.csv) | `1,117` | Nhóm mở rộng (`Female 30`, `Male 30`, `Lê Hà`, `Phương Uyên`, take `(1)`) chờ gán nhãn |
-| [manifests/download_manifest.csv](manifests/download_manifest.csv) | `1,867` | Lịch sử đối chiếu tải từ Google Drive và nhập cục bộ |
-| [manifests/stt_dataset_manifest.csv](manifests/stt_dataset_manifest.csv) | `1,304` | Danh mục WAV thời điểm trích xuất hợp nhất ban đầu |
-| [manifests/proposed_finetune_splits.csv](manifests/proposed_finetune_splits.csv) | `180` | Đề xuất chia tập thử nghiệm ban đầu (chưa xác nhận con người) |
-| [manifests/audio_inventory.csv](manifests/audio_inventory.csv) | `4,469` | Bảng kiểm kê tổng hợp toàn repo trước đợt làm sạch |
-| [manifests/legacy_processed_manifest.csv](manifests/legacy_processed_manifest.csv) | `0` (chỉ header) | Manifest trống di sản (trước đây ở `data/processed/manifest.csv`) |
-
----
-
-## 3. Lưu ý chuẩn hóa Unicode NFC
-
-Toàn bộ đường dẫn trong các tệp CSV tầng Silver đã được chuẩn hóa về dạng **UTF-8 NFC** (khắc phục dứt điểm `25` lỗi `Male 30/Mơ Nướng*.wav` bị chuỗi NFD gây lệch tìm kiếm trên NTFS Windows khi chạy [validate_dataset.py](../../../src/data/stt/validate_dataset.py)).
+| [manifests/silver_master_manifest.csv](manifests/silver_master_manifest.csv) | `1,466` | Toàn bộ giọng người thật đã vá 100% `script_reference`, kèm chỉ số DSP trước/sau, `transcript_spoken_draft`, `phoasr_prediction`, `qa_flags`, `auto_triage` (`980 likely_clean`, `484 needs_relabel`, `2 suspect_corrupt`) và `human_verified=0` |
+| [manifests/silver_synthetic_manifest.csv](manifests/silver_synthetic_manifest.csv) | `7` | Danh mục `7` tệp giọng nhân bản `Giong_Clone__*` (chính sách `train_augment_only_never_val_test`) |

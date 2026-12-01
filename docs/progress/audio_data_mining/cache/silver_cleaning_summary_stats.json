@@ -1,0 +1,220 @@
+{
+  "total_real_silver": 1466,
+  "total_synthetic_silver": 7,
+  "distinct_speaker_slugs": 24,
+  "distinct_physical_speakers": 23,
+  "dsp_counts": {
+    "trimmed_start": 1002,
+    "trimmed_end": 1011,
+    "padded_start": 210,
+    "padded_end": 182,
+    "gain_capped_20db": 19,
+    "agc_dither_applied": 102,
+    "adts_rescued_files": 70
+  },
+  "triage_counts": {
+    "likely_clean": 980,
+    "needs_relabel": 484,
+    "suspect_corrupt": 2
+  },
+  "before_after_metrics": {
+    "duration_s": {
+      "before": {
+        "mean": 4.2566,
+        "std": 1.2623,
+        "median": 4.14,
+        "iqr": 1.632,
+        "min": 1.08,
+        "max": 10.92,
+        "skewness": 0.7254,
+        "kurtosis": 1.3298
+      },
+      "after": {
+        "mean": 3.0309,
+        "std": 1.0938,
+        "median": 2.885,
+        "iqr": 1.47,
+        "min": 0.83,
+        "max": 9.12,
+        "skewness": 0.8529,
+        "kurtosis": 1.0104
+      }
+    },
+    "silence_ratio": {
+      "before": {
+        "mean": 0.3952,
+        "std": 0.1765,
+        "median": 0.404,
+        "iqr": 0.265,
+        "min": 0.003,
+        "max": 0.944,
+        "skewness": -0.0909,
+        "kurtosis": -0.6864
+      },
+      "after": {
+        "mean": 0.1923,
+        "std": 0.091,
+        "median": 0.171,
+        "iqr": 0.097,
+        "min": 0.027,
+        "max": 0.944,
+        "skewness": 1.9503,
+        "kurtosis": 6.8975
+      }
+    },
+    "lead_silence_s": {
+      "before": {
+        "mean": 0.9022,
+        "std": 0.6659,
+        "median": 0.88,
+        "iqr": 1.175,
+        "min": 0.0,
+        "max": 2.93,
+        "skewness": 0.3435,
+        "kurtosis": -0.8546
+      },
+      "after": {
+        "mean": 0.2658,
+        "std": 0.1979,
+        "median": 0.22,
+        "iqr": 0.02,
+        "min": 0.0,
+        "max": 2.58,
+        "skewness": 6.3127,
+        "kurtosis": 46.9455
+      }
+    },
+    "trail_silence_s": {
+      "before": {
+        "mean": 0.7769,
+        "std": 0.6172,
+        "median": 0.671,
+        "iqr": 0.7722,
+        "min": 0.0,
+        "max": 4.22,
+        "skewness": 1.2135,
+        "kurtosis": 2.3199
+      },
+      "after": {
+        "mean": 0.2667,
+        "std": 0.1867,
+        "median": 0.23,
+        "iqr": 0.02,
+        "min": 0.1,
+        "max": 2.541,
+        "skewness": 6.6271,
+        "kurtosis": 52.488
+      }
+    },
+    "speech_rms_dbfs": {
+      "before": {
+        "mean": -23.5108,
+        "std": 8.0749,
+        "median": -22.65,
+        "iqr": 8.925,
+        "min": -51.96,
+        "max": -9.12,
+        "skewness": -0.9893,
+        "kurtosis": 1.4912
+      },
+      "after": {
+        "mean": -23.0662,
+        "std": 0.8091,
+        "median": -23.0,
+        "iqr": 0.04,
+        "min": -31.92,
+        "max": -20.93,
+        "skewness": -6.9404,
+        "kurtosis": 55.6414
+      }
+    },
+    "peak_dbfs": {
+      "before": {
+        "mean": -7.8644,
+        "std": 7.9737,
+        "median": -6.46,
+        "iqr": 11.735,
+        "min": -37.07,
+        "max": -0.0,
+        "skewness": -1.0742,
+        "kurtosis": 0.74
+      },
+      "after": {
+        "mean": -7.5538,
+        "std": 3.0612,
+        "median": -7.83,
+        "iqr": 4.225,
+        "min": -17.07,
+        "max": -1.0,
+        "skewness": 0.2779,
+        "kurtosis": -0.4526
+      }
+    },
+    "noise_floor_p10_dbfs": {
+      "before": {
+        "mean": -71.8583,
+        "std": 17.5154,
+        "median": -70.37,
+        "iqr": 25.7625,
+        "min": -100.0,
+        "max": -40.23,
+        "skewness": -0.3148,
+        "kurtosis": -1.0402
+      },
+      "after": {
+        "mean": -60.5212,
+        "std": 11.0473,
+        "median": -59.62,
+        "iqr": 15.455,
+        "min": -85.75,
+        "max": -35.62,
+        "skewness": -0.0656,
+        "kurtosis": -0.6169
+      }
+    },
+    "wer_vs_script": {
+      "audit_pre_dsp": {
+        "mean": 0.1458,
+        "std": 0.2194,
+        "median": 0.0,
+        "iqr": 0.2143,
+        "min": 0.0,
+        "max": 1.6,
+        "skewness": 2.3642,
+        "kurtosis": 7.5486
+      },
+      "post_dsp": {
+        "mean": 0.1659,
+        "std": 0.2443,
+        "median": 0.0,
+        "iqr": 0.25,
+        "min": 0.0,
+        "max": 1.8,
+        "skewness": 2.1028,
+        "kurtosis": 5.926
+      }
+    },
+    "word_sim_vs_script": {
+      "audit_pre_dsp": {
+        "mean": 0.8811,
+        "std": 0.1725,
+        "median": 1.0,
+        "iqr": 0.1818,
+        "min": 0.0,
+        "max": 1.0,
+        "skewness": -2.0022,
+        "kurtosis": 4.7155
+      },
+      "post_dsp": {
+        "mean": 0.8704,
+        "std": 0.1836,
+        "median": 1.0,
+        "iqr": 0.2107,
+        "min": 0.0,
+        "max": 1.0,
+        "skewness": -1.8388,
+        "kurtosis": 3.711
+      }
+    }
+  }
+}

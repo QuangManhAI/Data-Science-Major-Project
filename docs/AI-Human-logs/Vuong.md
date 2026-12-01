@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Decision Index Table; §2 Decision Log Entries (D-001 to D-039).
 - **References**: [agents/templates/DECISION_LOG_TEMPLATE.md](../../agents/templates/DECISION_LOG_TEMPLATE.md), [agents/rules/MD_CONVENTION.md](../../agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-10-21T21:25:00+07:00
-- **Last Updated**: 2026-12-01T08:52:00+07:00
+- **Last Updated**: 2026-12-01T09:35:00+07:00
 
 ---
 
@@ -61,6 +61,7 @@
 | [D-043](#d-043--analysis-of-duty-cycle-flaws-oracle-dispatch-vs-visual-rl-and-pure-rl-vision-roadmap) | Analysis of duty cycle flaws, oracle dispatch vs visual RL, and pure visual-search RL roadmap | human-directed inquiry | accepted |
 | [D-044](#d-044--grill-me-interview-record-pure-visual-search-rl-architecture-and-new-training-branch) | /grill-me interview record: Pure Visual-Search RL architecture and new training branch | human-approved via /grill-me | accepted |
 | [D-080](#d-080--tái-cấu-trúc-thư-mục-data-và-srcdatastt-theo-kiến-trúc-domain-first-medallion) | Tái cấu trúc `/data` và `src/data/stt/` theo kiến trúc Domain-First Medallion, tách `quarantine`/`synthetic_voice`, dọn backup thừa và chuẩn hóa NFC | human-approved via /grill-me | accepted |
+| [D-081](#d-081--làm-sạch-tín-hiệu-tầng-silver-5-bước-dsp-đặt-tên-ascii-và-hợp-nhất-manifest) | Làm sạch tín hiệu tầng Silver theo pipeline 5 bước DSP, đặt tên ASCII không dấu, hợp nhất `silver_master_manifest.csv` và tạo bộ test 20 mẫu Gemini | human-approved via /grill-me | accepted |
 
 ---
 
@@ -774,3 +775,20 @@
 - **Why:** Tách ranh giới vật lý giữa dữ liệu thô bất biến, dữ liệu trung gian, dữ liệu sạch, mẫu cấm dùng (`F30_05`, `Nu_C`) và mã nguồn Python trong `src/`, ngăn chặn rò rỉ dữ liệu và chuẩn bị mặt bằng sạch cho Giai đoạn III làm sạch 7 lớp (`C1`–`C7`).
 - **Touches:** `data/**`, `src/data/stt/**`, `scripts/{convert_audio,evaluate_asr,parse_annotations,test_asr}.py`, `tests/test_smoke.py`, `.gitignore`, `docs/data_reports/audio_history/**`, `docs/AUDIO_DATA_STATE_SUMMARY.md`, `docs/progress/audio_data_mining/**`, `docs/AI-Human-logs/Vuong.md`.
 - **Evidence:** Kiểm kê đủ `1,483` tệp `bronze/real_voice`, `7` `bronze/synthetic_voice`, `17` `.zip` `bronze/archives`, `1,287` `silver/wav/real_voice`, `7` `silver/wav/synthetic_voice`, `8` manifest tầng Silver, `5` tệp tầng Gold, `72+20+1` tệp `quarantine/`, `59` tệp `artifacts/`, `37` báo cáo trong `audio_history/`; `.\.venv\Scripts\python.exe src/data/stt/validate_dataset.py` đạt `PASS (0 errors, 1,297/1,297 audio paths verified OK)`.
+
+---
+
+### D-081 — Làm sạch tín hiệu tầng Silver 5 bước DSP, đặt tên ASCII và hợp nhất manifest
+
+- **Status:** accepted
+- **When:** 2026-12-01T09:35:00+07:00
+- **Decided by:** human-approved via /grill-me (Vương + Antigravity)
+- **Trigger:** Sau khi hoàn tất tái cấu trúc `D-080`, người dùng đồng ý bắt đầu làm sạch tầng Silver và chọn kiến trúc qua `/grill-me`: đặt tên tiếng Việt không dấu mang đầy đủ thông tin bất biến của người thu & câu, chạy đủ 5 bước xử lý tín hiệu và ghi tài liệu rõ ràng, hợp nhất manifest Silver và giữ nguyên tất cả clip kèm cờ QA để thử nghiệm Gemini Hydrogen/Neon/Carbon trên 20 mẫu khó trước khi cân nhắc gán nhãn thủ công.
+- **Decision:** Thực thi quy trình Phase III (`C2`–`C6`) bằng [build_silver_dataset.py](../../src/data/stt/build_silver_dataset.py):
+  1. **Đặt tên ASCII không dấu ở Silver:** Chuyển toàn bộ `1,466` tệp giọng thật sang `data/audio/silver/wav/real_voice/<SpeakerSlug>/<SpeakerSlug>__<PromptCode>_<r|n>[_take2].wav` (`Collector_Gender_TrueAge[_Batch]`, giữ `LH_F50` tuổi thật `62`, tách 2 thư mục `Phuong_Uyen_Nu_20_LoA`/`LoB` nhưng gộp `physical_speaker_id = Phuong_Uyen_Nu_20`) và `7` tệp tổng hợp sang `Giong_Clone__*.wav`.
+  2. **5 bước DSP không phá hủy từ Bronze:** (1) PyAV packet-tolerant decode `16 kHz / Mono / PCM-16` (nạp thêm `179` tệp `B7/B8/M50/F50` và cứu `70` tệp `.aac` lỗi gói cuối); (2) Collar VAD `0,22 s` cắt im lặng `> 0,40 s`; (3) Đệm `0,20 s` nhiễu phòng `p05–p20` overlap-add + crossfade `10 ms` cho mép cắt `< 0,10 s`; (4) Chuẩn hóa Speech RMS `-23,0 dBFS` với đỉnh `-1,0 dBFS` và trần gain `+20 dB` khi `SNR < 35 dB`; (5) Dither nền nhiệt `-65,0 dBFS` cho các tệp bị AGC kéo về `< -85 dBFS`. Ghi tài liệu đầy đủ cả 5 bước tại [03_DATA_PREPARATION.md](../progress/audio_data_mining/03_DATA_PREPARATION.md), [03_data_preparation_pipeline.ipynb](../progress/audio_data_mining/03_data_preparation_pipeline.ipynb) và [data/audio/silver/README.md](../../data/audio/silver/README.md).
+  3. **Hợp nhất Manifest & Vá nhãn xác định:** Tạo [configs/voice_scripts.json](../../configs/voice_scripts.json) (`110` prompt / `19` intents), gom manifest phân mảnh cũ sang `data/audio/artifacts/legacy_manifests/`, tạo [silver_master_manifest.csv](../../data/audio/silver/manifests/silver_master_manifest.csv) (`1,466` dòng, `0` dòng trống `script_reference`, vá `30` `KID`, `301` `T*`, `25` `Mơ Nướng`, `20` `B3`, `B08_r_take2`, `T08_n_take2`) và [silver_synthetic_manifest.csv](../../data/audio/silver/manifests/silver_synthetic_manifest.csv) (`7` dòng). Cập nhật [validate_dataset.py](../../src/data/stt/validate_dataset.py) và [review_tool.py](../../src/data/stt/review_tool.py).
+  4. **Giữ 100% clip tại Silver & Xuất bộ test 20 mẫu Gemini:** Chạy suy luận hậu DSP bằng GPU `PhoASR-whisper-small`, phân tầng `auto_triage` (`980 likely_clean`, `484 needs_relabel`, `2 suspect_corrupt`) và xuất [gemini_relabel_benchmark_20.csv](../../data/audio/artifacts/triage/gemini_relabel_benchmark_20.csv).
+- **Why:** Chuẩn hóa đồng bộ vật lý toàn kho giọng thật trước mọi thực nghiệm đánh giá/tinh chỉnh ASR hoặc đối chiếu nhãn tự động bằng Gemini, đồng thời loại bỏ hoàn toàn tình trạng khuyết `script_reference` và đường dẫn không đồng nhất.
+- **Touches:** `configs/voice_scripts.json`, `src/data/stt/{build_silver_dataset,validate_dataset,review_tool}.py`, `data/audio/silver/**`, `data/audio/artifacts/{legacy_manifests,triage}/**`, `docs/progress/audio_data_mining/{00_CRISP_DM_PLAN_AND_FALLBACK,03_DATA_PREPARATION}.md`, `docs/progress/audio_data_mining/{03_data_preparation_pipeline.ipynb,scripts/build_prep_notebook.py,figures/03_data_preparation/*,cache/silver_cleaning_summary_stats.json}`, `docs/AUDIO_DATA_STATE_SUMMARY.md`, `docs/AI-Human-logs/Vuong.md`.
+- **Evidence:** `build_silver_dataset.py` hoàn tất với `1,466` MD5 duy nhất, `trimmed_start=1,002`, `trimmed_end=1,011`, `padded_start=210`, `padded_end=182`, `gain_capped_20db=19`, `agc_dither_applied=102`, `speech_rms_dbfs` giảm độ lệch chuẩn `10×` (`8,075 -> 0,809 dB`), `0` clipping `> -1,00 dBFS`; `validate_dataset.py` đạt `PASS (0 errors, 1,483/1,483 paths OK)`.

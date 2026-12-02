@@ -2286,7 +2286,10 @@ func _apply_face_paste() -> int:
 	if furn != null:
 		for c: Node in furn.get_children():
 			if c is HospitalNpc:
-				var look: String = str((c as HospitalNpc).tex_dir).get_base_dir().get_file()
+				var hnpc := c as HospitalNpc
+				if hnpc.keep_native_face or str(hnpc.tex_dir) == "":
+					continue
+				var look: String = str(hnpc.tex_dir).get_base_dir().get_file()
 				targets.append([c, FACE_LOOK_ALIASES.get(look, look)])
 	var n: int = 0
 	for t: Array in targets:

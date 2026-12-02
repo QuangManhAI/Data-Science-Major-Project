@@ -61,7 +61,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/npc_patient_elder_f09.tscn" id="60"]
 [ext_resource type="PackedScene" path="res://scenes/props/npc_patient_m05.tscn" id="61"]
 [ext_resource type="PackedScene" path="res://scenes/props/npc_patient_elder_m14.tscn" id="62"]
-[ext_resource type="PackedScene" path="res://scenes/props/npc_patient_f08.tscn" id="63"]
+[ext_resource type="PackedScene" path="res://scenes/props/npc_patient_m02.tscn" id="63"]
 [ext_resource type="PackedScene" path="res://scenes/room_floor2.tscn" id="64"]
 [ext_resource type="PackedScene" path="res://scenes/room_floor3.tscn" id="65"]
 

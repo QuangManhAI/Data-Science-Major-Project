@@ -29,6 +29,7 @@ const BLOCKED_TURN_S: float = 2.0         # ...chờ quá 2 s khi đi tuần ➔
 enum State { SITTING, STANDING, WALKING, ESCORTED }
 
 @export var tex_dir: String = "res://assets/models/medical_f01/textures"
+@export var keep_native_face: bool = false
 @export var anim_path: String = "res://assets/models/human_m06/anims/f_idle.res"
 @export var anim_offset: float = 0.0
 @export var is_seated: bool = false
@@ -85,25 +86,26 @@ func _ready() -> void:
 		model.position = Vector3(0.0, 0.0, 0.06)
 
 	if model != null:
-		var mesh_node := _find_mesh(model)
-		if mesh_node != null and mesh_node.mesh != null:
-			var mat_body := _make_part_mat("body")
-			var mat_head := _make_part_mat("head")
-			var mat_opacity := _make_opacity_mat()
-			var fallback: Array[Material] = [mat_body, mat_head, mat_opacity]
-			for s: int in mesh_node.mesh.get_surface_count():
-				var orig_mat: Material = mesh_node.mesh.surface_get_material(s)
-				var mname: String = orig_mat.resource_name.to_lower() if orig_mat != null else ""
-				if "opacity" in mname:
-					mesh_node.set_surface_override_material(s, mat_opacity)
-				elif "head" in mname:
-					mesh_node.set_surface_override_material(s, mat_head)
-				elif "body" in mname:
-					mesh_node.set_surface_override_material(s, mat_body)
-				elif s < fallback.size():
-					mesh_node.set_surface_override_material(s, fallback[s])
+		if tex_dir != "" and ResourceLoader.exists("%s/body_color.jpg" % tex_dir):
+			var mesh_node := _find_mesh(model)
+			if mesh_node != null and mesh_node.mesh != null:
+				var mat_body := _make_part_mat("body")
+				var mat_head := _make_part_mat("head")
+				var mat_opacity := _make_opacity_mat()
+				var fallback: Array[Material] = [mat_body, mat_head, mat_opacity]
+				for s: int in mesh_node.mesh.get_surface_count():
+					var orig_mat: Material = mesh_node.mesh.surface_get_material(s)
+					var mname: String = orig_mat.resource_name.to_lower() if orig_mat != null else ""
+					if "opacity" in mname:
+						mesh_node.set_surface_override_material(s, mat_opacity)
+					elif "head" in mname:
+						mesh_node.set_surface_override_material(s, mat_head)
+					elif "body" in mname:
+						mesh_node.set_surface_override_material(s, mat_body)
+					elif s < fallback.size():
+						mesh_node.set_surface_override_material(s, fallback[s])
 
-		var skel := model.get_node_or_null(^"Skeleton3D") as Skeleton3D
+		var skel := _find_skeleton(model)
 		if skel != null and staff_role == "nurse":
 			_attach_nurse_cap(skel)
 
@@ -129,6 +131,13 @@ func _ready() -> void:
 		elif ResourceLoader.exists(SIT_ANIM_RES):
 			lib.add_animation(&"sit", load(SIT_ANIM_RES))
 		_anim_player.add_animation_library(&"npc", lib)
+	elif model != null:
+		_anim_player = _find_anim_player(model)
+		if _anim_player != null:
+			for aname: StringName in _anim_player.get_animation_list():
+				var embedded_anim := _anim_player.get_animation(aname)
+				if embedded_anim != null:
+					embedded_anim.loop_mode = Animation.LOOP_LINEAR
 
 	# Khởi tạo trạng thái ban đầu
 	if staff_role == "doctor" or staff_role == "nurse":
@@ -487,12 +496,21 @@ func _play_anim(anim_name: StringName) -> void:
 		return
 	if _anim_player == null:
 		return
+	var target_anim: StringName = &""
 	if _anim_player.has_animation(anim_name):
-		if _anim_player.current_animation != anim_name:
-			_anim_player.play(anim_name, 0.25)
-	elif _anim_player.has_animation(&"npc/loop"):
-		if _anim_player.current_animation != &"npc/loop":
-			_anim_player.play(&"npc/loop", 0.25)
+		target_anim = anim_name
+	else:
+		var short_name := StringName(String(anim_name).trim_prefix("npc/"))
+		if staff_role == "nurse" and short_name == &"idle" and _anim_player.has_animation(&"loop"):
+			target_anim = &"loop"
+		elif _anim_player.has_animation(short_name):
+			target_anim = short_name
+		elif _anim_player.has_animation(&"npc/loop"):
+			target_anim = &"npc/loop"
+		elif _anim_player.has_animation(&"loop"):
+			target_anim = &"loop"
+	if target_anim != &"" and _anim_player.current_animation != target_anim:
+		_anim_player.play(target_anim, 0.25)
 
 
 ## Tính vị trí bước sang ngang ("pardon") vuông góc với hướng đi của robot, ưu tiên phía xa đường đi của robot.
@@ -643,13 +661,34 @@ static func _find_mesh(root: Node) -> MeshInstance3D:
 	return null
 
 
+static func _find_skeleton(root: Node) -> Skeleton3D:
+	var direct := root.get_node_or_null(^"Skeleton3D") as Skeleton3D
+	if direct != null:
+		return direct
+	var found: Array[Node] = root.find_children("*", "Skeleton3D", true, false)
+	return found[0] as Skeleton3D if not found.is_empty() else null
+
+
+static func _find_anim_player(root: Node) -> AnimationPlayer:
+	var direct := root.get_node_or_null(^"AnimationPlayer") as AnimationPlayer
+	if direct != null:
+		return direct
+	var found: Array[Node] = root.find_children("*", "AnimationPlayer", true, false)
+	return found[0] as AnimationPlayer if not found.is_empty() else null
+
+
 func _attach_nurse_cap(skel: Skeleton3D) -> void:
-	var head_idx: int = skel.find_bone("Bip01 Head")
-	if head_idx == -1:
+	var head_bone: String = ""
+	for candidate: String in ["Bip01 Head", "Head"]:
+		if skel.find_bone(candidate) != -1:
+			head_bone = candidate
+			break
+	if head_bone == "":
 		return
+	var is_rbx: bool = (head_bone == "Bip01 Head")
 	var attach := BoneAttachment3D.new()
 	attach.name = "NurseCapAttachment"
-	attach.bone_name = "Bip01 Head"
+	attach.bone_name = head_bone
 	skel.add_child(attach)
 
 	var cap_white := StandardMaterial3D.new()
@@ -667,8 +706,8 @@ func _attach_nurse_cap(skel: Skeleton3D) -> void:
 	cyl.height = 0.055
 	cyl.material = cap_white
 	cap_body.mesh = cyl
-	cap_body.position = Vector3(0.155, -0.015, 0.0)
-	cap_body.rotation = Vector3(0.0, 0.0, -PI / 2.0)
+	cap_body.position = Vector3(0.155, -0.015, 0.0) if is_rbx else Vector3(-0.045, 0.138, 0.0)
+	cap_body.rotation = Vector3(0.0, 0.0, -PI / 2.0) if is_rbx else Vector3(0.0, 0.0, 0.35)
 	attach.add_child(cap_body)
 
 	var stripe := MeshInstance3D.new()
@@ -678,8 +717,8 @@ func _attach_nurse_cap(skel: Skeleton3D) -> void:
 	stripe_cyl.height = 0.012
 	stripe_cyl.material = cap_blue
 	stripe.mesh = stripe_cyl
-	stripe.position = Vector3(0.162, -0.015, 0.0)
-	stripe.rotation = Vector3(0.0, 0.0, -PI / 2.0)
+	stripe.position = Vector3(0.162, -0.015, 0.0) if is_rbx else Vector3(-0.047, 0.145, 0.0)
+	stripe.rotation = Vector3(0.0, 0.0, -PI / 2.0) if is_rbx else Vector3(0.0, 0.0, 0.35)
 	attach.add_child(stripe)
 
 
@@ -782,7 +821,8 @@ func _setup_speech() -> void:
 	if spk == "auto":
 		var t_lower: String = tex_dir.to_lower()
 		var n_lower: String = name.to_lower()
-		if "female" in t_lower or "f0" in t_lower or "f0" in n_lower or "nurse" in n_lower:
+		var s_lower: String = scene_file_path.to_lower()
+		if "female" in t_lower or "f0" in t_lower or "f0" in n_lower or "f0" in s_lower or "_f_" in s_lower or "nurse" in n_lower:
 			spk = "B"
 		else:
 			spk = "A"

@@ -43,6 +43,7 @@ Chỉ dùng asset có giấy phép CC0, MIT hoặc tương đương.
 | Animations `m_idle_waiting_01`, `m_sit_chair_idle_waiting_01`, `m_sit_chair_idle_cough`, `f_idle_neutral_01`, `f_documents_check`, `f_sit_chair_idle_waiting_01`, `f_sit_chair_idle_neutral_01` (`all_animations_max_motextr_static`) | https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations | Microsoft (Rocketbox) | MIT | `models/human_m06/anims/` ➔ `*.res` |
 | Animation `m_idle_neutral_01` (thư mục `all_animations_max_motextr_static`) | https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations | Microsoft (Rocketbox) | MIT | `models/human_m06/anims/` ➔ `idle.res` |
 | Animation `m_walk_neutral` (thư mục `all_animations_max_motextr_xy`) | https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations | Microsoft (Rocketbox) | MIT | `models/human_m06/anims/` ➔ `walk.res` |
+| VALID Asian Avatars (`Asian_M_1_Casual`, `Asian_M_2_Casual`, `Asian_M_2_Medi`, `Asian_F_1_Medi`, `Asian_F_3_Casual`) | https://github.com/xrtlab/Validated-Avatar-Library-for-Inclusion-and-Diversity---VALID | Tiffany D. Do et al. (UCF XRT Lab & Google, *Frontiers in Virtual Reality* 2023) | MIT | `models/valid/` |
 
 ## Cách tải lại từng bước
 

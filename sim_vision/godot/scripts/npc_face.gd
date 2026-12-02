@@ -322,6 +322,12 @@ static func attach_3d(npc: Node3D, look: String, dir: String = FACES3D_DIR, repl
 	if found.is_empty():
 		return null
 	var sk := found[0] as Skeleton3D
+	if replace_head:
+		var body_mi := npc.find_child("BodyScan", true, false) as MeshInstance3D
+		if body_mi != null and body_mi.has_meta("neck_seam"):
+			var fused: MeshInstance3D = NpcFace._attach_head_on_body_scan(npc, sk, body_mi, p[0], p[1])
+			if fused != null:
+				return fused
 	var head: int = sk.find_bone("Bip01 Head")
 	var le: int = sk.find_bone("Bip01 LEye")
 	var re: int = sk.find_bone("Bip01 REye")
@@ -481,20 +487,48 @@ static func attach(npc: Node3D, tex: Texture2D) -> MeshInstance3D:
 ## (trọng số chuyển từ thân Rocketbox) ➔ đi / đứng bằng chính animation của NPC. Ẩn toàn bộ lưới Rocketbox; đầu quét gắn
 ## sau bằng attach_3d(..., HEADS_SCAN_DIR, true). Dữ liệu sinh trắc ➔ thư mục .gitignore.
 const BODIES_SCAN_DIR: String = "res://assets/textures/npc_bodies_scan"
-## Mặt trong lộ ra chỗ đã khắc màng (khe tay–thân) / mép cắt: pháp tuyến hướng về camera ➔ sáng như vải, không thành lỗ đen.
+## Mặt trong lộ ra (nếu có) / toàn thân: cùng độ nhám PBR (0.78) với đầu quét để nối cổ liền ánh sáng.
 const _BODY_SCAN_SHADER: String = """
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
 void fragment() {
 	ALBEDO = texture(albedo_tex, UV).rgb;
-	ROUGHNESS = 0.9;
+	ROUGHNESS = 0.78;
 	if (!FRONT_FACING) {
 		NORMAL = vec3(0.0, 0.0, 1.0);
-		ALBEDO *= 0.8;
+		ALBEDO *= 0.85;
 	}
 }
 """
+
+const _HEAD_SCAN_OPAQUE_SHADER: String = """
+shader_type spatial;
+render_mode cull_back;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
+void fragment() {
+	ALBEDO = texture(albedo_tex, UV).rgb * COLOR.rgb;
+	ROUGHNESS = 0.78;
+}
+"""
+
+const _HEAD_SCAN_SKIRT_SHADER: String = """
+shader_type spatial;
+render_mode cull_back, depth_draw_never;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
+void fragment() {
+	ALBEDO = texture(albedo_tex, UV).rgb * COLOR.rgb;
+	ALPHA = COLOR.a;
+	ROUGHNESS = 0.78;
+}
+"""
+
+
+static func _xf12(a: Array) -> Transform3D:
+	return Transform3D(
+		Basis(Vector3(a[0], a[1], a[2]), Vector3(a[3], a[4], a[5]), Vector3(a[6], a[7], a[8])),
+		Vector3(a[9], a[10], a[11])
+	)
 
 
 static func attach_body_scan(npc: Node3D, look: String, dir: String = BODIES_SCAN_DIR) -> MeshInstance3D:
@@ -539,10 +573,7 @@ static func attach_body_scan(npc: Node3D, look: String, dir: String = BODIES_SCA
 	var names: Array = data["bone_names"]
 	var binds: Array = data["binds"]
 	for b: int in names.size():
-		var a: Array = binds[b]
-		var t := Transform3D(Basis(Vector3(a[0], a[1], a[2]), Vector3(a[3], a[4], a[5]), Vector3(a[6], a[7], a[8])),
-			Vector3(a[9], a[10], a[11]))
-		skin.add_named_bind(names[b], t)
+		skin.add_named_bind(names[b], NpcFace._xf12(binds[b]))
 	for n: Node in npc.find_children("*", "MeshInstance3D", true, false):
 		var old := n as MeshInstance3D
 		if old.skin != null or old.get_parent() == sk:
@@ -552,7 +583,255 @@ static func attach_body_scan(npc: Node3D, look: String, dir: String = BODIES_SCA
 	mi.mesh = mesh
 	mi.skin = skin
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if data.has("neck_seam"):
+		mi.set_meta("neck_seam", data["neck_seam"])
 	sk.add_child(mi)
 	mi.transform = Transform3D.IDENTITY
 	mi.skeleton = mi.get_path_to(sk)
+	return mi
+
+
+## Cắt giữ hoặc chia đôi tam giác theo hàm phi >= thr (mode_keep_above = true: bỏ phần dưới thr; false: chỉ chẻ cạnh tại thr).
+static func _slice_tris_at(verts: PackedVector3Array, uvs: PackedVector2Array, phi: PackedFloat32Array,
+		indices: PackedInt32Array, thr: float, keep_above_only: bool) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var edge_cache: Dictionary = {}
+	for t: int in indices.size() / 3:
+		var i0: int = indices[3 * t]
+		var i1: int = indices[3 * t + 1]
+		var i2: int = indices[3 * t + 2]
+		var b0: bool = phi[i0] >= thr
+		var b1: bool = phi[i1] >= thr
+		var b2: bool = phi[i2] >= thr
+		var cnt: int = int(b0) + int(b1) + int(b2)
+		if cnt == 3:
+			out.append_array([i0, i1, i2])
+			continue
+		if cnt == 0:
+			if not keep_above_only:
+				out.append_array([i0, i1, i2])
+			continue
+		var tri: Array[int] = [i0, i1, i2]
+		var bs: Array[bool] = [b0, b1, b2]
+		var odd_val: bool = (cnt == 1)
+		var k: int = bs.find(odd_val)
+		var v0: int = tri[k]
+		var v1: int = tri[(k + 1) % 3]
+		var v2: int = tri[(k + 2) % 3]
+		var split_pair: Array[int] = []
+		for dst: int in [v1, v2]:
+			var lo_i: int = mini(v0, dst)
+			var hi_i: int = maxi(v0, dst)
+			var key: String = "%d_%d" % [lo_i, hi_i]
+			if edge_cache.has(key):
+				split_pair.append(int(edge_cache[key]))
+			else:
+				var f0: float = phi[v0] - thr
+				var f1: float = phi[dst] - thr
+				var alpha: float = clampf(f0 / (f0 - f1 + 1e-9), 0.0, 1.0)
+				var ni: int = verts.size()
+				verts.append(verts[v0].lerp(verts[dst], alpha))
+				uvs.append(uvs[v0].lerp(uvs[dst], alpha))
+				phi.append(thr)
+				edge_cache[key] = ni
+				split_pair.append(ni)
+		var va: int = split_pair[0]
+		var vb: int = split_pair[1]
+		if cnt == 1:
+			out.append_array([v0, va, vb])
+			if not keep_above_only:
+				out.append_array([va, v1, v2, va, v2, vb])
+		else:
+			if not keep_above_only:
+				out.append_array([v0, va, vb])
+			out.append_array([va, v1, v2, va, v2, vb])
+	return out
+
+
+## Gắn đầu quét 3D hoà mượt trực tiếp vào cổ BodyScan: ICP đúng tỉ lệ đầu thật, uốn khít theo mặt trụ cổ BodyScan,
+## khớp màu da cổ, làm mờ alpha dải chân cổ 1.9 cm và dùng chung trọng số skin (Head, Neck) để đi/đứng không hở.
+static func _attach_head_on_body_scan(_npc: Node3D, sk: Skeleton3D, body_mi: MeshInstance3D,
+		json_path: String, tex_path: String) -> MeshInstance3D:
+	var seam: Variant = body_mi.get_meta("neck_seam")
+	if not (seam is Dictionary) or not (seam as Dictionary).has("head_xf"):
+		return null
+	var sd := seam as Dictionary
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
+	if not (data is Dictionary):
+		return null
+	var img := Image.load_from_file(tex_path)
+	if img == null:
+		return null
+	var head_xf: Transform3D = NpcFace._xf12(sd["head_xf"])
+	var skel_xf: Transform3D = NpcFace._xf12(sd["skel_xform"])
+	var skel_inv: Transform3D = skel_xf.affine_inverse()
+	var head_bind_arr: Array = sd["head_bind"]
+	var neck_bind_arr: Array = sd["neck_bind"]
+	if head_bind_arr.is_empty() or neck_bind_arr.is_empty():
+		return null
+
+	var y_cut_0: float = float(sd["y_cut_0"])
+	var y_cut_slope: float = float(sd["y_cut_slope"])
+	var neck_cx: float = float(sd["neck_cx"])
+	var neck_z0: float = float(sd["neck_z0"])
+	var ratio_arr: Array = sd.get("neck_color_ratio", [1.0, 1.0, 1.0])
+	var ratio_vec := Vector3(float(ratio_arr[0]), float(ratio_arr[1]), float(ratio_arr[2]))
+
+	var np_raw: Array = sd.get("neck_pts", [])
+	var neck_pts := PackedVector3Array()
+	for i: int in np_raw.size() / 3:
+		neck_pts.append(Vector3(np_raw[3 * i], np_raw[3 * i + 1], np_raw[3 * i + 2]))
+
+	var fv: Array = data["vertices"]
+	var fuv: Array = data["uvs"]
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var phi := PackedFloat32Array()
+	verts.resize(fv.size() / 3)
+	uvs.resize(fuv.size() / 2)
+	phi.resize(verts.size())
+	for i: int in verts.size():
+		var p: Vector3 = head_xf * Vector3(fv[3 * i], fv[3 * i + 1], fv[3 * i + 2])
+		var yc: float = y_cut_0 + y_cut_slope * (p.z - neck_z0)
+		if p.y < yc + 0.016 and not neck_pts.is_empty():
+			var rx: float = p.x - neck_cx
+			var rz: float = p.z - neck_z0
+			var rl: float = maxf(Vector2(rx, rz).length(), 1e-5)
+			var dir2 := Vector2(rx / rl, rz / rl)
+			var w_sum: float = 0.0
+			var r_acc: float = 0.0
+			for t: Vector3 in neck_pts:
+				var dy: float = absf(t.y - p.y)
+				if dy > 0.016:
+					continue
+				var tv := Vector2(t.x - neck_cx, t.z - neck_z0)
+				var tl: float = maxf(tv.length(), 1e-5)
+				var ang_err: float = 1.0 - dir2.dot(tv / tl)
+				if ang_err > 0.07:
+					continue
+				var wt: float = exp(-ang_err * 65.0 - dy * 180.0)
+				w_sum += wt
+				r_acc += tl * wt
+			if w_sum > 1e-6:
+				var r_target: float = r_acc / w_sum + 0.0007
+				var a_fit: float = smoothstep(yc + 0.016, yc - 0.002, p.y)
+				p.x = lerpf(p.x, neck_cx + dir2.x * r_target, a_fit)
+				p.z = lerpf(p.z, neck_z0 + dir2.y * r_target, a_fit)
+				yc = y_cut_0 + y_cut_slope * (p.z - neck_z0)
+		verts[i] = p
+		uvs[i] = Vector2(fuv[2 * i], fuv[2 * i + 1])
+		phi[i] = p.y - yc
+
+	const PHI_BOT: float = -0.022
+	const PHI_SEAM: float = -0.003
+	var indices := PackedInt32Array(data["indices"])
+	indices = NpcFace._slice_tris_at(verts, uvs, phi, indices, PHI_BOT, true)
+	indices = NpcFace._slice_tris_at(verts, uvs, phi, indices, PHI_SEAM, false)
+
+	# Pháp tuyến mượt tính chung trên toàn lưới trước khi tách 2 surface (mặt trước Godot CW ➔ cross(v2-v0, v1-v0))
+	var norms := PackedVector3Array()
+	norms.resize(verts.size())
+	for t: int in indices.size() / 3:
+		var a: int = indices[3 * t]
+		var b: int = indices[3 * t + 1]
+		var c: int = indices[3 * t + 2]
+		var fn: Vector3 = (verts[c] - verts[a]).cross(verts[b] - verts[a])
+		norms[a] += fn
+		norms[b] += fn
+		norms[c] += fn
+
+	var vs_skel := PackedVector3Array()
+	var ns_skel := PackedVector3Array()
+	var cols := PackedColorArray()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	vs_skel.resize(verts.size())
+	ns_skel.resize(verts.size())
+	cols.resize(verts.size())
+	bones.resize(verts.size() * 4)
+	weights.resize(verts.size() * 4)
+
+	var iw: int = img.get_width()
+	var ih: int = img.get_height()
+	for i: int in verts.size():
+		vs_skel[i] = skel_inv * verts[i]
+		ns_skel[i] = (skel_inv.basis * norms[i]).normalized()
+		var px: int = clampi(int(uvs[i].x * float(iw - 1)), 0, iw - 1)
+		var py: int = clampi(int(uvs[i].y * float(ih - 1)), 0, ih - 1)
+		var tc: Color = img.get_pixel(px, py)
+		var lum: float = maxf(tc.r, maxf(tc.g, tc.b))
+		var skin_gate: float = smoothstep(0.18, 0.30, lum)
+		var t_tint: float = smoothstep(0.018, -0.002, phi[i]) * skin_gate
+		var rgb: Vector3 = Vector3.ONE.lerp(ratio_vec, t_tint)
+		var alpha: float = smoothstep(PHI_BOT, PHI_SEAM, phi[i])
+		cols[i] = Color(rgb.x, rgb.y, rgb.z, alpha)
+		var wh: float = smoothstep(-0.030, 0.015, phi[i])
+		bones[4 * i] = 0
+		bones[4 * i + 1] = 1
+		bones[4 * i + 2] = 0
+		bones[4 * i + 3] = 0
+		weights[4 * i] = wh
+		weights[4 * i + 1] = 1.0 - wh
+		weights[4 * i + 2] = 0.0
+		weights[4 * i + 3] = 0.0
+
+	var idx_opq := PackedInt32Array()
+	var idx_skt := PackedInt32Array()
+	for t: int in indices.size() / 3:
+		var a: int = indices[3 * t]
+		var b: int = indices[3 * t + 1]
+		var c: int = indices[3 * t + 2]
+		if (phi[a] + phi[b] + phi[c]) / 3.0 >= PHI_SEAM - 1e-5:
+			idx_opq.append_array([a, b, c])
+		else:
+			idx_skt.append_array([a, b, c])
+
+	img.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(img)
+	var mesh := ArrayMesh.new()
+	for pair: Array in [[idx_opq, NpcFace._HEAD_SCAN_OPAQUE_SHADER], [idx_skt, NpcFace._HEAD_SCAN_SKIRT_SHADER]]:
+		var sub_idx := pair[0] as PackedInt32Array
+		if sub_idx.is_empty():
+			continue
+		var arr: Array = []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = vs_skel
+		arr[Mesh.ARRAY_NORMAL] = ns_skel
+		arr[Mesh.ARRAY_TEX_UV] = uvs
+		arr[Mesh.ARRAY_COLOR] = cols
+		arr[Mesh.ARRAY_BONES] = bones
+		arr[Mesh.ARRAY_WEIGHTS] = weights
+		arr[Mesh.ARRAY_INDEX] = sub_idx
+		var s_idx: int = mesh.get_surface_count()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var sm := ShaderMaterial.new()
+		sm.shader = Shader.new()
+		sm.shader.code = pair[1] as String
+		sm.set_shader_parameter("albedo_tex", tex)
+		mesh.surface_set_material(s_idx, sm)
+
+	var skin := Skin.new()
+	skin.add_named_bind("Bip01 Head", NpcFace._xf12(head_bind_arr))
+	skin.add_named_bind("Bip01 Neck", NpcFace._xf12(neck_bind_arr))
+
+	var mi := MeshInstance3D.new()
+	mi.name = "Face3D"
+	mi.mesh = mesh
+	mi.skin = skin
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	sk.add_child(mi)
+	mi.transform = Transform3D.IDENTITY
+	mi.skeleton = mi.get_path_to(sk)
+
+	if data.has("eyes") and not (data["eyes"] as Array).is_empty() and sd.has("head_pose") and not (sd["head_pose"] as Array).is_empty():
+		var head_holder := MeshInstance3D.new()
+		head_holder.name = "Face3DEyeHolder"
+		var att := BoneAttachment3D.new()
+		att.name = "Face3DAttachment"
+		att.bone_name = "Bip01 Head"
+		sk.add_child(att)
+		att.add_child(head_holder)
+		var head_pose_idle: Transform3D = NpcFace._xf12(sd["head_pose"])
+		head_holder.transform = head_pose_idle.affine_inverse() * skel_inv * head_xf
+		NpcFace.add_eyeballs(head_holder, json_path)
 	return mi

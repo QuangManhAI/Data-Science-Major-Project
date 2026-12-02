@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Decision Index Table; §2 Decision Log Entries (D-001 to D-039).
 - **References**: [agents/templates/DECISION_LOG_TEMPLATE.md](../../agents/templates/DECISION_LOG_TEMPLATE.md), [agents/rules/MD_CONVENTION.md](../../agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-10-21T21:25:00+07:00
-- **Last Updated**: 2026-12-01T23:04:00+07:00
+- **Last Updated**: 2026-12-02T18:20:00+07:00
 
 ---
 
@@ -66,6 +66,7 @@
 | [D-083](#d-083--gán-nhãn-tầng-silver-bằng-gemini-phân-tầng-10s-pad-và-kiểm-định-con-người-50-mẫu) | Chạy Neon->Carbon (`+1.0s` pad) sửa nhãn `486` mẫu triage, kiểm định mù `50` mẫu đạt `100%` khớp, lưu `65` `human_verified=1` + `421` `ai_verified_silver` và lập sơ đồ luồng `1,553 -> 1,466` | human-approved via /grill-me | accepted |
 | [D-084](#d-084--hoàn-tất-chuẩn-hóa-nhãn-14661466-tầng-silver-250-wer0-30-spot-check-và-700-consensus) | Quét `250` mẫu `wer_vs_script > 0` (`85` ca sửa thực), kiểm định con người `30/30` nhóm `WER = 0` (`100%` khớp) và chốt `700` `consensus_verified_silver`, phủ kín `1,466/1,466` Silver (`95` human + `671` AI + `700` consensus) | human-approved via /grill-me | accepted |
 | [D-085](#d-085--xây-dựng-bộ-gold-tách-người-nói-946255265-baseline-phoasr-và-notebook-colab-lora--optuna) | Chia Gold `946 / 255 / 265` không rò rỉ người nói, chấm Baseline Zero-Shot `PhoASR-whisper-small` (`Val 15.43%` / `Test 8.22%` WER), xuất 3 biểu đồ Trước/Sau và notebook Colab LoRA + Optuna HPO | human-approved via /grill-me | accepted |
+| [D-086](#d-086--tinh-chỉnh-lora-phoasr-trên-colab-t4-và-kiểm-chứng-rtx-4060-đạt-196-test-wer) | Vá lỗi PEFT/AMP & bật `KV-cache`, chạy xong Optuna (`6` trials) + Final Run (`13` epochs, Best Epoch 9 `4.93%` Val WER), nhập `best_lora_adapter` (`27.0 MB`) và kiểm chứng RTX 4060 đạt **`1.96%` Test WER / `88.7%` EM** | human-executed on Colab + local verify | accepted |
 
 ---
 
@@ -862,3 +863,19 @@
 - **Why:** Ngăn chặn tuyệt đối rò rỉ người nói và rò rỉ siêu tham số sang tập `Test`, tạo đường cơ sở sạch cho fine-tune LoRA trên phần cứng Google Colab thông qua gói nén di động trên Drive.
 - **Touches:** `.gitignore`, `src/data/stt/{validate_dataset,build_gold_splits_and_colab_bundle,evaluate_gold_baseline,generate_before_after_viz}.py`, `data/audio/gold/splits/{train,validation,test}/metadata.csv`, `data/audio/artifacts/evaluation/{human_gold_95_manifest.csv,phoasr_baseline_gold_val_test.json,phoasr_baseline_test_predictions.csv}`, `notebooks/04_phoasr_whisper_lora_colab_optuna.ipynb`, `docs/progress/audio_data_mining/{06_MODELING_AND_FINETUNE_PLAN.md,figures/05_before_after_cleaning/*.png}`, `docs/AI-Human-logs/Vuong.md`.
 - **Evidence:** `validate_dataset.py` đạt `PASS (0 errors, 2,949/2,949 paths OK, 1,466 supervised-eligible)`; `pytest tests/test_smoke.py -q` đạt `4 passed`; notebook vượt kiểm tra cú pháp JSON/Python (`8` cell); `0` broken links trong `06_MODELING_AND_FINETUNE_PLAN.md`.
+
+---
+
+### D-086 — Tinh chỉnh LoRA PhoASR trên Colab T4 và kiểm chứng RTX 4060 đạt 1.96% Test WER
+
+- **Status:** accepted
+- **When:** 2026-12-02T18:20:00+07:00
+- **Decided by:** human-executed on Colab + local verify (Vương + Antigravity)
+- **Trigger:** Sau khi chạy fine-tune PEFT LoRA trên Google Colab T4 với dữ liệu Gold `946 / 255 / 265`, người dùng yêu cầu vá lỗi huấn luyện (`input_ids`, `GradScaler`, `KV-cache`, checkpoint `best + last` trên Drive), tích hợp `best_lora_adapter` tải về vào repo và lập báo cáo kết quả kèm biểu đồ (phần `4-fold CV` sẽ bổ sung sau).
+- **Decision:** Hoàn thiện chu trình v1 tinh chỉnh ASR miền bệnh viện và lưu hồ sơ đầy đủ:
+  1. **Vá Notebook & Chạy hoàn tất Optuna + Final Run:** Chuyển sang `Qualcomm-AI-Research/PhoASR-whisper-small`, bỏ `task_type=SEQ_2_SEQ_LM`, nạp FP32 cho `fp16=True`, bật `generation_config.use_cache=True` (`generation_max_length=64`), tắt `gradient_checkpointing`, thêm `OptunaPruningCallback` và lưu `best + last` Drive checkpoints (`get_last_checkpoint`). `Optuna` chọn Trial 0 (`r=32, alpha=64, lr=5.13e-4`, `6.11%` Val WER); Final Run hội tụ ở Epoch 9 (`4.93%` Val WER), dừng sớm ở Epoch 13.
+  2. **Kiểm chứng Ngoại tuyến trên RTX 4060 ([evaluate_gold_lora.py](../../src/data/stt/evaluate_gold_lora.py)):** Nhập `10` tệp adapter vào [models/PhoASR-whisper-small-hospital-lora/](../../models/PhoASR-whisper-small-hospital-lora/), trộn `merge_and_unload()` kiểm tra đạt **Validation `15.43% -> 5.23%` WER** (`74.9%` EM), **Test `8.22% -> 1.96%` WER / `1.21%` CER / `88.7%` EM (`RTF=0.0176`)**, và **Human-95 `19.05% -> 1.94%` WER (`91.6%` EM)**. Giọng miền Nam đạt `0.80%` WER, miền Trung đạt `0.93%` WER; chỉ còn điểm nghẽn chính ở giọng trẻ em 10 tuổi `Phuong_Uyen_Nu_10` (`12.57%`).
+  3. **Báo cáo & Trực quan hóa ([07_LORA_FINETUNE_RESULTS.md](../progress/audio_data_mining/07_LORA_FINETUNE_RESULTS.md)):** Sinh 3 biểu đồ PNG tại `docs/progress/audio_data_mining/figures/07_lora_training_results/` ([generate_lora_training_viz.py](../../src/data/stt/generate_lora_training_viz.py)) và chừa §7 chờ kết quả `4-Fold Speaker-Grouped CV` đang chạy.
+- **Why:** Xác thực khả năng tái lập chính xác `1.96%` WER ngoại tuyến trên GPU laptop phục vụ triển khai robot thực tế (`~57×` real-time) với toàn bộ biểu đồ và phân tích lỗi minh bạch.
+- **Touches:** `notebooks/04_phoasr_whisper_lora_colab_optuna.ipynb`, `models/PhoASR-whisper-small-hospital-lora/*`, `src/data/stt/{evaluate_gold_lora,generate_lora_training_viz}.py`, `data/audio/artifacts/evaluation/{phoasr_lora_gold_val_test.json,phoasr_lora_test_predictions_compare.csv}`, `docs/progress/audio_data_mining/{06_MODELING_AND_FINETUNE_PLAN.md,07_LORA_FINETUNE_RESULTS.md,figures/07_lora_training_results/*.png}`, `docs/AI-Human-logs/Vuong.md`.
+- **Evidence:** `evaluate_gold_lora.py` chạy trên RTX 4060 đạt `Test WER = 1.96%`, `CER = 1.21%`, `EM = 88.7%` (`75` câu sửa từ sai thành đúng 100%, `235/265` khớp tuyệt đối); `generate_lora_training_viz.py` tạo đủ 3 PNG; kiểm tra liên kết đạt `0` lỗi.

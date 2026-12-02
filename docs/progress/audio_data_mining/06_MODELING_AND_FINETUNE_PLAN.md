@@ -69,7 +69,7 @@ Sinh tự động bằng [build_gold_splits_and_colab_bundle.py](../../../src/da
 
 ## 3. Điểm chuẩn Baseline Zero-Shot PhoASR-whisper-small (RTX 4060)
 
-> **Lưu ý chọn đúng mô hình:** Trong `models/`, `PhoBert-base-v2` là mô hình văn bản cho **NLU phân loại ý định (Intent)**, còn bài toán chuyển giọng nói thành chữ (**ASR / STT**) sử dụng **`PhoASR-whisper-small`** (`vinai/PhoWhisper-small`, `244M` tham số).
+> **Lưu ý chọn đúng mô hình:** Trong `models/`, `PhoBert-base-v2` là mô hình văn bản cho **NLU phân loại ý định (Intent)**, còn bài toán chuyển giọng nói thành chữ (**ASR / STT**) sử dụng **`Qualcomm-AI-Research/PhoASR-whisper-small`** (`244M` tham số — bản cục bộ tại `models/PhoASR-whisper-small`).
 
 Kết quả chạy baseline trực tiếp bằng [evaluate_gold_baseline.py](../../../src/data/stt/evaluate_gold_baseline.py) trên GPU **NVIDIA GeForce RTX 4060 Laptop (FP16)**:
 
@@ -95,11 +95,11 @@ Kết quả chạy baseline trực tiếp bằng [evaluate_gold_baseline.py](../
 - **Optuna Trial & Early Stopping chỉ nhìn `Validation WER` (`255` mẫu).**
 - **Tuyệt đối không dùng `Test` (`265` mẫu)** để chọn siêu tham số, dừng sớm hay chọn checkpoint. Tập `Test` chỉ chạy đúng 2 lần: trước khi train (`8.22%` WER) và sau khi chốt mô hình cuối (`merge_and_unload`).
 
-### Cấu hình Fine-Tune (`vinai/PhoWhisper-small` + PEFT LoRA)
+### Cấu hình Fine-Tune (`Qualcomm-AI-Research/PhoASR-whisper-small` + PEFT LoRA)
 
-- **Lý do chọn LoRA thay vì Full Fine-Tune ở v1:** Tập Train v1 có `946` mẫu (`~45` phút âm thanh); LoRA (`r ∈ {8, 16, 32}`) chỉ cập nhật `< 2%` tham số (`q_proj`, `k_proj`, `v_proj`, `out_proj`), tránh quên thảm họa (*catastrophic forgetting*) tiếng Việt phổ thông của PhoWhisper, chạy nhanh trên Colab T4 (`~2–3 phút/trial`), và mỗi checkpoint chỉ nặng `~15 MB` trên Google Drive.
-- **Điều chuẩn chống Overfitting:** Bật **SpecAugment** chỉ trên encoder khi train (`mask_time_prob = 0.05`, `mask_feature_prob = 0.04`) + `weight_decay` + `fp16=True` + `gradient_checkpointing=True` + `eff_batch_size = 16` (`8 × 2`).
-- **Không gian tìm kiếm Optuna (`study` lưu SQLite `optuna_phowhisper_lora.db` trực tiếp trên Drive để chống rớt mạng Colab):**
+- **Lý do chọn LoRA thay vì Full Fine-Tune ở v1:** Tập Train v1 có `946` mẫu (`~45` phút âm thanh); LoRA (`r ∈ {8, 16, 32}`) chỉ cập nhật `< 2%` tham số (`q_proj`, `k_proj`, `v_proj`, `out_proj`), tránh quên thảm họa (*catastrophic forgetting*) tiếng Việt phổ thông của PhoASR, chạy nhanh trên Colab T4 (`~2–3 phút/trial`), và mỗi checkpoint chỉ nặng `~15 MB` trên Google Drive.
+- **Điều chuẩn chống Overfitting:** Bật **SpecAugment** chỉ trên encoder khi train (`mask_time_prob = 0.05`, `mask_feature_prob = 0.04`) + `weight_decay` + nạp trọng số nền FP32 với `fp16=True` + `gradient_checkpointing=True` + `eff_batch_size = 16` (`8 × 2`).
+- **Không gian tìm kiếm Optuna (`study` lưu SQLite `optuna_phoasr_lora.db` trực tiếp trên Drive để chống rớt mạng Colab):**
   - `learning_rate`: `1e-4` $\rightarrow$ `1e-3` (log-uniform)
   - `lora_r`: `{8, 16, 32}`
   - `lora_alpha`: `{16, 32, 64}`
@@ -122,6 +122,6 @@ Kết quả chạy baseline trực tiếp bằng [evaluate_gold_baseline.py](../
      - Cell 5 lưu DB Optuna liên tục về Drive (`outputs/optuna/`), nếu Colab ngắt kết nối giữa chừng chỉ cần chạy lại Cell 5 là tự động chạy tiếp từ trial đang dở.
 3. **Tải kết quả từ Google Drive về máy cục bộ:**
    - Sau khi Cell 7 hoàn tất, tải thư mục `MyDrive/robo_hospital_asr/outputs/` gồm:
-     - `best_lora_adapter/` (`~15 MB`) và `merged_phowhisper_small/` (dùng thay thế/triển khai ngoại tuyến)
+     - `best_lora_adapter/` (`~15 MB`) và `merged_phoasr_whisper_small/` (dùng thay thế/triển khai ngoại tuyến)
      - `test_results_summary.json`, `test_predictions_compare.csv`, `training_curves.png`
 4. **Mở rộng v2 (Ablation sau baseline v1):** Sau khi có kết quả v1 thuần giọng thật (`946` Train), thử nghiệm thêm `synthetic_voice/` (`~250` WAV clone từ `bronze/synthetic_voice/`) vào riêng `Train` để kiểm định xem giọng tổng hợp có giúp giảm thêm WER trên giọng trẻ em (`Phuong_Uyen_Nu_10`) và miền Trung (`Le_Ha_Nu_30_F30_04`) hay không.

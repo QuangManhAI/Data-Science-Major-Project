@@ -13,7 +13,17 @@ const MAX_QUAD_SIZE_M: float = 0.24
 const TORSO_BONES: Array[String] = [
 	"Bip01 Pelvis", "Bip01 Spine", "Bip01 Spine1", "Bip01 Spine2",
 	"Bip01 Neck", "Bip01 L Clavicle", "Bip01 R Clavicle",
+	"Hips", "Spine", "Spine1", "Spine2",
+	"Neck", "LeftShoulder", "RightShoulder",
 ]
+
+
+static func _find_bone_any(sk: Skeleton3D, names: PackedStringArray) -> int:
+	for n: String in names:
+		var idx: int = sk.find_bone(n)
+		if idx >= 0:
+			return idx
+	return -1
 
 
 ## Đường dẫn texture mặt cho một NPC (theo tên ngoại hình, vd. "patient_f02"); không có file ➔ "".
@@ -43,9 +53,9 @@ static func attach(npc: Node3D, tex: Texture2D, back_tex: Texture2D = null) -> M
 	if sk == null:
 		return null
 
-	var sp1_i: int = sk.find_bone("Bip01 Spine1")
-	var sp2_i: int = sk.find_bone("Bip01 Spine2")
-	var neck_i: int = sk.find_bone("Bip01 Neck")
+	var sp1_i: int = _find_bone_any(sk, ["Bip01 Spine1", "Spine1"])
+	var sp2_i: int = _find_bone_any(sk, ["Bip01 Spine2", "Spine2"])
+	var neck_i: int = _find_bone_any(sk, ["Bip01 Neck", "Neck"])
 	if sp1_i < 0 or sp2_i < 0 or neck_i < 0:
 		return null
 
@@ -98,7 +108,7 @@ static func attach(npc: Node3D, tex: Texture2D, back_tex: Texture2D = null) -> M
 
 	var att := BoneAttachment3D.new()
 	att.name = &"ShirtFaceAttachment"
-	att.bone_name = &"Bip01 Spine2"
+	att.bone_name = sk.get_bone_name(sp2_i)
 	sk.add_child(att)
 	att.global_transform = sp2_now
 
@@ -154,11 +164,18 @@ static func _remove_existing(npc: Node3D, sk: Skeleton3D) -> void:
 static func _find_body_mesh(npc: Node3D) -> MeshInstance3D:
 	var model: Node = npc.get_node_or_null(^"Model")
 	var search_root: Node = model if model != null else npc
+	var fallback: MeshInstance3D = null
 	for n: Node in search_root.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
-		if mi != null and mi.mesh != null and not (mi.name in [&"BoxHead", &"FaceMask", &"ShirtFrontFace", &"ShirtBackFace"]):
-			return mi
-	return null
+		if mi == null or mi.mesh == null or (mi.name in [&"BoxHead", &"FaceMask", &"ShirtFrontFace", &"ShirtBackFace"]):
+			continue
+		if fallback == null:
+			fallback = mi
+		for s: int in mi.mesh.get_surface_count():
+			var m: Material = mi.mesh.surface_get_material(s)
+			if m != null and "body" in m.resource_name.to_lower():
+				return mi
+	return fallback
 
 
 static func _find_skeleton(npc: Node3D, mesh_node: MeshInstance3D) -> Skeleton3D:
@@ -184,8 +201,8 @@ static func _local_xform(root: Node3D, node: Node3D) -> Transform3D:
 
 static func _torso_rest_axes(sk: Skeleton3D, sk_rest_xf: Transform3D, sp2_pos: Vector3) -> Dictionary:
 	var side := Vector3.RIGHT
-	var le_i: int = sk.find_bone("Bip01 LEye")
-	var re_i: int = sk.find_bone("Bip01 REye")
+	var le_i: int = _find_bone_any(sk, ["Bip01 LEye", "LeftEye"])
+	var re_i: int = _find_bone_any(sk, ["Bip01 REye", "RightEye"])
 	if le_i >= 0 and re_i >= 0:
 		var pl: Vector3 = (sk_rest_xf * sk.get_bone_global_rest(le_i)).origin
 		var pr: Vector3 = (sk_rest_xf * sk.get_bone_global_rest(re_i)).origin
@@ -193,8 +210,8 @@ static func _torso_rest_axes(sk: Skeleton3D, sk_rest_xf: Transform3D, sp2_pos: V
 		if d.length() > 1e-4:
 			side = d.normalized()
 	else:
-		var lc_i: int = sk.find_bone("Bip01 L UpperArm")
-		var rc_i: int = sk.find_bone("Bip01 R UpperArm")
+		var lc_i: int = _find_bone_any(sk, ["Bip01 L UpperArm", "LeftArm"])
+		var rc_i: int = _find_bone_any(sk, ["Bip01 R UpperArm", "RightArm"])
 		if lc_i >= 0 and rc_i >= 0:
 			var pl: Vector3 = (sk_rest_xf * sk.get_bone_global_rest(lc_i)).origin
 			var pr: Vector3 = (sk_rest_xf * sk.get_bone_global_rest(rc_i)).origin

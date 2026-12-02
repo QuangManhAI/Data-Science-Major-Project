@@ -88,6 +88,7 @@ const HOLD_TURN_GAIN: float = 1.8
 var patient_lag_prob: float = PATIENT_LAG_PROB
 ## Dán ảnh mặt người thật lên đầu NPC (npc_face.gd) khi có texture trong assets/textures/npc_faces/; --no-face-paste tắt.
 var face_paste: bool = true
+var twin: bool = true                 # NPC có thân + đầu quét (digital twin) ➔ dùng bản quét thay dán mặt
 const FACE_LOOK_ALIASES: Dictionary = {"medical_m01": "medical_doctor", "medical_f01": "medical_nurse"}
 var announcer: RobotAnnouncer = null
 var escort_monitor: EscortMonitor = EscortMonitor.new()
@@ -159,6 +160,8 @@ func _ready() -> void:
 			all_intents_flag = true
 		elif arg in ["--no-face-paste", "--no_face_paste"]:
 			face_paste = false
+		elif arg in ["--no-twin", "--no_twin"]:
+			twin = false
 		elif arg.begins_with("--lag-prob="):
 			patient_lag_prob = clampf(arg.get_slice("=", 1).to_float(), 0.0, 1.0)
 	if use_rl_controller and not all_intents_flag:
@@ -2290,12 +2293,30 @@ func _apply_face_paste() -> int:
 				targets.append([c, FACE_LOOK_ALIASES.get(look, look)])
 	var n: int = 0
 	for t: Array in targets:
-		if NpcFace.attach(t[0], NpcFace.load_face(t[1])) != null:
+		if twin and _attach_twin(t[0], t[1]):
+			n += 1
+		elif NpcFace.attach(t[0], NpcFace.load_face(t[1])) != null:
 			n += 1
 	print("[FacePaste] dán mặt người thật cho %d/%d NPC%s" % [n, targets.size(),
 			"" if n > 0 else " (không có texture: chạy sim_vision/python -m identity.make_npc_faces)"])
 	return n
 
+
+
+## Digital twin: NPC có thân quét (npc_bodies_scan/<look>.json) ➔ thân quét (skin theo xương Rocketbox, đi / đứng theo
+## animation sẵn có) + đầu quét (npc_heads_scan) nối vào cổ thân. Dữ liệu sinh trắc học, gitignore ➔ thiếu file thì
+## quay về dán mặt như cũ. Tắt bằng --no-twin.
+func _attach_twin(npc: Node3D, look: String) -> bool:
+	if not FileAccess.file_exists(NpcFace.BODIES_SCAN_DIR.path_join(look + ".json")) \
+			or not FileAccess.file_exists(NpcFace.HEADS_SCAN_DIR.path_join(look + ".json")):
+		return false
+	if NpcFace.attach_body_scan(npc, look) == null:
+		push_warning("[Twin] không gắn được thân quét cho %s" % look)
+		return false
+	if NpcFace.attach_3d(npc, look, NpcFace.HEADS_SCAN_DIR, true) == null:
+		push_warning("[Twin] không gắn được đầu quét cho %s" % look)
+	print("[Twin] %s ⇐ thân + đầu quét (digital twin)" % look)
+	return true
 
 
 # ===================== Ô "MẶT" bên trái camera trước =====================

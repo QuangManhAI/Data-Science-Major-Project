@@ -104,6 +104,96 @@ static func _fit_neck_to_rocketbox(verts: PackedVector3Array, neck_w: Array, xf:
 			verts[i] = inv * Vector3(lerpf(p.x, q.x, a), p.y, lerpf(p.z, q.z, a))
 
 
+## Nối đầu quét vào cổ THÂN QUÉT (không đắp chồng). Mặt cắt cổ của thân nghiêng theo đường hàm (scan_body: trước dưới
+## cằm, sau dưới chân tóc gáy), công thức lưu trong meta "neck_cut" (hệ NPC). Đỉnh đầu thấp hơn mặt cắt ➔ ép lên đúng
+## vòng mép cổ thân (bán kính theo góc quanh trục cổ); dải 4 cm phía trên chỉ kéo đỉnh CỔ (bán kính gần bằng cổ thân) ➔
+## cằm / hàm không bị bóp.
+const NECK_BLEND_M: float = 0.04
+
+
+static func _neck_cut_y(cut: Array, local: Vector3) -> float:
+	var t: float = clampf((float(cut[1]) - local.z) / float(cut[4]), 0.0, 1.0)
+	return float(cut[0]) - float(cut[2]) + (float(cut[2]) - float(cut[3])) * t
+
+
+static func _join_neck_to_body(verts: PackedVector3Array, xf: Transform3D, ring: PackedVector3Array,
+		npc_xf: Transform3D, cut: Array) -> PackedByteArray:
+	var below := PackedByteArray()
+	below.resize(verts.size())
+	var to_local: Transform3D = npc_xf.affine_inverse()
+	var c := Vector3.ZERO
+	for q: Vector3 in ring:
+		c += q
+	c /= ring.size()
+	const BINS: int = 48
+	var rsum := PackedFloat32Array()
+	var rcnt := PackedInt32Array()
+	rsum.resize(BINS)
+	rcnt.resize(BINS)
+	for q: Vector3 in ring:
+		var b: int = posmod(int(floor((atan2(q.z - c.z, q.x - c.x) + PI) / TAU * BINS)), BINS)
+		rsum[b] += Vector2(q.x - c.x, q.z - c.z).length()
+		rcnt[b] += 1
+	var rad := PackedFloat32Array()
+	rad.resize(BINS)
+	for b: int in BINS:                                       # ô trống: lấy ô có dữ liệu gần nhất
+		var k: int = 0
+		while rcnt[posmod(b + k, BINS)] == 0 and rcnt[posmod(b - k, BINS)] == 0 and k < BINS:
+			k += 1
+		var bb: int = posmod(b + k, BINS) if rcnt[posmod(b + k, BINS)] > 0 else posmod(b - k, BINS)
+		rad[b] = rsum[bb] / maxi(rcnt[bb], 1)
+	var inv: Transform3D = xf.affine_inverse()
+	for i: int in verts.size():
+		var p: Vector3 = xf * verts[i]
+		var h: float = (npc_xf * Vector3(0, NpcFace._neck_cut_y(cut, to_local * p), 0)).y - npc_xf.origin.y
+		var d: float = p.y - h
+		if d > NECK_BLEND_M:
+			continue
+		var dx: float = p.x - c.x
+		var dz: float = p.z - c.z
+		var t: float = (atan2(dz, dx) + PI) / TAU * BINS - 0.5
+		var b0: int = posmod(int(floor(t)), BINS)
+		var r_body: float = lerpf(rad[b0], rad[(b0 + 1) % BINS], t - floor(t))
+		var r_head: float = Vector2(dx, dz).length()
+		var dir := Vector2(dx, dz).normalized() if r_head > 1e-5 else Vector2(1, 0)
+		if d <= 0.0:
+			# dưới mặt cắt: tam giác toàn đỉnh dưới ➔ bỏ (build_face3d_mesh); đỉnh dưới của tam giác vắt mép ➔ đặt
+			# đúng lên vòng mép cổ thân ➔ mép đầu trùng mép thân, không thềm, không lớp chồng
+			below[i] = 1
+			var q := Vector3(c.x + dir.x * r_body, 0.0, c.z + dir.y * r_body)
+			q.y = (npc_xf * Vector3(0, NpcFace._neck_cut_y(cut, to_local * q), 0)).y - npc_xf.origin.y
+			verts[i] = inv * q
+			continue
+		# dải trên mép: kéo dần bán kính cổ đầu về cổ thân; trọng số liên tục (không bỏ / giữ từng đỉnh ➔ không răng cưa),
+		# đỉnh xa cổ thân (cằm, hàm) gần như giữ nguyên
+		var w: float = smoothstep(0.0, 1.0, 1.0 - d / NECK_BLEND_M) * (1.0 - smoothstep(0.02, 0.05, absf(r_head - r_body)))
+		var r: float = lerpf(r_head, r_body, w)
+		verts[i] = inv * Vector3(c.x + dir.x * r, p.y, c.z + dir.y * r)
+	return below
+
+
+## Vòng mép cắt cổ của thân quét (thế giới, tư thế hiện tại): đỉnh thân trong 1.2 cm dưới mặt cắt, quanh trục cổ.
+static func body_scan_neck_ring(npc: Node3D, sk: Skeleton3D) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var body: Node = sk.get_node_or_null(^"BodyScan")
+	if body == null or not body.has_meta("neck_cut"):
+		return out
+	var mi := body as MeshInstance3D
+	var cut: Array = body.get_meta("neck_cut")
+	var to_local: Transform3D = npc.global_transform.affine_inverse()
+	var neck_y: float = float(cut[0]) - float(cut[2])
+	var pos: PackedVector3Array = NpcFace._skinned_positions(mi, sk, mi.mesh.surface_get_arrays(0))
+	if body.has_meta("neck_loop"):
+		for k: int in body.get_meta("neck_loop"):
+			out.append(pos[k])
+		return out
+	for q: Vector3 in pos:
+		var lq: Vector3 = to_local * q
+		if lq.y > neck_y - 0.06 and lq.y > NpcFace._neck_cut_y(cut, lq) - 0.012 and Vector2(lq.x, lq.z - float(cut[1]) + 0.07).length() < 0.11:
+			out.append(q)
+	return out
+
+
 ## Đỉnh cổ / ngực của lưới đầu Rocketbox (thế giới, tư thế hiện tại): thấp hơn mắt từ below_eyes_m trở xuống.
 static func rocketbox_neck_points(npc: Node3D, sk: Skeleton3D, eye_y: float, below_eyes_m: float = 0.09) -> PackedVector3Array:
 	var out := PackedVector3Array()
@@ -151,7 +241,9 @@ static func _skinned_positions(mi: MeshInstance3D, sk: Skeleton3D, arr: Array) -
 
 
 static func build_face3d_mesh(json_path: String, tex_path: String, xf: Transform3D = Transform3D(),
-		neck_targets: PackedVector3Array = PackedVector3Array()) -> ArrayMesh:
+		neck_targets: PackedVector3Array = PackedVector3Array(),
+		body_ring: PackedVector3Array = PackedVector3Array(), npc_xf: Transform3D = Transform3D(),
+		neck_cut: Array = []) -> ArrayMesh:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
 	if typeof(data) != TYPE_DICTIONARY:
 		return null
@@ -164,13 +256,22 @@ static func build_face3d_mesh(json_path: String, tex_path: String, xf: Transform
 	for i: int in verts.size():
 		verts[i] = Vector3(fv[3 * i], fv[3 * i + 1], fv[3 * i + 2])
 		uvs[i] = Vector2(fuv[2 * i], fuv[2 * i + 1])
-	if not neck_targets.is_empty() and data.has("neck_w"):
+	var idx := PackedInt32Array(data["indices"])
+	if not body_ring.is_empty() and not neck_cut.is_empty():
+		var below: PackedByteArray = NpcFace._join_neck_to_body(verts, xf, body_ring, npc_xf, neck_cut)
+		var kept := PackedInt32Array()
+		for k: int in range(0, idx.size(), 3):
+			if below[idx[k]] == 1 and below[idx[k + 1]] == 1 and below[idx[k + 2]] == 1:
+				continue                                      # cổ đầu thừa dưới mép thân ➔ bỏ, thân lo phần này
+			kept.append_array([idx[k], idx[k + 1], idx[k + 2]])
+		idx = kept
+	elif not neck_targets.is_empty() and data.has("neck_w"):
 		NpcFace._fit_neck_to_rocketbox(verts, data["neck_w"], xf, neck_targets)
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(data["indices"])
+	arrays[Mesh.ARRAY_INDEX] = idx
 	var st := SurfaceTool.new()
 	st.create_from_arrays(arrays, Mesh.PRIMITIVE_TRIANGLES)
 	st.generate_normals()
@@ -338,9 +439,15 @@ static func attach_3d(npc: Node3D, look: String, dir: String = FACES3D_DIR, repl
 	var s: float = pl.distance_to(pr) * FACE3D_SCALE           # lưới tính theo đơn vị khoảng cách hai mắt
 	var xf := Transform3D(Basis(side * s, up * s, fwd * s), (pl + pr) * 0.5 + fwd * FACE3D_EYE_FRONT_M)
 	var neck := PackedVector3Array()
+	var ring := PackedVector3Array()
 	if replace_head:
-		neck = NpcFace.rocketbox_neck_points(npc, sk, pl.y)
-	var mesh: ArrayMesh = NpcFace.build_face3d_mesh(p[0], p[1], xf, neck)
+		ring = NpcFace.body_scan_neck_ring(npc, sk)              # có thân quét ➔ nối liền vào cổ thân
+		if ring.is_empty():
+			neck = NpcFace.rocketbox_neck_points(npc, sk, pl.y)
+	var cut: Array = []
+	if not ring.is_empty():
+		cut = sk.get_node(^"BodyScan").get_meta("neck_cut")
+	var mesh: ArrayMesh = NpcFace.build_face3d_mesh(p[0], p[1], xf, neck, ring, npc.global_transform, cut)
 	if mesh == null:
 		return null
 	if replace_head:
@@ -549,6 +656,10 @@ static func attach_body_scan(npc: Node3D, look: String, dir: String = BODIES_SCA
 			old.visible = false
 	var mi := MeshInstance3D.new()
 	mi.name = "BodyScan"
+	if data.has("neck_cut"):
+		mi.set_meta("neck_cut", data["neck_cut"])                 # [mắt y, mắt z, cut trước, cut sau, dài] (hệ NPC)
+	if data.has("neck_loop"):
+		mi.set_meta("neck_loop", PackedInt32Array(data["neck_loop"]))   # chỉ số đỉnh mép cổ (cạnh biên)
 	mi.mesh = mesh
 	mi.skin = skin
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON

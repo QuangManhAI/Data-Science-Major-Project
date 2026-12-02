@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Tổng quan Pipeline Huấn luyện & Kiến trúc LoRA; §2 Tối ưu Siêu tham số Optuna (6 Trials) & Vá Hiệu năng Colab; §3 Tiến trình Huấn luyện Chính thức (13 Epochs, Early Stopping); §4 Kết quả Kiểm định Độc lập trên Tập Test (`265` Mẫu) & RTX 4060; §5 Phân tích Theo Người nói, Vùng miền & Lỗi Thực tế; §6 Lưu trữ Adapter, Trộn Trọng số & Phát hành Hugging Face; §7 Kiểm định Chéo 4-Fold Speaker-Grouped CV (`18` Người Nói Lạ).
 - **References**: [MD_CONVENTION.md](../../../agents/rules/MD_CONVENTION.md), [06_MODELING_AND_FINETUNE_PLAN.md](06_MODELING_AND_FINETUNE_PLAN.md), [04_phoasr_whisper_lora_colab_optuna.ipynb](../../../notebooks/04_phoasr_whisper_lora_colab_optuna.ipynb), [evaluate_gold_baseline.py](../../../src/data/stt/evaluate_gold_baseline.py), [evaluate_gold_lora.py](../../../src/data/stt/evaluate_gold_lora.py), [generate_lora_training_viz.py](../../../src/data/stt/generate_lora_training_viz.py), [phoasr_baseline_gold_val_test.json](../../../data/audio/artifacts/evaluation/phoasr_baseline_gold_val_test.json), [phoasr_lora_gold_val_test.json](../../../data/audio/artifacts/evaluation/phoasr_lora_gold_val_test.json), [phoasr_lora_cv_4fold_summary.json](../../../data/audio/artifacts/evaluation/phoasr_lora_cv_4fold_summary.json), [phoasr_lora_test_predictions_compare.csv](../../../data/audio/artifacts/evaluation/phoasr_lora_test_predictions_compare.csv).
 - **Created**: 2026-12-02T18:20:00+07:00
-- **Last Updated**: 2026-12-02T22:45:00+07:00
+- **Last Updated**: 2026-12-02T23:12:00+07:00
 
 ---
 
@@ -170,5 +170,7 @@ Cell 8 trong [04_phoasr_whisper_lora_colab_optuna.ipynb](../../../notebooks/04_p
 - **Độ ổn định trên các nhóm người nói khác nhau:** Trung bình **WER `4.38% ± 2.37%`** (CER **`2.74% ± 1.56%`**, Exact Match **`80.3%`**) khớp rất sát với hiệu năng trên tập Validation chính (`4.93%` trên Colab / `5.23%` trên RTX 4060), khẳng định siêu tham số Trial 0 không bị overfit vào 5 người nói của tập Validation gốc.
 - **Vượt trội Baseline ở 4/4 fold:** Ngay cả ở **Fold 4** (nhóm giọng khó nhất: `7.60%` WER) và **Fold 1** (có giọng trẻ em 10 tuổi `Phuong_Uyen_Nam_10`: `4.60%` WER), mô hình sau tinh chỉnh vẫn tốt hơn đáng kể so với `PhoASR-whisper-small` zero-shot trên Validation (`15.43%`) và Test (`8.22%`).
 - **Ngưỡng kỳ vọng trên người trưởng thành:** Fold 3 đạt tới **`0.90%` WER / `94.3%` Exact Match**, tương đồng với kết quả Test cho nhóm người trưởng thành miền Nam (`0.80%`) và miền Trung (`0.93%`).
+- **Kỳ vọng thực tế khi triển khai & Định hướng v2:** Thay vì chỉ nêu con số tốt nhất `1.96%` trên Test, 4-Fold CV cho phép báo cáo trung thực mức kỳ vọng thực tế **`~2%–5%` WER (`~80%–89%` Exact Match)** cho bệnh nhân/khách trưởng thành lạ mặt, và **`~7%–12%` WER** ở nhóm giọng khó/mic xa/trẻ em — làm cơ sở trực tiếp để tập trung v2 vào tăng cường giọng trẻ em & giọng vùng miền khó (qua `synthetic_voice/`) thay vì thu thêm giọng trưởng thành phổ thông.
+- **Khẳng định độ đủ của tập dữ liệu (`Dataset Sufficiency`):** Mỗi fold chỉ huấn luyện trên `~900` mẫu (`12–14` người nói) mà vẫn hội tụ ổn định không overfit, chứng minh bộ `1,466` mẫu sạch tầng Silver/Gold là đủ cho thích nghi miền bằng LoRA (`r=32, alpha=64`) trên `PhoASR-whisper-small`.
 
 ![Kết quả Kiểm định Chéo 4-Fold Speaker-Grouped CV trên 18 người nói lạ](figures/07_lora_training_results/04_4fold_speaker_grouped_cv.png)

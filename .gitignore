@@ -8,7 +8,8 @@ build/
 .eggs/
 .kilo
 *.csv
-
+*.heic
+*.mp4
 # Data — raw/processed/external data stays local
 /data/raw/
 /data/processed/

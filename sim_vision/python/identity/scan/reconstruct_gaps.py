@@ -653,6 +653,41 @@ def smooth_seam_normals(v: np.ndarray, f: np.ndarray, seam_verts: np.ndarray, ra
     return nrm
 
 
+def hand_thigh_bridge(v: np.ndarray, f: np.ndarray, acc: np.ndarray, bone_names: list[str], y_max: float = 0.95):
+    """Tam giác nối bàn tay với đùi / hông (bản quét dính): trội xương tay ở một đỉnh, xương chân / thân ở đỉnh khác,
+    thấp hơn y_max ➔ cắt (vung tay không kéo thành vạt). Trả mask tam giác cần bỏ."""
+    part = np.array([_part_of_bone(n) for n in bone_names])[acc.argmax(1)]
+    is_arm = np.isin(part, ("armL", "armR"))[f]
+    return is_arm.any(1) & ~is_arm.all(1) & (v[f][:, :, 1].max(1) < y_max)
+
+
+def smooth_arm_seam_weights(v: np.ndarray, f: np.ndarray, acc: np.ndarray, bone_names: list[str], y_max: float,
+                            rings: int = 4, iters: int = 20) -> np.ndarray:
+    """Ranh giới tay ↔ thân / chân dưới nách (bàn tay dính hông, sườn áo sát tay): trọng số đổi đột ngột ➔ vung tay
+    gập nếp / lộ mặt trong. Khuếch tán trọng số trên lưới trong dải `rings` vòng quanh ranh giới ➔ vải giãn mượt."""
+    part = np.array([_part_of_bone(n) for n in bone_names])[acc.argmax(1)]
+    arm = np.isin(part, ("armL", "armR"))
+    n = len(v)
+    e = np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+    A = sp.coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n)).tocsr()
+    A.data[:] = 1.0
+    seam = np.zeros(n, bool)
+    ea = arm[e]
+    cross = ea[:, 0] != ea[:, 1]
+    seam[e[cross].ravel()] = True
+    band = seam.copy()
+    for _ in range(rings):
+        band |= (A @ band.astype(np.float32)) > 0
+    band &= v[:, 1] < y_max
+    deg = np.maximum(np.asarray(A.sum(1)).ravel(), 1.0)
+    out = acc.copy()
+    for _ in range(iters):
+        avg = (A @ out) / deg[:, None]
+        out[band] = 0.5 * out[band] + 0.5 * avg[band]
+    out /= out.sum(1, keepdims=True) + 1e-12
+    return out
+
+
 def part_isolated_skin_weights(
     v: np.ndarray,
     f: np.ndarray,
@@ -696,6 +731,23 @@ def part_isolated_skin_weights(
             if len(verts_c) < 30:
                 continue
             v_role[verts_c] = "legL" if v[verts_c, 0].mean() > 0 else "legR"
+
+    # Liên thông không đủ: bàn chân dính nhau sát sàn ➔ hai ống quần thành MỘT khối (cả hai bị gán một bên ➔ hai chân
+    # bước cùng lúc); bàn tay chạm hông ➔ tay nhập khối thân (gán Pelvis/Thigh ➔ tay không vung). Chốt lại từng đỉnh
+    # theo bộ phận của đỉnh Rocketbox gần nhất.
+    near_part = dom[ok_rb][cKDTree(rv[ok_rb]).query(v)[1]]
+    legs = np.isin(v_role, ("legL", "legR"))
+    for side in ("legL", "legR"):
+        v_role[legs & (near_part == side)] = side
+    below = v[:, 1] < armpit_split_y
+    d_body = cKDTree(rv[ok_rb & np.isin(dom, ("torso", "legL", "legR"))]).query(v)[0]
+    for side in ("armL", "armR"):
+        d_arm = cKDTree(rv[ok_rb & (dom == side)]).query(v)[0]
+        # gần tay RÕ RỆT (ống quần rộng phồng sát bàn tay ở lưng chừng ➔ giữ theo chân, khỏi bị tay kéo thành vạt)
+        v_role[below & (v_role == "trunk") & (near_part == side) & (np.abs(v[:, 0]) > 0.12) & (d_arm < 0.6 * d_body)] = side
+        # vùng bàn tay (dưới 1 m): chỉ giữ đỉnh sát bề mặt tay RB; mảng quần dính theo (túi, ống phồng) ➔ về chân
+        far = (v_role == side) & (v[:, 1] < 1.0) & (d_arm > 0.04)
+        v_role[far] = np.where(near_part[far] == "legR", "legR", np.where(near_part[far] == "legL", "legL", "trunk"))
 
     # Xây KD-tree theo từng nhóm nguồn Rocketbox hợp lệ
     pools = {

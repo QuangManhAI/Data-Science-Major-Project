@@ -25,6 +25,8 @@ from identity.make_npc_heads_tu import read_obj
 from identity.models import PROJECT_ROOT
 from identity.scan.reconstruct_gaps import (
     clip_mesh_by_scalar,
+    hand_thigh_bridge,
+    smooth_arm_seam_weights,
     part_isolated_skin_weights,
     reconstruct_carved_body,
     smooth_seam_normals,
@@ -282,6 +284,10 @@ def main() -> int:
             b_ = blend_in[sel_n, None]
             acc[sel_n] = acc_norm * (1.0 - b_) + target_hn * b_
 
+    acc = smooth_arm_seam_weights(v, f, acc, rb["bone_names"], y_max=1.25)
+    bridge = hand_thigh_bridge(v, f, acc, rb["bone_names"])
+    f, ft = f[~bridge], ft[~bridge]
+    print(f"cắt chỗ dính bàn tay–đùi: {int(bridge.sum())} tam giác")
     top = np.argsort(-acc, axis=1)[:, :4]
     tw = np.take_along_axis(acc, top, 1)
     tw /= tw.sum(1, keepdims=True) + 1e-12

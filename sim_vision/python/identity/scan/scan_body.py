@@ -24,10 +24,8 @@ from scipy.spatial import cKDTree
 from identity.make_npc_heads_tu import read_obj
 from identity.models import PROJECT_ROOT
 from identity.scan.reconstruct_gaps import (
+    anatomical_rig_and_weights,
     clip_mesh_by_scalar,
-    hand_thigh_bridge,
-    smooth_arm_seam_weights,
-    part_isolated_skin_weights,
     reconstruct_carved_body,
     smooth_seam_normals,
 )
@@ -78,10 +76,10 @@ def clean_zone_texture(tex, vt, f, ft, zone, floor_zone=None):
     h, sat, val = hsv[..., 0].astype(int), hsv[..., 1].astype(int), hsv[..., 2].astype(int)
     skin = (h <= 25) & (sat >= 45) & (val >= 90)
     bad = inz & (sat < 45) & (val > 95) & ~skin
-    if floor_zone is not None:                                          # giữa hai đùi: không thể có da ➔ "da" = gạch sàn
+    if floor_zone is not None:                                          # giữa hai đùi/ống quần: không thể có da ➔ cam/be/sáng = gạch sàn
         ff = np.zeros(len(f) + 1, bool)
         ff[:-1] = floor_zone[f].any(1)
-        bad |= covered & ff[fid] & ((skin & (val > 110)) | ((sat < 60) & (val > 95)))
+        bad |= covered & ff[fid] & (((h < 23) & (val > 75)) | ((sat < 60) & (val > 85)))
     bad = cv2.dilate(bad.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & covered
     good = covered & ~bad
     out = tex.astype(np.float32)
@@ -213,11 +211,16 @@ def main() -> int:
         Rup = np.eye(3) + np.sin(ang) * K + (1 - np.cos(ang)) * K @ K
         v = v @ Rup.T
     y0, y1 = np.percentile(v[:, 1], 0.1), v[:, 1].max()
-    head = v[:, 1] > y1 - 0.16 * (y1 - y0)
-    hf = np.all(head[f], axis=1)
-    remap = -np.ones(len(v), int)
-    remap[np.nonzero(head)[0]] = np.arange(head.sum())
-    p3 = scan_landmarks(v[head], remap[f[hf]], vt, ft[hf], tex, a.scan.parent)
+    lm_cache = a.scan.parent / f"landmarks_{len(v)}.npy"
+    if lm_cache.exists():
+        p3 = np.load(lm_cache)
+    else:
+        head = v[:, 1] > y1 - 0.16 * (y1 - y0)
+        hf = np.all(head[f], axis=1)
+        remap = -np.ones(len(v), int)
+        remap[np.nonzero(head)[0]] = np.arange(head.sum())
+        p3 = scan_landmarks(v[head], remap[f[hf]], vt, ft[hf], tex, a.scan.parent)
+        np.save(lm_cache, p3)
     eye_l, eye_r = p3[36:42].mean(0), p3[42:48].mean(0)
     e_mid = (eye_l + eye_r) / 2
     side = eye_r - eye_l
@@ -232,9 +235,14 @@ def main() -> int:
     p3 = p3 @ Ry.T
     e_mid = Ry @ e_mid
     s = (eyes_rb[1] - 0.0) / (e_mid[1] - y0)
-    target_eye = np.array([eyes_rb[0], 0.0, eyes_rb[2] + EYE_FRONT_M])
-    v = (v - [e_mid[0], y0, e_mid[2]]) * s + target_eye
-    p3 = (p3 - [e_mid[0], y0, e_mid[2]]) * s + target_eye
+    # Căn X theo trung vị thân dưới để hai ống chân & vai cân đúng trục xương chậu Rocketbox (đầu vẫn khớp qua ICP!)
+    hip_band_raw = (v[:, 1] > y0 + 0.45 * (y1 - y0)) & (v[:, 1] < y0 + 0.60 * (y1 - y0))
+    cx_body = float(np.median(v[hip_band_raw, 0])) if hip_band_raw.any() else float(e_mid[0])
+    pel_bi = rb["bone_names"].index("Bip01 Pelvis") if "Bip01 Pelvis" in rb["bone_names"] else 0
+    pel_w = (xf12(rb["skel_xform"]) @ xf12(rb["bone_pose"][pel_bi]))[:3, 3]
+    target_anchor = np.array([pel_w[0], 0.0, eyes_rb[2] + EYE_FRONT_M])
+    v = (v - [cx_body, y0, e_mid[2]]) * s + target_anchor
+    p3 = (p3 - [cx_body, y0, e_mid[2]]) * s + target_anchor
     print(f"tỉ lệ {s:.3f}, cao {v[:, 1].max():.2f} m (Rocketbox {rv[:, 1].max():.2f} m), mắt ➔ {eyes_rb.round(3)}")
 
     # ---- 2. căn khớp ICP đầu 3D + cắt cổ nghiêng giải phẫu dưới cằm (trên cổ áo ~4 cm)
@@ -267,8 +275,10 @@ def main() -> int:
     if len(neck_pts) > 900:
         neck_pts = neck_pts[np.linspace(0, len(neck_pts) - 1, 900).astype(int)]
 
-    # ---- 3. trọng số skin tách biệt tay–thân + đồng bộ xương (Head, Neck) tại cổ
-    acc, med_d = part_isolated_skin_weights(v, f, rv, rs, rbones, rw, rb["bone_names"], k_nn=K_NN)
+    # ---- 3. trọng số skin giải phẫu + Bind Pose FK khớp trục tay/chân thật + đồng bộ xương (Head, Neck) tại cổ
+    S = xf12(rb["skel_xform"])
+    bone_poses_skel = [xf12(bp) for bp in rb["bone_pose"]]
+    acc, retargeted_skel = anatomical_rig_and_weights(v, f, S, rb["bone_names"], bone_poses_skel)
     head_bi = rb["bone_names"].index("Bip01 Head") if "Bip01 Head" in rb["bone_names"] else -1
     neck_bi = rb["bone_names"].index("Bip01 Neck") if "Bip01 Neck" in rb["bone_names"] else -1
     if head_bi >= 0 and neck_bi >= 0:
@@ -284,20 +294,15 @@ def main() -> int:
             b_ = blend_in[sel_n, None]
             acc[sel_n] = acc_norm * (1.0 - b_) + target_hn * b_
 
-    acc = smooth_arm_seam_weights(v, f, acc, rb["bone_names"], y_max=1.25)
-    bridge = hand_thigh_bridge(v, f, acc, rb["bone_names"])
-    f, ft = f[~bridge], ft[~bridge]
-    print(f"cắt chỗ dính bàn tay–đùi: {int(bridge.sum())} tam giác")
     top = np.argsort(-acc, axis=1)[:, :4]
     tw = np.take_along_axis(acc, top, 1)
     tw /= tw.sum(1, keepdims=True) + 1e-12
     used_b = np.unique(top[tw > 0])
     bmap = -np.ones(len(rb["bone_names"]), int)
     bmap[used_b] = np.arange(len(used_b))
-    print(f"skin: {len(used_b)} xương dùng, khoảng cách tới đỉnh RB trung vị {med_d * 100:.1f} cm")
+    print(f"skin: {len(used_b)} xương chính dùng (đã khử xương ngón tay/chân & khớp trục FK)")
 
-    # ---- 4. xuất (không gian skeleton; bind = nghịch đảo global pose lúc xuất)
-    S = xf12(rb["skel_xform"])
+    # ---- 4. xuất (không gian skeleton; bind = nghịch đảo pose FK đã căn theo chi thật)
     Sinv = np.linalg.inv(S)
     vs = (np.c_[v, np.ones(len(v))] @ Sinv.T)[:, :3]
     nrm_w = smooth_seam_normals(v, f, seam_verts)
@@ -318,7 +323,7 @@ def main() -> int:
             idx.append(key[kk])
     tri = np.asarray(idx).reshape(-1, 3)[:, [0, 2, 1]]
     names = [rb["bone_names"][b] for b in used_b]
-    binds = [to12(np.linalg.inv(xf12(rb["bone_pose"][b]))) for b in used_b]
+    binds = [to12(np.linalg.inv(retargeted_skel[b])) for b in used_b]
 
     neck_seam_info = {
         "y_cut_0": round(y_cut_0, 5),

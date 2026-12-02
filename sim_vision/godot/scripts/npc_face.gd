@@ -481,6 +481,20 @@ static func attach(npc: Node3D, tex: Texture2D) -> MeshInstance3D:
 ## (trọng số chuyển từ thân Rocketbox) ➔ đi / đứng bằng chính animation của NPC. Ẩn toàn bộ lưới Rocketbox; đầu quét gắn
 ## sau bằng attach_3d(..., HEADS_SCAN_DIR, true). Dữ liệu sinh trắc ➔ thư mục .gitignore.
 const BODIES_SCAN_DIR: String = "res://assets/textures/npc_bodies_scan"
+## Mặt trong lộ ra chỗ đã khắc màng (khe tay–thân) / mép cắt: pháp tuyến hướng về camera ➔ sáng như vải, không thành lỗ đen.
+const _BODY_SCAN_SHADER: String = """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
+void fragment() {
+	ALBEDO = texture(albedo_tex, UV).rgb;
+	ROUGHNESS = 0.9;
+	if (!FRONT_FACING) {
+		NORMAL = vec3(0.0, 0.0, 1.0);
+		ALBEDO *= 0.8;
+	}
+}
+"""
 
 
 static func attach_body_scan(npc: Node3D, look: String, dir: String = BODIES_SCAN_DIR) -> MeshInstance3D:
@@ -516,10 +530,10 @@ static func attach_body_scan(npc: Node3D, look: String, dir: String = BODIES_SCA
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var img := Image.load_from_file(p[1])
 	img.generate_mipmaps()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = ImageTexture.create_from_image(img)
-	mat.roughness = 0.9
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED            # mép cắt cổ / tay áo nhìn từ trong
+	var mat := ShaderMaterial.new()
+	mat.shader = Shader.new()
+	mat.shader.code = NpcFace._BODY_SCAN_SHADER
+	mat.set_shader_parameter("albedo_tex", ImageTexture.create_from_image(img))
 	mesh.surface_set_material(0, mat)
 	var skin := Skin.new()
 	var names: Array = data["bone_names"]

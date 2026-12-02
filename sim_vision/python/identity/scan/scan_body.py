@@ -7,7 +7,7 @@
 3. Trọng số skin: k đỉnh Rocketbox gần nhất (cùng tư thế đứng, tools/export_rb_pose.gd), nghịch đảo bình phương khoảng cách,
    giữ 4 xương lớn nhất. Bind = nghịch đảo global pose xương lúc xuất ➔ tư thế đứng = hình quét nguyên vẹn.
 
-    python -m identity.scan.scan_body <scan_obj_dir> <rb_pose.json> <npc> [--cut 0.08]
+    python -m identity.scan.scan_body <scan_obj_dir> <rb_pose.json> <npc> [--cut 0.08] [--carve <scan_dir>/carve.npz]
 Ra: sim_vision/godot/assets/textures/npc_bodies_scan/<npc>.{json,png} (.gitignore), <scan_obj_dir>/../body_check.png
 """
 from __future__ import annotations
@@ -39,12 +39,80 @@ def to12(m: np.ndarray) -> list[float]:
     return [*m[:3, 0], *m[:3, 1], *m[:3, 2], *m[:3, 3]]
 
 
+ZONE_M = 0.10        # khe: cách bề mặt Rocketbox của CẢ hai phía (tay & thân/đùi, hoặc chân trái & phải) < chừng này
+WEB_FRAC = 0.06      # ... và ra nền ở ≥ tỉ lệ frame này (≥ 3 frame), carve_body
+
+
+def part_of(name: str) -> str:
+    if any(k in name for k in ("UpperArm", "Forearm", "Hand", "Finger")):
+        return "arm"
+    if any(k in name for k in ("Thigh", "Calf", "Foot", "Toe")):
+        return "legL" if " L " in name else "legR"
+    return "torso"
+
+
+def carve_webs(v, f, ft, cz, rv, rs, rbones, rw, names):
+    """Bỏ tam giác của màng Object Capture lấp khe hẹp (xem carve_body). Chỉ trong vùng khe ➔ không khoét chỗ người
+    nhúc nhích lúc quay (lưng áo rộng). Bỏ thêm mảnh rời nhỏ còn lại."""
+    from identity.scan.carve_body import components
+    dom = np.array([part_of(names[b]) for b in rbones[np.arange(len(rbones)), rw.argmax(1)]])
+    ok = rs != 2
+    d = {k: cKDTree(rv[ok & (dom == k)]).query(v)[0] for k in ("arm", "torso", "legL", "legR")}
+    body = np.minimum(d["torso"], np.minimum(d["legL"], d["legR"]))
+    legs = np.minimum(d["legL"], d["legR"])
+    armpit = np.percentile(rv[ok & (dom == "arm"), 1], 97) - 0.12           # dưới nách: vai / lưng trên không khắc
+    gap_arm = (d["arm"] < ZONE_M) & (body < ZONE_M) & (v[:, 1] < armpit)
+    gap_leg = (d["legL"] < ZONE_M) & (d["legR"] < ZONE_M)
+    zone = gap_arm | gap_leg
+    tex_zone = gap_leg | (gap_arm & (legs < ZONE_M))                    # tô lại màu: giữa hai chân, tay sát đùi (không đụng ngực)
+    web = zone & (cz["n_bg"] >= 3) & (cz["frac"] >= WEB_FRAC)
+    drop = web[f].any(1)
+    f, ft = f[~drop], ft[~drop]
+    lab = components(f)
+    big = np.bincount(lab)[lab] >= 200
+    print(f"khắc màng: vùng khe {zone.sum()} đỉnh, màng {web.sum()} ➔ bỏ {drop.sum()} tam giác "
+          f"+ {(~big).sum()} mảnh rời")
+    return f[big], ft[big], tex_zone
+
+
+def clean_zone_texture(tex, vt, f, ft, zone):
+    """Mặt trong thật của khe (trong ống quần, dưới nách) bị Object Capture tô màu NỀN (trắng / xám nhạt) ➔ texel của
+    tam giác trong vùng khe mà nhạt, ít màu, không phải da ➔ tô lại bằng màu vải quanh đó (chuẩn hoá tích chập nhiều cỡ)."""
+    from identity.scan.scan_to_tu import rasterize
+    H, W = tex.shape[:2]
+    uvxy = np.c_[vt[:, 0] * W, (1 - vt[:, 1]) * H]
+    fid, _ = rasterize(uvxy, None, ft, W)
+    covered = fid >= 0
+    zf = np.zeros(len(f) + 1, bool)
+    zf[:-1] = zone[f].any(1)
+    inz = covered & zf[fid]
+    hsv = cv2.cvtColor(tex, cv2.COLOR_BGR2HSV)
+    h, sat, val = hsv[..., 0].astype(int), hsv[..., 1].astype(int), hsv[..., 2].astype(int)
+    skin = (h <= 25) & (sat >= 45) & (val >= 90)
+    bad = inz & (sat < 45) & (val > 95) & ~skin
+    bad = cv2.dilate(bad.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & covered
+    good = covered & ~bad
+    out = tex.astype(np.float32)
+    acc = np.zeros_like(out)
+    filled = np.zeros((H, W), bool)
+    for k in (9, 25, 65, 161, 401):                                     # nhỏ ➔ lớn: lấy màu vải gần nhất trước
+        num = cv2.blur(out * good[..., None], (k, k))
+        den = cv2.blur(good.astype(np.float32), (k, k))
+        ok = bad & ~filled & (den > 0.05)
+        acc[ok] = num[ok] / den[ok, None]
+        filled |= ok
+    out[filled] = acc[filled]
+    print(f"texture khe: tô lại {filled.sum()} texel nhạt màu nền ({filled.sum() / max(inz.sum(), 1):.0%} vùng khe)")
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("scan", type=Path)
     ap.add_argument("rb", type=Path)
     ap.add_argument("npc")
     ap.add_argument("--cut", type=float, default=0.08, help="cắt thân quét cao hơn (mắt − cut) m")
+    ap.add_argument("--carve", type=Path, help="carve.npz (carve_body): khắc màng lấp khe tay–thân / giữa hai chân")
     a = ap.parse_args()
     v, vt, f, ft = read_obj(a.scan / "mesh.obj")
     tex = cv2.imread(str(a.scan / "tex.png"))
@@ -92,8 +160,12 @@ def main() -> int:
     # ---- 2. cắt đầu
     keep = np.all(v[f][:, :, 1] < eyes_rb[1] - a.cut, axis=1)
     f, ft = f[keep], ft[keep]
-    used = np.unique(f)
     print(f"cắt đầu: giữ {keep.sum()}/{len(keep)} tam giác")
+
+    # ---- 2b. khắc màng: đỉnh ra nền ở nhiều frame (carve_body) VÀ nằm trong khe theo bộ xương Rocketbox
+    if a.carve is not None:
+        f, ft, zone = carve_webs(v, f, ft, np.load(a.carve), rv, rs, rbones, rw, rb["bone_names"])
+        tex = clean_zone_texture(tex, vt, f, ft, zone)
 
     # ---- 3. trọng số skin
     src = rs != 2                                                       # bỏ opacity (lông mi / tóc thẻ)

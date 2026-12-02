@@ -171,13 +171,20 @@ def reconstruct_carved_body(
     cand_mask = sdf_oc <= 0.015
     ixs, iys, izs = np.nonzero(cand_mask)
     pts_cand = np.c_[lo[0] + ixs * VOXEL_M, lo[1] + iys * VOXEL_M, lo[2] + izs * VOXEL_M]
-    d_arm = trees_rb["arm"].query(pts_cand)[0]
-    d_tor = trees_rb["torso"].query(pts_cand)[0]
+    d_arm, j_arm = trees_rb["arm"].query(pts_cand)
+    d_tor, j_tor = trees_rb["torso"].query(pts_cand)
+    # chỉ gọt phía sườn HƯỚNG VỀ cánh tay (khe thật nằm giữa tay & thân): điểm lệch khỏi thân theo hướng tay. Lưng / bụng
+    # áo rộng lệch bóng do người nhúc nhích lúc quay ➔ hướng lệch ra sau / trước, vuông góc với hướng tay ➔ không gọt.
+    tor_pts = rv[ok_rb & (dom_part == "torso")]
+    to_p = pts_cand - tor_pts[j_tor]
+    to_a = arm_pts[j_arm] - tor_pts[j_tor]
+    cos_side = (to_p * to_a).sum(1) / (np.linalg.norm(to_p, axis=1) * np.linalg.norm(to_a, axis=1) + 1e-9)
+    w_side = np.clip((cos_side - 0.25) / 0.3, 0, 1)
     d_legL = trees_rb["legL"].query(pts_cand)[0]
     d_legR = trees_rb["legR"].query(pts_cand)[0]
     d_body = np.minimum(d_tor, np.minimum(d_legL, d_legR))
 
-    in_arm_zone = (d_arm < 0.13) & (d_body < 0.14) & (pts_cand[:, 1] < armpit_y)
+    in_arm_zone = (d_arm < 0.13) & (d_body < 0.14) & (pts_cand[:, 1] < armpit_y) & (w_side > 0)
     in_leg_zone = (d_legL < 0.11) & (d_legR < 0.11)
     in_zone = in_arm_zone | in_leg_zone
 
@@ -212,7 +219,8 @@ def reconstruct_carved_body(
     vh_vals[n_bg < 5] = -1.0
     w_arm = (np.clip((0.13 - d_arm[in_zone]) / 0.03, 0, 1)
              * np.clip((0.14 - d_body[in_zone]) / 0.03, 0, 1)
-             * np.clip((armpit_y - pts_z[:, 1]) / 0.04, 0, 1))
+             * np.clip((armpit_y - pts_z[:, 1]) / 0.04, 0, 1)
+             * w_side[in_zone])
     w_leg = np.clip((0.11 - d_legL[in_zone]) / 0.03, 0, 1) * np.clip((0.11 - d_legR[in_zone]) / 0.03, 0, 1)
     w_z = np.maximum(w_arm, w_leg)
     vh_grid[ixs[in_zone], iys[in_zone], izs[in_zone]] = -1.0 * (1.0 - w_z) + vh_vals * w_z
@@ -226,7 +234,13 @@ def reconstruct_carved_body(
     dv = {k: trees_rb[k].query(v)[0] for k in ("arm", "torso", "legL", "legR")}
     z_legs = (dv["legL"] < 0.12) & (dv["legR"] < 0.12)
     z_arm_low = (dv["arm"] < 0.13) & (np.minimum(dv["torso"], np.minimum(dv["legL"], dv["legR"])) < 0.14) & (v[:, 1] < 1.22) & (np.abs(v[:, 0]) > 0.09)
-    tex_clean = clean_zone_fn(tex.copy(), vt, f, ft, z_legs | z_arm_low)
+    # dải giữa hai đùi (x giữa hai ống chân Rocketbox, dưới đáy quần, trên bàn chân) ➔ màu "da" ở đây là gạch sàn
+    legL_pts, legR_pts = rv[ok_rb & (dom_part == "legL")], rv[ok_rb & (dom_part == "legR")]
+    crotch_y = float(min(np.percentile(legL_pts[:, 1], 93), np.percentile(legR_pts[:, 1], 93)))
+    xa, xb = sorted([float(np.median(legL_pts[:, 0])), float(np.median(legR_pts[:, 0]))])
+    z_between = (v[:, 0] > xa) & (v[:, 0] < xb) & (v[:, 1] < crotch_y) & (v[:, 1] > 0.15)
+    print(f"dải giữa hai đùi: x {xa:.3f}..{xb:.3f}, y 0.15..{crotch_y:.3f} ({z_between.sum()} đỉnh)")
+    tex_clean = clean_zone_fn(tex.copy(), vt, f, ft, z_legs | z_arm_low | z_between, z_between)
 
     # Cắt mượt M_OC theo sdf_vh <= 0
     phi_v = interp_vh(v)

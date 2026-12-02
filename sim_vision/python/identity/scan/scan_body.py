@@ -61,7 +61,7 @@ def _smoothstep(e0: float, e1: float, x: np.ndarray) -> np.ndarray:
     return t * t * (3.0 - 2.0 * t)
 
 
-def clean_zone_texture(tex, vt, f, ft, zone):
+def clean_zone_texture(tex, vt, f, ft, zone, floor_zone=None):
     """Mặt trong thật của khe (trong ống quần, dưới nách) bị Object Capture tô màu NỀN (trắng / xám nhạt) ➔ texel của
     tam giác trong vùng khe mà nhạt, ít màu, không phải da ➔ tô lại bằng màu vải quanh đó (chuẩn hoá tích chập nhiều cỡ)."""
     from identity.scan.scan_to_tu import rasterize
@@ -76,6 +76,10 @@ def clean_zone_texture(tex, vt, f, ft, zone):
     h, sat, val = hsv[..., 0].astype(int), hsv[..., 1].astype(int), hsv[..., 2].astype(int)
     skin = (h <= 25) & (sat >= 45) & (val >= 90)
     bad = inz & (sat < 45) & (val > 95) & ~skin
+    if floor_zone is not None:                                          # giữa hai đùi: không thể có da ➔ "da" = gạch sàn
+        ff = np.zeros(len(f) + 1, bool)
+        ff[:-1] = floor_zone[f].any(1)
+        bad |= covered & ff[fid] & ((skin & (val > 110)) | ((sat < 60) & (val > 95)))
     bad = cv2.dilate(bad.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & covered
     good = covered & ~bad
     out = tex.astype(np.float32)

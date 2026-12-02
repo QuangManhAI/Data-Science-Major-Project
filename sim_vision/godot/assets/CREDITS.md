@@ -44,6 +44,7 @@ Chỉ dùng asset có giấy phép CC0, MIT hoặc tương đương.
 | Animation `m_idle_neutral_01` (thư mục `all_animations_max_motextr_static`) | https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations | Microsoft (Rocketbox) | MIT | `models/human_m06/anims/` ➔ `idle.res` |
 | Animation `m_walk_neutral` (thư mục `all_animations_max_motextr_xy`) | https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations | Microsoft (Rocketbox) | MIT | `models/human_m06/anims/` ➔ `walk.res` |
 | VALID Asian Avatars (`Asian_M_1_Casual`, `Asian_M_2_Casual`, `Asian_M_2_Medi`, `Asian_F_1_Medi`, `Asian_F_3_Casual`) | https://github.com/xrtlab/Validated-Avatar-Library-for-Inclusion-and-Diversity---VALID | Tiffany D. Do et al. (UCF XRT Lab & Google, *Frontiers in Virtual Reality* 2023) | MIT | `models/valid/` |
+| HSRD-100 Real-Human Photogrammetry Scans (`HSR0028-Body-058`, `HSR0081-Body-020`, `HSR0023-Body-029`, LOD1) | https://huggingface.co/datasets/digitalrealitylab/HSRD-100 | Digital Reality Lab | CC BY 4.0 | `models/hsrd100_samples/` |
 
 ## Cách tải lại từng bước
 

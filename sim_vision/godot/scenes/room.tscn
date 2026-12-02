@@ -64,6 +64,9 @@
 [ext_resource type="PackedScene" path="res://scenes/props/npc_patient_m02.tscn" id="63"]
 [ext_resource type="PackedScene" path="res://scenes/room_floor2.tscn" id="64"]
 [ext_resource type="PackedScene" path="res://scenes/room_floor3.tscn" id="65"]
+[ext_resource type="PackedScene" path="res://scenes/props/npc_real_hsr028.tscn" id="66"]
+[ext_resource type="PackedScene" path="res://scenes/props/npc_real_hsr081.tscn" id="67"]
+[ext_resource type="PackedScene" path="res://scenes/props/npc_real_hsr023.tscn" id="68"]
 
 [sub_resource type="StandardMaterial3D" id="mat_floor"]
 albedo_texture = ExtResource("2")
@@ -1216,6 +1219,15 @@ sit_duration_range = Vector2(20, 32)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, 0, 4.2)
 waypoints = Array[Vector3]([Vector3(4.05, 0, 4.2), Vector3(4.05, 0, 2.5), Vector3(2.5, 0, 2.5), Vector3(2.5, 0, 4.2), Vector3(4.05, 0, 4.2)])
 sit_duration_range = Vector2(15, 27)
+
+[node name="RealVisitor_01" parent="Furniture" unique_id=1954677690 instance=ExtResource("66")]
+transform = Transform3D(-0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, -0.819152, -2.2, 0, 6.85)
+
+[node name="RealVisitor_02" parent="Furniture" unique_id=1954677691 instance=ExtResource("67")]
+transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, 1.55, 0, 6.65)
+
+[node name="RealVisitor_03" parent="Furniture" unique_id=1954677692 instance=ExtResource("68")]
+transform = Transform3D(-0.573576, 0, -0.819152, 0, 1, 0, 0.819152, 0, -0.573576, -1.55, 0, 1.45)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1040665268]
 environment = SubResource("env")

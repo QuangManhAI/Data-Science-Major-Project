@@ -1,5 +1,5 @@
 extends SceneTree
-## Ảnh cận mặt một NPC để kiểm tra bằng mắt: gốc / đầu hộp / mặt 3D fit / đầu quét TU (FaceScape), 0° / 45° / 90°, đèn thường + đèn bên.
+## Ảnh cận mặt một NPC để kiểm tra bằng mắt: gốc / đầu hộp / mặt 3D fit / đầu quét TU (FaceScape) / đầu quét điện thoại, 0° / 45° / 90°, đèn thường + đèn bên.
 ## Chạy (cần cửa sổ): godot --path sim_vision/godot --resolution 640x480 -s tools/preview_face3d.gd -- <thư_mục_ra> <npc> [<npc> ...]
 ## Ra: <npc>_<mode>_<light>_v<góc>.png và <npc>_grid.png (ghép tất cả). Chỉ dùng nội bộ (mặt FaceScape không công bố).
 
@@ -15,7 +15,7 @@ const SCENES: Dictionary = {
 	"medical_nurse": "res://scenes/props/npc_medical_nurse.tscn",
 	"human_m06": "res://scenes/human.tscn",
 }
-const MODES: Array[String] = ["orig", "box", "face3d", "tu"]
+const MODES: Array[String] = ["orig", "box", "face3d", "tu", "scan"]   # scan: chỉ khi có npc_heads_scan/<npc>.json
 const VIEWS_DEG: Array[float] = [0.0, 45.0, 90.0]
 const PERSON_POS: Vector3 = Vector3(-3.0, 0.0, 0.0)
 const CAM_DIST: float = 0.9
@@ -49,6 +49,8 @@ func _init() -> void:
 	for look: String in looks:
 		var shots: Array[Image] = []
 		for mode: String in MODES:
+			if mode == "scan" and not FileAccess.file_exists(NpcFace.HEADS_SCAN_DIR.path_join(look + ".json")):
+				continue
 			var person: Node3D = (load(SCENES[look]) as PackedScene).instantiate()
 			for k: String in ["can_speak", "is_seated", "walks"]:
 				if k in person:
@@ -65,6 +67,8 @@ func _init() -> void:
 				push_error("không có mặt 3D cho %s" % look)
 			if mode == "tu" and NpcFace.attach_3d(person, look, NpcFace.HEADS_TU_DIR, true) == null:
 				push_error("không có đầu TU cho %s" % look)
+			if mode == "scan" and NpcFace.attach_3d(person, look, NpcFace.HEADS_SCAN_DIR, true) == null:
+				push_error("không có đầu quét cho %s" % look)
 			var head_y: float = _head_y(person)
 			for light: String in ["room", "side"]:
 				for v: float in VIEWS_DEG:

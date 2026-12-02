@@ -23,6 +23,7 @@ const FACE3D_SCALE: float = 1.0           # nhân thêm lên tỉ lệ theo kho�
 
 ## Đầu quét thật FaceScape TU-Model (cả đầu + cổ, đội mũ bơi): thay hẳn lưới đầu Rocketbox (identity/make_npc_heads_tu.py).
 const HEADS_TU_DIR: String = "res://assets/textures/npc_heads_tu"
+const HEADS_SCAN_DIR: String = "res://assets/textures/npc_heads_scan"   # bản quét điện thoại (dữ liệu sinh trắc, .gitignore)
 
 
 static func face3d_paths(look: String, dir: String = FACES3D_DIR) -> Array[String]:
@@ -473,4 +474,71 @@ static func attach(npc: Node3D, tex: Texture2D) -> MeshInstance3D:
 		rt.global_transform = xf
 		rt.remote_path = rt.get_path_to(target)
 		target.global_transform = xf
+	return mi
+
+
+## Thân quét điện thoại (digital twin toàn thân, identity/scan/scan_body.py): lưới có skin theo bộ xương Rocketbox của NPC
+## (trọng số chuyển từ thân Rocketbox) ➔ đi / đứng bằng chính animation của NPC. Ẩn toàn bộ lưới Rocketbox; đầu quét gắn
+## sau bằng attach_3d(..., HEADS_SCAN_DIR, true). Dữ liệu sinh trắc ➔ thư mục .gitignore.
+const BODIES_SCAN_DIR: String = "res://assets/textures/npc_bodies_scan"
+
+
+static func attach_body_scan(npc: Node3D, look: String, dir: String = BODIES_SCAN_DIR) -> MeshInstance3D:
+	var p: Array[String] = NpcFace.face3d_paths(look, dir)
+	if p.is_empty():
+		return null
+	var found: Array[Node] = npc.find_children("*", "Skeleton3D", true, false)
+	if found.is_empty():
+		return null
+	var sk := found[0] as Skeleton3D
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(p[0]))
+	if not (data is Dictionary):
+		return null
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var vv: Array = data["vertices"]
+	var nn: Array = data["normals"]
+	var uu: Array = data["uvs"]
+	for i: int in vv.size() / 3:
+		verts.append(Vector3(vv[3 * i], vv[3 * i + 1], vv[3 * i + 2]))
+		norms.append(Vector3(nn[3 * i], nn[3 * i + 1], nn[3 * i + 2]))
+		uvs.append(Vector2(uu[2 * i], uu[2 * i + 1]))
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = norms
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_BONES] = PackedInt32Array(data["bones"])
+	arr[Mesh.ARRAY_WEIGHTS] = PackedFloat32Array(data["weights"])
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array(data["indices"])
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var img := Image.load_from_file(p[1])
+	img.generate_mipmaps()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = ImageTexture.create_from_image(img)
+	mat.roughness = 0.9
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED            # mép cắt cổ / tay áo nhìn từ trong
+	mesh.surface_set_material(0, mat)
+	var skin := Skin.new()
+	var names: Array = data["bone_names"]
+	var binds: Array = data["binds"]
+	for b: int in names.size():
+		var a: Array = binds[b]
+		var t := Transform3D(Basis(Vector3(a[0], a[1], a[2]), Vector3(a[3], a[4], a[5]), Vector3(a[6], a[7], a[8])),
+			Vector3(a[9], a[10], a[11]))
+		skin.add_named_bind(names[b], t)
+	for n: Node in npc.find_children("*", "MeshInstance3D", true, false):
+		var old := n as MeshInstance3D
+		if old.skin != null or old.get_parent() == sk:
+			old.visible = false
+	var mi := MeshInstance3D.new()
+	mi.name = "BodyScan"
+	mi.mesh = mesh
+	mi.skin = skin
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	sk.add_child(mi)
+	mi.transform = Transform3D.IDENTITY
+	mi.skeleton = mi.get_path_to(sk)
 	return mi

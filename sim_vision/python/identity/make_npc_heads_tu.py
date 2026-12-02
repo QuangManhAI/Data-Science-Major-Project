@@ -5,6 +5,7 @@ Dữ liệu ở models/facescape/TU-Model/<id>/models_reg/1_neutral.{obj,jpg} (.
 Người được quét đội mũ bơi (che tóc) ➔ đỉnh đầu là mũ, không phải tóc.
 
 Chạy: .venv/bin/python -m identity.make_npc_heads_tu
+      .venv/bin/python -m identity.make_npc_heads_tu --scan <data/scans/x/tu> <npc> [--keep-eyes]   (bản quét điện thoại ➔ npc_heads_scan/)
 Ra:   sim_vision/godot/assets/textures/npc_heads_tu/<npc>.json (+ .png 2048², không alpha) — cùng định dạng
       make_npc_faces_3d.py: đơn vị = khoảng cách hai mắt, gốc giữa hai mắt, x = bên trái người, y lên, z hướng mặt.
 """
@@ -131,7 +132,7 @@ def remove_scan_markers(tex: np.ndarray) -> np.ndarray:
     return cv2.inpaint(tex, mask, 25, cv2.INPAINT_TELEA)
 
 
-def fix_neck_texture(tex: np.ndarray, v, vt, fv, ft, chin_y: float) -> np.ndarray:
+def fix_neck_texture(tex: np.ndarray, v, vt, fv, ft, chin_y: float, dark_band: bool = True) -> np.ndarray:
     """Phần cổ dưới cằm bản quét (máy không bắt được, texture tối / mờ) ➔ pha dần sang màu da khuôn mặt, giữ chi tiết."""
     H, W = tex.shape[:2]
     w = np.zeros((H, W), np.float32)
@@ -151,7 +152,8 @@ def fix_neck_texture(tex: np.ndarray, v, vt, fv, ft, chin_y: float) -> np.ndarra
     skin_l = float(cv2.cvtColor(skin.astype(np.uint8)[None, None], cv2.COLOR_BGR2GRAY)[0, 0])
     dark = np.clip((0.75 * skin_l - lum) / (0.35 * skin_l), 0.0, 1.0)
     band = np.zeros_like(dark)
-    band[int(0.60 * H):int(0.85 * H)] = 1.0
+    if dark_band:                                                       # bản quét điện thoại: tóc gáy thật, giữ
+        band[int(0.60 * H):int(0.85 * H)] = 1.0
     dark = cv2.GaussianBlur(dark * band, (0, 0), 8)[..., None]
     w = np.maximum(w, dark)
     t = tex.astype(np.float32)
@@ -224,55 +226,73 @@ def cap_to_hair(tex: np.ndarray, npc: str) -> np.ndarray:
     return (tex * (1 - a) + hair * a).astype(np.uint8)
 
 
+def build_head(npc: str, src, out_dir, label, lm10, scan: bool = False, keep_eyes: bool = False) -> None:
+    """src = thư mục chứa 1_neutral.{obj,jpg} topology TU (TU-Model gốc, hoặc bản quét điện thoại qua scan/scan_to_tu.py).
+    scan=True: không có mũ bơi / marker giàn quét ➔ bỏ cap_to_hair, remove_scan_markers, giữ tóc gáy thật.
+    keep_eyes=True: không khoét mắt / không nhãn cầu, giữ mắt thật trên texture (người đeo kính: kính dựng thành vỏ
+    dính mặt, nhãn cầu sau tròng kính trông trợn)."""
+    v, vt, fv, ft = read_obj(src / "1_neutral.obj")
+    eye_a, eye_b = v[lm10[36:42]].mean(0), v[lm10[42:48]].mean(0)
+    mid, eye_d = (eye_a + eye_b) / 2, float(np.linalg.norm(eye_b - eye_a))
+    n0 = len(fv)
+    if not keep_eyes:
+        fv, ft = cut_eye_holes(v, fv, ft, lm10)
+    chin_y = float(v[lm10[8], 1])
+    n_v0 = len(v)
+    orig = (v, vt, fv, ft)                                             # mask pha màu cổ: chỉ tam giác quét gốc
+    v, fv, ft, vt, neck_w = extend_neck(v, fv, ft, vt)               # cổ bản quét ngắn ➔ đùn xuống, Godot uốn theo cổ RB
+    key: dict[tuple[int, int], int] = {}
+    pos, uvs, idx, nw = [], [], [], []
+    for tv, tt in zip(fv, ft):
+        for a, t in zip(tv, tt):
+            k = (int(a), int(t))
+            if k not in key:
+                key[k] = len(pos)
+                pos.append((v[a] - mid) / eye_d)
+                uvs.append((vt[t, 0], 1.0 - vt[t, 1]))
+                nw.append(float(neck_w[a]))
+            idx.append(key[k])
+    tri = np.asarray(idx).reshape(-1, 3)[:, [0, 2, 1]]           # Godot: mặt trước theo chiều kim đồng hồ
+    # Nhãn cầu (Godot tự dựng): tâm sau mép mí ~ (bán kính − 1.5 mm), bán kính 12 mm; đơn vị khoảng cách hai mắt.
+    eyes = []
+    for ring in ([] if keep_eyes else (v[lm10[36:42]], v[lm10[42:48]])):
+        c = ring.mean(0) - mid
+        c[2] -= EYEBALL_R_MM - 1.5
+        eyes.append((c / eye_d).round(5).tolist())
+    tex_src = cv2.imread(str(src / "1_neutral.jpg"))
+    data = {"unit": "eye_distance", "eye_dist_mm": eye_d, "facescape_id": label,
+            "neck_tint": neck_tint(tex_src, npc),
+            "eyes": eyes,
+            "neck_w": np.round(nw, 3).tolist(), "eye_radius": round(EYEBALL_R_MM / eye_d, 5),
+            "nose_tip": ((v[lm10[30]] - mid) / eye_d).round(5).tolist(),
+            "vertices": np.asarray(pos, np.float32).round(5).ravel().tolist(),
+            "uvs": np.asarray(uvs, np.float32).round(6).ravel().tolist(),
+            "indices": tri.ravel().tolist()}
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"{npc}.json").write_text(json.dumps(data), encoding="utf-8")
+    tex = cv2.resize(tex_src, (TEX, TEX), interpolation=cv2.INTER_AREA)
+    if not scan:
+        tex = remove_scan_markers(tex)
+    tex = fix_neck_texture(tex, *orig, chin_y, dark_band=not scan)
+    cv2.imwrite(str(out_dir / f"{npc}.png"), tex if scan else cap_to_hair(tex, npc))
+    print(f"{npc:20s} ⇐ {label}  verts={len(pos)}  tris={len(tri)}  eye_d={eye_d:.1f} mm  "
+          f"lỗ mắt / cổ: {len(fv) - n0:+d} tam giác, {len(v) - n_v0:+d} đỉnh")
+
+
+SCAN_OUT = PROJECT_ROOT / "sim_vision" / "godot" / "assets" / "textures" / "npc_heads_scan"
+
+
 def main() -> int:
+    """Không tham số: 10 NPC ⇐ FaceScape TU. `--scan <thư_mục topology TU> <npc>`: bản quét điện thoại ➔ npc_heads_scan/."""
     bm = np.load(FS / "facescape_bm_v1.6_847_50_52_id_front.npz", allow_pickle=True)
     lm10 = bm["vert_16to10_dict"][bm["lm_list_v16"]]                 # landmark 68 điểm ➔ chỉ số đỉnh TU (v1.0)
-    OUT.mkdir(parents=True, exist_ok=True)
+    if len(sys.argv) >= 4 and sys.argv[1] == "--scan":
+        from pathlib import Path
+        src = Path(sys.argv[2]).resolve()
+        build_head(sys.argv[3], src, SCAN_OUT, f"scan:{src.parent.name}", lm10, scan=True, keep_eyes="--keep-eyes" in sys.argv)
+        return 0
     for npc, pid in MAPPING.items():
-        src = FS / "TU-Model" / str(pid) / "models_reg"
-        v, vt, fv, ft = read_obj(src / "1_neutral.obj")
-        eye_a, eye_b = v[lm10[36:42]].mean(0), v[lm10[42:48]].mean(0)
-        mid, eye_d = (eye_a + eye_b) / 2, float(np.linalg.norm(eye_b - eye_a))
-        n0 = len(fv)
-        fv, ft = cut_eye_holes(v, fv, ft, lm10)
-        chin_y = float(v[lm10[8], 1])
-        n_v0 = len(v)
-        orig = (v, vt, fv, ft)                                             # mask pha màu cổ: chỉ tam giác quét gốc
-        v, fv, ft, vt, neck_w = extend_neck(v, fv, ft, vt)               # cổ bản quét ngắn ➔ đùn xuống, Godot uốn theo cổ RB
-        key: dict[tuple[int, int], int] = {}
-        pos, uvs, idx, nw = [], [], [], []
-        for tv, tt in zip(fv, ft):
-            for a, t in zip(tv, tt):
-                k = (int(a), int(t))
-                if k not in key:
-                    key[k] = len(pos)
-                    pos.append((v[a] - mid) / eye_d)
-                    uvs.append((vt[t, 0], 1.0 - vt[t, 1]))
-                    nw.append(float(neck_w[a]))
-                idx.append(key[k])
-        tri = np.asarray(idx).reshape(-1, 3)[:, [0, 2, 1]]           # Godot: mặt trước theo chiều kim đồng hồ
-        # Nhãn cầu (Godot tự dựng): tâm sau mép mí ~ (bán kính − 1.5 mm), bán kính 12 mm; đơn vị khoảng cách hai mắt.
-        eyes = []
-        for ring in (v[lm10[36:42]], v[lm10[42:48]]):
-            c = ring.mean(0) - mid
-            c[2] -= EYEBALL_R_MM - 1.5
-            eyes.append((c / eye_d).round(5).tolist())
-        tex_src = cv2.imread(str(src / "1_neutral.jpg"))
-        data = {"unit": "eye_distance", "eye_dist_mm": eye_d, "facescape_id": pid,
-                "neck_tint": neck_tint(tex_src, npc),
-                "eyes": eyes,
-                "neck_w": np.round(nw, 3).tolist(), "eye_radius": round(EYEBALL_R_MM / eye_d, 5),
-                "nose_tip": ((v[lm10[30]] - mid) / eye_d).round(5).tolist(),
-                "vertices": np.asarray(pos, np.float32).round(5).ravel().tolist(),
-                "uvs": np.asarray(uvs, np.float32).round(6).ravel().tolist(),
-                "indices": tri.ravel().tolist()}
-        (OUT / f"{npc}.json").write_text(json.dumps(data), encoding="utf-8")
-        tex = cv2.resize(tex_src, (TEX, TEX), interpolation=cv2.INTER_AREA)
-        tex = remove_scan_markers(tex)
-        tex = fix_neck_texture(tex, *orig, chin_y)
-        cv2.imwrite(str(OUT / f"{npc}.png"), cap_to_hair(tex, npc))
-        print(f"{npc:20s} ⇐ FaceScape {pid:3d}  verts={len(pos)}  tris={len(tri)}  eye_d={eye_d:.1f} mm  "
-              f"lỗ mắt / cổ: {len(fv) - n0:+d} tam giác, {len(v) - n_v0:+d} đỉnh")
+        build_head(npc, FS / "TU-Model" / str(pid) / "models_reg", OUT, pid, lm10)
     return 0
 
 

@@ -105,3 +105,11 @@ voices_quangbinh_nhatrang.zip
 
 # Ảnh xem thử các phiên bản mặt NPC (mặt người thật + FaceScape: chỉ xem nội bộ, không công bố)
 /face_versions_preview/
+
+# Gói dữ liệu FaceScape gửi nội bộ — không commit
+/facescape_team_pack.zip
+/data/scans/
+/*.mp4
+/*.mov
+/sim_vision/godot/assets/textures/npc_heads_scan/
+/sim_vision/godot/assets/textures/npc_bodies_scan/

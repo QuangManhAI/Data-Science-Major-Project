@@ -7,6 +7,8 @@ extends SceneTree
 ## --faces: dán ảnh mặt người thật (npc_face.gd, texture từ identity/make_npc_faces.py) lên đầu từng NPC.
 ## --faces3d: mặt 3D FaceScape fit theo cùng ảnh đó (NpcFace.attach_3d, identity/make_npc_faces_3d.py).
 ## --headstu: thay cả đầu bằng đầu quét FaceScape TU-Model + nhãn cầu (identity/make_npc_heads_tu.py). Chỉ dùng nội bộ.
+## --headsscan: NPC có đầu quét điện thoại (npc_heads_scan/<npc>.json, người thật — digital twin) ➔ đầu đó; NPC khác ➔ đầu TU
+##   (mọi "người lạ" cũng là đầu quét 3D, cùng loại). Dữ liệu sinh trắc: ảnh ra chỉ dùng nội bộ.
 
 const IDENTITIES: Dictionary = {
 	"patient_f02": "res://scenes/props/npc_patient_f02.tscn",
@@ -33,6 +35,7 @@ func _init() -> void:
 	var with_faces: bool = "--faces" in args
 	var with_faces3d: bool = "--faces3d" in args
 	var with_heads_tu: bool = "--headstu" in args
+	var with_heads_scan: bool = "--headsscan" in args
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	var root3d := Node3D.new()
 	get_root().add_child(root3d)
@@ -75,6 +78,12 @@ func _init() -> void:
 			push_error("không gắn được mặt 3D cho %s" % ident)
 		if with_heads_tu and NpcFace.attach_3d(person, ident, NpcFace.HEADS_TU_DIR, true) == null:
 			push_error("không gắn được đầu TU cho %s" % ident)
+		if with_heads_scan:
+			var scan_json: String = NpcFace.HEADS_SCAN_DIR.path_join(ident + ".json")
+			var dir: String = NpcFace.HEADS_SCAN_DIR if FileAccess.file_exists(scan_json) else NpcFace.HEADS_TU_DIR
+			if NpcFace.attach_3d(person, ident, dir, true) == null:
+				push_error("không gắn được đầu %s cho %s" % [dir.get_file(), ident])
+			print("%s ⇐ %s" % [ident, dir.get_file()])
 		var anim: AnimationPlayer = _anim_player(person)
 		for pose: String in POSES:
 			for d: float in DISTANCES:

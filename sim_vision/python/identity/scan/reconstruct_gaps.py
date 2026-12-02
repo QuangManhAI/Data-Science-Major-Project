@@ -20,7 +20,10 @@ from identity.scan.fix_eyes import free_uv_squares
 from identity.scan.scan_to_tu import rasterize, vertex_normals
 
 VOXEL_M = 0.0045     # kích thước voxel lưới SDF (4.5 mm)
-VH_THR = 0.11        # ngưỡng tỉ lệ frame ra nền trong khe (khe thật ~0.25–0.45; áo rộng nhúc nhích ~0.06–0.10)
+REMESH = True        # dựng lại bề mặt từ khối đặc (thay cắt mặt + vá vách)
+REMESH_VOXEL_M = 0.006
+LEG_SLAB_M = 0.025   # bề rộng khe cắt cứng giữa hai ống quần
+VH_THR = 0.06        # ngưỡng tỉ lệ frame ra nền trong khe (khe thật ~0.25–0.45; áo rộng nhúc nhích ~0.06–0.10)
 
 
 def _part_of_bone(name: str) -> str:
@@ -92,6 +95,151 @@ def clip_mesh_by_scalar(v: np.ndarray, vt: np.ndarray, f: np.ndarray, ft: np.nda
                 bnd_v_to_uv[int(vi)] = nvt_arr[ti]
     return nv_arr, nvt_arr, kf_arr, kft_arr, bnd_v_to_uv
 
+
+
+
+
+def bake_flat_triangles(V, VT, F, FT, v, vt, f, ft, src_ok, tex, cell: int = 8):
+    """Tam giác mới vắt qua mép đảo UV mà remesh phải tô MỘT màu (ô vuông xám trên chữ in áo...) ➔ nướng màu đúng cho từng
+    texel: mỗi tam giác một ô cell×cell px trong dải nối thêm ở đáy atlas, texel ➔ điểm 3D trên tam giác ➔ điểm gần nhất
+    trên lưới quét gốc ➔ màu texture tại UV của điểm đó (nội suy trong MỘT tam giác gốc ➔ không lem qua mép đảo)."""
+    from identity.scan.remesh_body import closest_on_mesh
+    uvc = VT[FT]
+    flat = np.abs(uvc - uvc[:, :1]).max((1, 2)) < 1e-9
+    idx = np.nonzero(flat)[0]
+    if len(idx) == 0:
+        return VT, FT, tex
+    H, W = tex.shape[:2]
+    per_row = W // cell
+    rows = -(-len(idx) // per_row)
+    E = rows * cell
+    H2 = H + E
+    out = np.vstack([tex, np.zeros((E, W, 3), tex.dtype)])
+    # UV cũ: hàng ảnh giữ nguyên ➔ v' = 1 − (1 − v)·H/H2
+    VT2 = VT.copy()
+    VT2[:, 1] = 1.0 - (1.0 - VT[:, 1]) * H / H2
+    k = np.arange(len(idx))
+    x0 = (k % per_row) * cell
+    y0 = H + (k // per_row) * cell
+    c2 = np.array([[1.0, 1.0], [cell - 1.0, 1.0], [1.0, cell - 1.0]])          # góc tam giác trong ô (px)
+    # texel tâm của cả ô (gồm viền đệm) ➔ toạ độ trọng tâm (kẹp vào tam giác) ➔ điểm 3D
+    gy, gx = np.mgrid[0:cell, 0:cell]
+    q = np.c_[gx.ravel() + 0.5, gy.ravel() + 0.5]
+    e1, e2 = c2[1] - c2[0], c2[2] - c2[0]
+    den = e1[0] * e2[1] - e1[1] * e2[0]
+    d = q - c2[0]
+    b1 = np.clip((d[:, 0] * e2[1] - d[:, 1] * e2[0]) / den, 0, 1)
+    b2 = np.clip((e1[0] * d[:, 1] - e1[1] * d[:, 0]) / den, 0, 1)
+    sc = np.maximum(b1 + b2, 1.0)
+    b1, b2 = b1 / sc, b2 / sc
+    b0 = 1 - b1 - b2
+    T = V[F[idx]]                                                               # n,3,3
+    P = (T[:, None, 0] * b0[None, :, None] + T[:, None, 1] * b1[None, :, None] + T[:, None, 2] * b2[None, :, None])
+    fs, fts = f[src_ok], ft[src_ok]
+    tri, bar = closest_on_mesh(P.reshape(-1, 3), v, fs)
+    uv = (vt[fts[tri]] * bar[:, :, None]).sum(1)
+    col = tex[np.clip(((1 - uv[:, 1]) * H).astype(int), 0, H - 1), np.clip((uv[:, 0] * W).astype(int), 0, W - 1)]
+    ys = (y0[:, None] + gy.ravel()[None]).ravel()
+    xs_ = (x0[:, None] + gx.ravel()[None]).ravel()
+    out[ys, xs_] = col
+    # UV mới của 3 góc
+    base = len(VT2)
+    cu = (x0[:, None] + c2[None, :, 0]) / W
+    cv_ = 1.0 - (y0[:, None] + c2[None, :, 1]) / H2
+    VT2 = np.vstack([VT2, np.stack([cu, cv_], -1).reshape(-1, 2)])
+    FT2 = FT.copy()
+    FT2[idx] = base + np.arange(3 * len(idx)).reshape(-1, 3)
+    print(f"nướng màu {len(idx)} tam giác vắt mép đảo UV ➔ dải {E}px đáy atlas")
+    return VT2, FT2, out
+
+def fix_gap_vertex_colors(v, vt, f, ft, tex, zone, legs_band):
+    """Mặt mới trong khe mượn UV từ lưới quét gốc, nơi Object Capture nướng màu NỀN (trắng / xám / gạch sàn) ➔ đỉnh có
+    màu đó trỏ UV về đỉnh vải bình thường gần nhất trong khe; tam giác chạm đỉnh xấu ➔ cả tam giác một màu vải đó."""
+    H, W = tex.shape[:2]
+    uv_of = np.zeros((len(v), 2))
+    uv_of[f.ravel()] = vt[ft.ravel()]
+    px = tex[np.clip(((1 - uv_of[:, 1]) * H).astype(int), 0, H - 1), np.clip((uv_of[:, 0] * W).astype(int), 0, W - 1)]
+    hsv = cv2.cvtColor(px[None].astype(np.uint8), cv2.COLOR_BGR2HSV)[0].astype(int)
+    skin = (hsv[:, 0] <= 25) & (hsv[:, 1] >= 45) & (hsv[:, 2] >= 90)
+    grey = (hsv[:, 2] > 75) & ~skin
+    bad = zone & grey & (hsv[:, 1] < 25)                                # khe tay–thân: xám hẳn
+    side = np.abs(vertex_normals(v, f)[:, 2]) < 0.9                     # mặt trong ống quần (không mặt trước / sau)
+    bad |= legs_band & side & (((hsv[:, 1] < 38) & (hsv[:, 2] > 40)) | skin)  # giữa hai chân: xám / trắng nền / "da" = gạch sàn (vải quần S ≥ 42)
+    zone = zone | legs_band
+    used = np.zeros(len(v), bool)
+    used[f.ravel()] = True
+    good = np.nonzero(used & ~bad & ~skin & zone)[0]
+    if len(good) < 50:
+        good = np.nonzero(used & ~bad & ~skin)[0]
+    if not bad.any() or len(good) == 0:
+        return vt, ft
+    _, j = cKDTree(v[good]).query(v[bad])
+    new_uv = np.zeros((len(v), 2))
+    new_uv[bad] = uv_of[good[j]]
+    hit = bad[f].any(1)
+    src_v = np.where(bad[f], f, -1).max(1)[hit]
+    vt2 = np.vstack([vt, new_uv[src_v]])
+    ft2 = ft.copy()
+    ft2[hit] = (len(vt) + np.arange(hit.sum()))[:, None]
+    print(f"màu khe: {bad.sum()} đỉnh trắng / xám / gạch ➔ {hit.sum()} tam giác lấy màu vải gần nhất")
+    return vt2, ft2
+
+def split_edges(v: np.ndarray, vt: np.ndarray, f: np.ndarray, ft: np.ndarray, region_f: np.ndarray):
+    """Chia đôi mọi cạnh của các tam giác trong region_f (1 ➔ 4); tam giác láng giềng có 1–2 cạnh bị chia được chia theo
+    mẫu tương ứng ➔ không nứt chữ T. UV chia theo đúng cạnh UV của từng tam giác."""
+    mark = set()
+    for tv in f[region_f]:
+        for a, b in ((tv[0], tv[1]), (tv[1], tv[2]), (tv[2], tv[0])):
+            mark.add((min(int(a), int(b)), max(int(a), int(b))))
+    nv, nvt = list(v), list(vt)
+    mid_v: dict[tuple[int, int], int] = {}
+    mid_t: dict[tuple[int, int], int] = {}
+
+    def mv(a, b):
+        k = (min(a, b), max(a, b))
+        if k not in mid_v:
+            mid_v[k] = len(nv)
+            nv.append((v[a] + v[b]) / 2)
+        return mid_v[k]
+
+    def mt(a, b):
+        k = (min(a, b), max(a, b))
+        if k not in mid_t:
+            mid_t[k] = len(nvt)
+            nvt.append((vt[a] + vt[b]) / 2)
+        return mid_t[k]
+
+    of, oft = [], []
+    for tv, tt in zip(f, ft):
+        tv = [int(x) for x in tv]
+        tt = [int(x) for x in tt]
+        sp_ = [(min(tv[i], tv[(i + 1) % 3]), max(tv[i], tv[(i + 1) % 3])) in mark for i in range(3)]
+        n = sum(sp_)
+        if n == 0:
+            of.append(tv); oft.append(tt)
+            continue
+        if n == 3:
+            m = [mv(tv[i], tv[(i + 1) % 3]) for i in range(3)]
+            u = [mt(tt[i], tt[(i + 1) % 3]) for i in range(3)]
+            of += [[tv[0], m[0], m[2]], [m[0], tv[1], m[1]], [m[2], m[1], tv[2]], [m[0], m[1], m[2]]]
+            oft += [[tt[0], u[0], u[2]], [u[0], tt[1], u[1]], [u[2], u[1], tt[2]], [u[0], u[1], u[2]]]
+            continue
+        if n == 1:
+            i = sp_.index(True)
+            a, b, c = tv[i], tv[(i + 1) % 3], tv[(i + 2) % 3]
+            ta, tb, tc = tt[i], tt[(i + 1) % 3], tt[(i + 2) % 3]
+            m, u = mv(a, b), mt(ta, tb)
+            of += [[a, m, c], [m, b, c]]
+            oft += [[ta, u, tc], [u, tb, tc]]
+            continue
+        i = sp_.index(False)                                    # n == 2: cạnh (i, i+1) giữ nguyên
+        a, b, c = tv[i], tv[(i + 1) % 3], tv[(i + 2) % 3]
+        ta, tb, tc = tt[i], tt[(i + 1) % 3], tt[(i + 2) % 3]
+        m1, u1 = mv(b, c), mt(tb, tc)
+        m2, u2 = mv(c, a), mt(tc, ta)
+        of += [[a, b, m1], [a, m1, m2], [m2, m1, c]]
+        oft += [[ta, tb, u1], [ta, u1, u2], [u2, u1, tc]]
+    return np.asarray(nv), np.asarray(nvt), np.asarray(of, int), np.asarray(oft, int)
 
 def _mesh_sdf_grid(v: np.ndarray, f: np.ndarray, lo: np.ndarray, hi: np.ndarray, dx: float):
     """Trường khoảng cách có dấu (SDF, < 0 bên trong) cho lưới kín M_OC bằng chẵn-lẻ tia +Z + EDT."""
@@ -185,7 +333,13 @@ def reconstruct_carved_body(
     d_body = np.minimum(d_tor, np.minimum(d_legL, d_legR))
 
     in_arm_zone = (d_arm < 0.13) & (d_body < 0.14) & (pts_cand[:, 1] < armpit_y) & (w_side > 0)
-    in_leg_zone = (d_legL < 0.11) & (d_legR < 0.11)
+    # khe giữa hai ống quần: mặt nạ người (Apple Vision) lấp khe hẹp ➔ bóng không gọt được ➔ cắt cứng một khe theo mặt
+    # phân giác hai chân Rocketbox (cách đều hai chân), từ dưới đáy quần xuống mắt cá
+    legL_pts, legR_pts = rv[ok_rb & (dom_part == "legL")], rv[ok_rb & (dom_part == "legR")]
+    crotch_y = float(min(np.percentile(legL_pts[:, 1], 93), np.percentile(legR_pts[:, 1], 93)))
+    slab = ((np.abs(d_legL - d_legR) < LEG_SLAB_M / 2) & (d_legL < 0.16) & (d_legR < 0.16)
+            & (pts_cand[:, 1] < crotch_y - 0.05) & (pts_cand[:, 1] > 0.08))
+    in_leg_zone = ((d_legL < 0.11) & (d_legR < 0.11)) | slab
     in_zone = in_arm_zone | in_leg_zone
 
     cz = np.load(carve_path)
@@ -223,8 +377,21 @@ def reconstruct_carved_body(
              * w_side[in_zone])
     w_leg = np.clip((0.11 - d_legL[in_zone]) / 0.03, 0, 1) * np.clip((0.11 - d_legR[in_zone]) / 0.03, 0, 1)
     w_z = np.maximum(w_arm, w_leg)
+    sl = slab[in_zone]
+    vh_vals[sl] = 1.0
+    w_z[sl] = 1.0
     vh_grid[ixs[in_zone], iys[in_zone], izs[in_zone]] = -1.0 * (1.0 - w_z) + vh_vals * w_z
     vh_inside = gaussian_filter(vh_grid, sigma=1.2) <= 0.0
+    # vùng chân: bỏ phần đặc mỏng (< ~1 cm: màng sót giữa khe cắt cứng & khe bóng người gọt) ➔ không còn mảnh màng lơ lửng
+    from scipy.ndimage import binary_opening, generate_binary_structure, iterate_structure
+    legz = np.zeros(sdf_oc.shape, bool)
+    legz[ixs[in_leg_zone], iys[in_leg_zone], izs[in_leg_zone]] = True
+    legz &= (ys[None, :, None] < crotch_y - 0.03)
+    solid = inside_oc & vh_inside
+    ball = iterate_structure(generate_binary_structure(3, 1), 2)
+    thin = solid & ~binary_opening(solid, structure=ball) & legz
+    vh_inside[thin] = False
+    print(f"chân: bỏ {int(thin.sum())} voxel màng mỏng")
     sdf_vh = gaussian_filter((distance_transform_edt(~vh_inside) - distance_transform_edt(vh_inside)) * VOXEL_M, sigma=0.9)
 
     interp_vh = RegularGridInterpolator((xs, ys, zs), sdf_vh, bounds_error=False, fill_value=-1.0)
@@ -235,16 +402,54 @@ def reconstruct_carved_body(
     z_legs = (dv["legL"] < 0.12) & (dv["legR"] < 0.12)
     z_arm_low = (dv["arm"] < 0.13) & (np.minimum(dv["torso"], np.minimum(dv["legL"], dv["legR"])) < 0.14) & (v[:, 1] < 1.22) & (np.abs(v[:, 0]) > 0.09)
     # dải giữa hai đùi (x giữa hai ống chân Rocketbox, dưới đáy quần, trên bàn chân) ➔ màu "da" ở đây là gạch sàn
-    legL_pts, legR_pts = rv[ok_rb & (dom_part == "legL")], rv[ok_rb & (dom_part == "legR")]
-    crotch_y = float(min(np.percentile(legL_pts[:, 1], 93), np.percentile(legR_pts[:, 1], 93)))
     xa, xb = sorted([float(np.median(legL_pts[:, 0])), float(np.median(legR_pts[:, 0]))])
     z_between = (v[:, 0] > xa) & (v[:, 0] < xb) & (v[:, 1] < crotch_y) & (v[:, 1] > 0.15)
     print(f"dải giữa hai đùi: x {xa:.3f}..{xb:.3f}, y 0.15..{crotch_y:.3f} ({z_between.sum()} đỉnh)")
     tex_clean = clean_zone_fn(tex.copy(), vt, f, ft, z_legs | z_arm_low | z_between, z_between)
 
+    if REMESH:
+        # Dựng lại bề mặt từ KHỐI ĐẶC (remesh_body): khối voxel lưới quét ➔ gọt (bóng người / khe cắt giữa hai chân / màng
+        # mỏng) ➔ marching cubes ➔ lưới kín. Không còn tấm màng đơn lớp hay ống quần hở như khi cắt mặt + vá vách.
+        from identity.scan.remesh_body import remesh
+        carved = (inside_oc & ~vh_inside).astype(np.float32)
+        carved_i = RegularGridInterpolator((xs, ys, zs), carved, bounds_error=False, fill_value=0.0)
+        P = v[f]
+        src_ok = interp_vh(P.mean(1)) <= VOXEL_M                         # tam giác gốc còn trong khối ➔ nguồn UV
+        V2, VT2, F2, FT2 = remesh(v, f, ft, vt, np.zeros((0, 3), int), lambda X: carved_i(X) > 0.5, src_ok,
+                                  lambda X: np.full(X.shape[:-1], np.inf), h=REMESH_VOXEL_M)
+        VT2, FT2, tex_clean = bake_flat_triangles(V2, VT2, F2, FT2, v, vt, f, ft, src_ok, tex_clean)
+        dA, dT = trees_rb["arm"].query(V2)[0], trees_rb["torso"].query(V2)[0]
+        dL, dR = trees_rb["legL"].query(V2)[0], trees_rb["legR"].query(V2)[0]
+        zone2 = (dA < 0.13) & (np.minimum(dT, np.minimum(dL, dR)) < 0.14) & (V2[:, 1] < armpit_y) & (np.abs(V2[:, 0]) > 0.09)
+        band2 = (V2[:, 0] > xa) & (V2[:, 0] < xb) & (V2[:, 1] < crotch_y) & (V2[:, 1] > 0.12)
+        VT2, FT2 = fix_gap_vertex_colors(V2, VT2, F2, FT2, tex_clean, zone2, band2)
+        return V2, VT2, F2, FT2, tex_clean, np.array([], dtype=int)
+
     # Cắt mượt M_OC theo sdf_vh <= 0
+    # tam giác màng to hơn bề rộng khe (cả 3 đỉnh hai bên khe ➔ phép cắt theo đỉnh bỏ sót): chia nhỏ tới khi cạnh < 6 mm
+    # ở các tam giác mà điểm giữa cạnh / tâm rơi ra ngoài khối (phi > 0) trong khi các đỉnh còn trong
+    for _ in range(4):
+        P = v[f]
+        probe = np.concatenate([P.mean(1, keepdims=True), (P + P[:, [1, 2, 0]]) / 2], 1)
+        hid = (interp_vh(probe.reshape(-1, 3)).reshape(-1, 4) > 0).any(1)
+        long_e = np.linalg.norm(P - P[:, [1, 2, 0]], axis=2).max(1) > 0.006
+        reg = hid & long_e
+        if not reg.any():
+            break
+        v, vt, f, ft = split_edges(v, vt, f, ft, reg)
     phi_v = interp_vh(v)
     new_v, new_vt, kept_f, kept_ft, bnd_v_to_uv = clip_mesh_by_scalar(v, vt, f, ft, phi_v)
+    # tấm màng đơn lớp còn sót trong vùng chân: hai phía (±6 mm theo pháp tuyến) đều KHÔNG đặc ➔ bỏ
+    solid_i = RegularGridInterpolator((xs, ys, zs), (inside_oc & vh_inside).astype(np.float32), bounds_error=False,
+                                      fill_value=0.0)
+    legz_i = RegularGridInterpolator((xs, ys, zs), legz.astype(np.float32), bounds_error=False, fill_value=0.0)
+    P = new_v[kept_f]
+    cen = P.mean(1)
+    nf = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    nf /= np.linalg.norm(nf, axis=1, keepdims=True) + 1e-12
+    sheet = (legz_i(cen) > 0.5) & (solid_i(cen + 0.006 * nf) < 0.5) & (solid_i(cen - 0.006 * nf) < 0.5)
+    kept_f, kept_ft = kept_f[~sheet], kept_ft[~sheet]
+    print(f"chân: bỏ {int(sheet.sum())} tam giác màng đơn lớp")
 
     # Trích mặt vách đóng kín từ sdf_vh = 0 nằm bên trong M_OC
     mc_v, mc_f, _, _ = marching_cubes(sdf_vh, level=0.0, spacing=(VOXEL_M, VOXEL_M, VOXEL_M))

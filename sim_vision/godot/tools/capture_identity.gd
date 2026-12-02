@@ -9,6 +9,10 @@ extends SceneTree
 ## --headstu: thay cả đầu bằng đầu quét FaceScape TU-Model + nhãn cầu (identity/make_npc_heads_tu.py). Chỉ dùng nội bộ.
 ## --headsscan: NPC có đầu quét điện thoại (npc_heads_scan/<npc>.json, người thật — digital twin) ➔ đầu đó; NPC khác ➔ đầu TU
 ##   (mọi "người lạ" cũng là đầu quét 3D, cùng loại). Dữ liệu sinh trắc: ảnh ra chỉ dùng nội bộ.
+## --ss N: supersampling — render vào SubViewport (640N × 480N), lưu ảnh lớn; thu nhỏ INTER_AREA về 640×480 bằng
+##   python -m identity.downsample_capture <thư_mục_ra> (giống ảnh thật: quang học + thu nhỏ có làm mượt).
+## --only a,b: chỉ chụp các identity này.
+## --bodiesscan: NPC có thân quét điện thoại (npc_bodies_scan/<npc>.json) ➔ gắn thân đó (trước đầu, để cổ đầu nối vào cổ thân).
 
 const IDENTITIES: Dictionary = {
 	"patient_f02": "res://scenes/props/npc_patient_f02.tscn",
@@ -36,6 +40,14 @@ func _init() -> void:
 	var with_faces3d: bool = "--faces3d" in args
 	var with_heads_tu: bool = "--headstu" in args
 	var with_heads_scan: bool = "--headsscan" in args
+	var with_bodies_scan: bool = "--bodiesscan" in args
+	var ss: int = 1
+	var only: PackedStringArray = []
+	for k: int in args.size():
+		if args[k] == "--ss" and k + 1 < args.size():
+			ss = int(args[k + 1])
+		if args[k] == "--only" and k + 1 < args.size():
+			only = args[k + 1].split(",")
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	var root3d := Node3D.new()
 	get_root().add_child(root3d)
@@ -49,7 +61,16 @@ func _init() -> void:
 	var cam := Camera3D.new()
 	cam.fov = 70.0
 	cam.near = 0.05
-	root3d.add_child(cam)
+	var vp: Viewport = get_root()
+	if ss > 1:
+		var sv := SubViewport.new()                 # dùng chung World3D với cửa sổ (đèn, môi trường của phòng)
+		sv.size = Vector2i(640 * ss, 480 * ss)
+		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		get_root().add_child(sv)
+		sv.add_child(cam)
+		vp = sv
+	else:
+		root3d.add_child(cam)
 	cam.current = true
 	cam.rotation = Vector3(0.0, deg_to_rad(90.0), 0.0)   # nhìn về −X (dọc hành lang, về phía người)
 	var meta := FileAccess.open(out_dir.path_join("frames.jsonl"), FileAccess.WRITE)
@@ -60,6 +81,8 @@ func _init() -> void:
 	var last_hash: int = 0
 	await process_frame
 	for ident: String in IDENTITIES:
+		if not only.is_empty() and not (ident in only):
+			continue
 		var person: Node3D = (load(IDENTITIES[ident]) as PackedScene).instantiate()
 		if "can_speak" in person:
 			person.set("can_speak", false)
@@ -78,6 +101,10 @@ func _init() -> void:
 			push_error("không gắn được mặt 3D cho %s" % ident)
 		if with_heads_tu and NpcFace.attach_3d(person, ident, NpcFace.HEADS_TU_DIR, true) == null:
 			push_error("không gắn được đầu TU cho %s" % ident)
+		if with_bodies_scan and FileAccess.file_exists(NpcFace.BODIES_SCAN_DIR.path_join(ident + ".json")):
+			if NpcFace.attach_body_scan(person, ident) == null:
+				push_error("không gắn được thân quét cho %s" % ident)
+			print("%s ⇐ npc_bodies_scan" % ident)
 		if with_heads_scan:
 			var scan_json: String = NpcFace.HEADS_SCAN_DIR.path_join(ident + ".json")
 			var dir: String = NpcFace.HEADS_SCAN_DIR if FileAccess.file_exists(scan_json) else NpcFace.HEADS_TU_DIR
@@ -95,16 +122,16 @@ func _init() -> void:
 					await process_frame
 					RenderingServer.force_draw(false)          # cửa sổ bị che / thu nhỏ (macOS) ➔ không vẽ ➔ ảnh cũ
 					var fname: String = "%s_%s_d%.1f_v%+04d.png" % [ident, pose, d, int(view)]
-					var img: Image = get_root().get_texture().get_image()
+					var img: Image = vp.get_texture().get_image()
 					var h: int = hash(img.get_data())
 					if h == last_hash:
 						n_dup += 1
 						push_warning("frame trùng frame trước (cửa sổ không vẽ?): %s" % fname)
 					last_hash = h
 					img.save_png(out_dir.path_join(fname))
-					var c: Vector2 = cam.unproject_position(PERSON_POS + Vector3(0, 0.9, 0))
-					var head: Vector2 = cam.unproject_position(PERSON_POS + Vector3(0, 1.6, 0))
-					var feet: Vector2 = cam.unproject_position(PERSON_POS)
+					var c: Vector2 = cam.unproject_position(PERSON_POS + Vector3(0, 0.9, 0)) / ss
+					var head: Vector2 = cam.unproject_position(PERSON_POS + Vector3(0, 1.6, 0)) / ss
+					var feet: Vector2 = cam.unproject_position(PERSON_POS) / ss
 					meta.store_line(JSON.stringify({"file": fname, "identity": ident, "pose": pose, "distance_m": d,
 							"view_deg": view, "center": [c.x, c.y], "head": [head.x, head.y], "feet": [feet.x, feet.y]}))
 					n += 1

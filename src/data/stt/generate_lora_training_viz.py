@@ -4,6 +4,7 @@ Outputs under `docs/progress/audio_data_mining/figures/07_lora_training_results/
   1. `01_optuna_and_training_curve.png` — Optuna 6 trials & 13-epoch Val WER progression
   2. `02_baseline_vs_lora_overall_and_mode.png` — Overall Val/Test/Human-95 & mode/region gains
   3. `03_unseen_speaker_breakdown_and_errors.png` — Unseen-speaker WER & 265-clip sample outcomes
+  4. `04_4fold_speaker_grouped_cv.png` — 4-Fold Speaker-Grouped CV across 18 unseen speakers
 
 Also prints exact sample-level Test outcome counts and real improved / error examples.
 
@@ -26,6 +27,7 @@ REPO = Path(__file__).resolve().parents[3]
 EVAL_DIR = REPO / "data" / "audio" / "artifacts" / "evaluation"
 BASE_JSON = EVAL_DIR / "phoasr_baseline_gold_val_test.json"
 LORA_JSON = EVAL_DIR / "phoasr_lora_gold_val_test.json"
+CV_JSON = EVAL_DIR / "phoasr_lora_cv_4fold_summary.json"
 COMPARE_CSV = EVAL_DIR / "phoasr_lora_test_predictions_compare.csv"
 FIG_DIR = REPO / "docs" / "progress" / "audio_data_mining" / "figures" / "07_lora_training_results"
 
@@ -290,6 +292,80 @@ def make_fig3_speakers_and_outcomes(base_j: dict, lora_j: dict, compare_rows: li
     return out, stats
 
 
+def make_fig4_4fold_cv(cv_j: dict, base_j: dict, lora_j: dict) -> Path:
+    """Plot 4-Fold Speaker-Grouped CV WER/CER and Exact Match across 18 non-test speakers."""
+    folds = cv_j["folds"]
+    summary = cv_j["summary"]
+    labels = [
+        f"Fold {f['fold']}\n({f['val_clips']} clips / {f['val_speakers']} spk)"
+        for f in folds
+    ]
+    wers = [f["wer_pct"] for f in folds]
+    cers = [f["cer_pct"] for f in folds]
+    ems = [f["exact_match_pct"] for f in folds]
+
+    mean_wer = summary["mean_wer_pct"]
+    std_wer = summary["std_wer_pct"]
+    mean_em = summary["reported_mean_em_pct"]
+
+    base_val_wer = base_j["splits"]["validation"]["vs_verified_gt"]["wer_pct"]
+    base_test_wer = base_j["splits"]["test"]["vs_verified_gt"]["wer_pct"]
+    lora_test_wer = lora_j["splits"]["test"]["vs_verified_gt"]["wer_pct"]
+    lora_test_em = lora_j["splits"]["test"]["vs_verified_gt"]["exact_match_pct"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.5, 5.4), dpi=160)
+    fig.suptitle(
+        "4-Fold Speaker-Grouped Cross-Validation (18 Non-Test Speakers, 1,201 Clips — 0 Leakage)",
+        fontsize=13.0,
+        fontweight="bold",
+        y=0.98,
+    )
+
+    x = np.arange(len(folds))
+    w = 0.36
+    b1 = ax1.bar(x - w / 2, wers, width=w, color="#2563eb", edgecolor="#0f172a", linewidth=0.6, label="Fold WER (%)")
+    b2 = ax1.bar(x + w / 2, cers, width=w, color="#06b6d4", edgecolor="#0f172a", linewidth=0.6, label="Fold CER (%)")
+
+    for b in b1:
+        ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.25, f"{b.get_height():.2f}%", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color="#1e3a8a")
+    for b in b2:
+        ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.25, f"{b.get_height():.2f}%", ha="center", va="bottom", fontsize=8.0, color="#0e7490")
+
+    ax1.axhspan(max(0.0, mean_wer - std_wer), mean_wer + std_wer, color="#2563eb", alpha=0.12, label=f"CV Mean ± Std: {mean_wer:.2f}% ± {std_wer:.2f}%")
+    ax1.axhline(mean_wer, color="#1d4ed8", linestyle="-", linewidth=1.6)
+    ax1.axhline(base_val_wer, color="#94a3b8", linestyle="--", linewidth=1.3, label=f"Zero-Shot Val ({base_val_wer:.2f}%)")
+    ax1.axhline(base_test_wer, color="#f97316", linestyle=":", linewidth=1.4, label=f"Zero-Shot Test ({base_test_wer:.2f}%)")
+    ax1.axhline(lora_test_wer, color="#16a34a", linestyle="-.", linewidth=1.4, label=f"Held-Out LoRA Test ({lora_test_wer:.2f}%)")
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels, fontsize=8.8)
+    ax1.set_ylim(0, max(base_val_wer + 2.2, 17.5))
+    ax1.set_ylabel("Error Rate (%) — Lower is Better")
+    ax1.set_title("Per-Fold Unseen-Speaker WER & CER vs Reference Baselines")
+    ax1.grid(axis="y", alpha=0.25)
+    ax1.legend(loc="upper left", fontsize=8.0, ncol=2)
+
+    bars_em = ax2.bar(x, ems, width=0.52, color="#10b981", edgecolor="#0f172a", linewidth=0.6, label="Fold Exact Match (%)")
+    for b in bars_em:
+        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.1, f"{b.get_height():.1f}%", ha="center", va="bottom", fontsize=9.0, fontweight="bold", color="#065f46")
+
+    ax2.axhline(mean_em, color="#047857", linestyle="-", linewidth=1.6, label=f"CV Mean EM: {mean_em:.1f}%")
+    ax2.axhline(lora_test_em, color="#2563eb", linestyle="-.", linewidth=1.4, label=f"Held-Out LoRA Test EM ({lora_test_em:.1f}%)")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(labels, fontsize=8.8)
+    ax2.set_ylim(0, 108)
+    ax2.set_ylabel("Exact Match Rate (%) — Higher is Better")
+    ax2.set_title("Per-Fold Exact Sentence Match Rate (0-Error Utterances)")
+    ax2.grid(axis="y", alpha=0.25)
+    ax2.legend(loc="lower right", fontsize=8.5)
+
+    fig.tight_layout(rect=[0, 0, 1, 0.92])
+    out = FIG_DIR / "04_4fold_speaker_grouped_cv.png"
+    fig.savefig(out, dpi=160)
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     base_j = json.loads(BASE_JSON.read_text(encoding="utf-8"))
@@ -299,8 +375,12 @@ def main() -> None:
     f1 = make_fig1_optuna_and_curve(base_j["splits"]["validation"]["vs_verified_gt"]["wer_pct"])
     f2 = make_fig2_overall_and_mode(base_j, lora_j)
     f3, stats = make_fig3_speakers_and_outcomes(base_j, lora_j, compare_rows)
+    figs = [f1, f2, f3]
+    if CV_JSON.exists():
+        cv_j = json.loads(CV_JSON.read_text(encoding="utf-8"))
+        figs.append(make_fig4_4fold_cv(cv_j, base_j, lora_j))
 
-    for p in (f1, f2, f3):
+    for p in figs:
         print(f"Saved: {p.relative_to(REPO)} ({p.stat().st_size / 1024:.1f} KB)")
     print("Test Outcome Stats (N=265):", stats)
 

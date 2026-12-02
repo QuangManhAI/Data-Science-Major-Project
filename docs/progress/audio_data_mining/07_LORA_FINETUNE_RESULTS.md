@@ -1,16 +1,16 @@
 # 07_LORA_FINETUNE_RESULTS.md — Kết quả Huấn luyện & Kiểm định LoRA PhoASR (`1.96%` WER Trên Người Nói Lạ)
 
 - **Motivation/Background**: Sau khi chốt `1,466/1,466` nhãn tầng Silver (`D-084`) và xây dựng bộ chia Gold tách tuyệt đối người nói `946 Train / 255 Val / 265 Test` (`D-085`), mô hình gốc zero-shot `Qualcomm-AI-Research/PhoASR-whisper-small` vẫn đạt `15.43%` WER trên tập `Validation` (gồm giọng miền Trung `24.06%`) và `8.22%` WER trên `Test` (lệch thuật ngữ bệnh viện, từ đệm tự nhiên `_n` và giọng trẻ em). Nhóm triển khai tinh chỉnh **PEFT LoRA + SpecAugment + Optuna HPO + Early Stopping** trên GPU **Google Colab Tesla T4** để tối ưu hóa nhận dạng miền bệnh viện mà không đánh mất năng lực tiếng Việt phổ thông.
-- **Purpose**: Ghi nhận toàn bộ quy trình huấn luyện thực tế trên Google Colab, cấu hình Optuna (`6` trials hoàn tất), các bản vá hiệu năng & chống rớt mạng (`KV-cache +10x` tăng tốc, lưu checkpoint `best + last` trên Drive), quá trình hội tụ `13` epochs, **kết quả đối chiếu chéo trên cả Colab T4 lẫn RTX 4060 ngoại tuyến (`8.22% -> 1.96%` Test WER)**, phân tích chi tiết theo từng người nói, vùng miền và ghi chú cho pha **4-Fold Speaker-Grouped CV** đang chạy.
-- **Overview Pipeline**: `Gold (946/255/265)` -> đóng gói `gold_asr_colab_bundle.zip` (`107.3 MB`) lên Drive -> Colab T4 giải nén SSD -> chạy Optuna (`6` trials trên `Val`, Trial 0 `r=32, a=64, lr=5.13e-4` đạt `6.11%`) -> Final Run `13` epochs (Best Epoch 9 `4.93%` Val WER, Early Stop Epoch 13) -> tải `best_lora_adapter` (`27.0 MB`) về [models/PhoASR-whisper-small-hospital-lora/](../../../models/PhoASR-whisper-small-hospital-lora/) -> kiểm chứng ngoại tuyến trên RTX 4060 FP16 đạt **`1.96%` Test WER / `88.7%` Exact Match** (`57×` real-time).
-- **Detailed Plan**: §1 Tổng quan Pipeline Huấn luyện & Kiến trúc LoRA; §2 Tối ưu Siêu tham số Optuna (6 Trials) & Vá Hiệu năng Colab; §3 Tiến trình Huấn luyện Chính thức (13 Epochs, Early Stopping); §4 Kết quả Kiểm định Độc lập trên Tập Test (`265` Mẫu) & RTX 4060; §5 Phân tích Theo Người nói, Vùng miền & Lỗi Thực tế; §6 Lưu trữ Adapter & Hướng dẫn Tích hợp Ngoại tuyến; §7 Kiểm định Chéo 4-Fold Speaker-Grouped CV (Đang Chạy).
-- **References**: [MD_CONVENTION.md](../../../agents/rules/MD_CONVENTION.md), [06_MODELING_AND_FINETUNE_PLAN.md](06_MODELING_AND_FINETUNE_PLAN.md), [04_phoasr_whisper_lora_colab_optuna.ipynb](../../../notebooks/04_phoasr_whisper_lora_colab_optuna.ipynb), [evaluate_gold_baseline.py](../../../src/data/stt/evaluate_gold_baseline.py), [evaluate_gold_lora.py](../../../src/data/stt/evaluate_gold_lora.py), [generate_lora_training_viz.py](../../../src/data/stt/generate_lora_training_viz.py), [phoasr_baseline_gold_val_test.json](../../../data/audio/artifacts/evaluation/phoasr_baseline_gold_val_test.json), [phoasr_lora_gold_val_test.json](../../../data/audio/artifacts/evaluation/phoasr_lora_gold_val_test.json), [phoasr_lora_test_predictions_compare.csv](../../../data/audio/artifacts/evaluation/phoasr_lora_test_predictions_compare.csv).
+- **Purpose**: Ghi nhận toàn bộ quy trình huấn luyện thực tế trên Google Colab, cấu hình Optuna (`6` trials hoàn tất), các bản vá hiệu năng & chống rớt mạng (`KV-cache +10x` tăng tốc, lưu checkpoint `best + last` trên Drive), quá trình hội tụ `13` epochs, **kết quả đối chiếu chéo trên cả Colab T4 lẫn RTX 4060 ngoại tuyến (`8.22% -> 1.96%` Test WER)**, phân tích chi tiết theo từng người nói, vùng miền, đóng gói phát hành lên Hugging Face và kết quả **4-Fold Speaker-Grouped CV (`4.38% ± 2.37%` WER / `80.3%` EM trên `18` người nói lạ)**.
+- **Overview Pipeline**: `Gold (946/255/265)` -> đóng gói `gold_asr_colab_bundle.zip` (`107.3 MB`) lên Drive -> Colab T4 giải nén SSD -> chạy Optuna (`6` trials trên `Val`, Trial 0 `r=32, a=64, lr=5.13e-4` đạt `6.11%`) -> Final Run `13` epochs (Best Epoch 9 `4.93%` Val WER, Early Stop Epoch 13) -> tải `best_lora_adapter` (`27.0 MB`) về [models/PhoASR-whisper-small-hospital-lora/](../../../models/PhoASR-whisper-small-hospital-lora/) -> kiểm chứng ngoại tuyến RTX 4060 FP16 (**`1.96%` Test WER / `88.7%` EM**, `57×` real-time) -> trộn trọng số xuất [models/PhoASR-whisper-small-hospital-merged/](../../../models/PhoASR-whisper-small-hospital-merged/README.md) & đẩy lên Hugging Face [`TDV/PhoASR-whisper-small-hospital-vi`](https://huggingface.co/TDV/PhoASR-whisper-small-hospital-vi) -> hoàn tất **4-Fold Speaker-Grouped CV (`4.38% ± 2.37%` WER)**.
+- **Detailed Plan**: §1 Tổng quan Pipeline Huấn luyện & Kiến trúc LoRA; §2 Tối ưu Siêu tham số Optuna (6 Trials) & Vá Hiệu năng Colab; §3 Tiến trình Huấn luyện Chính thức (13 Epochs, Early Stopping); §4 Kết quả Kiểm định Độc lập trên Tập Test (`265` Mẫu) & RTX 4060; §5 Phân tích Theo Người nói, Vùng miền & Lỗi Thực tế; §6 Lưu trữ Adapter, Trộn Trọng số & Phát hành Hugging Face; §7 Kiểm định Chéo 4-Fold Speaker-Grouped CV (`18` Người Nói Lạ).
+- **References**: [MD_CONVENTION.md](../../../agents/rules/MD_CONVENTION.md), [06_MODELING_AND_FINETUNE_PLAN.md](06_MODELING_AND_FINETUNE_PLAN.md), [04_phoasr_whisper_lora_colab_optuna.ipynb](../../../notebooks/04_phoasr_whisper_lora_colab_optuna.ipynb), [evaluate_gold_baseline.py](../../../src/data/stt/evaluate_gold_baseline.py), [evaluate_gold_lora.py](../../../src/data/stt/evaluate_gold_lora.py), [generate_lora_training_viz.py](../../../src/data/stt/generate_lora_training_viz.py), [phoasr_baseline_gold_val_test.json](../../../data/audio/artifacts/evaluation/phoasr_baseline_gold_val_test.json), [phoasr_lora_gold_val_test.json](../../../data/audio/artifacts/evaluation/phoasr_lora_gold_val_test.json), [phoasr_lora_cv_4fold_summary.json](../../../data/audio/artifacts/evaluation/phoasr_lora_cv_4fold_summary.json), [phoasr_lora_test_predictions_compare.csv](../../../data/audio/artifacts/evaluation/phoasr_lora_test_predictions_compare.csv).
 - **Created**: 2026-12-02T18:20:00+07:00
-- **Last Updated**: 2026-12-02T18:20:00+07:00
+- **Last Updated**: 2026-12-02T22:45:00+07:00
 
 ---
 
-[STATUS: ACTIVE]
+[STATUS: COMPLETED]
 
 ## Mục lục
 
@@ -19,8 +19,8 @@
 - [3. Tiến trình Huấn luyện Chính thức (13 Epochs, Early Stopping)](#3-tiến-trình-huấn-luyện-chính-thức-13-epochs-early-stopping)
 - [4. Kết quả Kiểm định Độc lập trên Tập Test (265 Mẫu) & RTX 4060](#4-kết-quả-kiểm-định-độc-lập-trên-tập-test-265-mẫu--rtx-4060)
 - [5. Phân tích Theo Người nói, Vùng miền & Lỗi Thực tế](#5-phân-tích-theo-người-nói-vùng-miền--lỗi-thực-tế)
-- [6. Lưu trữ Adapter & Hướng dẫn Tích hợp Ngoại tuyến](#6-lưu-trữ-adapter--hướng-dẫn-tích-hợp-ngoại-tuyến)
-- [7. Kiểm định Chéo 4-Fold Speaker-Grouped CV (Đang Chạy)](#7-kiểm-định-chéo-4-fold-speaker-grouped-cv-đang-chạy)
+- [6. Lưu trữ Adapter, Trộn Trọng số & Phát hành Hugging Face](#6-lưu-trữ-adapter-trộn-trọng-số--phát-hành-hugging-face)
+- [7. Kiểm định Chéo 4-Fold Speaker-Grouped CV (18 Người Nói Lạ)](#7-kiểm-định-chéo-4-fold-speaker-grouped-cv-18-người-nói-lạ)
 
 ---
 
@@ -38,7 +38,8 @@ flowchart TD
     F -->|"Best Checkpoint ở Epoch 9 (Val WER 4.93%), Early Stop Epoch 13"| M["Xuất best_lora_adapter (27.0 MB) & Merged Weights -> Drive"]
     M --> L["Tải về models/PhoASR-whisper-small-hospital-lora/ -> Đánh giá Ngoại tuyến RTX 4060"]
     L --> RES["Test 265 Người nói Lạ: 8.22% -> 1.96% WER (Exact Match 61.1% -> 88.7%, RTF 0.0176)"]
-    F -.->|"Cell 8 đang chạy"| CV["4-Fold Speaker-Grouped CV trên 18 người Train+Val (1,201 mẫu)"]
+    F -->|"Cell 8 hoàn tất"| CV["4-Fold Speaker-Grouped CV (18 người, 1,201 mẫu): WER 4.38% ± 2.37% | EM 80.3%"]
+    L --> HF["Merge FP32 -> PhoASR-whisper-small-hospital-merged & Push HF TDV/PhoASR-whisper-small-hospital-vi"]
 ```
 
 - **Mô hình nền chính xác:** Sử dụng `Qualcomm-AI-Research/PhoASR-whisper-small` (`244M` tham số — khớp 1-1 với bản cục bộ [models/PhoASR-whisper-small/](../../../scripts/download_phoasr.py)) thay cho `vinai/PhoWhisper-small` (vốn chỉ đạt `21.99%` Val / `13.20%` Test zero-shot khi chạy thử Cell 4 ban đầu).
@@ -144,14 +145,30 @@ Tải adapter [models/PhoASR-whisper-small-hospital-lora/](../../../models/PhoAS
 
 ---
 
-## 6. Lưu trữ Adapter & Hướng dẫn Tích hợp Ngoại tuyến
+## 6. Lưu trữ Adapter, Trộn Trọng số & Phát hành Hugging Face
 
 - Toàn bộ `10` tệp trọng số và tokenizer của adapter tốt nhất đã lưu cục bộ tại [models/PhoASR-whisper-small-hospital-lora/](../../../models/PhoASR-whisper-small-hospital-lora/) (`adapter_model.safetensors`: `27,687.9 KB` = `27.0 MB`, cấu hình `r=32`, `lora_alpha=64`, `target_modules=["q_proj", "k_proj", "v_proj", "out_proj"]`).
-- Khi triển khai ngoại tuyến trên robot, nạp `models/PhoASR-whisper-small` kết hợp `PeftModel.from_pretrained(..., "models/PhoASR-whisper-small-hospital-lora").merge_and_unload()` theo đúng mẫu trong [evaluate_gold_lora.py](../../../src/data/stt/evaluate_gold_lora.py) — đạt tốc độ suy luận **`0.0176` RTF (`~57×` nhanh hơn thời gian thực)** trên RTX 4060.
-- *(Lưu ý Git: Hiện tệp `.safetensors` đang được quy tắc `/models/**/*.safetensors` trong [.gitignore](../../../.gitignore) giữ ngoại tuyến; có thể bổ sung ngoại lệ / Git LFS riêng cho adapter `27.0 MB` này nếu cần đồng bộ qua Git.)*
+- Trọng số LoRA đã được trộn vĩnh viễn ở `FP32` qua `PeftModel.merge_and_unload()` vào bản cục bộ [models/PhoASR-whisper-small-hospital-merged/](../../../models/PhoASR-whisper-small-hospital-merged/README.md) (`model.safetensors`: `966,995,080` bytes, chạy độc lập không cần `peft`), kiểm chứng suy luận CUDA `FP16` và phát hành công khai lên Hugging Face Hub tại [**`TDV/PhoASR-whisper-small-hospital-vi`**](https://huggingface.co/TDV/PhoASR-whisper-small-hospital-vi).
+- Khi triển khai ngoại tuyến trên robot, có thể nạp trực tiếp thư mục đã merge (`AutoModelForSpeechSeq2Seq.from_pretrained`) hoặc nạp `models/PhoASR-whisper-small` kết hợp `PeftModel.from_pretrained(..., "models/PhoASR-whisper-small-hospital-lora").merge_and_unload()` theo [evaluate_gold_lora.py](../../../src/data/stt/evaluate_gold_lora.py) — đạt tốc độ suy luận **`0.0176` RTF (`~57×` nhanh hơn thời gian thực)** trên RTX 4060.
+- *(Lưu ý Git: Hiện các tệp `.safetensors` đang được quy tắc `/models/**/*.safetensors` trong [.gitignore](../../../.gitignore) giữ ngoại tuyến để giữ repo nhẹ; bản đầy đủ được lưu trữ trên Hugging Face Hub.)*
 
 ---
 
-## 7. Kiểm định Chéo 4-Fold Speaker-Grouped CV (Đang Chạy)
+## 7. Kiểm định Chéo 4-Fold Speaker-Grouped CV (18 Người Nói Lạ)
 
-> **[PENDING UPDATE]** Cell 8 (`GroupKFold(n_splits=4)` trên `18` người nói không thuộc Test = `1,201` mẫu) trong [04_phoasr_whisper_lora_colab_optuna.ipynb](../../../notebooks/04_phoasr_whisper_lora_colab_optuna.ipynb) hiện đang chạy trên Colab T4. Sau khi hoàn tất, bảng kết quả từng fold và giá trị **`mean ± std` WER / CER trên toàn bộ `18` người nói** (`cv_4fold_summary.json`) sẽ được cập nhật bổ sung vào mục này.
+Cell 8 trong [04_phoasr_whisper_lora_colab_optuna.ipynb](../../../notebooks/04_phoasr_whisper_lora_colab_optuna.ipynb) đã hoàn tất chạy `GroupKFold(n_splits=4)` trên toàn bộ `18` người nói không thuộc tập Test (`1,201` mẫu gộp từ `946 Train + 255 Val`) với cấu hình siêu tham số Trial 0 (`r=32`, `alpha=64`, `lr=5.13e-4`), bảo đảm **0 rò rỉ người nói giữa Train/Val của từng fold và tuyệt đối không chạm tập Test (`265` mẫu)**. Dữ liệu chi tiết đã được xuất tại [phoasr_lora_cv_4fold_summary.json](../../../data/audio/artifacts/evaluation/phoasr_lora_cv_4fold_summary.json):
+
+| Fold | Train (`clips / spk`) | Val (`clips / spk`) | Danh sách Người nói Held-Out | CV WER | CV CER | Exact Match (%) |
+| :---: | :---: | :---: | :--- | :---: | :---: | :---: |
+| **Fold 1** | `901 / 12` | `300 / 6` | `Khac_Nam_30_M30`, `Le_Ha_Nam_20_A4`, `Le_Ha_Nam_50_M50`, `Le_Ha_Nu_20_B8`, `Phuong_Uyen_Nam_10`, `Phuong_Uyen_Nu_20` | `4.60%` | `3.10%` | `76.0%` |
+| **Fold 2** | `900 / 14` | `301 / 4` | `Khac_Nu_30_F30`, `Le_Ha_Nam_30_M30`, `Le_Ha_Nu_19_B3`, `Le_Ha_Nu_20_B1` | `4.40%` | `2.48%` | `79.4%` |
+| **Fold 3** | `901 / 14` | `300 / 4` | `Le_Ha_Nam_18_A2`, `Le_Ha_Nu_20_B2`, `Le_Ha_Nu_30_F30_01`, `Le_Ha_Nu_30_F30_03` | **`0.90%`** | **`0.51%`** | **`94.3%`** |
+| **Fold 4** | `901 / 14` | `300 / 4` | `Hoang_Tuan_Nam_20`, `Le_Ha_Nam_20_A3`, `Le_Ha_Nu_20_B`, `Le_Ha_Nu_28_F30_02` | `7.60%` | `4.88%` | `71.3%` |
+| **Trung bình (`Mean ± Std`)** | **~901 / 13.5** | **~300 / 4.5** | **Toàn bộ `18` người nói lạ** | **`4.38% ± 2.37%`** | **`2.74% ± 1.56%`** | **`80.3%`** *(±8.6%)* |
+
+### Nhận xét Khoa học từ 4-Fold CV
+- **Độ ổn định trên các nhóm người nói khác nhau:** Trung bình **WER `4.38% ± 2.37%`** (CER **`2.74% ± 1.56%`**, Exact Match **`80.3%`**) khớp rất sát với hiệu năng trên tập Validation chính (`4.93%` trên Colab / `5.23%` trên RTX 4060), khẳng định siêu tham số Trial 0 không bị overfit vào 5 người nói của tập Validation gốc.
+- **Vượt trội Baseline ở 4/4 fold:** Ngay cả ở **Fold 4** (nhóm giọng khó nhất: `7.60%` WER) và **Fold 1** (có giọng trẻ em 10 tuổi `Phuong_Uyen_Nam_10`: `4.60%` WER), mô hình sau tinh chỉnh vẫn tốt hơn đáng kể so với `PhoASR-whisper-small` zero-shot trên Validation (`15.43%`) và Test (`8.22%`).
+- **Ngưỡng kỳ vọng trên người trưởng thành:** Fold 3 đạt tới **`0.90%` WER / `94.3%` Exact Match**, tương đồng với kết quả Test cho nhóm người trưởng thành miền Nam (`0.80%`) và miền Trung (`0.93%`).
+
+![Kết quả Kiểm định Chéo 4-Fold Speaker-Grouped CV trên 18 người nói lạ](figures/07_lora_training_results/04_4fold_speaker_grouped_cv.png)

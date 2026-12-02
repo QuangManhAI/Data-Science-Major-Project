@@ -879,3 +879,18 @@
 - **Why:** Xác thực khả năng tái lập chính xác `1.96%` WER ngoại tuyến trên GPU laptop phục vụ triển khai robot thực tế (`~57×` real-time) với toàn bộ biểu đồ và phân tích lỗi minh bạch.
 - **Touches:** `notebooks/04_phoasr_whisper_lora_colab_optuna.ipynb`, `models/PhoASR-whisper-small-hospital-lora/*`, `src/data/stt/{evaluate_gold_lora,generate_lora_training_viz}.py`, `data/audio/artifacts/evaluation/{phoasr_lora_gold_val_test.json,phoasr_lora_test_predictions_compare.csv}`, `docs/progress/audio_data_mining/{06_MODELING_AND_FINETUNE_PLAN.md,07_LORA_FINETUNE_RESULTS.md,figures/07_lora_training_results/*.png}`, `docs/AI-Human-logs/Vuong.md`.
 - **Evidence:** `evaluate_gold_lora.py` chạy trên RTX 4060 đạt `Test WER = 1.96%`, `CER = 1.21%`, `EM = 88.7%` (`75` câu sửa từ sai thành đúng 100%, `235/265` khớp tuyệt đối); `generate_lora_training_viz.py` tạo đủ 3 PNG; kiểm tra liên kết đạt `0` lỗi.
+
+---
+
+### D-087 — Hoàn tất Kiểm định Chéo 4-Fold Speaker-Grouped CV & Phát hành Merged ASR lên Hugging Face
+
+- **Status:** accepted
+- **When:** 2026-12-02T22:45:00+07:00
+- **Decided by:** human-executed on Colab + local packaging (Vương + Antigravity)
+- **Trigger:** Người dùng đã merge & push mô hình lên Hugging Face (`TDV/PhoASR-whisper-small-hospital-vi`) và hoàn tất Cell 8 (`4-Fold Speaker-Grouped CV`) trong notebook Colab, yêu cầu trích xuất, lưu trữ và cập nhật hồ sơ dự án.
+- **Decision:** Lưu kết quả kiểm định chéo 4-Fold CV và cập nhật tài liệu tổng hợp:
+  1. **Trích xuất & Lưu `phoasr_lora_cv_4fold_summary.json`:** Thu thập kết quả từ Cell 8 của [04_phoasr_whisper_lora_colab_optuna.ipynb](../../notebooks/04_phoasr_whisper_lora_colab_optuna.ipynb) trên `18` người nói không thuộc Test (`1,201` mẫu): Fold 1 `4.60%` (`76.0%` EM), Fold 2 `4.40%` (`79.4%` EM), Fold 3 `0.90%` (`94.3%` EM), Fold 4 `7.60%` (`71.3%` EM) -> **Trung bình `4.38% ± 2.37%` WER / `2.74% ± 1.56%` CER / `80.3%` Exact Match**.
+  2. **Trực quan hóa & Tài liệu hóa:** Bổ sung `04_4fold_speaker_grouped_cv.png` vào [generate_lora_training_viz.py](../../src/data/stt/generate_lora_training_viz.py), cập nhật [07_LORA_FINETUNE_RESULTS.md](../progress/audio_data_mining/07_LORA_FINETUNE_RESULTS.md) sang `[STATUS: COMPLETED]` (bổ sung §6 về bản merge `models/PhoASR-whisper-small-hospital-merged/` + Hugging Face `TDV/PhoASR-whisper-small-hospital-vi` và §7 đầy đủ cho 4-Fold CV).
+- **Why:** Khẳng định siêu tham số Trial 0 khái quát hóa ổn định trên `18` người nói lạ (cả 4 fold đều vượt xa Baseline `15.43%` Val / `8.22%` Test) và chốt đầy đủ hồ sơ v1 cho pha fine-tune ASR bệnh viện.
+- **Touches:** `data/audio/artifacts/evaluation/phoasr_lora_cv_4fold_summary.json`, `src/data/stt/generate_lora_training_viz.py`, `docs/progress/audio_data_mining/{07_LORA_FINETUNE_RESULTS.md,figures/07_lora_training_results/04_4fold_speaker_grouped_cv.png}`, `models/PhoASR-whisper-small-hospital-merged/README.md`, `docs/AI-Human-logs/Vuong.md`.
+- **Evidence:** JSON lưu đủ `4` fold (`1,201` mẫu / `18` người nói khớp Cell 8); `generate_lora_training_viz.py` sinh `4/4` PNG; toàn bộ liên kết trong `07_LORA_FINETUNE_RESULTS.md` vượt kiểm tra tồn tại (`0` lỗi).

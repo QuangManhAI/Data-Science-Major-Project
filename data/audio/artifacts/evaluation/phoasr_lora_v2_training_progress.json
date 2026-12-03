@@ -1,0 +1,245 @@
+{
+  "best_composite_wer": 0.08185404339250493,
+  "epochs": [
+    {
+      "epoch": 1.0,
+      "global_step": 60,
+      "val_clean_wer_pct": 12.13,
+      "val_noisy_10db_2m_wer_pct": 40.83,
+      "val_composite_wer_pct": 26.48,
+      "is_best": true
+    },
+    {
+      "epoch": 2.0,
+      "global_step": 120,
+      "val_clean_wer_pct": 9.17,
+      "val_noisy_10db_2m_wer_pct": 30.42,
+      "val_composite_wer_pct": 19.8,
+      "is_best": true
+    },
+    {
+      "epoch": 3.0,
+      "global_step": 180,
+      "val_clean_wer_pct": 6.41,
+      "val_noisy_10db_2m_wer_pct": 24.75,
+      "val_composite_wer_pct": 15.58,
+      "is_best": true
+    },
+    {
+      "epoch": 4.0,
+      "global_step": 240,
+      "val_clean_wer_pct": 5.28,
+      "val_noisy_10db_2m_wer_pct": 23.82,
+      "val_composite_wer_pct": 14.55,
+      "is_best": true
+    },
+    {
+      "epoch": 5.0,
+      "global_step": 300,
+      "val_clean_wer_pct": 4.29,
+      "val_noisy_10db_2m_wer_pct": 21.2,
+      "val_composite_wer_pct": 12.75,
+      "is_best": true
+    },
+    {
+      "epoch": 6.0,
+      "global_step": 360,
+      "val_clean_wer_pct": 4.09,
+      "val_noisy_10db_2m_wer_pct": 19.87,
+      "val_composite_wer_pct": 11.98,
+      "is_best": true
+    },
+    {
+      "epoch": 7.0,
+      "global_step": 420,
+      "val_clean_wer_pct": 3.85,
+      "val_noisy_10db_2m_wer_pct": 17.95,
+      "val_composite_wer_pct": 10.9,
+      "is_best": true
+    },
+    {
+      "epoch": 8.0,
+      "global_step": 480,
+      "val_clean_wer_pct": 4.39,
+      "val_noisy_10db_2m_wer_pct": 17.46,
+      "val_composite_wer_pct": 10.92,
+      "is_best": false
+    },
+    {
+      "epoch": 9.0,
+      "global_step": 540,
+      "val_clean_wer_pct": 3.94,
+      "val_noisy_10db_2m_wer_pct": 16.72,
+      "val_composite_wer_pct": 10.33,
+      "is_best": true
+    },
+    {
+      "epoch": 10.0,
+      "global_step": 600,
+      "val_clean_wer_pct": 3.5,
+      "val_noisy_10db_2m_wer_pct": 17.41,
+      "val_composite_wer_pct": 10.45,
+      "is_best": false
+    },
+    {
+      "epoch": 11.0,
+      "global_step": 660,
+      "val_clean_wer_pct": 3.45,
+      "val_noisy_10db_2m_wer_pct": 15.93,
+      "val_composite_wer_pct": 9.69,
+      "is_best": true
+    },
+    {
+      "epoch": 12.0,
+      "global_step": 720,
+      "val_clean_wer_pct": 3.3,
+      "val_noisy_10db_2m_wer_pct": 16.17,
+      "val_composite_wer_pct": 9.74,
+      "is_best": false
+    },
+    {
+      "epoch": 13.0,
+      "global_step": 780,
+      "val_clean_wer_pct": 3.6,
+      "val_noisy_10db_2m_wer_pct": 15.14,
+      "val_composite_wer_pct": 9.37,
+      "is_best": true
+    },
+    {
+      "epoch": 14.0,
+      "global_step": 840,
+      "val_clean_wer_pct": 3.45,
+      "val_noisy_10db_2m_wer_pct": 16.57,
+      "val_composite_wer_pct": 10.01,
+      "is_best": false
+    },
+    {
+      "epoch": 15.0,
+      "global_step": 900,
+      "val_clean_wer_pct": 3.21,
+      "val_noisy_10db_2m_wer_pct": 15.68,
+      "val_composite_wer_pct": 9.44,
+      "is_best": false
+    },
+    {
+      "epoch": 16.0,
+      "global_step": 960,
+      "val_clean_wer_pct": 3.21,
+      "val_noisy_10db_2m_wer_pct": 15.38,
+      "val_composite_wer_pct": 9.29,
+      "is_best": true
+    },
+    {
+      "epoch": 17.0,
+      "global_step": 1020,
+      "val_clean_wer_pct": 3.06,
+      "val_noisy_10db_2m_wer_pct": 15.38,
+      "val_composite_wer_pct": 9.22,
+      "is_best": true
+    },
+    {
+      "epoch": 17.71,
+      "global_step": 1062,
+      "val_clean_wer_pct": 3.11,
+      "val_noisy_10db_2m_wer_pct": 14.99,
+      "val_composite_wer_pct": 9.05,
+      "is_best": true
+    },
+    {
+      "epoch": 1.0,
+      "global_step": 60,
+      "val_clean_wer_pct": 3.16,
+      "val_noisy_10db_2m_wer_pct": 15.24,
+      "val_composite_wer_pct": 9.2,
+      "is_best": false
+    },
+    {
+      "epoch": 2.0,
+      "global_step": 120,
+      "val_clean_wer_pct": 3.06,
+      "val_noisy_10db_2m_wer_pct": 14.4,
+      "val_composite_wer_pct": 8.73,
+      "is_best": true
+    },
+    {
+      "epoch": 3.0,
+      "global_step": 180,
+      "val_clean_wer_pct": 3.3,
+      "val_noisy_10db_2m_wer_pct": 14.94,
+      "val_composite_wer_pct": 9.12,
+      "is_best": false
+    },
+    {
+      "epoch": 4.0,
+      "global_step": 240,
+      "val_clean_wer_pct": 3.25,
+      "val_noisy_10db_2m_wer_pct": 15.53,
+      "val_composite_wer_pct": 9.39,
+      "is_best": false
+    },
+    {
+      "epoch": 5.0,
+      "global_step": 300,
+      "val_clean_wer_pct": 3.16,
+      "val_noisy_10db_2m_wer_pct": 15.43,
+      "val_composite_wer_pct": 9.29,
+      "is_best": false
+    },
+    {
+      "epoch": 6.0,
+      "global_step": 360,
+      "val_clean_wer_pct": 3.21,
+      "val_noisy_10db_2m_wer_pct": 15.04,
+      "val_composite_wer_pct": 9.12,
+      "is_best": false
+    },
+    {
+      "epoch": 7.0,
+      "global_step": 420,
+      "val_clean_wer_pct": 2.96,
+      "val_noisy_10db_2m_wer_pct": 13.41,
+      "val_composite_wer_pct": 8.19,
+      "is_best": true
+    },
+    {
+      "epoch": 8.0,
+      "global_step": 480,
+      "val_clean_wer_pct": 3.01,
+      "val_noisy_10db_2m_wer_pct": 13.61,
+      "val_composite_wer_pct": 8.31,
+      "is_best": false
+    },
+    {
+      "epoch": 9.0,
+      "global_step": 540,
+      "val_clean_wer_pct": 2.96,
+      "val_noisy_10db_2m_wer_pct": 13.66,
+      "val_composite_wer_pct": 8.31,
+      "is_best": false
+    },
+    {
+      "epoch": 10.0,
+      "global_step": 600,
+      "val_clean_wer_pct": 2.96,
+      "val_noisy_10db_2m_wer_pct": 13.66,
+      "val_composite_wer_pct": 8.31,
+      "is_best": false
+    },
+    {
+      "epoch": 11.0,
+      "global_step": 660,
+      "val_clean_wer_pct": 2.91,
+      "val_noisy_10db_2m_wer_pct": 13.95,
+      "val_composite_wer_pct": 8.43,
+      "is_best": false
+    },
+    {
+      "epoch": 12.0,
+      "global_step": 720,
+      "val_clean_wer_pct": 2.76,
+      "val_noisy_10db_2m_wer_pct": 13.66,
+      "val_composite_wer_pct": 8.21,
+      "is_best": false
+    }
+  ]
+}

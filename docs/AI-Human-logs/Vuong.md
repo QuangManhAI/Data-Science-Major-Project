@@ -894,3 +894,39 @@
 - **Why:** Khẳng định siêu tham số Trial 0 khái quát hóa ổn định trên `18` người nói lạ (cả 4 fold đều vượt xa Baseline `15.43%` Val / `8.22%` Test) và chốt đầy đủ hồ sơ v1 cho pha fine-tune ASR bệnh viện.
 - **Touches:** `data/audio/artifacts/evaluation/phoasr_lora_cv_4fold_summary.json`, `src/data/stt/generate_lora_training_viz.py`, `docs/progress/audio_data_mining/{07_LORA_FINETUNE_RESULTS.md,figures/07_lora_training_results/04_4fold_speaker_grouped_cv.png}`, `models/PhoASR-whisper-small-hospital-merged/README.md`, `docs/AI-Human-logs/Vuong.md`.
 - **Evidence:** JSON lưu đủ `4` fold (`1,201` mẫu / `18` người nói khớp Cell 8); `generate_lora_training_viz.py` sinh `4/4` PNG; toàn bộ liên kết trong `07_LORA_FINETUNE_RESULTS.md` vượt kiểm tra tồn tại (`0` lỗi).
+
+---
+
+### D-088 — Tích hợp Live Pipeline v1 trên `feat/asr-v1-integration`, Benchmark Nhiễu E2E & Thiết kế Colab v2
+
+- **Status:** accepted
+- **When:** 2026-12-03T09:42:00+07:00
+- **Decided by:** human-requested, agent-executed & benchmarked (Vương + Antigravity)
+- **Trigger:** Người dùng yêu cầu tích hợp mô hình ASR đã merge (`TDV/PhoASR-whisper-small-hospital-vi`) vào nhánh có code RL mới nhất, kiểm thử STT + NLU đầu-cuối (sạch & có nhiễu), sau đó cam kết tích hợp và lập báo cáo + notebook huấn luyện v2 cho nhiễu `babble + distance (5–20 dB)` và giọng trẻ em/vùng miền khó.
+- **Decision:** Hoàn tất tích hợp v1 và chuẩn bị sẵn lộ trình huấn luyện v2:
+  1. **Tích hợp & Cam kết trên `feat/asr-v1-integration` (`f08c44c` từ `origin/main` `3ec56de`):** Cập nhật `sim_vision/python/voice/config.py` (`resolve_stt_model_id()` ưu tiên `models/PhoASR-whisper-small-hospital-merged`), `transcriber.py` (CUDA `FP16`, `max_new_tokens=64`, `use_cache=True`), thêm `scripts/download_phoasr_hospital.py` và unit test trong `test_stt_server.py`.
+  2. **Benchmark Đầu-Cuối 4 Điều kiện (`scripts/eval_e2e_stt_nlu_hospital.py` trên RTX 4060 FP16, `265` Test clips):** Trong dải giao tiếp thực tế (`clean_1m` & `babble_20dB_1m`), Merged LoRA v1 giảm WER từ `8.81% -> 1.96%` và `11.05% -> 3.47%`, nâng **NLU Intent Accuracy lên `98.49%–99.25%`** và **Policy Action+Target lên `97.74%–98.87%`**. Dưới nhiễu nặng `babble_10dB_2m` (`+3.98 dB` hiệu dụng), Intent tăng **`+19.62 pp`** (`58.49% -> 78.11%`). Chỉ khi SNR âm nặng (`babble_5dB_3m`, `-4.54 dB`), v1 mới sinh ảo giác (`125.25%` WER).
+  3. **Thiết kế Colab v2 ([05_phoasr_whisper_lora_v2_noise_and_child_aug.ipynb](../../notebooks/05_phoasr_whisper_lora_v2_noise_and_child_aug.ipynb) & [08_E2E_INTEGRATION_AND_V2_NOISE_PLAN.md](../progress/audio_data_mining/08_E2E_INTEGRATION_AND_V2_NOISE_PLAN.md)):** Huấn luyện động on-the-fly (`35%` clean / `45%` babble train-only `5–20 dB` + distance `0.8–2.5 m` / `20%` pitch-shift trẻ em `+2.5..+4.5` bán cung), chọn checkpoint theo composite `0.5 * Clean Val + 0.5 * Babble-10dB-2m Val`, và lưu riêng vào `outputs_v2/`.
+- **Why:** Đóng gói đường ống v1 hoạt động chính xác gần 99% về Intent/Policy trong phạm vi giao tiếp chuẩn (`1 m`), đồng thời xử lý đúng nguyên nhân gốc rễ của lỗi nhiễu mạnh (`babble`) và giọng trẻ em trong chu kỳ v2 mà không làm gián đoạn v1.
+- **Touches:** `(feat/asr-v1-integration @ f08c44c)`: `sim_vision/python/voice/{config,transcriber}.py`, `sim_vision/python/tests/voice/test_stt_server.py`, `scripts/{download_phoasr_hospital,eval_e2e_stt_nlu_hospital}.py`, `sim_vision/reports/e2e_stt_nlu_hospital_v1.json`; `(feat/data)`: `notebooks/05_phoasr_whisper_lora_v2_noise_and_child_aug.ipynb`, `docs/progress/audio_data_mining/08_E2E_INTEGRATION_AND_V2_NOISE_PLAN.md`, `docs/AI-Human-logs/Vuong.md`.
+- **Evidence:** `pytest tests/voice/ tests/nlu/ -q` (`feat/asr-v1-integration`) đạt `0` lỗi; `e2e_stt_nlu_hospital_v1.json` ghi nhận đủ `265 × 4` kết quả; notebook v2 vượt kiểm tra JSON/Python `compile()`; `08_E2E_INTEGRATION_AND_V2_NOISE_PLAN.md` đạt `0` broken links.
+
+---
+
+### D-089 — Hoàn tất LoRA v2 (Stage-1 + Stage-2): Giảm -23.02 pp WER dưới Nhiễu Bệnh viện (`babble_10dB_2m` -> 10.68%)
+
+- **Status:** accepted
+- **When:** 2026-12-03T16:56:00+07:00
+- **Decided by:** human-executed on Colab + local analysis & visualization (Vương + Antigravity)
+- **Trigger:** Sau khi Stage-1 của notebook `05_phoasr_whisper_lora_v2_noise_and_child_aug.ipynb` hội tụ muộn ở Epoch 17.71 (`9.05%` composite), người dùng mở rộng thêm Stage-2 (`CONTINUE_FROM_V2_BEST=True`, cosine `lr=1.5e-4`, patience=5) và yêu cầu lưu kết quả, trực quan hóa và cập nhật báo cáo tiến độ.
+- **Decision:** Lưu trọn vẹn kết quả LoRA v2 và cập nhật hồ sơ dự án:
+  1. **Lưu Artifact & Biểu đồ v2:** Xuất [phoasr_lora_v2_4cond_test_results.json](../../data/audio/artifacts/evaluation/phoasr_lora_v2_4cond_test_results.json) và 2 biểu đồ tại `docs/progress/audio_data_mining/figures/08_lora_v2_noise_results/` ([generate_lora_v2_viz.py](../../src/data/stt/generate_lora_v2_viz.py)). Stage-2 đạt đỉnh tại Epoch 7 (`8.19%` composite: `2.96%` Clean / `13.41%` Babble-10dB-2m), dừng sớm ở Epoch 12 (`2.76%` Clean).
+  2. **Kết quả Held-Out Test (`265` mẫu, 5 người lạ) — Base $\rightarrow$ v1 $\rightarrow$ v2 Final:**
+     - `clean_1m`: `8.81% -> 1.96% -> 1.92%` WER (`90.57%` EM)
+     - `babble_20dB_1m`: `11.05% -> 3.47% -> 2.37%` WER (`90.19%` EM, `-1.10 pp`)
+     - `babble_10dB_2m`: `40.78% -> 33.70% -> 10.68%` WER (`72.08%` EM, **`-23.02 pp`**)
+     - `babble_5dB_3m`: `98.58% -> 125.25% -> 87.76%` WER (`15.47%` EM, **`-37.49 pp`**, hết ảo giác)
+  3. **Ghi nhận trung thực về giọng trẻ em (`Phuong_Uyen_Nu_10`):** Tăng cường pitch-shift giữ `EM 52.0%` (tăng từ `48.0%` v1) nhưng WER tăng nhẹ `12.57% -> 14.66%` ở Stage-2, khẳng định cần dữ liệu trẻ em thật ở pha sau thay cho pitch-shift đơn thuần.
+- **Why:** LoRA v2 đạt bước nhảy vọt về khả năng chịu ồn bệnh viện (`babble 10–20 dB`) mà vẫn giữ nguyên chất lượng sạch `1.92%` WER, sẵn sàng thay thế v1 sau khi tải `best_lora_adapter_v2/` về cục bộ.
+- **Touches:** `data/audio/artifacts/evaluation/phoasr_lora_v2_4cond_test_results.json`, `src/data/stt/generate_lora_v2_viz.py`, `docs/progress/audio_data_mining/{08_E2E_INTEGRATION_AND_V2_NOISE_PLAN.md,figures/08_lora_v2_noise_results/*.png}`, `docs/AI-Human-logs/Vuong.md`.
+- **Evidence:** `generate_lora_v2_viz.py` sinh `2/2` PNG (`166.6 KB`, `147.0 KB`); JSON khớp 100% log Cell 6 & Cell 7; kiểm tra liên kết trên `08_E2E_INTEGRATION_AND_V2_NOISE_PLAN.md` đạt `0` lỗi.

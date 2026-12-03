@@ -1,0 +1,153 @@
+{
+  "n_clips": 265,
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "nlu_mode": "rule + policy.decide (vs GT transcript reference)",
+  "models": {
+    "base": {
+      "model_dir": "C:\\document\\Study documents\\Robo-helper-in-Hospital\\models\\PhoASR-whisper-small",
+      "conditions": {
+        "clean_1m": {
+          "condition": {
+            "name": "clean_1m",
+            "distance_m": 1.0,
+            "noise": "none",
+            "snr_db": 30.0
+          },
+          "n": 265,
+          "wer_pct": 8.81,
+          "cer_pct": 4.74,
+          "exact_match_pct": 60.38,
+          "intent_agreement_pct": 89.06,
+          "policy_agreement_pct": 87.92,
+          "mean_latency_ms": 497.16,
+          "p95_latency_ms": 1043.14,
+          "avg_rtf": 0.1855
+        },
+        "babble_20dB_1m": {
+          "condition": {
+            "name": "babble_20dB_1m",
+            "distance_m": 1.0,
+            "noise": "babble",
+            "snr_db": 20.0
+          },
+          "n": 265,
+          "wer_pct": 11.05,
+          "cer_pct": 6.22,
+          "exact_match_pct": 53.96,
+          "intent_agreement_pct": 84.91,
+          "policy_agreement_pct": 86.79,
+          "mean_latency_ms": 873.63,
+          "p95_latency_ms": 1319.16,
+          "avg_rtf": 0.326
+        },
+        "babble_10dB_2m": {
+          "condition": {
+            "name": "babble_10dB_2m",
+            "distance_m": 2.0,
+            "noise": "babble",
+            "snr_db": 10.0
+          },
+          "n": 265,
+          "wer_pct": 40.78,
+          "cer_pct": 29.79,
+          "exact_match_pct": 22.64,
+          "intent_agreement_pct": 58.49,
+          "policy_agreement_pct": 61.13,
+          "mean_latency_ms": 510.11,
+          "p95_latency_ms": 1118.98,
+          "avg_rtf": 0.1904
+        },
+        "babble_5dB_3m": {
+          "condition": {
+            "name": "babble_5dB_3m",
+            "distance_m": 3.0,
+            "noise": "babble",
+            "snr_db": 5.0
+          },
+          "n": 265,
+          "wer_pct": 98.58,
+          "cer_pct": 80.76,
+          "exact_match_pct": 1.13,
+          "intent_agreement_pct": 14.72,
+          "policy_agreement_pct": 17.36,
+          "mean_latency_ms": 253.67,
+          "p95_latency_ms": 523.32,
+          "avg_rtf": 0.0947
+        }
+      }
+    },
+    "merged_lora": {
+      "model_dir": "C:\\document\\Study documents\\Robo-helper-in-Hospital\\models\\PhoASR-whisper-small-hospital-merged",
+      "conditions": {
+        "clean_1m": {
+          "condition": {
+            "name": "clean_1m",
+            "distance_m": 1.0,
+            "noise": "none",
+            "snr_db": 30.0
+          },
+          "n": 265,
+          "wer_pct": 1.87,
+          "cer_pct": 1.3,
+          "exact_match_pct": 90.94,
+          "intent_agreement_pct": 99.25,
+          "policy_agreement_pct": 99.25,
+          "mean_latency_ms": 531.55,
+          "p95_latency_ms": 1241.7,
+          "avg_rtf": 0.1984
+        },
+        "babble_20dB_1m": {
+          "condition": {
+            "name": "babble_20dB_1m",
+            "distance_m": 1.0,
+            "noise": "babble",
+            "snr_db": 20.0
+          },
+          "n": 265,
+          "wer_pct": 2.28,
+          "cer_pct": 1.59,
+          "exact_match_pct": 90.19,
+          "intent_agreement_pct": 98.49,
+          "policy_agreement_pct": 99.25,
+          "mean_latency_ms": 433.32,
+          "p95_latency_ms": 1159.26,
+          "avg_rtf": 0.1617
+        },
+        "babble_10dB_2m": {
+          "condition": {
+            "name": "babble_10dB_2m",
+            "distance_m": 2.0,
+            "noise": "babble",
+            "snr_db": 10.0
+          },
+          "n": 265,
+          "wer_pct": 11.05,
+          "cer_pct": 8.73,
+          "exact_match_pct": 71.32,
+          "intent_agreement_pct": 89.81,
+          "policy_agreement_pct": 90.94,
+          "mean_latency_ms": 663.07,
+          "p95_latency_ms": 1263.06,
+          "avg_rtf": 0.2475
+        },
+        "babble_5dB_3m": {
+          "condition": {
+            "name": "babble_5dB_3m",
+            "distance_m": 3.0,
+            "noise": "babble",
+            "snr_db": 5.0
+          },
+          "n": 265,
+          "wer_pct": 86.85,
+          "cer_pct": 70.99,
+          "exact_match_pct": 14.72,
+          "intent_agreement_pct": 33.96,
+          "policy_agreement_pct": 35.85,
+          "mean_latency_ms": 948.86,
+          "p95_latency_ms": 1577.16,
+          "avg_rtf": 0.3541
+        }
+      }
+    }
+  }
+}

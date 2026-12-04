@@ -930,3 +930,35 @@
 - **Why:** LoRA v2 đạt bước nhảy vọt về khả năng chịu ồn bệnh viện (`babble 10–20 dB`) mà vẫn giữ nguyên chất lượng sạch `1.92%` WER, sẵn sàng thay thế v1 sau khi tải `best_lora_adapter_v2/` về cục bộ.
 - **Touches:** `data/audio/artifacts/evaluation/phoasr_lora_v2_4cond_test_results.json`, `src/data/stt/generate_lora_v2_viz.py`, `docs/progress/audio_data_mining/{08_E2E_INTEGRATION_AND_V2_NOISE_PLAN.md,figures/08_lora_v2_noise_results/*.png}`, `docs/AI-Human-logs/Vuong.md`.
 - **Evidence:** `generate_lora_v2_viz.py` sinh `2/2` PNG (`166.6 KB`, `147.0 KB`); JSON khớp 100% log Cell 6 & Cell 7; kiểm tra liên kết trên `08_E2E_INTEGRATION_AND_V2_NOISE_PLAN.md` đạt `0` lỗi.
+
+---
+
+### D-090 — Khởi tạo Pipeline Huấn luyện PhoBERT NLU v2: Benchmark 3 Baseline trên ASR LoRA v2 & Thiết kế Colab Optuna + 5-Fold CV
+
+- **Status:** accepted
+- **When:** 2026-12-04T00:05:00+07:00
+- **Decided by:** human-approved via /grill-me (Vương + Antigravity)
+- **Trigger:** Sau khi hoàn tất ASR LoRA v2 (`TDV/PhoASR-whisper-small-hospital-vi`), người dùng quyết định chuyển sang tối ưu downstream NLU (`PhoBERT-base-v2`) trên Google Colab với quy trình tương tự ASR: lập kế hoạch chi tiết, đo baseline, trực quan hóa và thiết kế notebook huấn luyện.
+- **Decision:** Hoàn tất pha chuẩn bị & đo lường baseline cho NLU v2:
+  1. **Tạo bộ ASR v2 Transcripts & Bundle Colab (`src/data/nlu/benchmark_nlu_baselines.py`):** Chạy `models/PhoASR-whisper-small-hospital-merged/` (CUDA FP16) tạo `3,462` dòng transcript thực tế cho `Gold Train` (`clean_1m`, `babble_10dB_2m`), `Gold Val` (`clean_1m`, `babble_10dB_2m`) và `Gold Test` (`4` điều kiện), đóng gói `data/nlu/nlu_colab_bundle.zip` (`63.6 KB`).
+  2. **Benchmark 3 Baseline NLU (`data/audio/artifacts/evaluation/nlu_baselines_gold_v2_asr.json`) & 3 Biểu đồ (`src/data/nlu/generate_nlu_baseline_viz.py`):** So sánh `Rule-Based G14`, `TF-IDF + Balanced LogReg` (train chỉ trên `seed.csv + Gold Train`), và `G19 PhoBERT` (bản unsegmented trên Windows). Kết quả trên **Test (`265`)**: `gt_clean` (`93.58%` Rule / `96.98%` TF-IDF / `94.34%` G19), `asr_clean_1m` (`93.21% / 96.60% / 94.72%`), `asr_babble_10dB_2m` (`85.66% / 92.83% / 89.06%`).
+  3. **Kế hoạch & Notebook Colab (`docs/progress/nlu_finetune/01_NLU_PLAN_AND_BASELINES.md` & `notebooks/06_phobert_nlu_hospital_colab_optuna.ipynb`):** Thiết lập `openjdk-17 + py_vncorenlp RDRSegmenter`, tập Hybrid 20 lớp (`seed + OOD` lọc Levenshtein $\ge 0.90$ + `Gold Train` sạch/nhiễu), `Class-Weighted CrossEntropy`, `Optuna 10 trials` (Composite `0.5*Clean + 0.5*Babble-10dB` Val Macro-F1), calibrate ngưỡng `unknown`, và `5-Fold Speaker-Grouped CV` trên `18` người nói.
+- **Why:** Chứng minh thực nghiệm rằng `TF-IDF + LogReg` học từ dữ liệu thật + nhiễu ASR vượt xa luật cứng `G14` (`+7.17 pp` ở `10 dB`) và `G19 PhoBERT` (`+3.77 pp`), đồng thời cung cấp lộ trình đầy đủ để `PhoBERT v2 + RDRSegmenter` khai thác ngữ cảnh sâu phục vụ triển khai robot.
+- **Touches:** `src/data/nlu/{benchmark_nlu_baselines,generate_nlu_baseline_viz}.py`, `data/nlu/{gold_asr_v2_transcripts.csv,nlu_colab_bundle.zip}` (gitignored per `.gitignore`), `data/audio/artifacts/evaluation/nlu_baselines_gold_v2_asr.json`, `docs/progress/nlu_finetune/{01_NLU_PLAN_AND_BASELINES.md,figures/01_baselines/*.png}`, `notebooks/06_phobert_nlu_hospital_colab_optuna.ipynb`, `docs/AI-Human-logs/Vuong.md`.
+- **Evidence:** `benchmark_nlu_baselines.py` hoàn tất `3,462` transcript & benchmark đủ `3 × 8` cặp split/tier; `generate_nlu_baseline_viz.py` tạo `3/3` PNG rõ đẹp; notebook v2 vượt `compile()` `9/9` cells; `01_NLU_PLAN_AND_BASELINES.md` đạt `0` broken links.
+
+---
+
+### D-091 — Hoàn tất Fine-Tune PhoBERT NLU v2 (`99.25%` GT / `98.87%` v2 ASR Clean / `93.21%` 10 dB Babble) & 5-Fold CV (`99.33% ± 0.51%`)
+
+- **Status:** accepted
+- **When:** 2026-12-04T07:02:00+07:00
+- **Decided by:** human-executed on Colab + local packaging & verification (Vương + Antigravity)
+- **Trigger:** Người dùng chạy hoàn tất notebook `06_phobert_nlu_hospital_colab_optuna.ipynb` trên Google Colab T4 và tải về `best_phobert_nlu_v2` cùng `optuna_nlu_trials_summary.json`.
+- **Decision:** Nhập trọn bộ mô hình, kết quả & biểu đồ NLU v2 vào nhánh `feat/data`:
+  1. **Sửa lỗi Kernel Crash & Chuyển sang `underthesea` Pure-Python:** Thay `py_vncorenlp`/`pyjnius` trong Cell 3 bằng subprocess `VnCoreNLP-1.2.jar` + fallback tự động sang `underthesea`, loại bỏ hoàn toàn crash kernel và giúp tách từ đồng nhất `0` Java trên Windows/Linux/Colab.
+  2. **Optuna & Calibration (`phobert_nlu_v2_optuna_trials.json`):** `10/10` trials hoàn tất; Trial #9 (`lr=5.18e-5`, `batch_size=16`, `label_smoothing=0.0569`) đạt `95.62%` Composite Val Macro-F1; ngưỡng OOD hiệu chỉnh tại `conf_threshold = 0.35` (`95.22%` Macro-F1).
+  3. **Held-Out Test (`265` mẫu) & 5-Fold CV (`18` người, `1,201` mẫu):** PhoBERT NLU v2 vượt mọi baseline trên `5/5` tầng (`gt_clean`: **`99.25%`**, `asr_clean_1m`: **`98.87%`**, `asr_babble_20dB_1m`: **`98.49%`**, `asr_babble_10dB_2m`: **`93.21%`**, `asr_babble_5dB_3m`: **`36.23%`**); 5-Fold CV đạt **`99.33% ± 0.51%`** (Clean) và **`94.03% ± 2.57%`** (`10 dB` Babble).
+- **Why:** Thu hẹp hoàn toàn khoảng trống ngữ nghĩa tự nhiên mà `Rule-Based G14` bỏ sót (`+5.66 pp` đến `+7.55 pp`) và cho phép robot dùng `underthesea` thuần Python không cần Java khi triển khai.
+- **Touches:** `models/PhoBERT-base-v2-hospital-nlu/*`, `data/audio/artifacts/evaluation/{phobert_nlu_v2_optuna_trials,phobert_nlu_v2_results_and_cv}.json`, `src/data/nlu/generate_nlu_v2_results_viz.py`, `docs/progress/nlu_finetune/{01_NLU_PLAN_AND_BASELINES.md,02_PHOBERT_NLU_V2_RESULTS.md,figures/02_v2_results/*.png}`, `notebooks/06_phobert_nlu_hospital_colab_optuna.ipynb`, `docs/AI-Human-logs/Vuong.md`.
+- **Evidence:** Kiểm thử suy luận CUDA offline trên `models/PhoBERT-base-v2-hospital-nlu/` đạt kết quả chính xác; `generate_nlu_v2_results_viz.py` sinh `3/3` PNG; kiểm tra liên kết `02_PHOBERT_NLU_V2_RESULTS.md` đạt `0` lỗi.

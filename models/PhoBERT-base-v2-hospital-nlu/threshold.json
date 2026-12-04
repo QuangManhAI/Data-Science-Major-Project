@@ -1,0 +1,5 @@
+{
+ "conf_threshold": 0.35,
+ "val_macro_f1_with_threshold": 0.9522,
+ "val_macro_f1_no_threshold": 0.9546
+}

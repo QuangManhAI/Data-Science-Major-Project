@@ -10,7 +10,22 @@ from voice.intent import INTENTS as RULE_INTENTS
 
 PROJECT_ROOT: Path = Path(os.environ.get("PROJECT_ROOT", str(Path(__file__).resolve().parents[3])))
 PHOBERT_DIR: Path = PROJECT_ROOT / "models" / "PhoBert-base-v2"
-PHOBERT_FT_DIR: Path = PROJECT_ROOT / "models_finetuned" / "phobert-intent"
+_PHOBERT_V2_DIR: Path = PROJECT_ROOT / "models" / "PhoBERT-base-v2-hospital-nlu"
+_PHOBERT_LEGACY_DIR: Path = PROJECT_ROOT / "models_finetuned" / "phobert-intent"
+
+
+def resolve_phobert_ft_dir(env_override: str | None = None) -> Path:
+    """Resolve PhoBERT NLU directory: PHOBERT_FT_DIR env > hospital NLU v2 > legacy G19."""
+    override = env_override if env_override is not None else os.environ.get("PHOBERT_FT_DIR")
+    if override:
+        return Path(override)
+    for candidate in (_PHOBERT_V2_DIR, _PHOBERT_LEGACY_DIR):
+        if (candidate / "model.safetensors").is_file():
+            return candidate
+    return _PHOBERT_LEGACY_DIR
+
+
+PHOBERT_FT_DIR: Path = resolve_phobert_ft_dir()
 # RDRSegmenter (VnCoreNLP-1.2.jar + models/wordsegmenter), tải 2026-10-22 theo lựa chọn của người dùng.
 VNCORENLP_DIR: Path = Path(os.environ.get("VNCORENLP_DIR", str(PROJECT_ROOT / "models" / "VnCoreNLP")))
 # openjdk@17 qua Homebrew (keg-only, không có trong PATH); pyjnius cần JAVA_HOME trỏ tới thư mục Home.

@@ -29,7 +29,12 @@ class PhoBertIntent:
         if tuple(self.labels) != config.INTENTS:
             raise ValueError(f"{model_dir}/label_map.json khác tập intent Mục 2.2")
         if device == "auto":
-            device = "mps" if torch.backends.mps.is_available() else "cpu"
+            if torch.backends.mps.is_available():
+                device = "mps"
+            elif torch.cuda.is_available():
+                device = "cuda"
+            else:
+                device = "cpu"
         self.device = torch.device(device)
         self.tokenizer = AutoTokenizer.from_pretrained(model_dir, local_files_only=True)
         self.model = AutoModelForSequenceClassification.from_pretrained(model_dir, local_files_only=True)

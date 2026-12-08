@@ -64,6 +64,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/npc_patient_f08.tscn" id="63"]
 [ext_resource type="PackedScene" path="res://scenes/room_floor2.tscn" id="64"]
 [ext_resource type="PackedScene" path="res://scenes/room_floor3.tscn" id="65"]
+[ext_resource type="PackedScene" path="res://scenes/props/npc_nhat_sgod.tscn" id="66"]
 
 [sub_resource type="StandardMaterial3D" id="mat_floor"]
 albedo_texture = ExtResource("2")
@@ -1216,6 +1217,11 @@ sit_duration_range = Vector2(20, 32)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, 0, 4.2)
 waypoints = Array[Vector3]([Vector3(4.05, 0, 4.2), Vector3(4.05, 0, 2.5), Vector3(2.5, 0, 2.5), Vector3(2.5, 0, 4.2), Vector3(4.05, 0, 4.2)])
 sit_duration_range = Vector2(15, 27)
+
+[node name="Patient_07" parent="Furniture" unique_id=1954677690 instance=ExtResource("66")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.55, 0, 5.8)
+waypoints = Array[Vector3]([Vector3(-4.55, 0, 5.8), Vector3(-4.55, 0, 6.8), Vector3(-3, 0, 6.8), Vector3(-3, 0, 7.2), Vector3(-4.55, 0, 5.8)])
+sit_duration_range = Vector2(14, 28)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1040665268]
 environment = SubResource("env")

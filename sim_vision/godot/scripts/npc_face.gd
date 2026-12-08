@@ -57,7 +57,7 @@ void fragment() {
 
 static func add_eyeballs(face: MeshInstance3D, json_path: String) -> void:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
-	if typeof(data) != TYPE_DICTIONARY or not data.has("eyes"):
+	if typeof(data) != TYPE_DICTIONARY or not data.has("eyes") or float(data.get("eye_radius", 0.0)) <= 0.0:
 		return
 	var sh := Shader.new()
 	sh.code = _EYEBALL_SHADER
@@ -494,11 +494,17 @@ render_mode cull_disabled;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
 void fragment() {
 	ALBEDO = texture(albedo_tex, UV).rgb;
-	ROUGHNESS = 0.78;
+	ROUGHNESS = 0.80;
+	SPECULAR = 0.06;
 	if (!FRONT_FACING) {
 		NORMAL = vec3(0.0, 0.0, 1.0);
 		ALBEDO *= 0.85;
 	}
+}
+void light() {
+	float wrap = clamp(dot(NORMAL, LIGHT) * 0.56 + 0.44, 0.0, 1.0);
+	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * wrap * 0.26;
+	DIFFUSE_LIGHT = min(DIFFUSE_LIGHT, vec3(0.94));
 }
 """
 
@@ -508,7 +514,13 @@ render_mode cull_back;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
 void fragment() {
 	ALBEDO = texture(albedo_tex, UV).rgb * COLOR.rgb;
-	ROUGHNESS = 0.78;
+	ROUGHNESS = 0.80;
+	SPECULAR = 0.06;
+}
+void light() {
+	float wrap = clamp(dot(NORMAL, LIGHT) * 0.56 + 0.44, 0.0, 1.0);
+	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * wrap * 0.26;
+	DIFFUSE_LIGHT = min(DIFFUSE_LIGHT, vec3(0.94));
 }
 """
 
@@ -519,7 +531,13 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap;
 void fragment() {
 	ALBEDO = texture(albedo_tex, UV).rgb * COLOR.rgb;
 	ALPHA = COLOR.a;
-	ROUGHNESS = 0.78;
+	ROUGHNESS = 0.80;
+	SPECULAR = 0.06;
+}
+void light() {
+	float wrap = clamp(dot(NORMAL, LIGHT) * 0.56 + 0.44, 0.0, 1.0);
+	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * wrap * 0.26;
+	DIFFUSE_LIGHT = min(DIFFUSE_LIGHT, vec3(0.94));
 }
 """
 
@@ -690,10 +708,33 @@ static func _attach_head_on_body_scan(_npc: Node3D, sk: Skeleton3D, body_mi: Mes
 	verts.resize(fv.size() / 3)
 	uvs.resize(fuv.size() / 2)
 	phi.resize(verts.size())
+	var head_sum := Vector2.ZERO
+	var head_n: int = 0
 	for i: int in verts.size():
-		var p: Vector3 = head_xf * Vector3(fv[3 * i], fv[3 * i + 1], fv[3 * i + 2])
+		var p0: Vector3 = head_xf * Vector3(fv[3 * i], fv[3 * i + 1], fv[3 * i + 2])
+		verts[i] = p0
+		uvs[i] = Vector2(fuv[2 * i], fuv[2 * i + 1])
+		var yc0: float = y_cut_0 + y_cut_slope * (p0.z - neck_z0)
+		if absf(p0.y - yc0) < 0.015:
+			head_sum += Vector2(p0.x, p0.z)
+			head_n += 1
+	var head_c: Vector2 = (head_sum / float(head_n)) if head_n >= 8 else Vector2(neck_cx, neck_z0)
+	var neck_dx: float = clampf(neck_cx - head_c.x, -0.022, 0.022)
+	var neck_dz: float = clampf(neck_z0 - head_c.y, -0.022, 0.022) if bool(sd.get("preserve_neck_flare", false)) else 0.0
+
+	var mid_neck: bool = bool(sd.get("mid_neck_seam", false))
+	var preserve_flare: bool = bool(sd.get("preserve_neck_flare", false))
+	var cand_y_fit: float = 0.028 if mid_neck else (0.008 if preserve_flare else 0.045)
+	var bot_y_fit: float = -0.012 if mid_neck else (-0.014 if preserve_flare else -0.002)
+	for i: int in verts.size():
+		var p: Vector3 = verts[i]
 		var yc: float = y_cut_0 + y_cut_slope * (p.z - neck_z0)
-		if p.y < yc + 0.016 and not neck_pts.is_empty():
+		if p.y < yc + 0.030:
+			var a_axis: float = smoothstep(yc + 0.030, yc - 0.005, p.y)
+			p.x += neck_dx * a_axis
+			p.z += neck_dz * a_axis
+			yc = y_cut_0 + y_cut_slope * (p.z - neck_z0)
+		if p.y < yc + cand_y_fit and not neck_pts.is_empty():
 			var rx: float = p.x - neck_cx
 			var rz: float = p.z - neck_z0
 			var rl: float = maxf(Vector2(rx, rz).length(), 1e-5)
@@ -702,43 +743,61 @@ static func _attach_head_on_body_scan(_npc: Node3D, sk: Skeleton3D, body_mi: Mes
 			var r_acc: float = 0.0
 			for t: Vector3 in neck_pts:
 				var dy: float = absf(t.y - p.y)
-				if dy > 0.016:
+				if dy > 0.025:
 					continue
 				var tv := Vector2(t.x - neck_cx, t.z - neck_z0)
 				var tl: float = maxf(tv.length(), 1e-5)
 				var ang_err: float = 1.0 - dir2.dot(tv / tl)
-				if ang_err > 0.07:
+				if ang_err > 0.45:
 					continue
-				var wt: float = exp(-ang_err * 65.0 - dy * 180.0)
+				var wt: float = exp(-ang_err * 12.0 - dy * 120.0)
 				w_sum += wt
 				r_acc += tl * wt
 			if w_sum > 1e-6:
-				var r_target: float = r_acc / w_sum + 0.0007
-				var a_fit: float = smoothstep(yc + 0.016, yc - 0.002, p.y)
+				var front_w: float = smoothstep(0.15, 0.55, dir2.y)
+				var r_bias: float = lerpf(-0.0005, 0.0010, front_w) if mid_neck else lerpf(0.0008, 0.0032, front_w)
+				var r_target: float = r_acc / w_sum + r_bias
+				var a_fit: float = smoothstep(yc + cand_y_fit, yc + bot_y_fit, p.y)
 				p.x = lerpf(p.x, neck_cx + dir2.x * r_target, a_fit)
 				p.z = lerpf(p.z, neck_z0 + dir2.y * r_target, a_fit)
 				yc = y_cut_0 + y_cut_slope * (p.z - neck_z0)
 		verts[i] = p
-		uvs[i] = Vector2(fuv[2 * i], fuv[2 * i + 1])
 		phi[i] = p.y - yc
 
-	const PHI_BOT: float = -0.022
-	const PHI_SEAM: float = -0.003
+	var phi_bot: float = -0.028 if mid_neck else -0.046
+	var phi_seam: float = -0.016 if mid_neck else -0.036
 	var indices := PackedInt32Array(data["indices"])
-	indices = NpcFace._slice_tris_at(verts, uvs, phi, indices, PHI_BOT, true)
-	indices = NpcFace._slice_tris_at(verts, uvs, phi, indices, PHI_SEAM, false)
+	indices = NpcFace._slice_tris_at(verts, uvs, phi, indices, phi_bot, true)
+	indices = NpcFace._slice_tris_at(verts, uvs, phi, indices, phi_seam, false)
 
-	# Pháp tuyến mượt tính chung trên toàn lưới trước khi tách 2 surface (mặt trước Godot CW ➔ cross(v2-v0, v1-v0))
-	var norms := PackedVector3Array()
-	norms.resize(verts.size())
+	# Pháp tuyến mượt tính chung trên toàn lưới (hàn đỉnh trùng vị trí dọc mép UV sau gáy u=0/1 để không gợn sáng) trước khi tách 2 surface
+	var weld_map: Dictionary = {}
+	var weld_id := PackedInt32Array()
+	weld_id.resize(verts.size())
+	var n_weld: int = 0
+	for i: int in verts.size():
+		var p: Vector3 = verts[i]
+		var key := Vector3i(roundi(p.x * 10000.0), roundi(p.y * 10000.0), roundi(p.z * 10000.0))
+		if weld_map.has(key):
+			weld_id[i] = int(weld_map[key])
+		else:
+			weld_id[i] = n_weld
+			weld_map[key] = n_weld
+			n_weld += 1
+	var w_norms := PackedVector3Array()
+	w_norms.resize(n_weld)
 	for t: int in indices.size() / 3:
 		var a: int = indices[3 * t]
 		var b: int = indices[3 * t + 1]
 		var c: int = indices[3 * t + 2]
 		var fn: Vector3 = (verts[c] - verts[a]).cross(verts[b] - verts[a])
-		norms[a] += fn
-		norms[b] += fn
-		norms[c] += fn
+		w_norms[weld_id[a]] += fn
+		w_norms[weld_id[b]] += fn
+		w_norms[weld_id[c]] += fn
+	var norms := PackedVector3Array()
+	norms.resize(verts.size())
+	for i: int in verts.size():
+		norms[i] = w_norms[weld_id[i]]
 
 	var vs_skel := PackedVector3Array()
 	var ns_skel := PackedVector3Array()
@@ -761,9 +820,9 @@ static func _attach_head_on_body_scan(_npc: Node3D, sk: Skeleton3D, body_mi: Mes
 		var tc: Color = img.get_pixel(px, py)
 		var lum: float = maxf(tc.r, maxf(tc.g, tc.b))
 		var skin_gate: float = smoothstep(0.18, 0.30, lum)
-		var t_tint: float = smoothstep(0.018, -0.002, phi[i]) * skin_gate
+		var t_tint: float = smoothstep(0.010, -0.015, phi[i]) * skin_gate
 		var rgb: Vector3 = Vector3.ONE.lerp(ratio_vec, t_tint)
-		var alpha: float = smoothstep(PHI_BOT, PHI_SEAM, phi[i])
+		var alpha: float = smoothstep(phi_bot, phi_seam, phi[i])
 		cols[i] = Color(rgb.x, rgb.y, rgb.z, alpha)
 		var wh: float = smoothstep(-0.030, 0.015, phi[i])
 		bones[4 * i] = 0
@@ -781,7 +840,7 @@ static func _attach_head_on_body_scan(_npc: Node3D, sk: Skeleton3D, body_mi: Mes
 		var a: int = indices[3 * t]
 		var b: int = indices[3 * t + 1]
 		var c: int = indices[3 * t + 2]
-		if (phi[a] + phi[b] + phi[c]) / 3.0 >= PHI_SEAM - 1e-5:
+		if (phi[a] + phi[b] + phi[c]) / 3.0 >= phi_seam - 1e-5:
 			idx_opq.append_array([a, b, c])
 		else:
 			idx_skt.append_array([a, b, c])

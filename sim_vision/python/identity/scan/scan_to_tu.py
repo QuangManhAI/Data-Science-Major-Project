@@ -101,11 +101,12 @@ def scan_landmarks(v, f, vt, ft, tex, dbg: Path):
     size = 1024
     center = v.mean(0)
     best = None
+    cands = []
 
     def tries():                                                        # quét 360° (mặt bản quét có thể quay hướng bất kỳ)
         yield from range(0, 360, 30)                                    # rồi tinh chỉnh ±20° quanh góc tốt nhất
         if best is not None:
-            yield from (best[1] + d for d in (-20, -10, 10, 20))
+            yield from (best[2] + d for d in (-20, -10, 10, 20))
 
     for yaw in tries():
         R = rot_y(yaw)
@@ -117,12 +118,16 @@ def scan_landmarks(v, f, vt, ft, tex, dbg: Path):
             continue
         lm = max(preds, key=lambda q: np.ptp(q[:, 0]) * np.ptp(q[:, 1]))
         eyes = (lm[36:42].mean(0) + lm[42:48].mean(0)) / 2
-        asym = abs(lm[30, 0] - eyes[0]) / np.linalg.norm(lm[36:42].mean(0) - lm[42:48].mean(0))
-        if best is None or asym < best[0]:
-            best = (asym, yaw, lm, img, pos)
+        eye_d = float(np.linalg.norm(lm[36:42].mean(0) - lm[42:48].mean(0)))
+        asym = abs(lm[30, 0] - eyes[0]) / max(eye_d, 1.0)
+        # Chỉ chọn mặt chính diện thực sự (khoảng cách hai mắt rộng, tránh nhận nhầm lỗ tai nhìn nghiêng!)
+        cands.append((asym, eye_d, yaw, lm, img, pos))
+        max_ed = max(c[1] for c in cands)
+        front_cands = [c for c in cands if c[1] >= 0.72 * max_ed]
+        best = min(front_cands, key=lambda c: c[0])
     if best is None:
         raise RuntimeError("không thấy mặt trên ảnh render bản quét")
-    asym, yaw, lm, img, pos = best
+    asym, _, yaw, lm, img, pos = best
     ij = np.clip(np.round(lm).astype(int), 0, size - 1)
     p3 = pos[ij[:, 1], ij[:, 0]]
     for (x, y) in ij:
@@ -166,11 +171,18 @@ def laplacian(n, f):
     return sp.eye(n) - sp.diags(1.0 / np.maximum(deg, 1)) @ A
 
 
-def nicp(V0, F, lm_idx, lm_pos, spts, snrm):
+def nicp(V0, F, lm_idx, lm_pos, spts, snrm, brow_y=60.0):
     n = len(V0)
     L = laplacian(n, F).tocsr()
-    LtL = (L.T @ L).tocsc()
-    delta = L @ V0
+    # Tăng độ cứng cục bộ ở chỏm tóc (y > brow_y + 16) và sau gáy (z < -45) để không kéo nhọn/lõm mái tóc hay lồi cục sau cổ,
+    # trong khi giữ nguyên độ mềm cho toàn bộ vùng mặt để khớp sát danh tính.
+    hair_w = np.clip((V0[:, 1] - (brow_y + 14.0)) / 20.0, 0.0, 1.0)
+    nape_w = np.clip((-42.0 - V0[:, 2]) / 24.0, 0.0, 1.0) * np.clip((-55.0 - V0[:, 1]) / 30.0, 0.0, 1.0)
+    soft_region = np.maximum(hair_w, nape_w)
+    stiff = 1.0 + 6.0 * soft_region
+    W_stiff = sp.diags(stiff)
+    LtL = (L.T @ W_stiff @ L).tocsc()
+    delta = W_stiff @ (L @ V0)
     tree = cKDTree(spts)
     X = V0.copy()
     sign = 1.0
@@ -188,7 +200,7 @@ def nicp(V0, F, lm_idx, lm_pos, spts, snrm):
             nv = vertex_normals(X, F)
             d, j = tree.query(X)
             ok = (d < dmax) & ((nv * snrm[j] * sign).sum(1) > 0.3)
-            w = ok.astype(float)
+            w = ok.astype(float) * (1.0 - 0.88 * soft_region)
             A = (sp.diags(w + beta * lm_mask) + alpha ** 2 * LtL).tocsc()
             B = w[:, None] * spts[j] + beta * lm_mask[:, None] * P + alpha ** 2 * (L.T @ delta)
             solve = splu(A)
@@ -314,11 +326,17 @@ def main() -> int:
     np.savez(out / "scan_to_tu.npz", s=s, R=R, t=t)                    # project_frames.py cần để về lại hệ pose camera
     res = np.linalg.norm((s * (R @ p3[inner].T)).T + t - V0[lm10[inner]], axis=1)
     print(f"Procrustes: scale {s:.1f} mm/đơn vị, sai số landmark trung bình {res.mean():.1f} mm")
-    spts, suv, snrm = sample_surface(sv, sf, svt, sft, 6_000_000)       # ~0.3 mm/mẫu: đủ dày cho texel 4096²
+    # Chỉ lấy mẫu trên phần đầu/cổ nằm gần khung TU (tránh bản quét unmasked có áo/thân dưới chiếm hết 6M điểm mẫu)
+    bb_lo, bb_hi = V0.min(0) - 60.0, V0.max(0) + 60.0
+    tri_c = sv[sf].mean(1)
+    keep_f = np.all((tri_c >= bb_lo) & (tri_c <= bb_hi), axis=1)
+    sf_h, sft_h = (sf[keep_f], sft[keep_f]) if keep_f.sum() >= 500 else (sf, sft)
+    spts, suv, snrm = sample_surface(sv, sf_h, svt, sft_h, 6_000_000)       # ~0.3 mm/mẫu: đủ dày cho texel 4096²
     lm_pos = (s * (R @ p3[inner].T)).T + t
-    X = nicp(V0, tf, lm10[inner], lm_pos, spts, snrm)
+    brow_y = float(V0[lm10[[19, 24]], 1].mean())
+    X = nicp(V0, tf, lm10[inner], lm_pos, spts, snrm, brow_y=brow_y)
 
-    tex = transfer_texture(X, tf, tvt, tft, sv, sf, svt, sft, stex)
+    tex = transfer_texture(X, tf, tvt, tft, sv, sf_h, svt, sft_h, stex)
     write_obj(out / "1_neutral.obj", X, tvt, tf, tft)
     cv2.imwrite(str(out / "1_neutral.jpg"), tex, [cv2.IMWRITE_JPEG_QUALITY, 95])
     rows = []

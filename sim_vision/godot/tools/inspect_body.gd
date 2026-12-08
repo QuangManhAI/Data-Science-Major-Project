@@ -97,13 +97,21 @@ func _ready() -> void:
 	NpcFace.attach_3d(_person, _look, NpcFace.HEADS_SCAN_DIR, true)
 
 	var anims: Array[Node] = _person.find_children("*", "AnimationPlayer", true, false)
-	if not anims.is_empty():
-		_ap = anims[0] as AnimationPlayer
-		for a: StringName in _ap.get_animation_list():
+	for n: Node in anims:
+		var cand := n as AnimationPlayer
+		var idle_c: StringName = &""
+		var walk_c: StringName = &""
+		for a: StringName in cand.get_animation_list():
 			if String(a).ends_with("idle"):
-				_idle_anim = a
+				idle_c = a
 			elif String(a).ends_with("walk"):
-				_walk_anim = a
+				walk_c = a
+		if idle_c != &"" or walk_c != &"":
+			_ap = cand
+			_idle_anim = idle_c
+			_walk_anim = walk_c
+			break
+	if _ap != null:
 		_set_anim(_idle_anim)
 
 	_build_ui()

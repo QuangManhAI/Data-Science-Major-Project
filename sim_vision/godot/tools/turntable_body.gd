@@ -65,23 +65,28 @@ func _ready() -> void:
 	_person.rotation = Vector3(0.0, deg_to_rad(90.0), 0.0)
 	_person.set_physics_process(false)
 
-	await get_tree().process_frame
-	await get_tree().process_frame
 	if NpcFace.attach_body_scan(_person, look) == null:
 		push_warning("Không tìm thấy BodyScan cho %s" % look)
 	if NpcFace.attach_3d(_person, look, NpcFace.HEADS_SCAN_DIR, true) == null:
 		push_warning("Không tìm thấy HeadScan cho %s" % look)
 
 	var anims: Array[Node] = _person.find_children("*", "AnimationPlayer", true, false)
-	if not anims.is_empty():
-		_ap = anims[0] as AnimationPlayer
-		for a: StringName in _ap.get_animation_list():
+	for n: Node in anims:
+		var cand := n as AnimationPlayer
+		var idle_c: StringName = &""
+		var walk_c: StringName = &""
+		for a: StringName in cand.get_animation_list():
 			if String(a).ends_with("idle"):
-				_idle_anim = a
+				idle_c = a
 			elif String(a).ends_with("walk"):
-				_walk_anim = a
-		if _idle_anim != &"":
-			_ap.play(_idle_anim)
+				walk_c = a
+		if idle_c != &"" or walk_c != &"":
+			_ap = cand
+			_idle_anim = idle_c
+			_walk_anim = walk_c
+			break
+	if _ap != null and _idle_anim != &"":
+		_ap.play(_idle_anim)
 
 	# Khung cận cảnh góc phải (Picture-in-Picture) soi sát cổ – đầu – vai
 	var ui := CanvasLayer.new()

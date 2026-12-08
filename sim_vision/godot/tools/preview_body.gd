@@ -45,7 +45,17 @@ func _init() -> void:
 			push_error("không có thân quét cho %s" % look)
 		if NpcFace.attach_3d(person, look, NpcFace.HEADS_SCAN_DIR, true) == null:
 			push_error("không có đầu quét cho %s" % look)
-	var ap: AnimationPlayer = person.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var ap: AnimationPlayer = null
+	for n: Node in person.find_children("*", "AnimationPlayer", true, false):
+		var cand := n as AnimationPlayer
+		for a: StringName in cand.get_animation_list():
+			if String(a).ends_with("walk") or String(a).ends_with("idle"):
+				ap = cand
+				break
+		if ap != null:
+			break
+	if ap == null:
+		ap = person.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	var shots: Array[Image] = []
 	for pose: String in ["idle", "walk"]:
 		for a: StringName in ap.get_animation_list():

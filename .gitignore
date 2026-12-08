@@ -56,10 +56,13 @@ build/
 /experiments/*.db
 /experiments/*.sqlite
 
-# Virtual environment
+# Virtual environment & caches
 .venv/
+.venv*/
 venv/
 env/
+**/.cache/
+.pytest_cache/
 
 # IDE / editor
 .vscode/
@@ -106,10 +109,29 @@ voices_quangbinh_nhatrang.zip
 # Ảnh xem thử các phiên bản mặt NPC (mặt người thật + FaceScape: chỉ xem nội bộ, không công bố)
 /face_versions_preview/
 
-# Gói dữ liệu FaceScape gửi nội bộ — không commit
+# Gói dữ liệu FaceScape & dữ liệu quét 3D / benchmark người thật nội bộ — không commit
 /facescape_team_pack.zip
-/data/scans/
+/*.zip
 /*.mp4
 /*.mov
+/*.jpg
+/*.jpeg
+/*.png
+/data/scans/
+/thu-video-3d/
+/*_benchmark/
+/duc/
+/ha/
+/manh/
+/Tiên/
+/Tiên/
+/Thuận/
+/Thuận/
+/Nhật_Sgod/
+/Nhật_Sgod/
 /sim_vision/godot/assets/textures/npc_heads_scan/
 /sim_vision/godot/assets/textures/npc_bodies_scan/
+
+# Model tải tạm từ HF & script cấu hình user máy cục bộ
+/models_finetuned/PhoASR-whisper-small-hospital-vi/
+/scripts/setup_mac_project_users.sh

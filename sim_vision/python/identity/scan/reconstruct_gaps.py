@@ -27,7 +27,7 @@ from identity.scan.scan_to_tu import rasterize, vertex_normals
 
 VOXEL_M = 0.0045     # kích thước voxel lưới SDF (4.5 mm) — giữ nguyên 95% lưới gốc & UV 8K sắc nét (không remesh toàn thân)
 VH_THR = 0.10        # ngưỡng tỉ lệ frame ra nền trong khe (khe thật ~0.25–0.45; áo rộng nhúc nhích ~0.06–0.09)
-LEG_SLAB_M = 0.026   # bề rộng khe cắt dứt điểm giữa hai ống quần & hai bàn chân xuống tận mặt sàn
+LEG_SLAB_M = 0.030   # bề rộng khe cắt dứt điểm giữa hai ống quần & hai bàn chân xuống tận mặt sàn
 
 
 def _part_of_bone(name: str) -> str:
@@ -211,11 +211,12 @@ def trim_floor_rim(v: np.ndarray, vt: np.ndarray, f: np.ndarray, ft: np.ndarray,
     hsv = cv2.cvtColor(bgr[None, :, :], cv2.COLOR_BGR2HSV)[0].astype(int)
     fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
     fn /= np.linalg.norm(fn, axis=1, keepdims=True) + 1e-12
-    # Gạch sàn trắng/xám quanh bàn chân: rất thấp (y < 2.4 cm), bão hoà thấp (S < 35), sáng (V > 135)
+    # Gạch sàn trắng/xám hoặc vành bóng tối dẹt quanh bàn chân: rất thấp, pháp tuyến thẳng đứng hướng lên/xuống
     is_floor_tile = (cen[:, 1] < 0.024) & (hsv[:, 1] < 35) & (hsv[:, 2] > 135) & (np.abs(fn[:, 1]) > 0.35)
-    # Hoặc nhô thấp dưới mặt phẳng sàn y < -0.002 m
-    below_floor = (v[f][:, :, 1].max(1) < 0.001)
-    drop = is_floor_tile | below_floor
+    is_dark_rim = (cen[:, 1] < 0.020) & (hsv[:, 1] < 55) & (hsv[:, 2] < 105) & (np.abs(fn[:, 1]) > 0.52)
+    # Hoặc nhô thấp sát/dưới mặt phẳng sàn y < 0.006 m
+    below_floor = (v[f][:, :, 1].max(1) < 0.006)
+    drop = is_floor_tile | is_dark_rim | below_floor
     f_out, ft_out = f[~drop], ft[~drop]
     if len(f_out) > 0:
         lab = components(f_out)
@@ -259,7 +260,7 @@ def reconstruct_carved_body(
         "legR": cKDTree(legR_pts),
     }
     armpit_y = float(np.percentile(arm_pts[:, 1], 97) - 0.14)  # ~1.30 m
-    crotch_y = float(min(np.percentile(legL_pts[:, 1], 93), np.percentile(legR_pts[:, 1], 93)))  # ~0.76 m
+    crotch_y = float(min(np.percentile(legL_pts[:, 1], 97), np.percentile(legR_pts[:, 1], 97)))  # ~0.77 m (ngay dưới háng)
 
     # Tìm mặt phẳng x phân cách chính xác giữa tâm bàn chân trái & phải của bản quét gốc (trước khi chia lưới)
     feet_l = v[(v[:, 1] < 0.25) & (v[:, 0] > 0.02)]
@@ -281,10 +282,11 @@ def reconstruct_carved_body(
     w_lat = np.clip((np.abs(pts_cand[:, 0] - leg_mid_x) - 0.105) / 0.03, 0.0, 1.0)
 
     # Không dùng cos_side theo cánh tay RB (tay RB nằm lùi ra sau so với tay thật của Huy làm sót cầu nối cổ tay–đùi phía trước!)
-    in_arm_zone = (d_arm < 0.15) & (d_body < 0.16) & (pts_cand[:, 1] < armpit_y) & (w_lat > 0.0)
-    # Khe cắt dứt điểm giữa hai chân: chạy XUYÊN QUA SÀN (y >= -0.03 m) lên tới dưới đũng quần ➔ tuyệt đối không dính chân!
-    slab_leg = ((np.abs(pts_cand[:, 0] - leg_mid_x) < LEG_SLAB_M * 0.5)
-                & (pts_cand[:, 1] < crotch_y - 0.05))
+    in_arm_zone = (d_arm < 0.24) & (d_body < 0.36) & (pts_cand[:, 1] < armpit_y) & (w_lat > 0.0)
+    # Khe cắt dứt điểm giữa hai chân: chạy XUYÊN QUA SÀN (y >= -0.03 m) lên sát vòm đũng quần (hình V) ➔ không tạo bệ ngang!
+    crotch_v_t = np.clip((crotch_y - pts_cand[:, 1]) / 0.06, 0.25, 1.0)
+    slab_leg = ((np.abs(pts_cand[:, 0] - leg_mid_x) < LEG_SLAB_M * 0.5 * crotch_v_t)
+                & (pts_cand[:, 1] < crotch_y - 0.015))
     in_leg_zone = ((d_legL < 0.12) & (d_legR < 0.12)) | slab_leg
     in_zone = in_arm_zone | in_leg_zone
 
@@ -293,7 +295,7 @@ def reconstruct_carved_body(
     files = sorted((scan_dir / "frames").glob("*.jpg"))
     poses = {r["id"]: r for r in json.loads((scan_dir / "posed.json").read_text())["poses"]}
     cams, masks_dil = [], []
-    ker_d = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+    ker_d = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
     for i, fp in enumerate(files):
         if i not in poses:
             continue
@@ -317,8 +319,8 @@ def reconstruct_carved_body(
     vh_grid = np.full(sdf_oc.shape, -1.0, dtype=np.float32)
     vh_vals = (bg_frac - VH_THR) / VH_THR
     vh_vals[n_bg < 5] = -1.0
-    w_arm = (np.clip((0.15 - d_arm[in_zone]) / 0.03, 0, 1)
-             * np.clip((0.16 - d_body[in_zone]) / 0.03, 0, 1)
+    w_arm = (np.clip((0.24 - d_arm[in_zone]) / 0.04, 0, 1)
+             * np.clip((0.36 - d_body[in_zone]) / 0.05, 0, 1)
              * np.clip((armpit_y - pts_z[:, 1]) / 0.04, 0, 1)
              * w_lat[in_zone])
     w_leg = np.clip((0.12 - d_legL[in_zone]) / 0.03, 0, 1) * np.clip((0.12 - d_legR[in_zone]) / 0.03, 0, 1)
@@ -326,20 +328,24 @@ def reconstruct_carved_body(
     sl = slab_leg[in_zone]
     vh_vals[sl] = 1.5
     w_z[sl] = 1.0
-    vh_grid[ixs[in_zone], iys[in_zone], izs[in_zone]] = -1.0 * (1.0 - w_z) + vh_vals * w_z
+    # Với điểm thật sự ra nền (vh_vals > 0) trong vùng cánh tay/khe, không để -1*(1-w_z) khoá lại màng ngoài bàn tay
+    grid_vals = np.where((vh_vals > 0.0) & (w_z > 0.15), vh_vals * w_z, -1.0 * (1.0 - w_z) + vh_vals * w_z)
+    vh_grid[ixs[in_zone], iys[in_zone], izs[in_zone]] = grid_vals
     vh_inside = gaussian_filter(vh_grid, sigma=1.1) <= 0.0
 
-    # Bỏ màng mỏng sót lại ở vùng khe chân & vùng dưới bàn tay–hông
+    # Bỏ màng mỏng sót lại ở vùng khe chân & vùng dưới bàn tay–hông (không khoét vào bắp tay trên ở y >= 1.06 m)
     zone_3d = np.zeros(sdf_oc.shape, bool)
     zone_3d[ixs[in_zone], iys[in_zone], izs[in_zone]] = True
     solid = inside_oc & vh_inside
     ball = iterate_structure(generate_binary_structure(3, 1), 2)
     thin = solid & ~binary_opening(solid, structure=ball) & zone_3d
+    iy_grid_3d = lo[1] + np.arange(sdf_oc.shape[1])[None, :, None] * VOXEL_M
+    thin &= (iy_grid_3d < 1.06)
     vh_inside[thin] = False
-    # Đảm bảo khe phân cách hai chân ở sát đất (y < crotch_y - 0.05) luôn mở thông suốt sau khi làm mượt!
+    # Đảm bảo khe phân cách hai chân ở sát đất (y < crotch_y - 0.02) luôn mở thông suốt sau khi làm mượt!
     ix_grid = lo[0] + np.arange(sdf_oc.shape[0])[:, None, None] * VOXEL_M
     iy_grid = lo[1] + np.arange(sdf_oc.shape[1])[None, :, None] * VOXEL_M
-    hard_leg_gap = (np.abs(ix_grid - leg_mid_x) < 0.009) & (iy_grid < crotch_y - 0.06)
+    hard_leg_gap = (np.abs(ix_grid - leg_mid_x) < 0.009) & (iy_grid < crotch_y - 0.02)
     vh_inside &= ~hard_leg_gap
 
     sdf_vh = gaussian_filter((distance_transform_edt(~vh_inside) - distance_transform_edt(vh_inside)) * VOXEL_M, sigma=0.8)
@@ -352,11 +358,16 @@ def reconstruct_carved_body(
     # Tô sạch texel màu nền / màu gạch sàn trên lưới gốc quanh khe TRƯỚC KHI lấy mẫu màu hàn vách!
     dv = {k: trees_rb[k].query(v)[0] for k in ("arm", "torso", "legL", "legR")}
     z_legs = (dv["legL"] < 0.13) & (dv["legR"] < 0.13)
-    z_arm_low = ((dv["arm"] < 0.14) & (np.minimum(dv["torso"], np.minimum(dv["legL"], dv["legR"])) < 0.15)
-                 & (v[:, 1] < 1.22) & (np.abs(v[:, 0]) > 0.09))
+    z_arm_low = ((dv["arm"] < 0.15) & (np.minimum(dv["torso"], np.minimum(dv["legL"], dv["legR"])) < 0.24)
+                 & (v[:, 1] < 1.28) & (np.abs(v[:, 0] - leg_mid_x) > 0.11))
     xa, xb = leg_mid_x - 0.13, leg_mid_x + 0.13
     z_between = (v[:, 0] > xa) & (v[:, 0] < xb) & (v[:, 1] < crotch_y) & (v[:, 1] > 0.06)
-    tex_clean = clean_zone_fn(tex.copy(), vt, f, ft, z_legs | z_arm_low | z_between, z_between)
+    z_shoulder = (v[:, 1] > 1.38) & (v[:, 1] < 1.54) & (np.abs(v[:, 0] - leg_mid_x) > 0.09)
+    pants_floor_zone = (np.abs(v[:, 0] - leg_mid_x) < 0.185) & (v[:, 1] < 0.88) & (v[:, 1] > 0.01) & (dv["arm"] > 0.09)
+    z_arms_skin = ((dv["arm"] < 0.12)
+                   & (dv["arm"] < np.minimum(dv["torso"], np.minimum(dv["legL"], dv["legR"])))
+                   & (np.abs(v[:, 0] - leg_mid_x) > 0.195) & (v[:, 1] > 0.62) & (v[:, 1] < 1.15))
+    tex_clean = clean_zone_fn(tex.copy(), vt, f, ft, z_legs | z_arm_low | z_between | z_shoulder | pants_floor_zone, z_between | pants_floor_zone, z_arms_skin)
 
     # Gọt viền gạch sàn quanh rìa bàn chân trước khi cắt ghép
     f, ft = trim_floor_rim(v, vt, f, ft, tex_clean)
@@ -448,8 +459,11 @@ def reconstruct_carved_body(
                 int(np.clip((1.0 - uv_o[1]) * (S_tex - 1), 0, S_tex - 1)),
                 int(np.clip(uv_o[0] * (S_tex - 1), 0, S_tex - 1)),
             ].astype(np.float64)
-            # Ở vùng ống quần (y < crotch_y), chặn tuyệt đối các điểm seed nhạt màu nền/sàn sót lại
-            if cap_v[ci, 1] < crotch_y and col.max() > 115.0:
+            # Ở vùng ống quần & hông (y < 0.90, |x - leg_mid_x| < 0.185): chặn tuyệt đối seed sáng màu sàn/da (> 72)
+            if cap_v[ci, 1] < 0.90 and abs(cap_v[ci, 0] - leg_mid_x) < 0.185 and col.max() > 72.0:
+                continue
+            # Ở vùng cả hai cánh tay / bàn tay dưới nách (|x - leg_mid_x| > 0.195, y < 1.15): chặn seed tối/bóng áo quần lẹm vào da
+            if abs(cap_v[ci, 0] - leg_mid_x) > 0.195 and cap_v[ci, 1] < 1.15 and col.max() < 88.0:
                 continue
             L_col[ci, :] = 0.0
             L_col[ci, ci] = 1.0
@@ -457,18 +471,106 @@ def reconstruct_carved_body(
             has_seed[ci] = True
     if (~has_seed & is_cap_bnd).any() and has_seed.any():
         seeded_idx = np.nonzero(has_seed)[0]
-        _, js = cKDTree(cap_v[seeded_idx]).query(cap_v[~has_seed & is_cap_bnd])
-        for ci, j_ in zip(np.nonzero(~has_seed & is_cap_bnd)[0], js):
+        skin_seed_mask = has_seed & (rhs_col.max(1) >= 88.0) & (np.abs(cap_v[:, 0] - leg_mid_x) > 0.195) & (cap_v[:, 1] < 1.15)
+        arm_skin_col = np.median(rhs_col[skin_seed_mask], axis=0) if skin_seed_mask.any() else np.array([80.0, 95.0, 130.0])
+        skin_seeded_idx = np.nonzero(skin_seed_mask)[0]
+        cloth_leg_mask = has_seed & (rhs_col.max(1) <= 72.0) & (cap_v[:, 1] < 0.90) & (np.abs(cap_v[:, 0] - leg_mid_x) < 0.185)
+        leg_cloth_col = np.median(rhs_col[cloth_leg_mask], axis=0) if cloth_leg_mask.any() else np.array([25.0, 25.0, 28.0])
+        cloth_leg_idx = np.nonzero(cloth_leg_mask)[0]
+        tree_all = cKDTree(cap_v[seeded_idx])
+        tree_skin = cKDTree(cap_v[skin_seeded_idx]) if len(skin_seeded_idx) > 0 else None
+        tree_leg = cKDTree(cap_v[cloth_leg_idx]) if len(cloth_leg_idx) > 0 else None
+        for ci in np.nonzero(~has_seed & is_cap_bnd)[0]:
+            is_arm_bare = abs(cap_v[ci, 0] - leg_mid_x) > 0.195 and cap_v[ci, 1] < 1.15
+            is_leg_cap = abs(cap_v[ci, 0] - leg_mid_x) < 0.185 and cap_v[ci, 1] < 0.90
             L_col[ci, :] = 0.0
             L_col[ci, ci] = 1.0
-            rhs_col[ci] = rhs_col[seeded_idx[j_]]
-    cap_vert_bgr = np.clip(spsolve(L_col.tocsr(), rhs_col), 0.0, 255.0)
+            if is_arm_bare and tree_skin is not None:
+                ds_k, jk = tree_skin.query(cap_v[ci])
+                rhs_col[ci] = rhs_col[skin_seeded_idx[jk]] if ds_k < 0.08 else arm_skin_col
+            elif is_arm_bare:
+                rhs_col[ci] = arm_skin_col
+            elif is_leg_cap and tree_leg is not None:
+                _, jl = tree_leg.query(cap_v[ci])
+                rhs_col[ci] = rhs_col[cloth_leg_idx[jl]]
+            elif is_leg_cap:
+                rhs_col[ci] = leg_cloth_col
+            else:
+                _, j_ = tree_all.query(cap_v[ci])
+                rhs_col[ci] = rhs_col[seeded_idx[j_]]
+            has_seed[ci] = True
+    # Đảm bảo mọi thành phần vách đều có ít nhất 1 seed (tránh spsolve ra [0, 0, 0] đen kịt),
+    # và cô lập màu giữa vách quần, tay trần và tay áo (không rò màu qua biên hông / cổ tay áo)!
+    d_arm_cap = trees_rb["arm"].query(cap_v)[0]
+    d_tor_cap = trees_rb["torso"].query(cap_v)[0]
+    d_lL_cap = trees_rb["legL"].query(cap_v)[0]
+    d_lR_cap = trees_rb["legR"].query(cap_v)[0]
+    d_leg_cap = np.minimum(d_lL_cap, d_lR_cap)
+    trouser_cap = (cap_v[:, 1] < 0.88) & (np.abs(cap_v[:, 0] - leg_mid_x) < 0.195) & (d_leg_cap < d_arm_cap + 0.025)
+    arm_bare_cap = (cap_v[:, 1] < 1.15) & (np.abs(cap_v[:, 0] - leg_mid_x) > 0.195) & (d_arm_cap < np.minimum(d_tor_cap, d_leg_cap) + 0.02)
 
-    # Đóng gói UV phẳng (z, y) theo hướng pháp tuyến X vào các ô trống trong atlas 4096² (không thêm dải thừa đáy ảnh)
+    cloth_seeds_all = has_seed & (rhs_col.max(1) <= 72.0) & trouser_cap
+    trouser_med = np.median(rhs_col[cloth_seeds_all], axis=0) if cloth_seeds_all.any() else np.array([25.0, 25.0, 28.0])
+    skin_seeds_all = has_seed & (rhs_col.max(1) >= 88.0) & arm_bare_cap
+    arm_bare_med = np.median(rhs_col[skin_seeds_all], axis=0) if skin_seeds_all.any() else np.array([85.0, 100.0, 135.0])
+
+    for ci in np.nonzero(trouser_cap & (cap_v[:, 1] >= 0.80))[0]:
+        if has_seed[ci] and rhs_col[ci].max() <= 72.0:
+            continue
+        L_col[ci, :] = 0.0
+        L_col[ci, ci] = 1.0
+        rhs_col[ci] = trouser_med
+        has_seed[ci] = True
+    for ci in np.nonzero(arm_bare_cap & (cap_v[:, 1] >= 1.11))[0]:
+        if has_seed[ci] and rhs_col[ci].max() >= 88.0:
+            continue
+        L_col[ci, :] = 0.0
+        L_col[ci, ci] = 1.0
+        rhs_col[ci] = arm_bare_med
+        has_seed[ci] = True
+
+    lab_v = np.zeros(len(cap_v), dtype=int)
+    lab_f_v = components(cap_f)
+    for fi, lv in enumerate(lab_f_v):
+        lab_v[cap_f[fi]] = lv
+    for lv in np.unique(lab_v):
+        comp_v = np.nonzero(lab_v == lv)[0]
+        if not has_seed[comp_v].any() and has_seed.any():
+            ci = int(comp_v[0])
+            L_col[ci, :] = 0.0
+            L_col[ci, ci] = 1.0
+            if trouser_cap[ci]:
+                rhs_col[ci] = trouser_med
+            elif arm_bare_cap[ci]:
+                rhs_col[ci] = arm_bare_med
+            else:
+                seeded_idx = np.nonzero(has_seed)[0]
+                _, j_ = cKDTree(cap_v[seeded_idx]).query(cap_v[ci])
+                rhs_col[ci] = rhs_col[seeded_idx[j_]]
+            has_seed[ci] = True
+    cap_vert_bgr = np.clip(spsolve(L_col.tocsr(), rhs_col), 0.0, 255.0)
+    cap_vert_bgr[trouser_cap] = np.minimum(cap_vert_bgr[trouser_cap], np.minimum(np.maximum(trouser_med * 1.15, 35.0), 48.0))
+    cap_vert_bgr[arm_bare_cap] = np.maximum(cap_vert_bgr[arm_bare_cap], arm_bare_med * 0.88)
+
+    # Đóng gói UV phẳng (z, y) tách RIÊNG theo từng vùng giải phẫu (0:torso, 1:armL, 2:armR, 3:legL, 4:legR) + hướng pháp tuyến X
+    # để vách tay & vách quần không bao giờ chồng đè lên cùng một ô UV!
     vn_cap = vertex_normals(cap_v, cap_f)
     tri_side = vn_cap[cap_f].mean(1)[:, 0] >= 0.0
+    cen_cap = cap_v[cap_f].mean(1)
+    d_c_arm = trees_rb["arm"].query(cen_cap)[0]
+    d_c_tor = trees_rb["torso"].query(cen_cap)[0]
+    d_c_lL = trees_rb["legL"].query(cen_cap)[0]
+    d_c_lR = trees_rb["legR"].query(cen_cap)[0]
+    part_cap = np.zeros(len(cap_f), dtype=int)
+    is_arm_f = (d_c_arm < np.minimum(d_c_tor, np.minimum(d_c_lL, d_c_lR)) + 0.02) & (np.abs(cen_cap[:, 0] - leg_mid_x) > 0.195) & (cen_cap[:, 1] < 1.18)
+    is_lL_f = (~is_arm_f) & (d_c_lL < d_c_tor) & (d_c_lL <= d_c_lR) & (cen_cap[:, 1] < 0.88)
+    is_lR_f = (~is_arm_f) & (~is_lL_f) & (d_c_lR < d_c_tor) & (cen_cap[:, 1] < 0.88)
+    part_cap[is_arm_f & (cen_cap[:, 0] >= leg_mid_x)] = 1
+    part_cap[is_arm_f & (cen_cap[:, 0] < leg_mid_x)] = 2
+    part_cap[is_lL_f] = 3
+    part_cap[is_lR_f] = 4
     lab_cap = components(cap_f)
-    patch_ids = lab_cap * 2 + tri_side.astype(int)
+    patch_ids = lab_cap * 10 + part_cap * 2 + tri_side.astype(int)
     uniq_patches = [p for p in np.unique(patch_ids) if (patch_ids == p).sum() >= 5]
     squares = free_uv_squares(vt, ft, len(uniq_patches) + 2, res=512)
 
@@ -621,8 +723,9 @@ def anatomical_rig_and_weights(
     leg_mid_x = 0.5 * float(bpos["Bip01 L Thigh"][0] + bpos["Bip01 R Thigh"][0])           # trục giữa xương chậu (x ≈ 0.00 m)
 
     v_role = np.full(len(v), "trunk", dtype=object)
-    armpit_y = 1.12
-    for y_try in np.linspace(1.18, 1.00, 10):
+    armpit_y = 1.16
+    best_L, best_R, best_y = [], [], 1.16
+    for y_try in np.linspace(1.24, 0.96, 15):
         sub_arm = np.all(v[f][:, :, 1] < y_try, axis=1)
         if not sub_arm.any():
             continue
@@ -632,16 +735,23 @@ def anatomical_rig_and_weights(
         for cid in range(int(lab.max()) + 1):
             vc = np.unique(sf[lab == cid])
             pc = v[vc]
-            if len(vc) >= 40 and pc[:, 1].min() > 0.60 and np.abs(pc[:, 0].mean() - leg_mid_x) > 0.17:
+            if len(vc) >= 40 and pc[:, 1].min() > 0.50 and np.abs(pc[:, 0].mean() - leg_mid_x) > 0.17:
                 if pc[:, 0].mean() > leg_mid_x:
                     found_L.extend(vc)
                 else:
                     found_R.extend(vc)
+        if len(found_L) >= 80 and not best_L:
+            best_L = found_L
+        if len(found_R) >= 80 and not best_R:
+            best_R = found_R
         if len(found_L) >= 80 and len(found_R) >= 80:
-            v_role[found_L] = "armL"
-            v_role[found_R] = "armR"
-            armpit_y = float(y_try)
+            best_L, best_R, best_y = found_L, found_R, float(y_try)
             break
+    if best_L:
+        v_role[best_L] = "armL"
+    if best_R:
+        v_role[best_R] = "armR"
+    armpit_y = best_y
 
     # Hai ống quần dưới khe đũng (cắt đồ thị ở crotch_y - 0.08 ≈ 0.63 m, nằm gọn dưới vòm đũng đã mở 0.70 m!)
     leg_split_y = crotch_y - 0.08
@@ -766,8 +876,9 @@ def anatomical_rig_and_weights(
         w_foot = 1.0 - _smoothstep(y_an - 0.03, y_an + 0.06, y)
         w_thigh = _smoothstep(y_kn - 0.09, y_kn + 0.09, y) * (1.0 - w_foot)
         w_calf = np.maximum(0.0, 1.0 - w_foot - w_thigh)
-        # Vùng gần đũng (y > crotch_y - 0.08): pha nhẹ vào Pelvis để bước rộng không nhăn đũng
-        w_pel = _smoothstep(crotch_y - 0.08, crotch_y + 0.04, y) * 0.35
+        # Vùng gần đũng (y > crotch_y - 0.08): giữ trục giữa bám Pelvis để không lồi đũng khi 2 chân bước ngược chiều
+        lat_leg = _smoothstep(0.025, 0.070, np.abs(pts[:, 0] - leg_mid_x))
+        w_pel = _smoothstep(crotch_y - 0.08, crotch_y + 0.04, y) * (0.65 - 0.35 * lat_leg)
         scale_rem = 1.0 - w_pel
         acc[sel, bidx[f"Bip01 {side} Foot"]] = w_foot * scale_rem
         acc[sel, bidx[f"Bip01 {side} Calf"]] = w_calf * scale_rem
@@ -776,8 +887,8 @@ def anatomical_rig_and_weights(
 
     # 3c. Thân áo + hông quần + TAY ÁO THUN (trunk):
     # - Dọc trục giữa: Pelvis (hông) ➔ Spine ➔ Spine1 ➔ Spine2 ➔ Neck.
-    # - Vùng hông quần dưới thắt lưng (crotch_y .. 0.94 m): pha mượt giữa Pelvis và Thigh trái/phải để đùi bước tự nhiên.
-    # - QUAN TRỌNG: Tay áo thun rộng (y = 1.12..1.47 m, |x - leg_mid_x| > 0.135 m) bám mượt vào Clavicle + UpperArm (và chút Forearm ở gấu tay áo)!
+    # - Vùng hông quần dưới thắt lưng (crotch_y .. 0.94 m): pha mượt giữa Pelvis và Thigh trái/phải ở hai bên hông (giữ tâm đũng theo Pelvis).
+    # - QUAN TRỌNG: Chỉ vùng tay áo ngoài sườn ngực mới bám Clavicle/UpperArm để không kéo rách sườn áo khi vung tay!
     sel_t = np.nonzero(v_role == "trunk")[0]
     if len(sel_t) > 0:
         pts = v[sel_t]
@@ -804,23 +915,20 @@ def anatomical_rig_and_weights(
         for k, (bnm, _, _) in enumerate(spine_bones):
             acc[sel_t, bidx[bnm]] = sw[:, k]
 
-        # Pha đùi trái/phải ở phần hông quần trên đũng (y ∈ [crotch_y - 0.02, 0.95 m]) để ống quần phồng bước mượt từ háng
-        hip_band = (1.0 - _smoothstep(0.84, 0.98, y)) * _smoothstep(crotch_y - 0.04, crotch_y + 0.04, y) * 0.65
+        # Pha đùi trái/phải ở phần hông quần trên đũng (giảm gần tâm giữa x=leg_mid_x để không kéo phồng bụng dưới/háng lúc bước!)
+        lat_hip = _smoothstep(0.030, 0.085, np.abs(x - leg_mid_x))
+        hip_band = (1.0 - _smoothstep(0.84, 0.96, y)) * _smoothstep(crotch_y - 0.03, crotch_y + 0.04, y) * 0.50 * lat_hip
         l_frac = _smoothstep(-0.04, 0.04, x - leg_mid_x)
         acc[sel_t] *= (1.0 - hip_band)[:, None]
         acc[sel_t, bidx["Bip01 L Thigh"]] += hip_band * l_frac
         acc[sel_t, bidx["Bip01 R Thigh"]] += hip_band * (1.0 - l_frac)
 
-        # Pha TAY ÁO THUN RỘNG & CẲNG TAY TRÊN (từ armpit_y ≈ 1.05 m lên tới vai 1.48 m) LIÊN TỤC 100% với công thức cánh tay!
-        # Nhờ bắt đầu từ y = 0.98 m (chồng lấp mượt qua mặt cắt armpit_y = 1.06 m) và dùng CÙNG hàm phân bố UpperArm/Forearm
-        # với nhánh armL/armR, tuyệt đối không có điểm gãy chữ Z ở khuỷu tay hay gấu tay áo!
+        # Pha TAY ÁO NGẮN & BẮP TAY TRÊN: giữ x_inner = 0.160 dưới vai để toàn bộ bắp tay (|x| >= 0.182) xoay đồng khối theo UpperArm, không bị bóp dẹt!
         sleeve_top = 1.0 - _smoothstep(1.45, 1.52, y)
-        sleeve_bot = _smoothstep(0.96, 1.04, y)   # = 1.0 tại toàn bộ vùng y >= 1.04 m (khớp liền với nhánh arm dưới 1.06 m!)
+        sleeve_bot = _smoothstep(armpit_y - 0.08, armpit_y + 0.02, y)
         sleeve_h = sleeve_bot * sleeve_top
-        # Ở vùng y < 1.15 m (dưới gấu tay áo), sườn áo thân trong nằm ở |x - leg_mid_x| <= 0.185 m; cánh tay nằm ở |x| >= 0.195 m.
-        # Ở vùng vai trên (y >= 1.25 m), tay áo ăn sâu dần vào vai từ |x| >= 0.13 m.
-        x_inner = np.where(y < 1.16, 0.182, 0.182 - 0.055 * _smoothstep(1.16, 1.30, y))
-        x_span = np.where(y < 1.16, 0.025, 0.085)
+        x_inner = np.where(y < 1.24, 0.160, 0.160 - 0.025 * _smoothstep(1.24, 1.38, y))
+        x_span = np.where(y < 1.24, 0.022, 0.065)
         dist_out_L = (x - (leg_mid_x + x_inner)) / x_span
         dist_out_R = ((leg_mid_x - x_inner) - x) / x_span
         for side, u_out in (("L", dist_out_L), ("R", dist_out_R)):

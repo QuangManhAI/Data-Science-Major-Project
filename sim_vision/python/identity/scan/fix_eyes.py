@@ -115,9 +115,9 @@ def free_uv_squares(vt, ft, n, res=512):
     for _ in range(n):
         dist = cv2.distanceTransform((1 - occ).astype(np.uint8), cv2.DIST_C, 3)
         y, x = np.unravel_index(np.argmax(dist), dist.shape)
-        r = int(dist[y, x]) - 1
+        r = max(int(dist[y, x]) - 1, 1)
         out.append(((x - r) / res, 1 - (y + r) / res, 2 * r / res))
-        occ[y - r - 2:y + r + 3, x - r - 2:x + r + 3] = 1
+        occ[max(0, y - r - 2):min(res, y + r + 3), max(0, x - r - 2):min(res, x + r + 3)] = 1
     return out
 
 

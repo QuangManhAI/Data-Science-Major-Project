@@ -144,6 +144,11 @@ func _init() -> void:
 
 func _anim_player(n: Node) -> AnimationPlayer:
 	var found: Array[Node] = n.find_children("*", "AnimationPlayer", true, false)
+	for node: Node in found:
+		var ap := node as AnimationPlayer
+		for a: StringName in ap.get_animation_list():
+			if String(a).ends_with("walk") or String(a).ends_with("idle"):
+				return ap
 	return found[0] as AnimationPlayer if not found.is_empty() else null
 
 

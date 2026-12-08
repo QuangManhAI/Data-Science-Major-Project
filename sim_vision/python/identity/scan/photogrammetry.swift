@@ -1,20 +1,22 @@
 // Dựng mesh từ thư mục ảnh bằng Apple Object Capture (RealityKit PhotogrammetrySession, macOS + chip Apple).
 // Build:  swiftc -O photogrammetry.swift -o photogrammetry
-// Chạy:   ./photogrammetry <thư_mục_ảnh> <ra.usdz | thư_mục_ra_obj/ | poses.json> [preview|reduced|medium|full|raw]
+// Chạy:   ./photogrammetry <thư_mục_ảnh> <ra.usdz | thư_mục_ra_obj/ | poses.json> [preview|reduced|medium|full|raw] [--unordered] [--no-mask]
 import Foundation
 import RealityKit
 
-let args = CommandLine.arguments
-guard args.count >= 3 else {
-    print("dùng: photogrammetry <ảnh/> <ra.usdz|ra_dir/> [detail]")
+let rawArgs = Array(CommandLine.arguments.dropFirst())
+let flags = Set(rawArgs.filter { $0.hasPrefix("--") })
+let args = rawArgs.filter { !$0.hasPrefix("--") }
+guard args.count >= 2 else {
+    print("dùng: photogrammetry <ảnh/> <ra.usdz|ra_dir/> [detail] [--unordered] [--no-mask]")
     exit(2)
 }
-let input = URL(fileURLWithPath: args[1], isDirectory: true)
-let output = URL(fileURLWithPath: args[2])
+let input = URL(fileURLWithPath: args[0], isDirectory: true)
+let output = URL(fileURLWithPath: args[1])
 let details: [String: PhotogrammetrySession.Request.Detail] = [
     "preview": .preview, "reduced": .reduced, "medium": .medium, "full": .full, "raw": .raw,
 ]
-let detail = details[args.count > 3 ? args[3] : "full"] ?? .full
+let detail = details[args.count > 2 ? args[2] : "full"] ?? .full
 
 guard PhotogrammetrySession.isSupported else {
     print("máy này không hỗ trợ Object Capture")
@@ -22,8 +24,8 @@ guard PhotogrammetrySession.isSupported else {
 }
 var cfg = PhotogrammetrySession.Configuration()
 cfg.featureSensitivity = .high        // ảnh độ phân giải thấp / da ít vân ➔ cần nhạy hơn
-cfg.sampleOrdering = .sequential      // frame video liên tiếp
-cfg.isObjectMaskingEnabled = true
+cfg.sampleOrdering = flags.contains("--unordered") ? .unordered : .sequential
+cfg.isObjectMaskingEnabled = !flags.contains("--no-mask")
 
 let session: PhotogrammetrySession
 do {

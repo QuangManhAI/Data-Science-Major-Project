@@ -1,0 +1,347 @@
+{
+  "version": "v7_pre_godot_verified",
+  "geometry": {
+    "name": "thuan",
+    "head_verts": 27813,
+    "head_tris": 55077,
+    "body_verts": 55723,
+    "body_tris": 99318,
+    "eye_dist_mm": 70.60014890483195,
+    "G-01_neck_gap_med_mm": 0.005,
+    "G-01_neck_gap_p95_mm": 0.402,
+    "G-01_neck_gap_max_mm": 0.406,
+    "G-02_neck_hole_px_pct": 0.305,
+    "G-02_detail": {
+      "yaw_-90": 0.305,
+      "yaw_90": 0.3049
+    },
+    "G-03_neck_skin_deltaE_raw": 0.88,
+    "G-03_neck_skin_deltaE_tinted": 0.88,
+    "neck_color_ratio": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "G-04_hair_glare_pct": 0.35,
+    "G-05_hair_luma_std": 10.73,
+    "G-06_eye_band_prot_p95_mm": 0.78,
+    "G-06_eye_band_prot_max_mm": 1.83,
+    "G-07_head_neck_tilt_deg": 1.23,
+    "G-08_connected_components": 5,
+    "G-08_minor_comp_verts": 10848,
+    "G-09_arm_sym_ratio": 0.8539,
+    "G-10_leg_sym_ratio": 0.9716,
+    "part_vert_counts": {
+      "trunk": 21843,
+      "armL": 6230,
+      "armR": 5320,
+      "legL": 11004,
+      "legR": 11326
+    },
+    "G-11_floor_offset_m": 0.0,
+    "G-13_walk_edge_stretch_p95": 1.2574,
+    "G-13_walk_edge_stretch_p99": 2.2615,
+    "G-13_walk_edge_compress_p05": 0.8987,
+    "G-14_walk_flipped_tris_pct": 0.4427,
+    "G-15_trunk_arm_pull_p98_mm": 52.33,
+    "walk_phases": [
+      {
+        "phase": 0.0,
+        "p05": 0.8987,
+        "p95": 1.1812,
+        "p99": 1.901,
+        "flipped_pct": 0.253,
+        "trunk_pull_p98_mm": 51.9
+      },
+      {
+        "phase": 0.125,
+        "p05": 0.9317,
+        "p95": 1.2536,
+        "p99": 2.2359,
+        "flipped_pct": 0.437,
+        "trunk_pull_p98_mm": 51.38
+      },
+      {
+        "phase": 0.25,
+        "p05": 0.9311,
+        "p95": 1.2574,
+        "p99": 2.2615,
+        "flipped_pct": 0.443,
+        "trunk_pull_p98_mm": 52.33
+      },
+      {
+        "phase": 0.375,
+        "p05": 0.9338,
+        "p95": 1.2402,
+        "p99": 2.1901,
+        "flipped_pct": 0.387,
+        "trunk_pull_p98_mm": 50.02
+      },
+      {
+        "phase": 0.5,
+        "p05": 0.9338,
+        "p95": 1.2401,
+        "p99": 2.1879,
+        "flipped_pct": 0.387,
+        "trunk_pull_p98_mm": 49.92
+      },
+      {
+        "phase": 0.625,
+        "p05": 0.9324,
+        "p95": 1.2507,
+        "p99": 2.2346,
+        "flipped_pct": 0.415,
+        "trunk_pull_p98_mm": 51.54
+      },
+      {
+        "phase": 0.75,
+        "p05": 0.9314,
+        "p95": 1.2537,
+        "p99": 2.2535,
+        "flipped_pct": 0.419,
+        "trunk_pull_p98_mm": 52.3
+      },
+      {
+        "phase": 0.875,
+        "p05": 0.9345,
+        "p95": 1.2312,
+        "p99": 2.1623,
+        "flipped_pct": 0.349,
+        "trunk_pull_p98_mm": 49.5
+      }
+    ],
+    "G-08_component_sizes": [
+      38654,
+      3098,
+      2942,
+      2404,
+      2403
+    ],
+    "G-08_expected_watertight_shells": 5,
+    "G-08_stray_noise_components": 0,
+    "zero_weight_verts": 0,
+    "G-11_floor_offset_bind_m": 0.0,
+    "G-11_floor_offset_idle_m": 0.01054,
+    "open_boundary_edges_unintended": 0,
+    "micro_t_junction_edges": 116,
+    "open_boundary_loops_total": 51,
+    "G-15_torso_below_armpit_p98_mm": 52.86,
+    "G-15_chest_core_p98_mm": 50.29,
+    "V-07_pre_godot_walk_max_components": 1,
+    "V-07_pre_godot_detail": {
+      "ph0_y-45": {
+        "n_comp": 1,
+        "areas": [
+          33618
+        ]
+      },
+      "ph0_y+45": {
+        "n_comp": 1,
+        "areas": [
+          35628
+        ]
+      },
+      "ph0_y+90": {
+        "n_comp": 1,
+        "areas": [
+          28504
+        ]
+      },
+      "ph1_y-45": {
+        "n_comp": 1,
+        "areas": [
+          38998
+        ]
+      },
+      "ph1_y+45": {
+        "n_comp": 1,
+        "areas": [
+          34437
+        ]
+      },
+      "ph1_y+90": {
+        "n_comp": 1,
+        "areas": [
+          34163
+        ]
+      },
+      "ph2_y-45": {
+        "n_comp": 1,
+        "areas": [
+          39141
+        ]
+      },
+      "ph2_y+45": {
+        "n_comp": 1,
+        "areas": [
+          34411
+        ]
+      },
+      "ph2_y+90": {
+        "n_comp": 1,
+        "areas": [
+          34256
+        ]
+      },
+      "ph3_y-45": {
+        "n_comp": 1,
+        "areas": [
+          38932
+        ]
+      },
+      "ph3_y+45": {
+        "n_comp": 1,
+        "areas": [
+          34373
+        ]
+      },
+      "ph3_y+90": {
+        "n_comp": 1,
+        "areas": [
+          34037
+        ]
+      },
+      "ph5_y-45": {
+        "n_comp": 1,
+        "areas": [
+          39106
+        ]
+      },
+      "ph5_y+45": {
+        "n_comp": 1,
+        "areas": [
+          34347
+        ]
+      },
+      "ph5_y+90": {
+        "n_comp": 1,
+        "areas": [
+          34158
+        ]
+      },
+      "ph6_y-45": {
+        "n_comp": 1,
+        "areas": [
+          39216
+        ]
+      },
+      "ph6_y+45": {
+        "n_comp": 1,
+        "areas": [
+          34327
+        ]
+      },
+      "ph6_y+90": {
+        "n_comp": 1,
+        "areas": [
+          34227
+        ]
+      }
+    }
+  },
+  "arm_2seg_straightness_mm": {
+    "L": {
+      "upper_max_dev_mm": 9.87,
+      "forearm_max_dev_mm": 8.8
+    },
+    "R": {
+      "upper_max_dev_mm": 16.77,
+      "forearm_max_dev_mm": 7.67
+    }
+  },
+  "G-16a_feet": {
+    "L": {
+      "n": 1975,
+      "z_cm": 26.33,
+      "x_cm": 12.29,
+      "y_min_cm": -1.05
+    },
+    "R": {
+      "n": 1908,
+      "z_cm": 26.34,
+      "x_cm": 12.34,
+      "y_min_cm": -0.6
+    }
+  },
+  "G-16a_foot_sym": 1.0,
+  "G-17a_leg_slices": {
+    "y15": {
+      "L": {
+        "x_cm": 17.34,
+        "z_cm": 17.63,
+        "zx": 1.017
+      },
+      "R": {
+        "x_cm": 17.41,
+        "z_cm": 18.13,
+        "zx": 1.042
+      }
+    },
+    "y30": {
+      "L": {
+        "x_cm": 17.62,
+        "z_cm": 19.94,
+        "zx": 1.132
+      },
+      "R": {
+        "x_cm": 17.29,
+        "z_cm": 18.79,
+        "zx": 1.087
+      }
+    },
+    "y45": {
+      "L": {
+        "x_cm": 17.14,
+        "z_cm": 19.42,
+        "zx": 1.133
+      },
+      "R": {
+        "x_cm": 17.31,
+        "z_cm": 19.76,
+        "zx": 1.142
+      }
+    },
+    "y60": {
+      "L": {
+        "x_cm": 16.91,
+        "z_cm": 19.57,
+        "zx": 1.158
+      },
+      "R": {
+        "x_cm": 16.94,
+        "z_cm": 19.15,
+        "zx": 1.13
+      }
+    }
+  },
+  "G-17a_leg_zx_min": 1.017,
+  "G-17a_leg_zx_max": 1.158,
+  "G-17b_walk_knee_z_retention": 0.9039,
+  "G-18_arms": {
+    "L": {
+      "forearm_min_cm": 6.9,
+      "upper_min_cm": 8.24,
+      "n_forearm": 730,
+      "n_arm_total": 4653
+    },
+    "R": {
+      "forearm_min_cm": 6.71,
+      "upper_min_cm": 8.46,
+      "n_forearm": 658,
+      "n_arm_total": 3748
+    }
+  },
+  "G-19_3d_eyeballs": true,
+  "G-20_glasses": {
+    "version": "v5_slim_chamfered_mouthbag",
+    "eye_dist_mm": 70.6,
+    "G-20_glasses_standoff_mm": 12.0,
+    "z_front_from_eye_center_mm": 17.5,
+    "G-20_rim_straight_err_mm": 0.0,
+    "rim_r_xy_mm": 1.45,
+    "frame_width_mm": 137.2,
+    "n_verts": 962,
+    "n_tris": 1904
+  },
+  "mouth_bag_tris": 480
+}

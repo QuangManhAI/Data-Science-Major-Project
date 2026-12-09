@@ -35,6 +35,12 @@ def _vncorenlp_backend(vncorenlp_dir: Path) -> Backend:
     return model.word_segment
 
 
+def _underthesea_backend() -> Backend:
+    from underthesea import word_tokenize
+
+    return lambda text: [word_tokenize(text, format="text")]
+
+
 class Segmenter:
     """`backend(text) -> list[câu đã tách]`; mặc định RDRSegmenter, tạo khi gọi lần đầu."""
 
@@ -62,5 +68,8 @@ _default: Segmenter | None = None
 def segment(text: str) -> str:
     global _default
     if _default is None:
-        _default = Segmenter()
+        if os.environ.get("NLU_SEGMENTER") == "vncorenlp":
+            _default = Segmenter()
+        else:
+            _default = Segmenter(backend=_underthesea_backend())
     return _default(text)

@@ -135,3 +135,6 @@ voices_quangbinh_nhatrang.zip
 # Model tải tạm từ HF & script cấu hình user máy cục bộ
 /models_finetuned/PhoASR-whisper-small-hospital-vi/
 /scripts/setup_mac_project_users.sh
+/data/audio/
+/models/PhoASR-whisper-small-hospital-merged/
+/models/PhoBERT-base-v2-hospital-nlu/

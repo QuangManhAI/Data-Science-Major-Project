@@ -29,6 +29,7 @@ const BLOCKED_TURN_S: float = 2.0         # ...chờ quá 2 s khi đi tuần ➔
 enum State { SITTING, STANDING, WALKING, ESCORTED }
 
 @export var tex_dir: String = "res://assets/models/medical_f01/textures"
+@export var twin_id: String = ""
 @export var anim_path: String = "res://assets/models/human_m06/anims/f_idle.res"
 @export var anim_offset: float = 0.0
 @export var is_seated: bool = false

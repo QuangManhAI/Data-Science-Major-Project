@@ -1,0 +1,1416 @@
+{
+  "headline": {
+    "yolo_robot_real_1to5m_pct": 3.3,
+    "yolo_robot_sim_1to5m_pct": 100.0,
+    "yolo_coco_real_1to5m_pct": 100.0,
+    "yolo_coco_sim_1to5m_pct": 100.0,
+    "yunet_face_real_1to5m_pct": 6.7,
+    "yunet_face_sim_1to5m_pct": 100.0,
+    "sface_paired_cos_mean": 0.273,
+    "sface_r2r_ceiling_mean": null,
+    "sface_median_gap_le3m": 0.2467,
+    "osnet_paired_cos_mean": 0.6932,
+    "osnet_oracle_paired_cos_mean": 0.7301,
+    "osnet_r2r_ceiling_mean": 0.9765,
+    "osnet_median_gap_all": 0.2135,
+    "face_11way_rank1_s2r_1to3m_pct": 100.0,
+    "face_11way_rank1_r2s_1to3m_pct": 87.5,
+    "face_11way_rank1_s2r_1to5m_pct": 100.0,
+    "face_11way_rank1_r2s_1to5m_pct": 50.0,
+    "body_11way_rank1_s2r_1to5m_pct": 100.0,
+    "body_11way_rank1_s2r_OwnCos_vs_StrangerCos": [
+      0.741,
+      0.493
+    ],
+    "body_11way_rank1_r2s_1to5m_pct": 89.7,
+    "body_11way_rank1_r2s_OwnCos_vs_StrangerCos": [
+      0.701,
+      0.628
+    ],
+    "body_11way_rank1_s2r_2frame_enroll_pct": 100.0,
+    "back180_s2r_rank1_1frame_vs_2frame_pct": [
+      100.0,
+      100.0
+    ],
+    "far_11way_stranger_face_pct": 0.0,
+    "far_11way_stranger_body_pct": 0.33,
+    "osnet_p99_far1pct_thresholds": {
+      "real": 0.611,
+      "sim": 0.6388
+    },
+    "sface_stranger_exceed_0363_pct": {
+      "real": 0.0,
+      "sim": 0.0
+    }
+  },
+  "impact_of_manifest_alignment_fix": {
+    "before_shifted_labels": {
+      "f_phone_px": 6061.4,
+      "d_off_m": 1.4,
+      "yunet_real_frontal_pct": 59.3,
+      "sface_paired_cos": 0.3169,
+      "osnet_paired_cos": 0.5355,
+      "face_rank1_s2r_1to3m_pct": 25.0,
+      "body_rank1_s2r_1to5m_pct": 70.5
+    },
+    "after_aligned_true_labels": {
+      "f_phone_px": 973.0,
+      "d_off_m": 0.0,
+      "yunet_real_frontal_pct": 6.7,
+      "sface_paired_cos": 0.273,
+      "osnet_paired_cos": 0.6932,
+      "face_rank1_s2r_1to3m_pct": 100.0,
+      "body_rank1_s2r_1to5m_pct": 100.0
+    }
+  },
+  "by_distance": [
+    {
+      "distance_m": 1.0,
+      "n_real": 12,
+      "n_sim": 6,
+      "yolo_real_pct": 0.0,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "coco_sim_pct": 100.0,
+      "yolo_conf_real_med": 0.0,
+      "coco_conf_real_med": 0.902,
+      "box_h_real_px": null,
+      "box_h_sim_px": 448.0,
+      "yunet_real_pct": 0.0,
+      "yunet_sim_pct": 100.0,
+      "face_px_real": null,
+      "face_px_sim": 73.0,
+      "paired_face_cos": null,
+      "r2r_face_cos": null,
+      "paired_body_cos": null,
+      "r2r_body_cos": 0.971,
+      "face_rank1_s2r_pct": null,
+      "face_rank1_r2s_pct": 100.0,
+      "body_rank1_s2r_pct": null,
+      "body_rank1_r2s_pct": 83.3
+    },
+    {
+      "distance_m": 2.0,
+      "n_real": 12,
+      "n_sim": 6,
+      "yolo_real_pct": 0.0,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "coco_sim_pct": 100.0,
+      "yolo_conf_real_med": 0.0,
+      "coco_conf_real_med": 0.898,
+      "box_h_real_px": null,
+      "box_h_sim_px": 335.0,
+      "yunet_real_pct": 0.0,
+      "yunet_sim_pct": 100.0,
+      "face_px_real": null,
+      "face_px_sim": 37.0,
+      "paired_face_cos": null,
+      "r2r_face_cos": null,
+      "paired_body_cos": null,
+      "r2r_body_cos": 0.982,
+      "face_rank1_s2r_pct": null,
+      "face_rank1_r2s_pct": 100.0,
+      "body_rank1_s2r_pct": null,
+      "body_rank1_r2s_pct": 80.0
+    },
+    {
+      "distance_m": 3.0,
+      "n_real": 12,
+      "n_sim": 6,
+      "yolo_real_pct": 8.3,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "coco_sim_pct": 100.0,
+      "yolo_conf_real_med": 0.0,
+      "coco_conf_real_med": 0.893,
+      "box_h_real_px": 320.0,
+      "box_h_sim_px": 210.0,
+      "yunet_real_pct": 16.7,
+      "yunet_sim_pct": 100.0,
+      "face_px_real": 37.0,
+      "face_px_sim": 22.0,
+      "paired_face_cos": 0.331,
+      "r2r_face_cos": null,
+      "paired_body_cos": 0.803,
+      "r2r_body_cos": 0.976,
+      "face_rank1_s2r_pct": 100.0,
+      "face_rank1_r2s_pct": 66.7,
+      "body_rank1_s2r_pct": 100.0,
+      "body_rank1_r2s_pct": 100.0
+    },
+    {
+      "distance_m": 4.0,
+      "n_real": 12,
+      "n_sim": 6,
+      "yolo_real_pct": 8.3,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "coco_sim_pct": 100.0,
+      "yolo_conf_real_med": 0.0,
+      "coco_conf_real_med": 0.881,
+      "box_h_real_px": 236.0,
+      "box_h_sim_px": 160.0,
+      "yunet_real_pct": 16.7,
+      "yunet_sim_pct": 100.0,
+      "face_px_real": 25.0,
+      "face_px_sim": 16.0,
+      "paired_face_cos": 0.215,
+      "r2r_face_cos": null,
+      "paired_body_cos": 0.584,
+      "r2r_body_cos": 0.975,
+      "face_rank1_s2r_pct": 100.0,
+      "face_rank1_r2s_pct": 0.0,
+      "body_rank1_s2r_pct": 100.0,
+      "body_rank1_r2s_pct": 100.0
+    },
+    {
+      "distance_m": 5.0,
+      "n_real": 12,
+      "n_sim": 6,
+      "yolo_real_pct": 0.0,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "coco_sim_pct": 100.0,
+      "yolo_conf_real_med": 0.0,
+      "coco_conf_real_med": 0.868,
+      "box_h_real_px": null,
+      "box_h_sim_px": 128.0,
+      "yunet_real_pct": 0.0,
+      "yunet_sim_pct": 100.0,
+      "face_px_real": null,
+      "face_px_sim": 13.0,
+      "paired_face_cos": null,
+      "r2r_face_cos": null,
+      "paired_body_cos": null,
+      "r2r_body_cos": 0.978,
+      "face_rank1_s2r_pct": null,
+      "face_rank1_r2s_pct": 0.0,
+      "body_rank1_s2r_pct": null,
+      "body_rank1_r2s_pct": 83.3
+    }
+  ],
+  "by_angle_1to5m": [
+    {
+      "view_deg": 0,
+      "n_real": 10,
+      "n_sim": 5,
+      "yolo_real_pct": 10.0,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "yunet_real_pct": 10.0,
+      "yunet_sim_pct": 100.0,
+      "paired_face_cos": 0.215,
+      "r2r_face_cos": null,
+      "paired_body_cos": 0.584,
+      "paired_body_oracle_cos": 0.708,
+      "r2r_body_cos": 0.97,
+      "body_rank1_s2r_pct": 100.0,
+      "body_rank1_r2s_pct": 100.0
+    },
+    {
+      "view_deg": 45,
+      "n_real": 10,
+      "n_sim": 5,
+      "yolo_real_pct": 10.0,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "yunet_real_pct": 10.0,
+      "yunet_sim_pct": 100.0,
+      "paired_face_cos": 0.331,
+      "r2r_face_cos": null,
+      "paired_body_cos": 0.803,
+      "paired_body_oracle_cos": 0.762,
+      "r2r_body_cos": 0.975,
+      "body_rank1_s2r_pct": 100.0,
+      "body_rank1_r2s_pct": 100.0
+    },
+    {
+      "view_deg": -45,
+      "n_real": 10,
+      "n_sim": 5,
+      "yolo_real_pct": 0.0,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "yunet_real_pct": 0.0,
+      "yunet_sim_pct": 100.0,
+      "paired_face_cos": null,
+      "r2r_face_cos": null,
+      "paired_body_cos": null,
+      "paired_body_oracle_cos": 0.738,
+      "r2r_body_cos": 0.979,
+      "body_rank1_s2r_pct": null,
+      "body_rank1_r2s_pct": 100.0
+    },
+    {
+      "view_deg": 90,
+      "n_real": 10,
+      "n_sim": 5,
+      "yolo_real_pct": 0.0,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "yunet_real_pct": 0.0,
+      "yunet_sim_pct": 100.0,
+      "paired_face_cos": null,
+      "r2r_face_cos": null,
+      "paired_body_cos": null,
+      "paired_body_oracle_cos": 0.734,
+      "r2r_body_cos": 0.977,
+      "body_rank1_s2r_pct": null,
+      "body_rank1_r2s_pct": 80.0
+    },
+    {
+      "view_deg": -90,
+      "n_real": 10,
+      "n_sim": 5,
+      "yolo_real_pct": 0.0,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "yunet_real_pct": 0.0,
+      "yunet_sim_pct": 100.0,
+      "paired_face_cos": null,
+      "r2r_face_cos": null,
+      "paired_body_cos": null,
+      "paired_body_oracle_cos": 0.72,
+      "r2r_body_cos": 0.979,
+      "body_rank1_s2r_pct": null,
+      "body_rank1_r2s_pct": 60.0
+    },
+    {
+      "view_deg": 180,
+      "n_real": 10,
+      "n_sim": 5,
+      "yolo_real_pct": 0.0,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "yunet_real_pct": 0.0,
+      "yunet_sim_pct": 20.0,
+      "paired_face_cos": null,
+      "r2r_face_cos": null,
+      "paired_body_cos": null,
+      "paired_body_oracle_cos": 0.718,
+      "r2r_body_cos": 0.978,
+      "body_rank1_s2r_pct": null,
+      "body_rank1_r2s_pct": 100.0
+    }
+  ],
+  "sface_cells_1to5m": [
+    {
+      "distance_m": 1.0,
+      "view_deg": 0,
+      "face_px_real": null,
+      "face_px_sim": 73.4,
+      "paired_cos": null,
+      "r2r_cos": null,
+      "s2r_cos": null,
+      "s2r_stranger_cos": null,
+      "s2r_ok_pct": null,
+      "r2s_cos": 0.599,
+      "r2s_stranger_cos": 0.181,
+      "r2s_ok_pct": 100.0
+    },
+    {
+      "distance_m": 1.0,
+      "view_deg": 45,
+      "face_px_real": null,
+      "face_px_sim": 74.0,
+      "paired_cos": null,
+      "r2r_cos": null,
+      "s2r_cos": null,
+      "s2r_stranger_cos": null,
+      "s2r_ok_pct": null,
+      "r2s_cos": 0.384,
+      "r2s_stranger_cos": 0.184,
+      "r2s_ok_pct": 100.0
+    },
+    {
+      "distance_m": 1.0,
+      "view_deg": -45,
+      "face_px_real": null,
+      "face_px_sim": 72.4,
+      "paired_cos": null,
+      "r2r_cos": null,
+      "s2r_cos": null,
+      "s2r_stranger_cos": null,
+      "s2r_ok_pct": null,
+      "r2s_cos": 0.563,
+      "r2s_stranger_cos": 0.233,
+      "r2s_ok_pct": 100.0
+    },
+    {
+      "distance_m": 2.0,
+      "view_deg": 0,
+      "face_px_real": null,
+      "face_px_sim": 37.8,
+      "paired_cos": null,
+      "r2r_cos": null,
+      "s2r_cos": null,
+      "s2r_stranger_cos": null,
+      "s2r_ok_pct": null,
+      "r2s_cos": 0.528,
+      "r2s_stranger_cos": 0.214,
+      "r2s_ok_pct": 100.0
+    },
+    {
+      "distance_m": 2.0,
+      "view_deg": 45,
+      "face_px_real": null,
+      "face_px_sim": 37.2,
+      "paired_cos": null,
+      "r2r_cos": null,
+      "s2r_cos": null,
+      "s2r_stranger_cos": null,
+      "s2r_ok_pct": null,
+      "r2s_cos": 0.444,
+      "r2s_stranger_cos": 0.212,
+      "r2s_ok_pct": 100.0
+    },
+    {
+      "distance_m": 2.0,
+      "view_deg": -45,
+      "face_px_real": null,
+      "face_px_sim": 35.9,
+      "paired_cos": null,
+      "r2r_cos": null,
+      "s2r_cos": null,
+      "s2r_stranger_cos": null,
+      "s2r_ok_pct": null,
+      "r2s_cos": 0.53,
+      "r2s_stranger_cos": 0.191,
+      "r2s_ok_pct": 100.0
+    },
+    {
+      "distance_m": 3.0,
+      "view_deg": 0,
+      "face_px_real": null,
+      "face_px_sim": 24.3,
+      "paired_cos": null,
+      "r2r_cos": null,
+      "s2r_cos": null,
+      "s2r_stranger_cos": null,
+      "s2r_ok_pct": null,
+      "r2s_cos": 0.439,
+      "r2s_stranger_cos": 0.368,
+      "r2s_ok_pct": 100.0
+    },
+    {
+      "distance_m": 3.0,
+      "view_deg": 45,
+      "face_px_real": 36.8,
+      "face_px_sim": 21.8,
+      "paired_cos": 0.331,
+      "r2r_cos": null,
+      "s2r_cos": 0.471,
+      "s2r_stranger_cos": 0.208,
+      "s2r_ok_pct": 100.0,
+      "r2s_cos": 0.293,
+      "r2s_stranger_cos": 0.216,
+      "r2s_ok_pct": 0.0
+    },
+    {
+      "distance_m": 3.0,
+      "view_deg": -45,
+      "face_px_real": null,
+      "face_px_sim": 22.5,
+      "paired_cos": null,
+      "r2r_cos": null,
+      "s2r_cos": null,
+      "s2r_stranger_cos": null,
+      "s2r_ok_pct": null,
+      "r2s_cos": 0.435,
+      "r2s_stranger_cos": 0.28,
+      "r2s_ok_pct": 100.0
+    },
+    {
+      "distance_m": 4.0,
+      "view_deg": 0,
+      "face_px_real": 24.6,
+      "face_px_sim": 16.2,
+      "paired_cos": 0.215,
+      "r2r_cos": null,
+      "s2r_cos": 0.467,
+      "s2r_stranger_cos": 0.225,
+      "s2r_ok_pct": 100.0,
+      "r2s_cos": -0.01,
+      "r2s_stranger_cos": 0.309,
+      "r2s_ok_pct": 0.0
+    },
+    {
+      "distance_m": 4.0,
+      "view_deg": 45,
+      "face_px_real": null,
+      "face_px_sim": 15.4,
+      "paired_cos": null,
+      "r2r_cos": null,
+      "s2r_cos": null,
+      "s2r_stranger_cos": null,
+      "s2r_ok_pct": null,
+      "r2s_cos": 0.124,
+      "r2s_stranger_cos": 0.118,
+      "r2s_ok_pct": 0.0
+    },
+    {
+      "distance_m": 4.0,
+      "view_deg": -45,
+      "face_px_real": null,
+      "face_px_sim": 15.7,
+      "paired_cos": null,
+      "r2r_cos": null,
+      "s2r_cos": null,
+      "s2r_stranger_cos": null,
+      "s2r_ok_pct": null,
+      "r2s_cos": 0.19,
+      "r2s_stranger_cos": 0.306,
+      "r2s_ok_pct": 0.0
+    },
+    {
+      "distance_m": 5.0,
+      "view_deg": 0,
+      "face_px_real": null,
+      "face_px_sim": 12.9,
+      "paired_cos": null,
+      "r2r_cos": null,
+      "s2r_cos": null,
+      "s2r_stranger_cos": null,
+      "s2r_ok_pct": null,
+      "r2s_cos": 0.024,
+      "r2s_stranger_cos": 0.295,
+      "r2s_ok_pct": 0.0
+    },
+    {
+      "distance_m": 5.0,
+      "view_deg": 45,
+      "face_px_real": null,
+      "face_px_sim": 12.7,
+      "paired_cos": null,
+      "r2r_cos": null,
+      "s2r_cos": null,
+      "s2r_stranger_cos": null,
+      "s2r_ok_pct": null,
+      "r2s_cos": -0.007,
+      "r2s_stranger_cos": 0.115,
+      "r2s_ok_pct": 0.0
+    },
+    {
+      "distance_m": 5.0,
+      "view_deg": -45,
+      "face_px_real": null,
+      "face_px_sim": 12.8,
+      "paired_cos": null,
+      "r2r_cos": null,
+      "s2r_cos": null,
+      "s2r_stranger_cos": null,
+      "s2r_ok_pct": null,
+      "r2s_cos": 0.113,
+      "r2s_stranger_cos": 0.113,
+      "r2s_ok_pct": 0.0
+    }
+  ],
+  "gap_face_by_distance": [
+    {
+      "distance_m": 1.0,
+      "n_real_face": 0,
+      "n_sim_face": 3,
+      "real_to_real_med": null,
+      "sim_vs_real_enroll_med": 0.563,
+      "gap_med": null,
+      "sim_to_sim_med": 0.576,
+      "real_vs_sim_enroll_med": null
+    },
+    {
+      "distance_m": 2.0,
+      "n_real_face": 0,
+      "n_sim_face": 2,
+      "real_to_real_med": null,
+      "sim_vs_real_enroll_med": 0.487,
+      "gap_med": null,
+      "sim_to_sim_med": 0.617,
+      "real_vs_sim_enroll_med": null
+    },
+    {
+      "distance_m": 3.0,
+      "n_real_face": 1,
+      "n_sim_face": 3,
+      "real_to_real_med": 0.688,
+      "sim_vs_real_enroll_med": 0.435,
+      "gap_med": 0.253,
+      "sim_to_sim_med": 0.504,
+      "real_vs_sim_enroll_med": 0.471
+    },
+    {
+      "distance_m": 4.0,
+      "n_real_face": 1,
+      "n_sim_face": 3,
+      "real_to_real_med": 0.56,
+      "sim_vs_real_enroll_med": 0.124,
+      "gap_med": 0.437,
+      "sim_to_sim_med": 0.097,
+      "real_vs_sim_enroll_med": 0.467
+    },
+    {
+      "distance_m": 5.0,
+      "n_real_face": 0,
+      "n_sim_face": 3,
+      "real_to_real_med": null,
+      "sim_vs_real_enroll_med": 0.024,
+      "gap_med": null,
+      "sim_to_sim_med": -0.002,
+      "real_vs_sim_enroll_med": null
+    }
+  ],
+  "gap_body_by_distance_group": [
+    {
+      "distance_m": 1.0,
+      "trước (0/±45°)": {
+        "real_med": null,
+        "sim_med": 0.697,
+        "gap": null
+      },
+      "ngang (±90°)": {
+        "real_med": null,
+        "sim_med": 0.658,
+        "gap": null
+      },
+      "sau (180°)": {
+        "real_med": null,
+        "sim_med": 0.639,
+        "gap": null
+      }
+    },
+    {
+      "distance_m": 2.0,
+      "trước (0/±45°)": {
+        "real_med": null,
+        "sim_med": 0.785,
+        "gap": null
+      },
+      "ngang (±90°)": {
+        "real_med": null,
+        "sim_med": 0.68,
+        "gap": null
+      },
+      "sau (180°)": {
+        "real_med": null,
+        "sim_med": 0.731,
+        "gap": null
+      }
+    },
+    {
+      "distance_m": 3.0,
+      "trước (0/±45°)": {
+        "real_med": 0.935,
+        "sim_med": 0.766,
+        "gap": 0.169
+      },
+      "ngang (±90°)": {
+        "real_med": null,
+        "sim_med": 0.681,
+        "gap": null
+      },
+      "sau (180°)": {
+        "real_med": null,
+        "sim_med": 0.746,
+        "gap": null
+      }
+    },
+    {
+      "distance_m": 4.0,
+      "trước (0/±45°)": {
+        "real_med": 0.872,
+        "sim_med": 0.709,
+        "gap": 0.163
+      },
+      "ngang (±90°)": {
+        "real_med": null,
+        "sim_med": 0.668,
+        "gap": null
+      },
+      "sau (180°)": {
+        "real_med": null,
+        "sim_med": 0.74,
+        "gap": null
+      }
+    },
+    {
+      "distance_m": 5.0,
+      "trước (0/±45°)": {
+        "real_med": null,
+        "sim_med": 0.688,
+        "gap": null
+      },
+      "ngang (±90°)": {
+        "real_med": null,
+        "sim_med": 0.654,
+        "gap": null
+      },
+      "sau (180°)": {
+        "real_med": null,
+        "sim_med": 0.673,
+        "gap": null
+      }
+    }
+  ],
+  "four_way_e2e_and_conditional": {
+    "thật→thật": {
+      "e2e_face_frontal_pct": 7.1,
+      "e2e_body_all_pct": 3.4,
+      "e2e_face_or_body_all_pct": 3.4,
+      "cond_face_given_yunet_pct": 100.0,
+      "cond_face_given_yunet_1to3m_pct": 100.0,
+      "cond_body_given_yolo_pct": 100.0
+    },
+    "sim→thật": {
+      "e2e_face_frontal_pct": 7.1,
+      "e2e_body_all_pct": 3.4,
+      "e2e_face_or_body_all_pct": 3.4,
+      "cond_face_given_yunet_pct": 100.0,
+      "cond_face_given_yunet_1to3m_pct": 100.0,
+      "cond_body_given_yolo_pct": 100.0
+    },
+    "thật→sim": {
+      "e2e_face_frontal_pct": 50.0,
+      "e2e_body_all_pct": 100.0,
+      "e2e_face_or_body_all_pct": 100.0,
+      "cond_face_given_yunet_pct": 50.0,
+      "cond_face_given_yunet_1to3m_pct": 87.5,
+      "cond_body_given_yolo_pct": 100.0
+    },
+    "sim→sim": {
+      "e2e_face_frontal_pct": 50.0,
+      "e2e_body_all_pct": 100.0,
+      "e2e_face_or_body_all_pct": 100.0,
+      "cond_face_given_yunet_pct": 50.0,
+      "cond_face_given_yunet_1to3m_pct": 87.5,
+      "cond_body_given_yolo_pct": 100.0
+    }
+  },
+  "error_analysis": {
+    "yolo_real_missed_count": 58,
+    "yolo_real_total_count": 60,
+    "yolo_real_missed_frames": [
+      {
+        "index": 1,
+        "file": "ha_d1.0_v+0_r1.png",
+        "source_jpg": "ha_d1.0_v+0_r1.png",
+        "distance_m": 1.0,
+        "view_deg": 0,
+        "old_shifted_label": "d1.0_v+0",
+        "coco_conf": 0.933,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 2,
+        "file": "ha_d1.0_v+0_r2.png",
+        "source_jpg": "ha_d1.0_v+0_r2.png",
+        "distance_m": 1.0,
+        "view_deg": 0,
+        "old_shifted_label": "d1.0_v+0",
+        "coco_conf": 0.931,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 3,
+        "file": "ha_d1.0_v+180_r1.png",
+        "source_jpg": "ha_d1.0_v+180_r1.png",
+        "distance_m": 1.0,
+        "view_deg": 180,
+        "old_shifted_label": "d1.0_v+180",
+        "coco_conf": 0.934,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 4,
+        "file": "ha_d1.0_v+180_r2.png",
+        "source_jpg": "ha_d1.0_v+180_r2.png",
+        "distance_m": 1.0,
+        "view_deg": 180,
+        "old_shifted_label": "d1.0_v+180",
+        "coco_conf": 0.938,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 5,
+        "file": "ha_d1.0_v+45_r1.png",
+        "source_jpg": "ha_d1.0_v+45_r1.png",
+        "distance_m": 1.0,
+        "view_deg": 45,
+        "old_shifted_label": "d1.0_v+45",
+        "coco_conf": 0.917,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 6,
+        "file": "ha_d1.0_v+45_r2.png",
+        "source_jpg": "ha_d1.0_v+45_r2.png",
+        "distance_m": 1.0,
+        "view_deg": 45,
+        "old_shifted_label": "d1.0_v+45",
+        "coco_conf": 0.92,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 7,
+        "file": "ha_d1.0_v+90_r1.png",
+        "source_jpg": "ha_d1.0_v+90_r1.png",
+        "distance_m": 1.0,
+        "view_deg": 90,
+        "old_shifted_label": "d1.0_v+90",
+        "coco_conf": 0.856,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 8,
+        "file": "ha_d1.0_v+90_r2.png",
+        "source_jpg": "ha_d1.0_v+90_r2.png",
+        "distance_m": 1.0,
+        "view_deg": 90,
+        "old_shifted_label": "d1.0_v+90",
+        "coco_conf": 0.845,
+        "misclass_on_person": [
+          "wheelchair(0.38)"
+        ],
+        "other_scene_dets": [
+          "wheelchair(0.38)"
+        ]
+      },
+      {
+        "index": 9,
+        "file": "ha_d1.0_v-45_r1.png",
+        "source_jpg": "ha_d1.0_v-45_r1.png",
+        "distance_m": 1.0,
+        "view_deg": -45,
+        "old_shifted_label": "d1.0_v-45",
+        "coco_conf": 0.856,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 10,
+        "file": "ha_d1.0_v-45_r2.png",
+        "source_jpg": "ha_d1.0_v-45_r2.png",
+        "distance_m": 1.0,
+        "view_deg": -45,
+        "old_shifted_label": "d1.0_v-45",
+        "coco_conf": 0.837,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 11,
+        "file": "ha_d1.0_v-90_r1.png",
+        "source_jpg": "ha_d1.0_v-90_r1.png",
+        "distance_m": 1.0,
+        "view_deg": -90,
+        "old_shifted_label": "d1.0_v-90",
+        "coco_conf": 0.868,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 12,
+        "file": "ha_d1.0_v-90_r2.png",
+        "source_jpg": "ha_d1.0_v-90_r2.png",
+        "distance_m": 1.0,
+        "view_deg": -90,
+        "old_shifted_label": "d1.0_v-90",
+        "coco_conf": 0.886,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 13,
+        "file": "ha_d2.0_v+0_r1.png",
+        "source_jpg": "ha_d2.0_v+0_r1.png",
+        "distance_m": 2.0,
+        "view_deg": 0,
+        "old_shifted_label": "d2.0_v+0",
+        "coco_conf": 0.921,
+        "misclass_on_person": [
+          "pccc_station(0.60)"
+        ],
+        "other_scene_dets": [
+          "pccc_station(0.60)"
+        ]
+      },
+      {
+        "index": 14,
+        "file": "ha_d2.0_v+0_r2.png",
+        "source_jpg": "ha_d2.0_v+0_r2.png",
+        "distance_m": 2.0,
+        "view_deg": 0,
+        "old_shifted_label": "d2.0_v+0",
+        "coco_conf": 0.929,
+        "misclass_on_person": [
+          "pccc_station(0.40)"
+        ],
+        "other_scene_dets": [
+          "pccc_station(0.40)"
+        ]
+      },
+      {
+        "index": 15,
+        "file": "ha_d2.0_v+180_r1.png",
+        "source_jpg": "ha_d2.0_v+180_r1.png",
+        "distance_m": 2.0,
+        "view_deg": 180,
+        "old_shifted_label": "d2.0_v+180",
+        "coco_conf": 0.923,
+        "misclass_on_person": [
+          "wheelchair(0.30)"
+        ],
+        "other_scene_dets": [
+          "wheelchair(0.30)"
+        ]
+      },
+      {
+        "index": 16,
+        "file": "ha_d2.0_v+180_r2.png",
+        "source_jpg": "ha_d2.0_v+180_r2.png",
+        "distance_m": 2.0,
+        "view_deg": 180,
+        "old_shifted_label": "d2.0_v+180",
+        "coco_conf": 0.925,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 17,
+        "file": "ha_d2.0_v+45_r1.png",
+        "source_jpg": "ha_d2.0_v+45_r1.png",
+        "distance_m": 2.0,
+        "view_deg": 45,
+        "old_shifted_label": "d2.0_v+45",
+        "coco_conf": 0.911,
+        "misclass_on_person": [
+          "pccc_station(0.34)",
+          "wheelchair(0.33)"
+        ],
+        "other_scene_dets": [
+          "pccc_station(0.34)",
+          "wheelchair(0.33)"
+        ]
+      },
+      {
+        "index": 18,
+        "file": "ha_d2.0_v+45_r2.png",
+        "source_jpg": "ha_d2.0_v+45_r2.png",
+        "distance_m": 2.0,
+        "view_deg": 45,
+        "old_shifted_label": "d2.0_v+45",
+        "coco_conf": 0.914,
+        "misclass_on_person": [
+          "pccc_station(0.39)"
+        ],
+        "other_scene_dets": [
+          "pccc_station(0.39)"
+        ]
+      },
+      {
+        "index": 19,
+        "file": "ha_d2.0_v+90_r1.png",
+        "source_jpg": "ha_d2.0_v+90_r1.png",
+        "distance_m": 2.0,
+        "view_deg": 90,
+        "old_shifted_label": "d2.0_v+90",
+        "coco_conf": 0.821,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 20,
+        "file": "ha_d2.0_v+90_r2.png",
+        "source_jpg": "ha_d2.0_v+90_r2.png",
+        "distance_m": 2.0,
+        "view_deg": 90,
+        "old_shifted_label": "d2.0_v+90",
+        "coco_conf": 0.86,
+        "misclass_on_person": [
+          "pccc_station(0.27)"
+        ],
+        "other_scene_dets": [
+          "pccc_station(0.27)"
+        ]
+      },
+      {
+        "index": 21,
+        "file": "ha_d2.0_v-45_r1.png",
+        "source_jpg": "ha_d2.0_v-45_r1.png",
+        "distance_m": 2.0,
+        "view_deg": -45,
+        "old_shifted_label": "d2.0_v-45",
+        "coco_conf": 0.87,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 22,
+        "file": "ha_d2.0_v-45_r2.png",
+        "source_jpg": "ha_d2.0_v-45_r2.png",
+        "distance_m": 2.0,
+        "view_deg": -45,
+        "old_shifted_label": "d2.0_v-45",
+        "coco_conf": 0.885,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 23,
+        "file": "ha_d2.0_v-90_r1.png",
+        "source_jpg": "ha_d2.0_v-90_r1.png",
+        "distance_m": 2.0,
+        "view_deg": -90,
+        "old_shifted_label": "d2.0_v-90",
+        "coco_conf": 0.879,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 24,
+        "file": "ha_d2.0_v-90_r2.png",
+        "source_jpg": "ha_d2.0_v-90_r2.png",
+        "distance_m": 2.0,
+        "view_deg": -90,
+        "old_shifted_label": "d2.0_v-90",
+        "coco_conf": 0.885,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 25,
+        "file": "ha_d3.0_v+0_r1.png",
+        "source_jpg": "ha_d3.0_v+0_r1.png",
+        "distance_m": 3.0,
+        "view_deg": 0,
+        "old_shifted_label": "d3.0_v+0",
+        "coco_conf": 0.93,
+        "misclass_on_person": [
+          "pccc_station(0.80)"
+        ],
+        "other_scene_dets": [
+          "pccc_station(0.80)"
+        ]
+      },
+      {
+        "index": 26,
+        "file": "ha_d3.0_v+0_r2.png",
+        "source_jpg": "ha_d3.0_v+0_r2.png",
+        "distance_m": 3.0,
+        "view_deg": 0,
+        "old_shifted_label": "d3.0_v+0",
+        "coco_conf": 0.929,
+        "misclass_on_person": [
+          "pccc_station(0.66)"
+        ],
+        "other_scene_dets": [
+          "pccc_station(0.66)"
+        ]
+      },
+      {
+        "index": 27,
+        "file": "ha_d3.0_v+180_r1.png",
+        "source_jpg": "ha_d3.0_v+180_r1.png",
+        "distance_m": 3.0,
+        "view_deg": 180,
+        "old_shifted_label": "d3.0_v+180",
+        "coco_conf": 0.907,
+        "misclass_on_person": [
+          "wheelchair(0.30)"
+        ],
+        "other_scene_dets": [
+          "wheelchair(0.30)"
+        ]
+      },
+      {
+        "index": 28,
+        "file": "ha_d3.0_v+180_r2.png",
+        "source_jpg": "ha_d3.0_v+180_r2.png",
+        "distance_m": 3.0,
+        "view_deg": 180,
+        "old_shifted_label": "d3.0_v+180",
+        "coco_conf": 0.908,
+        "misclass_on_person": [
+          "wheelchair(0.54)"
+        ],
+        "other_scene_dets": [
+          "wheelchair(0.54)"
+        ]
+      },
+      {
+        "index": 29,
+        "file": "ha_d3.0_v+45_r1.png",
+        "source_jpg": "ha_d3.0_v+45_r1.png",
+        "distance_m": 3.0,
+        "view_deg": 45,
+        "old_shifted_label": "d3.0_v+45",
+        "coco_conf": 0.927,
+        "misclass_on_person": [
+          "pccc_station(0.81)"
+        ],
+        "other_scene_dets": [
+          "pccc_station(0.81)"
+        ]
+      },
+      {
+        "index": 31,
+        "file": "ha_d3.0_v+90_r1.png",
+        "source_jpg": "ha_d3.0_v+90_r1.png",
+        "distance_m": 3.0,
+        "view_deg": 90,
+        "old_shifted_label": "d3.0_v+90",
+        "coco_conf": 0.863,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 32,
+        "file": "ha_d3.0_v+90_r2.png",
+        "source_jpg": "ha_d3.0_v+90_r2.png",
+        "distance_m": 3.0,
+        "view_deg": 90,
+        "old_shifted_label": "d3.0_v+90",
+        "coco_conf": 0.859,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 33,
+        "file": "ha_d3.0_v-45_r1.png",
+        "source_jpg": "ha_d3.0_v-45_r1.png",
+        "distance_m": 3.0,
+        "view_deg": -45,
+        "old_shifted_label": "d3.0_v-45",
+        "coco_conf": 0.879,
+        "misclass_on_person": [
+          "wheelchair(0.27)"
+        ],
+        "other_scene_dets": [
+          "wheelchair(0.27)"
+        ]
+      },
+      {
+        "index": 34,
+        "file": "ha_d3.0_v-45_r2.png",
+        "source_jpg": "ha_d3.0_v-45_r2.png",
+        "distance_m": 3.0,
+        "view_deg": -45,
+        "old_shifted_label": "d3.0_v-45",
+        "coco_conf": 0.869,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 35,
+        "file": "ha_d3.0_v-90_r1.png",
+        "source_jpg": "ha_d3.0_v-90_r1.png",
+        "distance_m": 3.0,
+        "view_deg": -90,
+        "old_shifted_label": "d3.0_v-90",
+        "coco_conf": 0.864,
+        "misclass_on_person": [
+          "wheelchair(0.35)"
+        ],
+        "other_scene_dets": [
+          "wheelchair(0.35)"
+        ]
+      },
+      {
+        "index": 36,
+        "file": "ha_d3.0_v-90_r2.png",
+        "source_jpg": "ha_d3.0_v-90_r2.png",
+        "distance_m": 3.0,
+        "view_deg": -90,
+        "old_shifted_label": "d3.0_v-90",
+        "coco_conf": 0.872,
+        "misclass_on_person": [
+          "wheelchair(0.28)"
+        ],
+        "other_scene_dets": [
+          "wheelchair(0.28)"
+        ]
+      },
+      {
+        "index": 37,
+        "file": "ha_d4.0_v+0_r1.png",
+        "source_jpg": "ha_d4.0_v+0_r1.png",
+        "distance_m": 4.0,
+        "view_deg": 0,
+        "old_shifted_label": "d4.0_v+0",
+        "coco_conf": 0.91,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 39,
+        "file": "ha_d4.0_v+180_r1.png",
+        "source_jpg": "ha_d4.0_v+180_r1.png",
+        "distance_m": 4.0,
+        "view_deg": 180,
+        "old_shifted_label": "d4.0_v+180",
+        "coco_conf": 0.908,
+        "misclass_on_person": [],
+        "other_scene_dets": [
+          "medical_waste_bin(0.25)"
+        ]
+      },
+      {
+        "index": 40,
+        "file": "ha_d4.0_v+180_r2.png",
+        "source_jpg": "ha_d4.0_v+180_r2.png",
+        "distance_m": 4.0,
+        "view_deg": 180,
+        "old_shifted_label": "d4.0_v+180",
+        "coco_conf": 0.898,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 41,
+        "file": "ha_d4.0_v+45_r1.png",
+        "source_jpg": "ha_d4.0_v+45_r1.png",
+        "distance_m": 4.0,
+        "view_deg": 45,
+        "old_shifted_label": "d4.0_v+45",
+        "coco_conf": 0.915,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 42,
+        "file": "ha_d4.0_v+45_r2.png",
+        "source_jpg": "ha_d4.0_v+45_r2.png",
+        "distance_m": 4.0,
+        "view_deg": 45,
+        "old_shifted_label": "d4.0_v+45",
+        "coco_conf": 0.892,
+        "misclass_on_person": [
+          "pccc_station(0.27)"
+        ],
+        "other_scene_dets": [
+          "pccc_station(0.27)"
+        ]
+      },
+      {
+        "index": 43,
+        "file": "ha_d4.0_v+90_r1.png",
+        "source_jpg": "ha_d4.0_v+90_r1.png",
+        "distance_m": 4.0,
+        "view_deg": 90,
+        "old_shifted_label": "d4.0_v+90",
+        "coco_conf": 0.836,
+        "misclass_on_person": [],
+        "other_scene_dets": [
+          "medical_waste_bin(0.34)"
+        ]
+      },
+      {
+        "index": 44,
+        "file": "ha_d4.0_v+90_r2.png",
+        "source_jpg": "ha_d4.0_v+90_r2.png",
+        "distance_m": 4.0,
+        "view_deg": 90,
+        "old_shifted_label": "d4.0_v+90",
+        "coco_conf": 0.855,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 45,
+        "file": "ha_d4.0_v-45_r1.png",
+        "source_jpg": "ha_d4.0_v-45_r1.png",
+        "distance_m": 4.0,
+        "view_deg": -45,
+        "old_shifted_label": "d4.0_v-45",
+        "coco_conf": 0.864,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 46,
+        "file": "ha_d4.0_v-45_r2.png",
+        "source_jpg": "ha_d4.0_v-45_r2.png",
+        "distance_m": 4.0,
+        "view_deg": -45,
+        "old_shifted_label": "d4.0_v-45",
+        "coco_conf": 0.87,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 47,
+        "file": "ha_d4.0_v-90_r1.png",
+        "source_jpg": "ha_d4.0_v-90_r1.png",
+        "distance_m": 4.0,
+        "view_deg": -90,
+        "old_shifted_label": "d4.0_v-90",
+        "coco_conf": 0.83,
+        "misclass_on_person": [
+          "wheelchair(0.29)"
+        ],
+        "other_scene_dets": [
+          "wheelchair(0.29)"
+        ]
+      },
+      {
+        "index": 48,
+        "file": "ha_d4.0_v-90_r2.png",
+        "source_jpg": "ha_d4.0_v-90_r2.png",
+        "distance_m": 4.0,
+        "view_deg": -90,
+        "old_shifted_label": "d4.0_v-90",
+        "coco_conf": 0.853,
+        "misclass_on_person": [],
+        "other_scene_dets": [
+          "medical_waste_bin(0.33)"
+        ]
+      },
+      {
+        "index": 49,
+        "file": "ha_d5.0_v+0_r1.png",
+        "source_jpg": "ha_d5.0_v+0_r1.png",
+        "distance_m": 5.0,
+        "view_deg": 0,
+        "old_shifted_label": "d5.0_v+0",
+        "coco_conf": 0.903,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 50,
+        "file": "ha_d5.0_v+0_r2.png",
+        "source_jpg": "ha_d5.0_v+0_r2.png",
+        "distance_m": 5.0,
+        "view_deg": 0,
+        "old_shifted_label": "d5.0_v+0",
+        "coco_conf": 0.906,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 51,
+        "file": "ha_d5.0_v+180_r1.png",
+        "source_jpg": "ha_d5.0_v+180_r1.png",
+        "distance_m": 5.0,
+        "view_deg": 180,
+        "old_shifted_label": "d5.0_v+180",
+        "coco_conf": 0.901,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 52,
+        "file": "ha_d5.0_v+180_r2.png",
+        "source_jpg": "ha_d5.0_v+180_r2.png",
+        "distance_m": 5.0,
+        "view_deg": 180,
+        "old_shifted_label": "d5.0_v+180",
+        "coco_conf": 0.902,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 53,
+        "file": "ha_d5.0_v+45_r1.png",
+        "source_jpg": "ha_d5.0_v+45_r1.png",
+        "distance_m": 5.0,
+        "view_deg": 45,
+        "old_shifted_label": "d5.0_v+45",
+        "coco_conf": 0.868,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 54,
+        "file": "ha_d5.0_v+45_r2.png",
+        "source_jpg": "ha_d5.0_v+45_r2.png",
+        "distance_m": 5.0,
+        "view_deg": 45,
+        "old_shifted_label": "d5.0_v+45",
+        "coco_conf": 0.868,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 55,
+        "file": "ha_d5.0_v+90_r1.png",
+        "source_jpg": "ha_d5.0_v+90_r1.png",
+        "distance_m": 5.0,
+        "view_deg": 90,
+        "old_shifted_label": "d5.0_v+90",
+        "coco_conf": 0.816,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 56,
+        "file": "ha_d5.0_v+90_r2.png",
+        "source_jpg": "ha_d5.0_v+90_r2.png",
+        "distance_m": 5.0,
+        "view_deg": 90,
+        "old_shifted_label": "d5.0_v+90",
+        "coco_conf": 0.81,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 57,
+        "file": "ha_d5.0_v-45_r1.png",
+        "source_jpg": "ha_d5.0_v-45_r1.png",
+        "distance_m": 5.0,
+        "view_deg": -45,
+        "old_shifted_label": "d5.0_v-45",
+        "coco_conf": 0.862,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 58,
+        "file": "ha_d5.0_v-45_r2.png",
+        "source_jpg": "ha_d5.0_v-45_r2.png",
+        "distance_m": 5.0,
+        "view_deg": -45,
+        "old_shifted_label": "d5.0_v-45",
+        "coco_conf": 0.877,
+        "misclass_on_person": [],
+        "other_scene_dets": []
+      },
+      {
+        "index": 59,
+        "file": "ha_d5.0_v-90_r1.png",
+        "source_jpg": "ha_d5.0_v-90_r1.png",
+        "distance_m": 5.0,
+        "view_deg": -90,
+        "old_shifted_label": "d5.0_v-90",
+        "coco_conf": 0.839,
+        "misclass_on_person": [],
+        "other_scene_dets": [
+          "medical_waste_bin(0.32)"
+        ]
+      },
+      {
+        "index": 60,
+        "file": "ha_d5.0_v-90_r2.png",
+        "source_jpg": "ha_d5.0_v-90_r2.png",
+        "distance_m": 5.0,
+        "view_deg": -90,
+        "old_shifted_label": "d5.0_v-90",
+        "coco_conf": 0.835,
+        "misclass_on_person": [],
+        "other_scene_dets": [
+          "medical_waste_bin(0.30)"
+        ]
+      }
+    ],
+    "yolo_sim_missed_frames": [],
+    "r2s_body_top_confused_npcs": {
+      "patient_elder_f09": 2,
+      "medical_nurse": 1
+    }
+  }
+}

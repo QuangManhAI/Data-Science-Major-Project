@@ -63,6 +63,8 @@ def main() -> int:
         if i not in poses:
             continue
         m = cv2.imread(str(D / "masks" / (fp.stem + ".png")), cv2.IMREAD_GRAYSCALE)
+        if m is None or (m >= 128).sum() < 1000:
+            continue
         cams.append((quat(poses[i]["q"]), np.array(poses[i]["t"])))
         masks.append(m >= 128)
     H, W = masks[0].shape
@@ -118,9 +120,11 @@ def main() -> int:
     out = D / "carve.npz"
 
     # ảnh kiểm: 4 frame, đỉnh ra nền (đỏ) / trong bóng (xanh) chồng lên ảnh
+    valid_idx = [i for i, fp in enumerate(files)
+                 if i in poses and (cv2.imread(str(D / "masks" / (fp.stem + ".png")), cv2.IMREAD_GRAYSCALE) >= 128).sum() >= 1000]
     imgs = []
     for k in np.linspace(0, len(cams) - 1, 4).astype(int):
-        idx = [i for i in range(len(files)) if i in poses][k]
+        idx = valid_idx[k]
         im = cv2.imread(str(files[idx]))
         uv, z = project(v, *cams[k], fpx, cx, cy)
         for (x, y), w_ in zip(uv[::4].astype(int), web[::4]):

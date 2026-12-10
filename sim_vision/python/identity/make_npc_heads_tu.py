@@ -167,7 +167,7 @@ def fix_neck_texture(tex: np.ndarray, v, vt, fv, ft, chin_y: float, dark_band: b
 
 
 RB_LOOK_DIR = {"medical_doctor": "medical_m01", "medical_nurse": "medical_f01",     # NPC ➔ thư mục avatar Rocketbox
-               "patient_f08": "patient_f14"}                                       # thân F08 (tóc dài) ➔ F14 (bob ngắn)
+               "patient_f08": "patient_f14", "nhat_v2": "human_m06"}                 # thân F08 (tóc dài) ➔ F14 (bob ngắn)
 
 
 def skin_median(bgr: np.ndarray) -> np.ndarray:
@@ -182,6 +182,8 @@ def neck_tint(tu_tex: np.ndarray, npc: str) -> list[float]:
     tu = skin_median(tu_tex[int(0.30 * H):int(0.55 * W), int(0.25 * W):int(0.75 * W)])
     rb = cv2.imread(str(PROJECT_ROOT / "sim_vision" / "godot" / "assets" / "models" / RB_LOOK_DIR.get(npc, npc)
                         / "textures" / "head_color.jpg"))
+    if rb is None:
+        return [1.0, 1.0, 1.0]
     h2, w2 = rb.shape[:2]
     rbs = skin_median(rb[int(0.56 * h2):int(0.68 * h2), int(0.40 * w2):int(0.60 * w2)])
     return np.clip(tu / np.maximum(rbs, 1.0), 0.4, 1.8)[::-1].round(3).tolist()          # BGR ➔ RGB

@@ -31,7 +31,7 @@ func _init() -> void:
 	cam.near = 0.05
 	root3d.add_child(cam)
 	cam.current = true
-	var person: Node3D = (load(SCENES[look]) as PackedScene).instantiate()
+	var person: Node3D = (load(SCENES.get(look, "res://scenes/human.tscn")) as PackedScene).instantiate()
 	for k: String in ["can_speak", "is_seated", "walks"]:
 		if k in person:
 			person.set(k, false)

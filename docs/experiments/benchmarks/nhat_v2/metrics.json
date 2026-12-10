@@ -1,0 +1,450 @@
+{
+  "benchmark_id": "nhat_v2_sim2real_benchmark",
+  "generated_at": "2026-12-11T02:04:08+07:00",
+  "host": {
+    "hostname": "Nhus-Mac-mini.local",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.12.13"
+  },
+  "assets": {
+    "head_json": {
+      "bytes": 3090863,
+      "sha256": "c5344964cea83636910b4f31131f114457add8479e0519a3ae9ba8f380a03b21"
+    },
+    "head_png": {
+      "bytes": 2994676,
+      "sha256": "55f062e064e39d207794cd3838aa831b7d8065606013d74cb66481d52e9dc591"
+    },
+    "body_json": {
+      "bytes": 58608314,
+      "sha256": "74a183a00dc855f95a44e722486818bcd2c337d07b6392d50d31930b404bb559"
+    },
+    "body_png": {
+      "bytes": 16414574,
+      "sha256": "0d4744cd40f5752536ac61eeb69d7998d0961b58b33565069328ee5358694ff1"
+    }
+  },
+  "layer2_geometry": {
+    "head_verts": 27349,
+    "head_tris": 53954,
+    "head_eye_dist_mm": 75.62,
+    "head_tex_size": [
+      2048,
+      2048
+    ],
+    "body_verts": 218194,
+    "body_tris": 319816,
+    "body_tex_size": [
+      4096,
+      5120
+    ],
+    "total_bones": 52,
+    "finger_bones_count": 30,
+    "toe_bones_count": 2,
+    "degenerate_tris": 0,
+    "nan_values": false,
+    "weight_sum_min_max": [
+      0.9999,
+      1.0001
+    ],
+    "floor_offset_m": 0.0,
+    "standing_height_m": 1.8329,
+    "neck_gap_med_mm": 3.555,
+    "neck_gap_p95_mm": 9.887,
+    "neck_gap_max_mm": 11.155,
+    "neck_color_ratio": [
+      1.092,
+      1.092,
+      1.0695
+    ],
+    "y_cut_0": 1.5288,
+    "y_cut_slope": -0.14,
+    "arm_sym_ratio": 0.9075,
+    "leg_sym_ratio": 0.9897,
+    "hand_thigh_clearance_mm": [
+      52.5,
+      53.8
+    ],
+    "video_frames": 450,
+    "video_fps": 30.0,
+    "video_duration_s": 15.0
+  },
+  "datasets": {
+    "real_dir": "thu-video-3d/Nhật/nhat_3a",
+    "real_total_all_1to6m": 57,
+    "real_std_1to5m": 46,
+    "sim_total_frames": 336,
+    "sim_std_1to5m_frames": 330,
+    "gallery_identities_11": [
+      "ha_v2",
+      "medical_doctor",
+      "medical_nurse",
+      "nhat_v2",
+      "patient_elder_f09",
+      "patient_elder_m03",
+      "patient_elder_m14",
+      "patient_f02",
+      "patient_f08",
+      "patient_m02",
+      "patient_m05"
+    ],
+    "optical_calibration": {
+      "f_robot_px": 342.76,
+      "f_phone_px": 1292.3,
+      "d_off_m": -0.5
+    }
+  },
+  "headline_1to5m": {
+    "yolo_ft_real_pct": 21.7,
+    "yolo_ft_sim_pct": 93.3,
+    "yolo_pre_real_pct": 100.0,
+    "yolo_pre_sim_pct": 100.0,
+    "yunet_face_real_frontal_pct": 25.0,
+    "yunet_face_sim_frontal_pct": 100.0,
+    "sface_paired_cos_mean": 0.3167,
+    "sface_r2r_ceiling_mean": 0.3579,
+    "sface_median_gap_le3m": -0.2689,
+    "osnet_paired_cos_mean": 0.4623,
+    "osnet_oracle_paired_cos_mean": 0.476,
+    "osnet_r2r_ceiling_mean": 0.6838,
+    "osnet_median_gap_all": 0.0571,
+    "face_rank1_s2r_1to3m_pct": 20.0,
+    "face_rank1_r2s_1to3m_pct": 50.0,
+    "face_rank1_s2r_1to5m_pct": 20.0,
+    "face_rank1_r2s_1to5m_pct": 42.9,
+    "body_rank1_s2r_1to5m_pct": 60.0,
+    "body_rank1_s2r_OwnCos_vs_StrangerCos": [
+      0.494,
+      0.478
+    ],
+    "body_rank1_r2s_1to5m_pct": 0.0,
+    "body_rank1_r2s_OwnCos_vs_StrangerCos": [
+      0.363,
+      0.614
+    ],
+    "body_rank1_s2r_2frame_enroll_pct": 60.0,
+    "back180_s2r_rank1_1frame_vs_2frame_pct": [
+      33.3,
+      33.3
+    ],
+    "far_11way_stranger_face_pct": 0.0,
+    "far_11way_stranger_body_pct": 0.0,
+    "osnet_p99_far1pct_thresholds": {
+      "real": 0.4419,
+      "sim": 0.6059
+    }
+  },
+  "extended_1to6m": {
+    "yolo_ft_real_pct": 19.3,
+    "yolo_pre_real_pct": 98.2,
+    "osnet_paired_cos_mean": 0.4664,
+    "osnet_oracle_paired_cos_mean": 0.4786
+  },
+  "by_distance": [
+    {
+      "distance_m": 1.0,
+      "n_real": 9,
+      "n_sim": 6,
+      "yolo_real_pct": 11.1,
+      "yolo_sim_pct": 66.7,
+      "coco_real_pct": 100.0,
+      "coco_sim_pct": 100.0,
+      "yunet_real_pct": 0.0,
+      "yunet_sim_pct": 100.0,
+      "face_px_real": null,
+      "face_px_sim": 76.0,
+      "paired_face_cos": null,
+      "r2r_face_cos": null,
+      "paired_body_cos": 0.454,
+      "r2r_body_cos": 0.682,
+      "face_rank1_s2r_pct": null,
+      "face_rank1_r2s_pct": 33.3,
+      "body_rank1_s2r_pct": 0.0,
+      "body_rank1_r2s_pct": 0.0
+    },
+    {
+      "distance_m": 2.0,
+      "n_real": 11,
+      "n_sim": 6,
+      "yolo_real_pct": 36.4,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "coco_sim_pct": 100.0,
+      "yunet_real_pct": 40.0,
+      "yunet_sim_pct": 100.0,
+      "face_px_real": 28.0,
+      "face_px_sim": 35.0,
+      "paired_face_cos": 0.614,
+      "r2r_face_cos": null,
+      "paired_body_cos": 0.55,
+      "r2r_body_cos": 0.655,
+      "face_rank1_s2r_pct": 50.0,
+      "face_rank1_r2s_pct": 50.0,
+      "body_rank1_s2r_pct": 66.7,
+      "body_rank1_r2s_pct": 0.0
+    },
+    {
+      "distance_m": 3.0,
+      "n_real": 9,
+      "n_sim": 6,
+      "yolo_real_pct": 44.4,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "coco_sim_pct": 100.0,
+      "yunet_real_pct": 75.0,
+      "yunet_sim_pct": 100.0,
+      "face_px_real": 18.0,
+      "face_px_sim": 24.0,
+      "paired_face_cos": 0.15,
+      "r2r_face_cos": 0.358,
+      "paired_body_cos": 0.489,
+      "r2r_body_cos": 0.89,
+      "face_rank1_s2r_pct": 0.0,
+      "face_rank1_r2s_pct": 66.7,
+      "body_rank1_s2r_pct": 100.0,
+      "body_rank1_r2s_pct": 0.0
+    },
+    {
+      "distance_m": 4.0,
+      "n_real": 8,
+      "n_sim": 6,
+      "yolo_real_pct": 0.0,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "coco_sim_pct": 100.0,
+      "yunet_real_pct": 0.0,
+      "yunet_sim_pct": 100.0,
+      "face_px_real": null,
+      "face_px_sim": 16.0,
+      "paired_face_cos": null,
+      "r2r_face_cos": null,
+      "paired_body_cos": 0.41,
+      "r2r_body_cos": 0.436,
+      "face_rank1_s2r_pct": null,
+      "face_rank1_r2s_pct": 66.7,
+      "body_rank1_s2r_pct": null,
+      "body_rank1_r2s_pct": 0.0
+    },
+    {
+      "distance_m": 5.0,
+      "n_real": 9,
+      "n_sim": 6,
+      "yolo_real_pct": 11.1,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "coco_sim_pct": 100.0,
+      "yunet_real_pct": 0.0,
+      "yunet_sim_pct": 100.0,
+      "face_px_real": null,
+      "face_px_sim": 13.0,
+      "paired_face_cos": null,
+      "r2r_face_cos": null,
+      "paired_body_cos": 0.464,
+      "r2r_body_cos": 0.679,
+      "face_rank1_s2r_pct": null,
+      "face_rank1_r2s_pct": 0.0,
+      "body_rank1_s2r_pct": 0.0,
+      "body_rank1_r2s_pct": 0.0
+    },
+    {
+      "distance_m": 6.0,
+      "n_real": 11,
+      "n_sim": 6,
+      "yolo_real_pct": 9.1,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 90.9,
+      "coco_sim_pct": 100.0,
+      "yunet_real_pct": 0.0,
+      "yunet_sim_pct": 100.0,
+      "face_px_real": null,
+      "face_px_sim": 10.0,
+      "paired_face_cos": null,
+      "r2r_face_cos": null,
+      "paired_body_cos": 0.493,
+      "r2r_body_cos": 0.835,
+      "face_rank1_s2r_pct": null,
+      "face_rank1_r2s_pct": 0.0,
+      "body_rank1_s2r_pct": 100.0,
+      "body_rank1_r2s_pct": 0.0
+    }
+  ],
+  "by_angle_1to5m": [
+    {
+      "view_deg": 0,
+      "n_real": 10,
+      "n_sim": 5,
+      "yolo_real_pct": 30.0,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "paired_body_cos": 0.415,
+      "paired_body_oracle_cos": 0.498,
+      "body_rank1_s2r_pct": 66.7,
+      "body_rank1_r2s_pct": 0.0
+    },
+    {
+      "view_deg": 45,
+      "n_real": 5,
+      "n_sim": 5,
+      "yolo_real_pct": 20.0,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "paired_body_cos": 0.576,
+      "paired_body_oracle_cos": 0.476,
+      "body_rank1_s2r_pct": 100.0,
+      "body_rank1_r2s_pct": 0.0
+    },
+    {
+      "view_deg": -45,
+      "n_real": 5,
+      "n_sim": 5,
+      "yolo_real_pct": 60.0,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "paired_body_cos": 0.514,
+      "paired_body_oracle_cos": 0.494,
+      "body_rank1_s2r_pct": 66.7,
+      "body_rank1_r2s_pct": 0.0
+    },
+    {
+      "view_deg": 90,
+      "n_real": 8,
+      "n_sim": 5,
+      "yolo_real_pct": 12.5,
+      "yolo_sim_pct": 100.0,
+      "coco_real_pct": 100.0,
+      "paired_body_cos": 0.302,
+      "paired_body_oracle_cos": 0.493,
+      "body_rank1_s2r_pct": 0.0,
+      "body_rank1_r2s_pct": 0.0
+    },
+    {
+      "view_deg": -90,
+      "n_real": 6,
+      "n_sim": 5,
+      "yolo_real_pct": 16.7,
+      "yolo_sim_pct": 80.0,
+      "coco_real_pct": 100.0,
+      "paired_body_cos": 0.47,
+      "paired_body_oracle_cos": 0.428,
+      "body_rank1_s2r_pct": 100.0,
+      "body_rank1_r2s_pct": 0.0
+    },
+    {
+      "view_deg": 180,
+      "n_real": 12,
+      "n_sim": 5,
+      "yolo_real_pct": 8.3,
+      "yolo_sim_pct": 80.0,
+      "coco_real_pct": 100.0,
+      "paired_body_cos": null,
+      "paired_body_oracle_cos": 0.459,
+      "body_rank1_s2r_pct": 0.0,
+      "body_rank1_r2s_pct": 0.0
+    }
+  ],
+  "error_analysis": {
+    "yolo_ft_real_missed_count": 46,
+    "yolo_ft_real_total_count": 57,
+    "yolo_ft_real_missed_sample": [
+      {
+        "file": "nhat_d1.0_v+180.jpg",
+        "distance_m": 1.0,
+        "view_deg": 180,
+        "coco_conf": 0.9,
+        "misclass_on_person": []
+      },
+      {
+        "file": "nhat_d1.0_v+45.jpg",
+        "distance_m": 1.0,
+        "view_deg": 45,
+        "coco_conf": 0.819,
+        "misclass_on_person": []
+      },
+      {
+        "file": "nhat_d1.0_v+90.jpg",
+        "distance_m": 1.0,
+        "view_deg": 90,
+        "coco_conf": 0.892,
+        "misclass_on_person": []
+      },
+      {
+        "file": "nhat_d1.0_v+90_2.jpg",
+        "distance_m": 1.0,
+        "view_deg": 90,
+        "coco_conf": 0.526,
+        "misclass_on_person": []
+      },
+      {
+        "file": "nhat_d1.0_v-90.jpg",
+        "distance_m": 1.0,
+        "view_deg": -90,
+        "coco_conf": 0.664,
+        "misclass_on_person": [
+          "wheelchair(0.38)"
+        ]
+      },
+      {
+        "file": "nhat_d1.0_v0.jpg",
+        "distance_m": 1.0,
+        "view_deg": 0,
+        "coco_conf": 0.92,
+        "misclass_on_person": []
+      },
+      {
+        "file": "nhat_d1.0_v0_2.jpg",
+        "distance_m": 1.0,
+        "view_deg": 0,
+        "coco_conf": 0.912,
+        "misclass_on_person": [
+          "wheelchair(0.54)"
+        ]
+      },
+      {
+        "file": "nhat_d1.0_v0_3.jpg",
+        "distance_m": 1.0,
+        "view_deg": 0,
+        "coco_conf": 0.912,
+        "misclass_on_person": [
+          "wheelchair(0.27)"
+        ]
+      },
+      {
+        "file": "nhat_d2.0_v+180.jpg",
+        "distance_m": 2.0,
+        "view_deg": 180,
+        "coco_conf": 0.891,
+        "misclass_on_person": [
+          "wheelchair(0.40)"
+        ]
+      },
+      {
+        "file": "nhat_d2.0_v+180_2.jpg",
+        "distance_m": 2.0,
+        "view_deg": 180,
+        "coco_conf": 0.889,
+        "misclass_on_person": []
+      },
+      {
+        "file": "nhat_d2.0_v+90.jpg",
+        "distance_m": 2.0,
+        "view_deg": 90,
+        "coco_conf": 0.861,
+        "misclass_on_person": []
+      },
+      {
+        "file": "nhat_d2.0_v+90_2.jpg",
+        "distance_m": 2.0,
+        "view_deg": 90,
+        "coco_conf": 0.828,
+        "misclass_on_person": [
+          "wheelchair(0.31)"
+        ]
+      }
+    ],
+    "r2s_body_top_confused_npcs": {
+      "patient_elder_f09": 19,
+      "patient_m02": 4,
+      "patient_f08": 4
+    }
+  }
+}

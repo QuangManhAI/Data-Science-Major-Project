@@ -12,14 +12,16 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import logging
 import os
 import signal
 import subprocess
 import sys
 import threading
 import time
+import warnings
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import gradio as gr
 import matplotlib
@@ -27,9 +29,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+log = logging.getLogger("rl_dashboard")
+
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 EXPERIMENTS_ROOT = REPO_ROOT / "experiments"
-RUNS_DIR = EXPERIMENTS_ROOT / "runs"
+RUNS_DIR = EXPERIMENTS_ROOT / "train" / "runs"
+RUNS_DIRS: Tuple[Path, ...] = (
+    EXPERIMENTS_ROOT / "train" / "runs",
+    EXPERIMENTS_ROOT / "runs",
+    EXPERIMENTS_ROOT / "generalization_test" / "fewshot" / "runs",
+)
 PYTHON_EXE = REPO_ROOT / ".venv" / "Scripts" / "python.exe"
 if not PYTHON_EXE.is_file():
     PYTHON_EXE = Path(sys.executable)
@@ -61,37 +70,47 @@ def _drain_stdout(proc: subprocess.Popen) -> None:
             pass
 
 
-def find_existing_runs() -> List[Tuple[str, str]]:
-    """Scan experiments/runs/ for completed and ongoing runs.
+def find_existing_runs(runs_dirs: Optional[Sequence[Path]] = None) -> List[Tuple[str, str]]:
+    """Scan configured run roots for completed and ongoing runs.
 
+    Scans experiments/train/runs/, experiments/runs/, and
+    experiments/generalization_test/fewshot/runs/ by default.
     Returns a list of (label, run_dir_path) sorted newest first.
     """
-    if not RUNS_DIR.is_dir():
-        return []
-
+    roots = runs_dirs if runs_dirs is not None else RUNS_DIRS
     runs: List[Tuple[float, str, str]] = []
-    for entry in RUNS_DIR.iterdir():
-        if not entry.is_dir():
-            continue
-        # Look for history file
-        metrics_dir = entry / "metrics"
-        hist_files = list(metrics_dir.glob("*_history.jsonl")) if metrics_dir.is_dir() else []
-        mtime = entry.stat().st_mtime
+    seen_paths: set[str] = set()
 
-        label = entry.name
-        if hist_files:
-            try:
-                lines = hist_files[0].read_text(encoding="utf-8").strip().splitlines()
-                if lines:
-                    records = [json.loads(l) for l in lines if l.strip()]
-                    if records:
-                        ep = records[-1].get("epoch", len(records))
-                        peak_r = max(float(r.get("val_r_team", 0.0)) for r in records)
-                        helped = float(records[-1].get("val_patients_helped", 0.0))
-                        label = f"{entry.name} (Ep {ep} | Peak R: {peak_r:.1f} | Help: {helped:.1f})"
-            except Exception:
-                pass
-        runs.append((mtime, label, str(entry.resolve())))
+    for runs_root in roots:
+        if not runs_root.is_dir():
+            continue
+        for entry in runs_root.iterdir():
+            if not entry.is_dir():
+                continue
+            resolved = str(entry.resolve())
+            if resolved in seen_paths:
+                continue
+            seen_paths.add(resolved)
+
+            # Look for history file
+            metrics_dir = entry / "metrics"
+            hist_files = list(metrics_dir.glob("*_history.jsonl")) if metrics_dir.is_dir() else []
+            mtime = entry.stat().st_mtime
+
+            label = entry.name
+            if hist_files:
+                try:
+                    lines = hist_files[0].read_text(encoding="utf-8").strip().splitlines()
+                    if lines:
+                        records = [json.loads(l) for l in lines if l.strip()]
+                        if records:
+                            ep = records[-1].get("epoch", len(records))
+                            peak_r = max(float(r.get("val_r_team", 0.0)) for r in records)
+                            helped = float(records[-1].get("val_patients_helped", 0.0))
+                            label = f"{entry.name} (Ep {ep} | Peak R: {peak_r:.1f} | Help: {helped:.1f})"
+                except Exception:
+                    pass
+            runs.append((mtime, label, resolved))
 
     runs.sort(key=lambda x: x[0], reverse=True)
     return [(r[1], r[2]) for r in runs]
@@ -365,8 +384,11 @@ def poll_status_and_metrics(selected_prev_run: str) -> Tuple[Any, Any, Any, Any,
     # Locate the active run directory if not yet set
     target_dir = CURRENT_RUN_DIR
     if target_dir is None and CURRENT_RUN_NAME:
-        latest = RUNS_DIR.glob(f"*_{CURRENT_RUN_NAME}")
-        matches = sorted(list(latest), key=lambda p: p.stat().st_mtime, reverse=True)
+        matches: List[Path] = []
+        for runs_root in RUNS_DIRS:
+            if runs_root.is_dir():
+                matches.extend(runs_root.glob(f"*_{CURRENT_RUN_NAME}"))
+        matches.sort(key=lambda p: p.stat().st_mtime, reverse=True)
         if matches:
             target_dir = matches[0]
             CURRENT_RUN_DIR = target_dir
@@ -507,9 +529,9 @@ input[type="number"], .gr-slider-input input, .dark input, .dark textarea, .dark
 def build_dashboard() -> gr.Blocks:
     """Construct the Gradio Dashboard interface."""
     initial_runs = find_existing_runs()
-    default_run = initial_runs[0][1] if initial_runs else ""
+    default_run = initial_runs[0][1] if initial_runs else None
     initial_ckpts = find_checkpoints_for_run(default_run) if default_run else []
-    default_ckpt = initial_ckpts[0][1] if initial_ckpts else ""
+    default_ckpt = initial_ckpts[0][1] if initial_ckpts else None
 
     with gr.Blocks(title="Hospital Robot RL Training Controller") as demo:
         gr.HTML(f"<style>{DASHBOARD_CSS}</style>")
@@ -723,6 +745,21 @@ def build_dashboard() -> gr.Blocks:
     return demo
 
 
+def warn_if_unauthenticated_exposure(host: str, share: bool, auth: Any = None) -> bool:
+    """Emit a warning when exposing Gradio externally without authentication."""
+    if (share or host == "0.0.0.0") and not auth:
+        msg = (
+            f"Security warning: launching Gradio dashboard with share={share}, "
+            f"server_name={host!r} and no authentication enabled. "
+            "Anyone with access to the URL can start/stop training runs."
+        )
+        log.warning(msg)
+        warnings.warn(msg, UserWarning, stacklevel=2)
+        print(f"[WARNING] {msg}", flush=True)
+        return True
+    return False
+
+
 def main():
     parser = argparse.ArgumentParser(description="Launch Hospital Helper Robot RL Training Dashboard.")
     parser.add_argument("--port", type=int, default=7860, help="Web server port")
@@ -730,6 +767,8 @@ def main():
     parser.add_argument("--share", action="store_true", help="Create a public Gradio share link")
     args = parser.parse_args()
 
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    warn_if_unauthenticated_exposure(host=args.host, share=args.share)
     demo = build_dashboard()
     print(f"Starting Hospital RL Dashboard at http://{args.host}:{args.port}")
     demo.launch(server_name=args.host, server_port=args.port, share=args.share, css=DASHBOARD_CSS)

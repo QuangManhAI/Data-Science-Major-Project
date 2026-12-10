@@ -3,7 +3,7 @@
 Eliminates the oracle coordinate cheat during the patient search phase.
 The robot receives ZERO coordinates for the patient (obs[25..27] = 0).
 The robot must explore public areas using 17 LiDAR rays and visually acquire
-patients via simulated Pinhole Perspective Camera / YOLOv8 detections.
+patients via simulated Pinhole Perspective Camera / YOLO26n detections.
 
 Once a patient is acquired and dialogue concludes, fixed landmark navigation
 (clinic rooms, elevators) activates to guide the escorted patient safely.

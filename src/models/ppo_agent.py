@@ -3,11 +3,16 @@
 Supports:
 - Legacy 31-D observation space (17-ray LiDAR + 4D YOLO + 4D phase + 3D goal + 3D tether/vel)
 - Hybrid 37-D observation space (17-ray LiDAR + 4D YOLO + 4D phase + 3D goal + 2D vel + 3D tether + 4D door)
-- Pure Vision 29-D observation space (5-Sector Visual Depth + 4D Patient + 4D Doctor + 4D phase + 3D goal + 2D vel + 3D tether + 4D door) — NO LiDAR!
+- Pure Vision V1 29-D observation space (5-Sector Visual Depth + 4D Patient + 4D Doctor + 4D phase + 3D goal + 2D vel + 3D tether + 4D door) — NO LiDAR!
+- Pure Vision V2 21-D observation space (5-sector camera depth + 4D Patient + 4D phase + 3D goal + 2D vel + 3D tether) — NO LiDAR!
+- Engagement V3 59-D observation space (V2 21-D + 14-D voice/face/head/dialogue/memory + 6-D obstacle memory + 1-D recovery cue + 12-D person slots + 5-D escorted track)
 
-Action vector (2-D continuous in [-1, 1]^2):
-- a_v     -> v     = clamp((a_v + 1) * 0.5 * V_MAX, 0.0, V_MAX)
-- a_omega -> omega = clamp(a_omega * OMEGA_MAX, -OMEGA_MAX, OMEGA_MAX)
+Action vector (continuous in [-1, 1]^act_dim):
+- 2-D navigation (`ACT_DIM = 2`):
+  - a_v     -> v     = clamp((a_v + 1) * 0.5 * V_MAX, 0.0, V_MAX)
+  - a_omega -> omega = clamp(a_omega * OMEGA_MAX, -OMEGA_MAX, OMEGA_MAX)
+- 4-D engagement V3 (`ACT_DIM_V3 = 4`):
+  - [a_v, a_omega, a_head_tilt, a_ask] (head pitch target in [-1, 1], ask triggered when a_ask > 0.5)
 """
 
 from __future__ import annotations

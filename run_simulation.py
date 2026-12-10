@@ -15,7 +15,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import List, Optional
+from typing import Any, List, Optional
 
 REPO_ROOT = Path(__file__).resolve().parent
 PYTHON_DIR = REPO_ROOT / "sim_vision" / "python"
@@ -111,9 +111,10 @@ def find_godot(explicit_path: Optional[str] = None) -> Optional[Path]:
     if explicit_path and Path(explicit_path).is_file():
         return Path(explicit_path)
 
-    env_path = os.environ.get("GODOT_BIN")
-    if env_path and Path(env_path).is_file():
-        return Path(env_path)
+    for env_name in ("GODOT_BIN", "GODOT"):
+        env_path = os.environ.get(env_name)
+        if env_path and Path(env_path).is_file():
+            return Path(env_path)
 
     import shutil
 
@@ -243,7 +244,7 @@ def main() -> None:
         dest="rl_checkpoint",
         type=str,
         default=None,
-        help="PPO checkpoint (.pt) served by rl_policy_server.py on port 8768 (default: experiments/checkpoints/PPOHospital-PureVisionV2_best.pt, pure vision 29-D, no LiDAR)",
+        help="PPO checkpoint (.pt) served by rl_policy_server.py on port 8768 (default: experiments/checkpoints/PPOHospital-PureVisionV2_best.pt, pure vision 21-D V2, no LiDAR; also supports 59-D V3)",
     )
     parser.add_argument(
         "--policy",
@@ -436,7 +437,9 @@ def main() -> None:
     ok_yolo = True if args.no_yolo else wait_for_ws(8765, desc="YOLO Server", proc=yolo_proc, log_path=yolo_log_path)
     ok_stt = wait_for_ws(8766, desc="STT Server", proc=stt_proc, log_path=stt_log_path)
     if should_run_tts and tts_proc is not None:
-        wait_for_ws(8767, desc="TTS Server", proc=tts_proc, log_path=tts_log_path)
+        ok_tts = wait_for_ws(8767, desc="TTS Server", proc=tts_proc, log_path=tts_log_path)
+        if not ok_tts:
+            log("[Launcher] WARNING: TTS Server failed to bind on port 8767. Simulation will continue in subtitle fallback mode.")
     ok_rl = True
     if rl_proc is not None:
         ok_rl = wait_for_ws(8768, desc="RL Policy Server", proc=rl_proc, log_path=rl_log_path)
@@ -465,7 +468,7 @@ def main() -> None:
     if not godot_exe:
         log("[Launcher] ERROR: Could not find Godot executable.")
         log("          Please specify it using --godot <path_to_godot_exe>")
-        log("          or set the GODOT_BIN environment variable.")
+        log("          or set the GODOT_BIN or GODOT environment variable.")
         cleanup()
         sys.exit(1)
 
@@ -500,7 +503,6 @@ def main() -> None:
         stdout=godot_f if godot_f else None,
         stderr=subprocess.STDOUT if godot_f else None,
     )
-    CHILD_PROCESSES.append(godot_proc)
     CHILD_PROCESSES.append(godot_proc)
 
     try:

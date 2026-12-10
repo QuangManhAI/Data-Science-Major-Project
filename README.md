@@ -1,295 +1,264 @@
-# Data-Science-Major-Project
+# Robo-helper-in-Hospital
 
-- **Motivation/Background**: Data-Science-Major-Project implements a modular, reproducible deep-learning pipeline designed for robust research, high-performance training, and AI-assisted engineering.
-- **Purpose**: Serve as the central portfolio entry point, architecture map, installation guide, and execution manual.
-- **Overview Pipeline**: Follows strict Separation of Concerns (SoC) where all training runs as logged, resumable Python scripts, while notebooks are reserved for exploration, testing, and visualization.
-- **Detailed Plan**: §1 Architecture; §2 Repository Layout; §3 Setup & Models; §4 Running Simulation & ASR; §5 Testing & Verification; §6 Governance.
-- **References**: `agents/rules/`, `docs/`, `pyproject.toml`, `requirements.txt`.
+- **Motivation/Background**: Robo-helper-in-Hospital is an offline-first Vietnamese hospital guide robot research platform combining 3D simulation in Godot 4.7.2, 17-class hospital object detection and person re-identification, fine-tuned Vietnamese speech recognition/NLU/TTS, and continuous Engagement V3 PPO reinforcement learning.
+- **Purpose**: Serve as the central repository entry point, architecture map, service port reference, setup guide, and execution manual.
+- **Overview Pipeline**: Runs modular localhost WebSocket microservices (`YOLO+ReID`, `STT+NLU`, `TTS`, `RL Policy`, and optional `Godot RL Trainer`) orchestrated by `run_simulation.py`, alongside a Gradio telemetry dashboard (`run_dashboard.py`) and reproducible script-only RL/ASR training in `src/` and `scripts/`.
+- **Detailed Plan**: §1 Architecture & Service Map; §2 Repository Layout; §3 Setup & Models; §4 Running Simulation, Dashboard & RL Training; §5 Speech-to-Text (ASR) & NLU Pipeline; §6 Testing & Verification; §7 Governance.
+- **References**: [`agents/README.md`](agents/README.md), [`docs/README.md`](docs/README.md), [`SETUP.md`](SETUP.md), [`SETUP_FROM_HF.md`](SETUP_FROM_HF.md), [`pyproject.toml`](pyproject.toml), [`requirements.txt`](requirements.txt).
 - **Created**: 2026-07-25T00:00:00+07:00
-- **Last Updated**: 2026-10-21T21:40:00+07:00
-
+- **Last Updated**: 2026-12-10T18:05:00+07:00
 
 ---
 
-## 🏗️ Architecture Overview
+[STATUS: ACTIVE]
 
-Layered deep learning pipeline; each layer is a maintained `src/` package:
+## 1. Architecture Overview & Service Port Map
+
+Robo-helper-in-Hospital connects a **Godot 4.7.2** 3-floor 3D hospital simulation ([`sim_vision/godot/`](sim_vision/godot)) to decoupled local Python AI microservices (`127.0.0.1` WebSocket / HTTP):
 
 ```mermaid
 flowchart LR
-    subgraph DATA["Data Layer (src/data)"]
-        A1["transforms.py"] --> A2["dataloader.py"]
+    subgraph SIM["3D Simulation (Godot 4.7.2 — sim_vision/godot/)"]
+        CAM["Front/Rear Robot Camera<br/>(86.4 deg HFOV + 5-Sector Depth, 4.0 m)"]
+        NPC["Hospital NPCs<br/>(1,669 Vietnamese Voice Clips)"]
+        CTRL["Robot Locomotion & HRI<br/>(rl_controller.gd / controller.gd)"]
     end
 
-    subgraph MODEL["Model Layer (src/models)"]
-        B1["build_model.py"]
+    subgraph VIS["Vision & Identity Server (:8765)"]
+        Y["YOLO26n 17-Class<br/>(yolo26n_hospital_robot_best_map92.6.pt)"]
+        ID["YuNet Face + OSNet x0.25 ReID<br/>(SFace eval-only)"]
+        Y --> ID
     end
 
-    subgraph TRAIN["Training Layer (src/training) — scripts only"]
-        C1["<task>_train.py (CLI entry point)"]
-        C2["train_model.py (loop, full-state checkpoints, resume)"]
-        C3["run_logger.py (real-time progress, logs, JSONL)"]
+    subgraph VOICE["Voice & NLU Server (:8766)"]
+        STT["PhoASR-whisper-small<br/>(phoasr_small_hospital_best)"]
+        NLU["NLU Engine<br/>(--nlu rule default / --nlu phobert)"]
+        STT --> NLU
     end
 
-    subgraph EVAL["Evaluation Layer (src/eval)"]
-        D1["evaluate_model.py"]
+    subgraph TTS["TTS Server (:8767)"]
+        V["VieNeu-TTS v3 Turbo ONNX<br/>+ MOSS-Audio-Tokenizer-Nano-ONNX"]
     end
 
-    subgraph EXP["Experiment Layer (src/experiments)"]
-        E1["experiment runners + analysis"]
+    subgraph RL["RL Policy & Training Stack"]
+        POL["RL Policy Server (:8768)<br/>PPO Engage V3 (59-D obs -> 4-D action)"]
+        TRN["Godot Lockstep Trainer (:8770)<br/>src/training/train_godot_v3.py (+ per-env YOLO :8781+)"]
+        DASH["Telemetry Dashboard (:7860)<br/>run_dashboard.py -> src/ui/rl_dashboard.py"]
     end
 
-    subgraph OUT["Artifacts (experiments/)"]
-        F1["runs/<ts>_<run>/ checkpoints + logs + metrics"]
-        F2["results/ (JSON, NPZ) + plots/"]
-    end
-
-    subgraph NB["Analysis (notebooks/) — demos & viz only"]
-        G1["<analysis>.ipynb"]
-    end
-
-    A2 --> B1 --> C1 --> C2 --> C3
-    C1 -->|"best/last checkpoints"| F1
-    C2 -->|"history JSONL + config"| F1
-    E1 -->|"loads checkpoints"| F1
-    E1 -->|"artifacts"| F2
-    D1 -->|"test metrics"| F2
-    NB -->|"reads artifacts"| F1
-    NB -->|"reads artifacts"| F2
-    NB -->|"references"| GOV["agents/ (constitutional rules)"]
+    CAM -->|"RGB frames"| VIS
+    VIS -->|"17-class boxes + ReID + YuNet"| POL
+    CAM -->|"5-sector depth + state"| POL
+    NPC -->|"audio / DOA"| VOICE
+    VOICE -->|"intent + reply"| CTRL
+    CTRL -->|"speak request"| TTS
+    POL -->|"4-D (v, omega, head_pitch, ask)"| CTRL
+    TRN -.->|"train / eval episodes"| SIM
+    TRN -.->|"checkpoints & metrics"| DASH
 ```
+
+### Runtime Stack & Localhost Port Map
+
+| Component | Active Models / Specs | Entry Point | Port |
+| :--- | :--- | :--- | :---: |
+| **Vision & ReID** | `YOLO26n` 17-class ([`classes_17.json`](sim_vision/python/classes_17.json), `yolo26n_hospital_robot_best_map92.6.pt`) + `YuNet` face detection + `OSNet x0.25` ReID (`SFace` eval-only) | [`sim_vision/python/yolo_server.py`](sim_vision/python/yolo_server.py) | `8765` |
+| **Speech & NLU** | Fine-tuned `PhoASR-whisper-small` ([`models_finetuned/phoasr_small_hospital_best/`](models_finetuned/phoasr_small_hospital_best)) + `PhoBERT-base-v2-hospital-nlu` (`--nlu phobert`, with `VnCoreNLP`) or rule-based NLU (`--nlu rule`, default) | [`sim_vision/python/voice/stt_server.py`](sim_vision/python/voice/stt_server.py) | `8766` |
+| **Speech Synthesis** | `VieNeu-TTS v3 Turbo` ONNX (`onnx_update/`) + `MOSS-Audio-Tokenizer-Nano-ONNX` (with [`data/tts_cache/`](data/tts_cache)) | [`sim_vision/python/tts/tts_server.py`](sim_vision/python/tts/tts_server.py) | `8767` |
+| **RL Inference** | Engage V3 PPO (`59-D` obs using 5-sector front-camera depth `86.4°` HFOV / `4.0 m`, `4-D` continuous action `[v, omega, head_pitch, ask]`; checkpoint `PPOHospital-EngageV3_best.pt`) | [`sim_vision/python/rl_policy_server.py`](sim_vision/python/rl_policy_server.py) | `8768` |
+| **Godot RL Trainer** | Lockstep multi-env PPO training directly in Godot (spawns per-env YOLO servers on `8781+`) | [`src/training/train_godot_v3.py`](src/training/train_godot_v3.py) | `8770` |
+| **Telemetry UI** | Gradio dashboard for training curves, checkpoint inspection, and 3D launch | [`run_dashboard.py`](run_dashboard.py) ([`src/ui/rl_dashboard.py`](src/ui/rl_dashboard.py)) | `7860` |
 
 Key engineering guarantees:
-- **Script-Only Training:** All training loops live in `src/training/*.py` or `src/experiments/*.py`. Notebooks never train.
-- **Full-State Resumability:** Runs persist model, optimizer, scheduler, RNG state, config, and metrics per [agents/rules/LOGGING_CHECKPOINT_RULES.md](agents/rules/LOGGING_CHECKPOINT_RULES.md).
-- **5W1H Empirical Context:** Every reported metric carries full 5W1H context per [agents/rules/RESULTS_REPORTING.md](agents/rules/RESULTS_REPORTING.md).
-- **Strict Separation of Governance vs Memory:** Immutable constitutional rules live in [`agents/`](agents/), while evolving research notes, phase specifications, and experiment logs live in [`docs/`](docs/).
+- **Script-Only Training:** Maintained RL training and evaluation entry points live in [`src/training/`](src/training) and [`scripts/`](scripts).
+- **Full-State Resumability:** Training runs follow [`agents/rules/LOGGING_CHECKPOINT_RULES.md`](agents/rules/LOGGING_CHECKPOINT_RULES.md) with `weights_only=True` safety rules in [`agents/rules/PYTORCH_FRAMEWORK_RULES.md`](agents/rules/PYTORCH_FRAMEWORK_RULES.md).
+- **5W1H Empirical Context:** Reported metrics follow [`agents/rules/RESULTS_REPORTING.md`](agents/rules/RESULTS_REPORTING.md).
+- **Strict Separation of Governance vs Memory:** Constitutional rules live in [`agents/`](agents/), while living roadmaps, specs, experiments, and bug reports live in [`docs/`](docs/).
 
 ---
 
-## 📁 Repository Structure
+## 2. Repository Structure
 
-The template supports both **Single-Track** (default monolithic layout shown below) and **Multi-Track / Feature-Modular** layouts (for multi-lab coursework or modular research tracks). See [agents/rules/CREATE_FOLDER_STRUCTURE_TEMPLATE.md](agents/rules/CREATE_FOLDER_STRUCTURE_TEMPLATE.md) for full principles and placement rules.
+Follows the project layout specification in [`agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md`](agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md):
 
 ```text
-Data-Science-Major-Project/
-├── agents/                    # Constitutional AI Governance (Immutable rules & templates)
-│   ├── README.md              # Governance navigation guide
-│   ├── rules/                 # Binding standards (AGENT_AI, FOLDER_STRUCTURE, MD, etc.)
-│   └── templates/             # Reusable skeletons (BUG, AUDIT, EXP, PHASE, PROGRESS)
-│
-├── docs/                      # Evolving Project Research & Memory (Global)
-│   ├── README.md              # Master research index
-│   ├── PURPOSE.md             # Project brief & locked success criteria
-│   ├── OVERVIEW.md            # Living roadmap indexing all tracks/phases
-│   ├── shared/                # Universal SOPs (HOW_TO_SETUP_AI_AGENT, HANDOFF_TEMPLATE)
-│   ├── phases/                # Pipeline phase technical specifications
-│   ├── progress/              # Live phase status tracking (*_STATUS.md)
-│   ├── experiments/           # Experiment plans and comparative writeups
-│   ├── bugs/                  # Resolved and active bug reports
-│   └── references/            # Reusable technical guides (Git, Optuna, etc.)
-│
-├── configs/                   # Configuration files (YAML)
-│   └── config.yaml.example    # Configuration skeleton
-│
-├── data/                      # Dataset assets (ignored in git)
-│   ├── raw/                   # Immutable raw inputs (never written by scripts)
-│   └── processed/             # Cleaned splits and extracted features
-│
-├── src/                       # Maintained Python packages (or partitioned into tracks/)
-│   ├── data/                  # Loading, transforms, dataloaders
-│   ├── models/                # Neural network architectures
-│   ├── training/              # Script-only training entry points
-│   ├── eval/                  # Evaluation metrics & benchmark tables
-│   ├── experiments/           # One-shot experiment runners
-│   └── utils/                 # Logging, checkpoints, telemetry
-│
-├── notebooks/                 # Exploratory analysis & demo notebooks (NEVER train)
-│
-├── experiments/               # Experiment runtime outputs (runs/ & results/ gitignored)
-│   ├── runs/<ts>_<run>/       # checkpoints/ logs/ metrics/ tensorboard/
-│   └── results/               # Consolidated metrics & export plots
-│
-├── requirements/              # Multi-tier dependency specs (base.txt, dev.txt)
-├── requirements.txt           # Unified dependency proxy (-r requirements/dev.txt)
-├── pyproject.toml             # Build system & package discovery config
-└── tests/                     # Unit and integration test suite
+Robo-helper-in-Hospital/
+├── agents/                         # Constitutional AI Governance (rules & templates)
+│   ├── README.md                   # Governance navigation guide
+│   ├── rules/                      # Binding standards (AGENT_AI, FOLDER_STRUCTURE, MD_CONVENTION, etc.)
+│   └── templates/                  # Reusable skeletons (BUG, AUDIT, EXP, PHASE, PROGRESS)
+├── docs/                           # Evolving Project Research & Memory
+│   ├── README.md                   # Master documentation index
+│   ├── PURPOSE.md                  # Project brief, success criteria, and boundaries
+│   ├── OVERVIEW.md                 # Living roadmap indexing all 4 tracks
+│   ├── RL_V3_DESIGN.md             # Active Engage V3 59-D RL design & Round 1-12 results
+│   ├── VISION_UPGRADE_PLAN.md      # Sim-to-Real Vision & ReID upgrade blueprint
+│   ├── UPGRADE_HRI_PLAN.md         # HRI arms, announcer, monitor, and ReID plan
+│   ├── experiments/                # Experiment specs (EXP-01 OOD generalization, etc.)
+│   ├── bugs/                       # Bug reports and root-cause analyses
+│   ├── shared/                     # Onboarding SOPs, handoff template, codebase audit
+│   └── references/                 # Reusable guides (Git/Release, ML Pipeline v4, Optuna)
+├── sim_vision/
+│   ├── godot/                      # Godot 4.7.2 3-floor hospital & OOD room_test.tscn + GUT tests
+│   └── python/                     # Runtime servers: yolo_server, rl_policy_server, voice/, nlu/, tts/, identity/
+├── src/
+│   ├── models/                     # PPOHospitalAgent actor-critic (ppo_agent.py)
+│   ├── training/                   # Active V3 envs & trainers (hospital_env_engage_v3.py, train_godot_v3.py, etc.)
+│   ├── ui/                         # Gradio telemetry dashboard (rl_dashboard.py, visual_env_renderer.py)
+│   └── utils/                      # Logging & checkpoint utilities (run_logger.py, checkpoint_utils.py)
+├── scripts/                        # ASR/NLU/TTS prep, evaluation, and data utilities
+├── configs/                        # Configuration skeleton (config.yaml.example)
+├── data/                           # Voice manifest & WAVs (data/processed/wav/), NLU splits, TTS cache (gitignored binaries)
+├── models/                         # Local model weights (YOLO26n, identity/, PhoBERT-base-v2-hospital-nlu, VnCoreNLP, VieNeu, MOSS)
+├── models_finetuned/               # Fine-tuned PhoASR-whisper-small & legacy PhoBERT intent weights
+├── experiments/                    # Checkpoints, generalization_test/, results/, train/runs/
+├── notebooks/                      # Exploratory / Colab notebooks (finetune_asr_colab.ipynb, etc.)
+├── tests/                          # Root pytest suite (combined with sim_vision/python/tests via pytest.ini)
+├── run_simulation.py               # Cross-platform launcher for backend servers + Godot
+├── run_dashboard.py                # Gradio RL dashboard launcher (:7860)
+├── pyproject.toml                  # Package metadata
+├── pytest.ini                      # Unified pytest discovery across tests/ and sim_vision/python/tests/
+└── requirements.txt                # Dependency proxy (-r requirements/dev.txt)
 ```
-
-> [!TIP]
-> **Multi-Track / Feature-Modular Projects:** When work naturally divides into distinct labs, features, or research questions, code, tests, configs, and experiment specs can be **colocated** within that unit (e.g. `tracks/<name>/` or `labs/<name>/`), while keeping `/agents`, global roadmap (`docs/OVERVIEW.md`), and base dependencies centralized.
-
 
 ---
 
-## ⚙️ Installation & Setup
+## 3. Setup & Models
 
-### 1. Python Environment (Repository Root)
+For full one-shot onboarding from Hugging Face (`ManhQuangAI/Robot-tics`), see [`SETUP_FROM_HF.md`](SETUP_FROM_HF.md). For general environment setup and configuration notes, see [`SETUP.md`](SETUP.md).
 
-All Python services, servers, and scripts execute from the **single root virtual environment**:
+### Python Environments (Python 3.11–3.12, not 3.13)
 
-```bash
-# Windows (PowerShell)
+```powershell
+# Windows (PowerShell) — main simulation/RL/vision environment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-# Linux / macOS
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r sim_vision/python/requirements.txt
 ```
 
-> [!TIP]
-> **GPU Acceleration (NVIDIA CUDA):**
-> On Windows with NVIDIA GPUs (e.g. RTX 4060), install the PyTorch CUDA wheels for real-time speech and vision performance:
-> ```bash
-> pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
-> ```
+```bash
+# Linux / macOS — dual venv layout expected by sim_vision launchers
+python3.12 -m venv sim_vision/python/.venv
+sim_vision/python/.venv/bin/pip install -r sim_vision/python/requirements.txt
+
+# Isolated TTS venv (avoids dependency conflicts with vieneu==3.8.3)
+python3.12 -m venv sim_vision/python/.venv-tts
+sim_vision/python/.venv-tts/bin/pip install "vieneu==3.8.3" websockets
+```
+
+### Required Offline Models & Assets
+
+All runtime models execute **100% offline** (downloaded via `hf download` per [`SETUP_FROM_HF.md`](SETUP_FROM_HF.md) or helper scripts in [`scripts/`](scripts)):
+
+| Subsystem | Expected Local Path | Notes |
+| :--- | :--- | :--- |
+| **YOLO26n (17-class)** | `models/yolo26n_hospital_robot_v6_best/yolo26n_hospital_robot_best_map92.6.pt` | Class list in [`sim_vision/python/classes_17.json`](sim_vision/python/classes_17.json) |
+| **Patient Identity** | `models/identity/` | `YuNet` + `OSNet x0.25` (`SFace` eval-only; download via `python -m identity.download_models`) |
+| **STT (Vietnamese)** | `models_finetuned/phoasr_small_hospital_best/` | Falls back to `models/PhoASR-whisper-small/` (`python scripts/download_phoasr.py`) |
+| **NLU (Intent + Slot)** | `models/PhoBERT-base-v2-hospital-nlu/` + `models/VnCoreNLP/` | Used with `--nlu phobert` (requires JDK ≥ 8 & `JAVA_HOME`); `--nlu rule` is default |
+| **TTS (Vietnamese)** | `models/Vie-neu-v3-turbo/onnx_update/` + `models/MOSS-Audio-Tokenizer-Nano-ONNX/` | Download via [`scripts/download_tts.py`](scripts/download_tts.py) |
+| **RL Engage V3 (59-D)** | `experiments/checkpoints/PPOHospital-EngageV3_best.pt` | Round 12 Godot-trained `59-D -> 4-D` checkpoint (`--controller rl --policy v3`) |
+| **NPC Voice Clips** | `data/processed/manifest.csv` + `data/processed/wav/` | 1,669 clips synced to Godot via `python -m voice.sync_voices` |
 
 ---
 
-## 📥 Required Models & Weight Downloads
+## 4. Running the Simulation, Dashboard & RL Training
 
-Both models run **100% offline** and are excluded from Git commits via `.gitignore`:
-
-### 1. YOLOv8n (Person Detection)
-Download the pretrained YOLOv8n weights directly to `models/yolov8n/`:
-```bash
-# Windows PowerShell / Linux / macOS
-curl.exe -L -o models/yolov8n/yolov8n.pt https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8n.pt
-# Copy for sim_vision fallback
-Copy-Item models/yolov8n/yolov8n.pt sim_vision/python/yolov8n.pt
-```
-
-### 2. PhoASR Whisper Small (Vietnamese Speech Recognition)
-Download the complete Hugging Face model locally (no background cache dependency):
-```bash
-python scripts/download_phoasr.py
-```
-*Saves all 14 model files directly to `models/PhoASR-whisper-small/` (~927 MB).*
-
-### 3. VieNeu-TTS v3 Turbo & MOSS Audio Tokenizer (Speech Synthesis)
-Download the offline ONNX speech synthesis models and voice embeddings:
-```bash
-python scripts/download_tts.py
-```
-*Saves ONNX weights and audio codec directly to `models/Vie-neu-v3-turbo/` and `models/MOSS-Audio-Tokenizer-Nano-ONNX/` (~500 MB download).*
-
----
-
-## 🎮 Running the Simulation & Vision Pipeline
-
-### 🚀 One-Command Launch (Recommended)
-
-Launch all backend servers (YOLO on port `8765`, STT + NLU on port `8766`, and TTS on port `8767`) and Godot with a single command:
+### One-Command Simulation Launch (Recommended)
 
 ```bash
-# Linux / macOS:
-./run.sh
+# Engage V3 RL (59-D) + PhoBERT NLU + auto-detected TTS + Godot 4.7.2:
+python run_simulation.py --controller rl --policy v3 --nlu phobert
 
-# Windows (PowerShell):
-.\run.ps1
+# Platform wrappers:
+./run.sh --controller rl --policy v3 --nlu phobert
+.\run.ps1 --controller rl --policy v3 --nlu phobert
+run.bat --controller rl --policy v3 --nlu phobert
 
-# Windows (Command Prompt):
-run.bat
-
-# Cross-Platform via Python:
-python run_simulation.py
-
-# Optional flags (supported across all platforms):
-# ./run.sh --nlu rule             # Rule-based NLU (default)
-# ./run.sh --nlu phobert          # PhoBERT finetuned NLU
-# ./run.sh --with-tts             # Also launch TTS server (port 8767, requires VieNeu)
-# ./run.sh --no-godot             # Launch backend servers only (headless)
-# ./run.sh --godot <path>         # Specify custom Godot executable path
+# Useful flags:
+#   --nlu rule | phobert     # Rule-based NLU (default) vs fine-tuned PhoBERT
+#   --policy v2 | v3         # Pure-Vision V2 (21-D) vs Engage V3 (59-D)
+#   --with-tts / --no-tts    # Force or disable VieNeu-TTS server (:8767)
+#   --no-godot               # Launch backend WebSocket servers only
+#   --godot <path>           # Explicit Godot 4.7.2 executable path (or set GODOT_BIN)
 ```
-*The launcher verifies that all required WebSocket servers are listening and healthy before starting Godot. When Godot is closed (or `Ctrl+C` is pressed), all background server processes are cleanly terminated.*
 
----
+### Interactive RL Telemetry Dashboard (`:7860`)
 
-### 📊 Interactive RL Training & Telemetry Web Dashboard
-
-Launch the real-time Gradio web dashboard to configure, train, monitor, and inspect RL policies:
 ```bash
 python run_dashboard.py
 ```
-- **Real-Time Live Telemetry**: Live updating multi-line graphs for Shared Team Reward ($R_{\text{team}}$), PPO/Imitation Loss, Shift Productivity (Patients Helped), and Safety/Collisions.
-- **Run Resumption & Inspection**: Select any previous run from a dropdown to immediately load historical curves and continue training with `--resume` or `--force-resume`.
-- **Configurable Flags**: Adjust epochs, steps, early-stopping patience, curriculum stage, CUDA GPU acceleration, and TensorBoard via checkboxes and sliders.
-- **Godot 3D Shortcut**: Instantly launch the visual 3D simulation with the selected run's best checkpoint.
+
+### Manual Component Launch (Separate Terminals)
+
+First-time Godot asset import (use your local Godot `4.7.2` console executable via `$env:GODOT_BIN` on Windows or `GODOT_BIN` on Linux/macOS):
+
+```powershell
+# Initialize Godot project (first clone only)
+& $env:GODOT_BIN --headless --editor --quit --path sim_vision/godot
+
+# Terminal 1: YOLO26n + YuNet/OSNet ReID server (:8765)
+python sim_vision/python/yolo_server.py --model models/yolo26n_hospital_robot_v6_best/yolo26n_hospital_robot_best_map92.6.pt
+
+# Terminal 2: STT + NLU server (:8766)
+cd sim_vision/python; python -m voice.stt_server --nlu phobert
+
+# Terminal 3: TTS server (:8767, optional)
+cd sim_vision/python; python -m tts.tts_server
+
+# Terminal 4: RL Policy server (:8768)
+python sim_vision/python/rl_policy_server.py --checkpoint experiments/checkpoints/PPOHospital-EngageV3_best.pt
+
+# Terminal 5: Godot simulation
+& $env:GODOT_BIN --path sim_vision/godot
+```
+
+### Direct Godot RL Training (`:8770`)
+
+```bash
+python -m src.training.train_godot_v3 --envs 3 --eval-envs 1 --shift-s 480 --hours 6
+```
 
 ---
 
-### Manual Launch (Separate Terminals)
-
-If you prefer running components individually in separate terminals:
-
-### Step 1: Initialize Godot Project (First Time Only)
-On a fresh clone, run Godot in headless editor mode once so it compiles `.godot/global_script_class_cache.cfg` and imports 3D textures/models:
-```bash
-# Replace with your local Godot 4.3+ console binary path
-& "C:\Users\TDV\Downloads\Godot4\Godot_v4.7.2-stable_win64_console.exe" --headless --editor --quit --path sim_vision/godot
-```
-
-### Step 2: Start the YOLO WebSocket Server (Terminal 1)
-```bash
-python sim_vision/python/yolo_server.py --model models/yolov8n/yolov8n.pt
-```
-*Listens on `ws://127.0.0.1:8765`. It captures frames streamed by the robot, runs YOLOv8n inference on GPU/CPU, and returns bounding box coordinates.*
-
-### Step 3: Launch Godot Simulation (Terminal 2)
-```bash
-& "C:\Users\TDV\Downloads\Godot4\Godot_v4.7.2-stable_win64_console.exe" --path sim_vision/godot
-```
-*Or open `sim_vision/godot/project.godot` inside Godot Editor and press **F5**.*
-
-#### Interactive Controls in Simulation:
-* **`R`**: Resets the robot and human to new random locations (≥ 3m apart).
-* **`Esc`**: Quits the simulation.
-* **Top-Right Overlay**: Live robot camera viewport, detection bounding boxes, state indicator (`SEARCH` / `APPROACH` / `ARRIVED`), and server connection status (`YOLO: đã kết nối` / `YOLO: mất kết nối`).
-
----
-
-## 🎙️ Speech-to-Text (ASR) Pipeline
-
-The speech pipeline evaluates Vietnamese voice commands for hospital navigation:
+## 5. Speech-to-Text (ASR) & NLU Pipeline
 
 ```bash
-# 1. Convert audio samples to standardized 16kHz mono PCM WAV
+# 1. Convert audio samples to standardized 16 kHz mono PCM WAV into data/processed/wav/
 python scripts/convert_audio.py
 
-# 2. Test single audio transcription
-python scripts/test_asr.py data/processed/real_voice/sample_001.wav
+# 2. Test single audio transcription from data/processed/wav/
+python scripts/test_asr.py data/processed/wav/<clip_name>.wav
 
-# 3. Run full 70-sample benchmark suite (with WER, CER, RTF metrics)
+# 3. Run full 70-sample ASR benchmark suite (WER, CER, RTF)
 python scripts/evaluate_asr.py
 ```
-*Benchmark metrics and summary are saved to `experiments/results/asr_summary.json`.*
+
+Benchmark outputs are indexed in [`experiments/results/README.md`](experiments/results/README.md) (including [`asr_summary.json`](experiments/results/asr_summary.json), `baseline_phoasr_small_test/`, and `ft_best_test/`).
 
 ---
 
-## 🧪 Testing & Verification
+## 6. Testing & Verification
 
-Run both test batteries to ensure integrity across both engines:
+### Python Test Suite (`pytest`)
 
-### Python Test Battery (Pytest)
+[`pytest.ini`](pytest.ini) discovers tests across both [`tests/`](tests) and [`sim_vision/python/tests/`](sim_vision/python/tests):
+
 ```bash
-pytest
+pytest -q
 ```
-*Runs all 44 unit tests across project architecture, smoke tests, and WebSocket protocol/fake detector.*
 
-### Godot Test Battery (GUT Headless)
-```bash
-& "C:\Users\TDV\Downloads\Godot4\Godot_v4.7.2-stable_win64_console.exe" --headless --path sim_vision/godot -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json
+### Godot Test Suite (GUT Headless)
+
+```powershell
+& $env:GODOT_BIN --headless --path sim_vision/godot -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json -gexit
 ```
-*Runs all 81 unit/integration tests across room geometry, raycast safety, kinematics, FSM controller, and vision client.*
 
 ---
 
-## 📜 Governance & Workflow
+## 7. Governance & Documentation
 
-- AI agents adhere to the 6-stage lifecycle: `AUDIT → PLAN → IMPLEMENT → VERIFY → COMMIT → MERGE` ([agents/rules/AGENT_AI.md](agents/rules/AGENT_AI.md)).
-- Setup procedures are codified in [docs/shared/HOW_TO_SETUP_AI_AGENT.md](docs/shared/HOW_TO_SETUP_AI_AGENT.md).
-- Inter-agent checkpoints follow [docs/shared/HANDOFF_TEMPLATE.md](docs/shared/HANDOFF_TEMPLATE.md).
-- Architectural choices and audit logs are recorded in [docs/AI-Human-logs/Vuong.md](docs/AI-Human-logs/Vuong.md).
+- **Agent Lifecycle:** `AUDIT → PLAN → IMPLEMENT → VERIFY → COMMIT → MERGE` ([`agents/rules/AGENT_AI.md`](agents/rules/AGENT_AI.md)).
+- **Agent Onboarding & Handoff:** [`docs/shared/HOW_TO_SETUP_AI_AGENT.md`](docs/shared/HOW_TO_SETUP_AI_AGENT.md), [`docs/shared/HANDOFF_TEMPLATE.md`](docs/shared/HANDOFF_TEMPLATE.md).
+- **Codebase Audit:** [`docs/shared/AUDIT_FULL_CODEBASE.md`](docs/shared/AUDIT_FULL_CODEBASE.md).
+- **Decision Logs:** [`docs/AI-Human-logs/Vuong.md`](docs/AI-Human-logs/Vuong.md), [`docs/AI-Human-logs/Manh.md`](docs/AI-Human-logs/Manh.md), [`docs/AI-Human-logs/Tuan.md`](docs/AI-Human-logs/Tuan.md), [`docs/AI-Human-logs/Uyen.md`](docs/AI-Human-logs/Uyen.md).

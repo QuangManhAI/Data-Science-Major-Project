@@ -1,66 +1,87 @@
-# Coursework & Project Research Documentation (`/docs`)
+# Project Research & Engineering Documentation (`/docs`)
 
-| Field | Value |
-| :--- | :--- |
-| **Document Type** | Master Documentation Index |
-| **Status** | Active Index |
-| **Owner** | Research Team & AI Agent |
-| **Scope** | Global Research & Engineering Documentation |
-| **Created** | 2026-07-25T00:00:00+07:00 |
-| **Last Updated** | 2026-09-06T21:15:00+07:00 |
-| **Reference** | [agents/rules/CREATE_FOLDER_STRUCTURE_TEMPLATE.md](../agents/rules/CREATE_FOLDER_STRUCTURE_TEMPLATE.md), [agents/rules/MD_CONVENTION.md](../agents/rules/MD_CONVENTION.md) |
+- **Motivation/Background**: Evolving project-specific research specs, roadmaps, experiment logs, audit reports, and bug post-mortems must remain strictly separated from constitutional governance rules under `agents/`.
+- **Purpose**: Serve as the master navigation index for all active, completed, and superseded documentation under `docs/` for **Robo-helper-in-Hospital**.
+- **Overview Pipeline**: Organizes project brief (`PURPOSE.md`), 4-track roadmap (`OVERVIEW.md`), active RL/Vision/HRI design docs, experiment records, bug post-mortems, shared agent SOPs/audits, and technical references.
+- **Detailed Plan**: §1 Documentation Architecture; §2 Active & Superseded Document Index; §3 Research & Engineering Lifecycle; §4 Document Lifecycle & Timestamp Standard.
+- **References**: [`../agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md`](../agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md), [`../agents/rules/MD_CONVENTION.md`](../agents/rules/MD_CONVENTION.md), [`shared/AUDIT_FULL_CODEBASE.md`](shared/AUDIT_FULL_CODEBASE.md).
+- **Created**: 2026-07-25T00:00:00+07:00
+- **Last Updated**: 2026-12-10T18:05:00+07:00
 
 ---
+
+[STATUS: ACTIVE]
 
 ## 1. Documentation Architecture
 
-All evolving project-specific research artifacts, engineering plans, roadmaps, and experiment specifications live outside constitutional `/agents` rules.
-
-The documentation system supports both **Single-Track** and **Multi-Track / Feature-Modular** architectures:
-
-### Global Documentation Root (`/docs`)
-
 ```text
 docs/
-├── README.md                          # This file (master research index)
-├── PURPOSE.md                         # Project brief, success criteria, and constraints
-├── OVERVIEW.md                        # Living roadmap indexing all tracks/phases
-├── shared/                            # Universal agent setup and workflow SOPs
-│   ├── HOW_TO_SETUP_AI_AGENT.md       # 10-step agent onboarding and setup SOP
-│   ├── HANDOFF_TEMPLATE.md            # Inter-agent task handoff specification
-│   └── ML_PIPELINE_REFERENCE_v3.md    # Complete 18-step ML engineering guide
-├── phases/                            # Milestone & pipeline phase specifications (global/single-track)
-├── progress/                          # Active session status trackers (*_STATUS.md)
-├── experiments/                       # Comparative benchmarks & global experiment writeups
-├── bugs/                              # Repository-wide or system bug post-mortems
-├── AI-Human-logs/                     # Attributable decision logs per team member (Tuan.md, Vuong.md, etc.)
-└── references/                        # Tool guides, API recipes, & Git/CI SOPs
-    ├── GIT_AND_RELEASE_BEST_PRACTICES.md # Git commits, human approval gate, & releases
-    └── OPTUNA_DB_GUIDE.md             # Optuna SQLite persistence & analysis guide
+├── README.md                                  # Master research & engineering index (this file)
+├── PURPOSE.md                                 # Project brief, success criteria, and boundaries
+├── OVERVIEW.md                                # Living 4-track roadmap & subsystem index
+├── RL_V3_DESIGN.md                            # Active Engage V3 59-D RL design & Round 1–12 results
+├── VISION_UPGRADE_PLAN.md                     # Sim-to-Real Vision & ReID upgrade plan
+├── UPGRADE_HRI_PLAN.md                        # HRI arms, announcer, escort monitor & ReID plan
+├── RL_TRAINING_PLAN.md                        # [SUPERSEDED by RL_V3_DESIGN.md] Phase-1 31-D LiDAR plan
+├── guide.md                                   # [SUPERSEDED by ../SETUP_FROM_HF.md] Early G1–G23 setup snapshot
+├── VOICE_DATASET_EDA.md                       # Exploratory data analysis of Vietnamese voice dataset
+├── kich_ban_thu_am.md                         # Vietnamese hospital voice recording script
+├── shared/
+│   ├── AUDIT_FULL_CODEBASE.md                 # Full-repository codebase & drift audit report
+│   ├── HOW_TO_SETUP_AI_AGENT.md               # 10-step AI agent onboarding SOP
+│   └── HANDOFF_TEMPLATE.md                    # Inter-agent handoff template
+├── experiments/
+│   ├── README.md                              # Experiment registry
+│   └── EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md  # OOD Test Hospital zero-shot & few-shot study
+├── bugs/
+│   ├── README.md                              # Bug report registry
+│   ├── BUG_01_PATIENT_ENGAGEMENT_AND_5M_FALSE_ARRIVAL.md
+│   ├── BUG_02_YOLO_CLASS_METADATA_DROPPING.md
+│   └── 20261103_pure_vision_multi_patient_reward_and_standup_bugs.md
+├── phases/                                    # Phase doc conventions (phases/README.md)
+├── progress/                                  # Session status conventions (progress/README.md)
+├── AI-Human-logs/                             # Attributable decision logs (Manh.md, Tuan.md, Uyen.md, Vuong.md)
+└── references/
+    ├── README.md                              # Reference guides index
+    ├── ML_PIPELINE_REFERENCE_v4.md            # Active CRISP-DM / KDD & ML engineering reference (v4.0)
+    ├── ML_PIPELINE_REFERENCE_v3.md            # Superseded ML pipeline reference (v3.0)
+    ├── GIT_AND_RELEASE_BEST_PRACTICES.md      # Git, commit gates, and release rules
+    └── OPTUNA_DB_GUIDE.md                     # Optuna SQLite persistence guide
 ```
 
-### Modular Track Documentation (For Multi-Lab / Multi-Feature Projects)
+---
 
-When a project is partitioned into distinct tracks, features, or labs (e.g. `tracks/<name>/` or `labs/<name>/`):
-- Unit-specific experiment notes, hypotheses, and local phase specs are **colocated** within that unit's folder (e.g., `<unit>/docs/` or namespaced in `docs/experiments/<unit>/`).
-- Cross-cutting benchmarks, system-wide roadmaps, and universal SOPs remain in the global `/docs` root.
-- All unit-scoped documents MUST be indexed in [docs/OVERVIEW.md](OVERVIEW.md) so they remain discoverable from the repository root.
+## 2. Active & Superseded Document Index
+
+| Document | Status | Scope / Summary |
+| :--- | :--- | :--- |
+| [`PURPOSE.md`](PURPOSE.md) | Active | Project objective, quantitative criteria, non-goals, and compute boundaries |
+| [`OVERVIEW.md`](OVERVIEW.md) | Active | 4-track architecture & deliverable roadmap (Vision, Voice/NLU/TTS, RL V3, Digital Twin) |
+| [`RL_V3_DESIGN.md`](RL_V3_DESIGN.md) | Active | Engage V3 `59-D` obs / `4-D` action RL spec, Rounds 1–12 & Godot lockstep training |
+| [`VISION_UPGRADE_PLAN.md`](VISION_UPGRADE_PLAN.md) | Draft | Sim-to-Real Vision/Tracking/ReID/Face upgrade plan |
+| [`UPGRADE_HRI_PLAN.md`](UPGRADE_HRI_PLAN.md) | Partially Superseded | HRI arms, announcer, `EscortMonitor`, and YuNet/OSNet ReID integration |
+| [`experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md) | Completed | Zero-shot & few-shot generalization on OOD 3-floor `room_test.tscn` |
+| [`shared/AUDIT_FULL_CODEBASE.md`](shared/AUDIT_FULL_CODEBASE.md) | Active | Full-repo codebase, drift, security, dependency, and test audit (`AUD-1`..`AUD-20`) |
+| [`../experiments/results/README.md`](../experiments/results/README.md) | Active | 5W1H index of all consolidated RL, Godot eval, and ASR benchmarks |
+| [`bugs/README.md`](bugs/README.md) | Active | Bug post-mortem registry (`BUG-01`, `BUG-02`, `BUG-03`) |
+| [`references/ML_PIPELINE_REFERENCE_v4.md`](references/ML_PIPELINE_REFERENCE_v4.md) | Active | Authoritative Data Mining & ML Pipeline Reference (v4.0); supersedes [`ML_PIPELINE_REFERENCE_v3.md`](references/ML_PIPELINE_REFERENCE_v3.md) |
+| [`RL_TRAINING_PLAN.md`](RL_TRAINING_PLAN.md) | Superseded | Historical Phase-1 `31-D` LiDAR RL plan (superseded by [`RL_V3_DESIGN.md`](RL_V3_DESIGN.md)) |
+| [`guide.md`](guide.md) | Superseded | Early G1–G23 snapshot (superseded by [`../SETUP_FROM_HF.md`](../SETUP_FROM_HF.md) and [`../README.md`](../README.md)) |
 
 ---
 
-## 2. Research & Engineering Lifecycle
+## 3. Research & Engineering Lifecycle
 
-1. **Project Initiation:** Complete [PURPOSE.md](PURPOSE.md) and establish baseline milestones in [OVERVIEW.md](OVERVIEW.md).
-2. **Phase Planning:** Instantiate phase docs from [agents/templates/PHASE_DOC_TEMPLATE.md](../agents/templates/PHASE_DOC_TEMPLATE.md) before writing code (in `docs/phases/` for single-track, or inside `<unit>/docs/phases/` for modular tracks).
-3. **Session Tracking:** Maintain status trackers with active ISO 8601 timestamps and next steps.
-4. **Hypothesis Testing:** Record experiments using [agents/templates/EXPERIMENT_TEMPLATE.md](../agents/templates/EXPERIMENT_TEMPLATE.md).
-5. **Defect Management:** Log bugs using [agents/templates/BUG_TEMPLATE.md](../agents/templates/BUG_TEMPLATE.md) with root-cause analysis and reproducible tests.
+1. **Project Initiation:** Maintain [`PURPOSE.md`](PURPOSE.md) and track milestones in [`OVERVIEW.md`](OVERVIEW.md).
+2. **Phase & Progress Tracking:** Follow [`phases/README.md`](phases/README.md) ([`../agents/templates/PHASE_DOC_TEMPLATE.md`](../agents/templates/PHASE_DOC_TEMPLATE.md)) and [`progress/README.md`](progress/README.md) ([`../agents/templates/PROGRESS_STATUS_TEMPLATE.md`](../agents/templates/PROGRESS_STATUS_TEMPLATE.md)).
+3. **Hypothesis Testing:** Record experiments in [`experiments/README.md`](experiments/README.md) using [`../agents/templates/EXPERIMENT_TEMPLATE.md`](../agents/templates/EXPERIMENT_TEMPLATE.md).
+4. **Defect Management:** Log bugs in [`bugs/README.md`](bugs/README.md) using [`../agents/templates/BUG_TEMPLATE.md`](../agents/templates/BUG_TEMPLATE.md) with root-cause analysis and reproducible tests.
 
 ---
 
-## 3. Document Lifecycle & Timestamp Standard
+## 4. Document Lifecycle & Timestamp Standard
 
-To eliminate ambiguity across multi-session agent invocations:
-- Every Markdown file in this repository starts with the mandatory 7-field metadata header.
-- `Last Updated` MUST use extended ISO 8601 with timezone offset (e.g. `YYYY-MM-DDTHH:MM:SS+07:00`).
-- Superseded documents must be stamped with `[STATUS: SUPERSEDED]` and point to their active replacement.
+Per [`../agents/rules/MD_CONVENTION.md`](../agents/rules/MD_CONVENTION.md):
+- Every Markdown file starts with the mandatory 7-field metadata header (`Created` and `Last Updated` in ISO 8601 with explicit `+07:00` offset).
+- Superseded documents carry `[STATUS: SUPERSEDED by <relative_link>]` and link to their active replacement.
+- Every file, script, notebook, or directory path must be a working relative markdown link.

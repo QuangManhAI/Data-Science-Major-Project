@@ -1,4 +1,4 @@
-"""Bộ nhận diện đối tượng bệnh viện qua YOLOv6 / YOLOv8.
+"""Bộ nhận diện đối tượng bệnh viện qua YOLO26n (17 lớp, `yolo26n_hospital_robot_best_map92.6.pt`).
 
 Hỗ trợ 17 nhãn đối tượng bệnh viện:
   0: patient, 1: doctor, 2..16: vật cản và trang thiết bị y tế.
@@ -30,7 +30,6 @@ def resolve_model_path(path: str | Path | None = None) -> str:
         _THIS_DIR / "yolo26n_hospital_robot_best_map92.6.pt",
         _REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n_hospital_robot_best_map92.6.pt",
         _REPO_ROOT / "sim_vision" / "python" / "yolo26n_hospital_robot_best_map92.6.pt",
-        _REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n.pt",
         _THIS_DIR / "yolov8n.pt",
         _REPO_ROOT / "models" / "yolov8n" / "yolov8n.pt",
     ]

@@ -9,6 +9,7 @@ from src.models.ppo_agent import ACT_DIM, OBS_DIM_PURE_VISION, PPOHospitalAgent
 from src.training.hospital_env import TaskPhase
 from src.training.hospital_env_pure_vision import (
     HospitalPureVisionEnv,
+    PENALTY_DOCTOR_PROXIMITY,
     compute_5_sector_depth,
 )
 
@@ -46,6 +47,13 @@ def test_5_sector_depth_mapping():
 
 
 def test_doctor_channel_and_avoidance():
+    act = np.array([0.0, 0.0], dtype=np.float32)
+
+    # Baseline step with no doctor present
+    env_base = HospitalPureVisionEnv(env_mode="full")
+    env_base.doctor_active = False
+    _, r_no_doc, _, _ = env_base.step(act)
+
     env = HospitalPureVisionEnv(env_mode="full")
     env.doctor_active = True
     env.doctor_x = env.robot_x
@@ -59,7 +67,49 @@ def test_doctor_channel_and_avoidance():
     assert doc_seen > 0.5, "Doctor should be visually detected in front of camera"
     assert doc_h > 0.35, f"Doctor height should be significant at 1.2m, got {doc_h}"
 
-    # Step should trigger doctor avoidance penalty
-    act = np.array([0.0, 0.0], dtype=np.float32)
+    # Step should trigger rebalanced doctor avoidance + visual obstacle penalty (D-068: PENALTY_DOCTOR_PROXIMITY = -0.30)
     _, r, _, _ = env.step(act)
-    assert r < -2.0, f"Expected doctor avoidance penalty, got reward {r}"
+    assert r < PENALTY_DOCTOR_PROXIMITY, f"Expected doctor avoidance penalty < {PENALTY_DOCTOR_PROXIMITY}, got {r}"
+    assert r < r_no_doc - 0.4, f"Expected substantial penalty relative to doctor-free baseline ({r_no_doc}), got {r}"
+
+
+def test_policy_server_31d_disambiguates_legacy_vs_v3() -> None:
+    import sys
+    from pathlib import Path
+
+    sim_py = str(Path(__file__).resolve().parents[1] / "sim_vision" / "python")
+    if sim_py not in sys.path:
+        sys.path.insert(0, sim_py)
+    import rl_policy_server as rps
+
+    msg = {
+        "type": "rl_state",
+        "id": 1,
+        "robot": [0.0, 2.0, 0.0, 0.0, 0.0],
+        "lidar": [0.5] * 17,
+        "patient": [0.0, 0.0],
+        "phase": 0,
+        "goal": [0.0, 0.0],
+        "task_id": 0,
+        "depth": [4.0] * 15,
+        "dets": [],
+    }
+
+    legacy_agent = PPOHospitalAgent(obs_dim=31, act_dim=2)
+    legacy_runner = rps.PolicyRunner(legacy_agent, "godot")
+    assert legacy_runner.policy_family == "legacy_31d"
+    assert not legacy_runner.is_v3
+    assert not legacy_runner.is_pure_vision
+    legacy_reply = legacy_runner.act(msg)
+    assert len(legacy_reply["a"]) == 2
+    assert "tilt" not in legacy_reply
+    assert float(legacy_runner.last_obs[0]) == pytest.approx(0.5)
+
+    v3_r3_agent = PPOHospitalAgent(obs_dim=31, act_dim=4)
+    v3_runner = rps.PolicyRunner(v3_r3_agent, "camera")
+    assert v3_runner.policy_family == "engage_v3"
+    assert v3_runner.is_v3
+    assert v3_runner.is_pure_vision
+    v3_reply = v3_runner.act(msg)
+    assert len(v3_reply["a"]) == 4
+    assert "tilt" in v3_reply and "ask" in v3_reply

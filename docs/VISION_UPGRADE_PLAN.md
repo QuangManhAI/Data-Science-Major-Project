@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Kiến trúc Vision mục tiêu; §2 Bảng danh mục Model Vision & Mục đích; §3 Phân tầng ưu tiên triển khai (Tier 1 vs. Tier 2); §4 Chiến lược Tune & Kiểm chứng Zero-Shot Sim-to-Real; §5 Câu hỏi chốt cấu hình trước khi triển khai.
 - **References**: [sim_vision/python/detector.py](../sim_vision/python/detector.py), [sim_vision/python/yolo_server.py](../sim_vision/python/yolo_server.py), [sim_vision/python/identity/models.py](../sim_vision/python/identity/models.py), [sim_vision/python/identity/reid_service.py](../sim_vision/python/identity/reid_service.py), [sim_vision/reports/identity_eval.md](../sim_vision/reports/identity_eval.md), [sim_vision/reports/face_paste_eval.md](../sim_vision/reports/face_paste_eval.md), [agents/rules/MD_CONVENTION.md](../agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-12-01T23:25:00+07:00
-- **Last Updated**: 2026-12-01T23:28:00+07:00
+- **Last Updated**: 2026-12-10T18:05:00+07:00
 
 ---
 
@@ -84,13 +84,13 @@ Nguyên tắc xuyên suốt: **Không train model định danh trên ảnh sim G
 2. **Bộ Benchmark đối chứng 2 chiều (Sim vs. Real — cùng 1 trọng số):**
    - **Trên Sim (Godot):** Đo lại trên cùng tập ảnh của [identity_eval.md](../sim_vision/reports/identity_eval.md) và [face_paste_eval.md](../sim_vision/reports/face_paste_eval.md) để so trực tiếp độ cải thiện (Rank-1, TAR@FAR=1%, quay lưng 1–3 m, trùng đồng phục).
    - **Trên Real (Zero-Shot):**
-     - `data/faces_vn/`: Đo độ nhạy & độ chính xác **SCRFD + AdaFace/ArcFace** trên ảnh mặt người Việt thật.
+     - `data/faces_vn/` *(thư mục benchmark dự kiến — chưa có sẵn trên repo/đĩa hiện tại, cần thu thập hoặc mount khi chạy test thực tế)*: Đo độ nhạy & độ chính xác **SCRFD + AdaFace/ArcFace** trên ảnh mặt người Việt thật.
      - **Webcam / Video thực tế (tự quay hành lang):** Test trực tiếp toàn pipeline `YOLO + BoT-SORT + OSNet-AIN/TransReID + SCRFD + AdaFace` trên người thật đi lại (quay mặt, quay lưng, có người cắt ngang) mà **không train lại bất kỳ lớp trọng số nào**.
 
 ---
 
 ## 5. Điểm cần thống nhất trước khi thực thi
 
-1. **Phần cứng chạy chính lúc demo & benchmark:** Mac Apple Silicon (`MPS`) hay máy Windows có NVIDIA GPU (`CUDA`)? *(Quyết định chọn `OSNet-AIN x1.0` vs. `TransReID/CLIP-ReID` và `YOLO11m` vs. `RT-DETR-L` để giữ ≥ 20–30 FPS).*
+1. **Phần cứng chạy chính lúc demo & benchmark:** Mac Apple Silicon (`MPS`) hay máy Windows có NVIDIA GPU (`CUDA`)? *(Quyết định chọn `OSNet-AIN x1.0` vs. `TransReID/CLIP-ReID`, và chạy `YOLO26s` mặc định hay mở rộng đối chứng thêm `YOLO11m` / `RT-DETR-L` trên ảnh thật để giữ ≥ 20–30 FPS).*
 2. **Phạm vi triển khai đợt này:** Chốt làm trọn bộ **Tier 1 (STT 1–6)** trước, hay có muốn đưa thêm **Pose (STT 7)** / **Depth (STT 8)** vào ngay?
 3. **Nguồn dữ liệu Real-World để benchmark Re-ID:** Tự quay 2–3 clip điện thoại ngoài hành lang, hay tải thêm 1 tập test chuẩn công khai (như Market-1501 / VIPeR) để có thêm chỉ số chuẩn học thuật?

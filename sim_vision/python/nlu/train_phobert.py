@@ -51,7 +51,11 @@ def missing_files(model_dir: Path) -> list[str]:
 
 
 def pick_device() -> torch.device:
-    return torch.device("mps") if torch.backends.mps.is_available() else torch.device("cpu")
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
 
 
 def set_seed(seed: int) -> None:

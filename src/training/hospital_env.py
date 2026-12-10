@@ -1048,7 +1048,7 @@ class HospitalShiftEnv:
         return readings
 
     def _compute_yolo_det(self) -> tuple[float, float, float, float]:
-        """Simulate YOLOv8 person detection in robot camera 70-deg horizontal FOV."""
+        """Simulate YOLO26n person detection in robot camera 70-deg horizontal FOV."""
         dx = self.patient_x - self.robot_x
         dz = self.patient_z - self.robot_z
         dist = math.hypot(dx, dz)

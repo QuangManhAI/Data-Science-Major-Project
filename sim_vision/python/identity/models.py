@@ -78,7 +78,7 @@ class ReidModel:
                 device = "cpu"
         self.device = device
         net = getattr(osnet, f"osnet_{variant}")(num_classes=1, pretrained=False, loss="softmax")
-        state = torch.load(OSNET[variant], map_location="cpu", weights_only=False)
+        state = torch.load(OSNET[variant], map_location="cpu", weights_only=True)
         state = state.get("state_dict", state)
         state = {k.removeprefix("module."): v for k, v in state.items() if not k.removeprefix("module.").startswith("classifier.")}
         missing, unexpected = net.load_state_dict(state, strict=False)

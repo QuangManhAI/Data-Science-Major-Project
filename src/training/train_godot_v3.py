@@ -23,6 +23,8 @@ import datetime as dt
 import json
 import math
 import os
+import random
+import shutil
 import subprocess
 import sys
 import time
@@ -47,6 +49,7 @@ from rl_policy_server import PolicyRunner, load_agent  # noqa: E402
 from src.training.godot_reward import GodotReward, episode_score  # noqa: E402
 from src.training.hospital_env_pure_vision_v2 import GAMMA_V2  # noqa: E402
 from src.training.train_engage_v3 import git_commit, policy_mean  # noqa: E402
+from src.utils.checkpoint_utils import seed_everything  # noqa: E402
 
 CKPT_PREFIX = "PPOHospital-EngageV3-Godot"
 YOLO_PORT0 = 8781
@@ -106,7 +109,7 @@ class Episode:
 class GodotTrainer:
     def __init__(self, args: argparse.Namespace) -> None:
         self.args = args
-        torch.manual_seed(args.seed)
+        seed_everything(args.seed)
         self.agent = load_agent(Path(args.init))
         self.agent.train()
         with torch.no_grad():
@@ -326,15 +329,28 @@ def _python_bin() -> str:
 
 
 def find_godot() -> str:
+    for env_var in ("GODOT_BIN", "GODOT"):
+        val = os.environ.get(env_var)
+        if not val:
+            continue
+        if Path(val).is_file():
+            return val
+        found = shutil.which(val)
+        if found:
+            return found
+
+    for name in ("godot", "godot4", "godot-bin", "godot.exe", "godot4.exe"):
+        found = shutil.which(name)
+        if found:
+            return found
+
     for c in (
-        os.environ.get("GODOT"),
-        os.environ.get("GODOT_BIN"),
         r"C:\Program Files\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe",
         r"C:\Program Files\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe",
         str(Path.home() / ".local" / "bin" / "godot"),
         "/opt/homebrew/bin/godot",
     ):
-        if c and Path(c).is_file():
+        if Path(c).is_file():
             return c
     return "godot"
 
@@ -361,20 +377,21 @@ def launch_yolo(port: int, log_dir: Path) -> subprocess.Popen:
     cmd = [_python_bin(), "yolo_server.py", "--port", str(port)]
     if model.is_file():
         cmd += ["--model", str(model)]
-    return subprocess.Popen(cmd, cwd=str(PYTHON_DIR), env={**os.environ, "PYTHONUNBUFFERED": "1"},
-                            stdout=(log_dir / f"yolo_{port}.log").open("w"), stderr=subprocess.STDOUT)
+    with (log_dir / f"yolo_{port}.log").open("w", encoding="utf-8") as f:
+        return subprocess.Popen(cmd, cwd=str(PYTHON_DIR), env={**os.environ, "PYTHONUNBUFFERED": "1"},
+                                stdout=f, stderr=subprocess.STDOUT)
 
 
-def launch_godot(args: argparse.Namespace, i: int, kind: str, log_dir: Path) -> subprocess.Popen:
-    seed = (1000 if kind == "eval" else 0) + args.seed * 10 + i
+def launch_godot(args: argparse.Namespace, i: int, kind: str, log_dir: Path, attempt: int = 0) -> subprocess.Popen:
+    seed = (1000 if kind == "eval" else 0) + args.seed * 10 + i + attempt * 100
     cmd = [find_godot(), "--path", str(GODOT_DIR), "--fixed-fps", str(args.fps), "--disable-vsync",
            "--resolution", "320x240", "--", "--controller=rl", "--train-env", f"--env-url=ws://127.0.0.1:{args.port}/{kind}",
            f"--seed={seed}", f"--shift-s={args.shift_s}", f"--capture-hz={args.capture_hz}", f"--lag-prob={args.lag_prob}",
            f"--yolo-url=ws://127.0.0.1:{yolo_port(args, i, kind)}"]
     if args.room_scene:
         cmd.append(f"--room-scene={args.room_scene}")
-    f = (log_dir / f"godot_{kind}{i}.log").open("w", encoding="utf-8")
-    return subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=str(GODOT_DIR))
+    with (log_dir / f"godot_{kind}{i}.log").open("w", encoding="utf-8") as f:
+        return subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=str(GODOT_DIR))
 
 
 async def amain(args: argparse.Namespace) -> None:
@@ -393,9 +410,12 @@ async def amain(args: argparse.Namespace) -> None:
     servers = None
     try:
         if not args.no_servers:
-            servers = subprocess.Popen([_python_bin(), str(REPO_ROOT / "run_simulation.py"),
-                                        "--no-godot", "--no-yolo", "--controller", "fsm", "--nlu", args.nlu, "--log-dir", str(log_dir)],
-                                       stdout=(log_dir / "servers.log").open("w"), stderr=subprocess.STDOUT, cwd=str(REPO_ROOT))
+            with (log_dir / "servers.log").open("w", encoding="utf-8") as sf:
+                servers = subprocess.Popen(
+                    [_python_bin(), str(REPO_ROOT / "run_simulation.py"),
+                     "--no-godot", "--no-yolo", "--controller", "fsm", "--nlu", args.nlu, "--log-dir", str(log_dir)],
+                    stdout=sf, stderr=subprocess.STDOUT, cwd=str(REPO_ROOT),
+                )
             for kind, n in (("train", args.envs), ("eval", args.eval_envs)):
                 for i in range(n):
                     procs.append(launch_yolo(yolo_port(args, i, kind), log_dir))
@@ -410,14 +430,23 @@ async def amain(args: argparse.Namespace) -> None:
         tr.metric({"args": vars(args)})
         async with serve(tr.handle, "127.0.0.1", args.port, max_size=2**24, ping_interval=None):
             specs = [("train", i) for i in range(args.envs)] + [("eval", i) for i in range(args.eval_envs)]
+            restart_counts = [0] * len(specs)
             for kind, i in specs:
-                gprocs.append(launch_godot(args, i, kind, log_dir))
+                gprocs.append(launch_godot(args, i, kind, log_dir, attempt=0))
                 await asyncio.sleep(3.0)
             while not tr.stop.is_set():
                 for j, (kind, i) in enumerate(specs):
                     if gprocs[j].poll() is not None:
-                        tr.log(f"Godot {kind}{i} thoát (mã {gprocs[j].returncode}) ➔ chạy lại")
-                        gprocs[j] = launch_godot(args, i, kind, log_dir)
+                        rc = gprocs[j].returncode
+                        restart_counts[j] += 1
+                        if restart_counts[j] > args.max_restarts:
+                            tr.log(f"Godot {kind}{i} thoát {restart_counts[j]} lần (mã {rc}) > max_restarts={args.max_restarts} ➔ dừng")
+                            tr.stop.set()
+                            raise RuntimeError(
+                                f"Godot {kind}{i} crashed {restart_counts[j]} times (last exit code {rc})"
+                            )
+                        tr.log(f"Godot {kind}{i} thoát (mã {rc}) ➔ chạy lại ({restart_counts[j]}/{args.max_restarts})")
+                        gprocs[j] = launch_godot(args, i, kind, log_dir, attempt=restart_counts[j])
                 try:
                     await asyncio.wait_for(tr.stop.wait(), timeout=5.0)
                 except asyncio.TimeoutError:
@@ -427,12 +456,23 @@ async def amain(args: argparse.Namespace) -> None:
         for p in gprocs + procs:
             if p.poll() is None:
                 p.terminate()
+        for p in gprocs + procs:
+            if p.poll() is None:
+                try:
+                    p.wait(timeout=5.0)
+                except subprocess.TimeoutExpired:
+                    p.kill()
         if servers is not None and servers.poll() is None:
             servers.terminate()
             try:
                 servers.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 servers.kill()
+        for fh in (tr.log_f, tr.metrics_f):
+            try:
+                fh.close()
+            except Exception:
+                pass
 
 
 def main() -> None:
@@ -467,9 +507,10 @@ def main() -> None:
     p.add_argument("--eval-episodes", type=int, default=6)
     p.add_argument("--hours", type=float, default=6.0)
     p.add_argument("--seed", type=int, default=7)
+    p.add_argument("--max-restarts", type=int, default=8, help="Max crash respawns per Godot worker")
     p.add_argument("--room-scene", default="", help="Optional Godot room scene path (e.g. res://scenes/room_test.tscn)")
     p.add_argument("--layout", default="", help="Optional hospital_layout JSON path (e.g. src/training/hospital_layout_test.json)")
-    p.add_argument("--out", default=str(REPO_ROOT / "experiments"))
+    p.add_argument("--out", default=str(REPO_ROOT / "experiments" / "train"))
     args = p.parse_args()
     if args.eval_only:
         args.envs, args.hours = 0, 1e9

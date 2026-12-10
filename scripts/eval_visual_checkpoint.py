@@ -28,10 +28,16 @@ from src.models.ppo_agent import ACT_DIM, OBS_DIM, PPOHospitalAgent
 from src.training.hospital_env import TaskPhase, floor_of
 from src.training.hospital_env_vision import HospitalVisualShiftEnv
 
-DEFAULT_CHECKPOINT = (
-    "experiments/runs/20261030_114837_PPOHospital-VisualSearch-3floor/checkpoints/"
-    "PPOHospital-VisualSearch-3floor_best.pt"
-)
+def _default_checkpoint() -> str:
+    rel = "20261030_114837_PPOHospital-VisualSearch-3floor/checkpoints/PPOHospital-VisualSearch-3floor_best.pt"
+    for base in ("experiments/train/runs", "experiments/runs"):
+        cand = Path(base) / rel
+        if cand.is_file():
+            return str(cand)
+    return f"experiments/train/runs/{rel}"
+
+
+DEFAULT_CHECKPOINT = _default_checkpoint()
 EVAL_SEED_BASE = 500_000
 
 

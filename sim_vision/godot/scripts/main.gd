@@ -342,9 +342,10 @@ func _physics_process(delta: float) -> void:
 
 	# Số liệu đánh giá (scripts/eval_godot_escort.py): khoảng trống nhỏ nhất (LiDAR, m) và số frame robot va vào
 	# tường / đồ đạc kể từ dòng log trước — đo mỗi physics frame để không sót cú quẹt ngắn.
-	var lid: PackedFloat32Array = robot.get_lidar_readings()
-	for r: float in lid:
-		_eval_min_clear_m = minf(_eval_min_clear_m, r * Robot.LIDAR_MAX_RANGE)
+	if robot.enable_legacy_lidar:
+		var lid: PackedFloat32Array = robot.get_lidar_readings()
+		for r: float in lid:
+			_eval_min_clear_m = minf(_eval_min_clear_m, r * Robot.LIDAR_MAX_RANGE)
 	for ci: int in robot.get_slide_collision_count():
 		if absf(robot.get_slide_collision(ci).get_normal().y) < 0.5:
 			_eval_bump_frames += 1
@@ -756,7 +757,7 @@ func _step_policy(delta: float) -> void:
 			state == Config.RobotState.APPROACH) as CollisionObject3D
 	_policy.send_state(
 		robot.global_position, robot.rotation.y, robot.get_real_velocity().length(), robot.omega,
-		robot.get_lidar_readings(), pat_pos,
+		robot.get_lidar_readings() if robot.enable_legacy_lidar else PackedFloat32Array(), pat_pos,
 		RLEnvBridgeScript.TaskPhase.SEARCH_PATIENT if search else _rl_bridge.task_phase,
 		pat_pos if search else _leg_target(_rl_bridge.goal_position),
 		_rl_bridge.patients_helped,
@@ -1172,7 +1173,7 @@ func _update_wall_transparency() -> void:
 func _update_inspection_panel() -> void:
 	if inspection_panel == null or not inspection_panel.is_open or robot == null:
 		return
-	if not use_rl_controller and not inspection_panel.is_pure_vision:
+	if not use_rl_controller and not inspection_panel.is_pure_vision and robot.enable_legacy_lidar:
 		inspection_panel.update_lidar(robot.get_lidar_readings())
 	var current_pat: CharacterBody3D = active_escorted_patient if active_escorted_patient != null else (current_target_patient if current_target_patient != null else human)
 	var search: bool = _is_search_phase()

@@ -10,7 +10,8 @@ build/
 *.csv
 
 # Data — raw/processed/external data stays local
-/data/raw/
+/data/raw/*
+!/data/raw/.gitkeep
 /data/processed/
 /data/external/
 /data/*.tar.gz
@@ -42,6 +43,12 @@ build/
 /models/VnCoreNLP/
 /models_finetuned/**/*.safetensors
 /models_finetuned/**/*.bin
+/models_finetuned/**/*.pt
+/models_finetuned/**/*.onnx
+/models_finetuned/**/*.pth
+/models_finetuned/**/*.data
+/models_finetuned/**/*.gguf
+/models_finetuned/**/*.npz
 
 # Experiment outputs (track plots, results & scripts; ignore heavy weights & DBs)
 /experiments/checkpoints/*.pt
@@ -49,9 +56,14 @@ build/
 /experiments/runs/*
 !/experiments/runs/.gitkeep
 /experiments/train/runs/*
+/experiments/eval_godot/runs/*
+!/experiments/eval_godot/runs/.gitkeep
+/experiments/smoke/runs/*
+!/experiments/smoke/runs/.gitkeep
 /experiments/generalization_test/runs/*
 /experiments/generalization_test/fewshot/runs/*
 !/experiments/generalization_test/*.csv
+/experiments/results/**/*.log
 # Regenerable binary arrays (feature/probability caches) — scripts rebuild them
 /experiments/results/**/*.npz
 # Regenerable model weights (meta-model state dicts) — scripts rebuild them
@@ -63,6 +75,7 @@ build/
 # Virtual environment & caches
 .venv/
 .venv*/
+/sim_vision/python/.venv
 venv/
 env/
 **/.cache/
@@ -78,22 +91,27 @@ env/
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
+**/desktop.ini
 
 # Jupyter
 .ipynb_checkpoints/
 
-# Logs
-logs/
+# Logs & scratch
+logs/*
 !logs/.gitkeep
+scratch/
 
 # Environment
 .env
 .env.*
 *.tar.gz
 *.pt
+*.onnx
 .claude/
 notebooks/gen_synth_tts_colab.ipynb
 docs/Bao Cao Clone Voice (1).docx
+/sim_vision/godot/.godot/
 sim_vision/godot/assets/sounds/hospital_ambience.wav
 sim_vision/godot/assets/sounds/monitor_beep.wav
 
@@ -116,7 +134,7 @@ voices_quangbinh_nhatrang.zip
 # Gói dữ liệu FaceScape & dữ liệu quét 3D / benchmark người thật nội bộ — không commit
 /facescape_team_pack.zip
 /*.zip
-/*.mp4
+**/*.mp4
 /*.mov
 /*.jpg
 /*.jpeg

@@ -52,19 +52,18 @@ from src.ui.visual_env_renderer import VisualEnvRenderer
 
 
 def find_latest_checkpoint() -> Path | None:
-    """Find the best or latest pure-vision checkpoint in experiments/runs/."""
-    runs_dir = REPO_ROOT / "experiments" / "runs"
-    if not runs_dir.exists():
-        return None
+    """Find the best or latest pure-vision checkpoint in experiments/train/runs/ (or experiments/runs/)."""
+    for runs_dir in (REPO_ROOT / "experiments" / "train" / "runs", REPO_ROOT / "experiments" / "runs"):
+        if not runs_dir.exists():
+            continue
 
-    candidates = list(runs_dir.glob("**/checkpoints/PPOHospital-PureVision_best.pt"))
-    if not candidates:
-        candidates = list(runs_dir.glob("**/checkpoints/*best.pt"))
-    if not candidates:
-        return None
-
-    candidates.sort(key=lambda p: p.stat().st_mtime, reverse=True)
-    return candidates[0]
+        candidates = list(runs_dir.glob("**/checkpoints/PPOHospital-PureVision_best.pt"))
+        if not candidates:
+            candidates = list(runs_dir.glob("**/checkpoints/*best.pt"))
+        if candidates:
+            candidates.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+            return candidates[0]
+    return None
 
 
 def run_inference(
@@ -88,7 +87,7 @@ def run_inference(
     if checkpoint_path is None:
         ckpt_file = find_latest_checkpoint()
         if ckpt_file is None:
-            raise FileNotFoundError("No trained checkpoint found in experiments/runs/!")
+            raise FileNotFoundError("No trained checkpoint found in experiments/train/runs/ or experiments/runs/!")
     else:
         ckpt_file = Path(checkpoint_path)
         if not ckpt_file.exists():
@@ -114,7 +113,7 @@ def run_inference(
 
     # 3. Load Agent
     agent = PPOHospitalAgent(obs_dim=OBS_DIM_PURE_VISION, act_dim=ACT_DIM).to(device)
-    ckpt_data = torch.load(ckpt_file, map_location=device, weights_only=False)
+    ckpt_data = torch.load(ckpt_file, map_location=device, weights_only=True)
     state_dict = ckpt_data["model_state_dict"] if "model_state_dict" in ckpt_data else ckpt_data
     agent.load_state_dict(state_dict)
     agent.eval()

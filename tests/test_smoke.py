@@ -59,6 +59,20 @@ def test_constitutional_agents_isolation():
     for f in forbidden_files:
         assert not (agents_dir / f).exists(), f"mutable file '{f}' must be under docs/, not agents/"
 
+    # agents/ root must only contain README.md, rules/, and templates/
+    for entry in agents_dir.iterdir():
+        assert entry.name in ("README.md", "rules", "templates"), (
+            f"unexpected entry '{entry.name}' in agents/"
+        )
+
+    # Every file inside agents/rules/ and agents/templates/ must be a Markdown (.md) file
+    for sub in ("rules", "templates"):
+        for p in (agents_dir / sub).rglob("*"):
+            if p.is_file():
+                assert p.suffix.lower() == ".md", (
+                    f"unexpected non-markdown file in agents/{sub}: {p.relative_to(agents_dir)}"
+                )
+
 
 def test_documentation_files_exist():
     for rel in (

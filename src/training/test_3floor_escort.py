@@ -24,9 +24,16 @@ from src.models.ppo_agent import ACT_DIM, OBS_DIM, PPOHospitalAgent
 from src.training.hospital_env import HospitalShiftEnv, TaskPhase, floor_of
 
 
-DEFAULT_CHECKPOINT = (
-    "experiments/runs/20261027_183421_PPOHospital-3floor-escort-2k/checkpoints/PPOHospital-3floor-escort_best.pt"
-)
+def _default_checkpoint() -> str:
+    rel = "20261027_183421_PPOHospital-3floor-escort-2k/checkpoints/PPOHospital-3floor-escort_best.pt"
+    for base in ("experiments/train/runs", "experiments/runs"):
+        cand = Path(base) / rel
+        if cand.is_file():
+            return str(cand)
+    return f"experiments/train/runs/{rel}"
+
+
+DEFAULT_CHECKPOINT = _default_checkpoint()
 
 
 def run_test_escort(

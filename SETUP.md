@@ -1,117 +1,141 @@
-# SETUP.md — How to Bootstrap a New Project from This Template
+# SETUP.md — Environment & Project Setup for Robo-helper-in-Hospital
 
-- **Motivation/Background**: Every new deep-learning project repeats scaffolding work: directory layout, governance constitution, lint/test config, packaging, and CI. This template packages all verified patterns so a new project starts with an audited architecture already wired.
-- **Purpose**: Provide one-time instructions for turning this template into a working repository — copy the template, configure environment, fill placeholders, and follow the agent setup SOP.
-- **Overview Pipeline**: Copy template → create virtual environment & editable install → initialize git → wire agent constitution → follow 6-stage lifecycle.
-- **Detailed Plan**: §1 Prerequisites; §2 Instantiation; §3 Key Placeholders; §4 Environment Setup & Packaging; §5 Git Initialization; §6 Agent Governance Wiring; §7 Verification Checklist.
-- **References**: `docs/shared/HOW_TO_SETUP_AI_AGENT.md`, `agents/rules/CREATE_FOLDER_STRUCTURE_TEMPLATE.md`, `pyproject.toml`, `requirements.txt`.
+- **Motivation/Background**: New contributors and AI agents need a consistent, reproducible setup procedure for Python 3.11–3.12 virtual environments, Godot 4.7.2, JDK/VnCoreNLP, offline model weights, and governance checks without stale template boilerplate.
+- **Purpose**: Provide clear, single-source environment setup, dependency installation, configuration, and verification instructions for **Robo-helper-in-Hospital**, cross-linking the Hugging Face full-bundle guide and main architecture manual.
+- **Overview Pipeline**: Install system prerequisites (Python 3.11–3.12, Godot 4.7.2, JDK ≥ 8) → configure Python virtual environments → download offline weights & sync NPC voices → verify pytest & GUT suites.
+- **Detailed Plan**: §1 Prerequisites & Cross-Links; §2 Repository Structure & Configuration; §3 Python Environment Setup; §4 Models & Assets; §5 Agent Governance Wiring; §6 Verification Checklist.
+- **References**: [`README.md`](README.md), [`SETUP_FROM_HF.md`](SETUP_FROM_HF.md), [`docs/shared/HOW_TO_SETUP_AI_AGENT.md`](docs/shared/HOW_TO_SETUP_AI_AGENT.md), [`agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md`](agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md), [`configs/config.yaml.example`](configs/config.yaml.example), [`pyproject.toml`](pyproject.toml), [`requirements.txt`](requirements.txt).
 - **Created**: 2026-07-25T00:00:00+07:00
-- **Last Updated**: 2026-09-06T21:05:00+07:00
-
+- **Last Updated**: 2026-12-10T18:05:00+07:00
 
 ---
+
+[STATUS: ACTIVE]
 
 ## Table of Contents
 
-- [1. Prerequisites](#1-prerequisites)
-- [2. Instantiate a New Project](#2-instantiate-a-new-project)
-- [3. Fill In the Placeholders](#3-fill-in-the-placeholders)
-- [4. Environment Setup & Packaging](#4-environment-setup--packaging)
-- [5. Initialize Git](#5-initialize-git)
-- [6. Wire Up the AI Agent Workflow](#6-wire-up-the-ai-agent-workflow)
-- [7. Verification Checklist](#7-verification-checklist)
+- [1. Prerequisites & Quick Links](#1-prerequisites--quick-links)
+- [2. Repository Structure & Configuration](#2-repository-structure--configuration)
+- [3. Python Environment Setup](#3-python-environment-setup)
+- [4. Models, Voices & Godot Import](#4-models-voices--godot-import)
+- [5. AI Agent Governance Workflow](#5-ai-agent-governance-workflow)
+- [6. Verification Checklist](#6-verification-checklist)
 
 ---
 
-## 1. Prerequisites
+## 1. Prerequisites & Quick Links
 
-- Python 3.11 or 3.12 installed.
-- Git installed.
-- GitHub account if continuous integration is desired.
+- **Python**: `3.11` or `3.12` (do **not** use `3.13`, which breaks `vieneu` / ONNX / PyTorch wheels).
+- **Godot**: **`4.7.2` (standard edition, non-.NET)**. Expose `godot` on `PATH` or set `GODOT_BIN` (e.g., `$env:GODOT_BIN` on Windows).
+- **Java (JDK)**: ≥ `8` (recommended: OpenJDK `17`) with `JAVA_HOME` set, required if running `--nlu phobert` with `VnCoreNLP`.
+- **Git** & optional **ffmpeg** (needed only when re-processing raw audio clips).
 
----
-
-## 2. Instantiate a New Project
-
-1. Copy `Deep_learning_template` to the new project location (e.g. `My_Project`).
-2. Navigate into the new repository root.
+> [!TIP]
+> **Looking for the fastest fresh-machine setup?**
+> Follow [`SETUP_FROM_HF.md`](SETUP_FROM_HF.md) to download the complete pre-packaged offline bundle (YOLO26n, Engage V3 `59-D` RL, YuNet/OSNet, PhoASR, PhoBERT-base-v2-hospital-nlu, VieNeu-TTS, and 1,669 NPC voice clips) from Hugging Face in one step, and consult [`README.md`](README.md) for architecture and runtime commands.
 
 ---
 
-## 3. Fill In the Placeholders
+## 2. Repository Structure & Configuration
 
-| File | What to replace / configure |
+| File / Directory | Role & Action |
 | :--- | :--- |
-| [`README.md`](README.md) | `[PROJECT_NAME]`, project description, architecture overview |
-| [`agents/rules/CREATE_FOLDER_STRUCTURE_TEMPLATE.md`](agents/rules/CREATE_FOLDER_STRUCTURE_TEMPLATE.md) | Select architectural archetype: Single-Track vs Multi-Track |
-| [`docs/PURPOSE.md`](docs/PURPOSE.md) | The project brief / objective (Step 2 of the setup SOP) |
-| [`docs/OVERVIEW.md`](docs/OVERVIEW.md) | Living roadmap and phase/track index |
-| [`configs/config.yaml.example`](configs/config.yaml.example) | Copy to `configs/config.yaml` and specify dataset/training params |
-| [`pyproject.toml`](pyproject.toml) | `name`, `description`, package find rules |
-| [`requirements.txt`](requirements.txt) | Point to appropriate tiered requirements |
-| [`agents/rules/RESULTS_REPORTING.md`](agents/rules/RESULTS_REPORTING.md) | Define your specific domain metrics in §3 |
-
+| [`README.md`](README.md) | Architecture diagram, localhost port map (`8765`–`8770`, `7860`), launch & test commands |
+| [`SETUP_FROM_HF.md`](SETUP_FROM_HF.md) | Step-by-step fresh machine onboarding from Hugging Face (`ManhQuangAI/Robot-tics`) |
+| [`agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md`](agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md) | Folder archetype specification and placement rules |
+| [`docs/PURPOSE.md`](docs/PURPOSE.md) | Project objectives, quantitative targets, and scope boundaries |
+| [`docs/OVERVIEW.md`](docs/OVERVIEW.md) | Living 4-track roadmap (Vision, Voice/NLU/TTS, RL Engage V3, Digital Twin NPCs) |
+| [`configs/config.yaml.example`](configs/config.yaml.example) | Configuration skeleton — copy to `configs/config.yaml` only if overriding generic script defaults |
+| [`pyproject.toml`](pyproject.toml) | Package discovery & project metadata |
+| [`pytest.ini`](pytest.ini) | Unified pytest configuration covering [`tests/`](tests) and [`sim_vision/python/tests/`](sim_vision/python/tests) |
+| [`requirements.txt`](requirements.txt) | Root dev/training dependency proxy (`-r requirements/dev.txt`) |
+| [`sim_vision/python/requirements.txt`](sim_vision/python/requirements.txt) | Pinned simulation server dependencies (YOLO, STT, NLU, RL) |
+| [`agents/rules/RESULTS_REPORTING.md`](agents/rules/RESULTS_REPORTING.md) | Mandatory 5W1H metric reporting standard |
 
 ---
 
-## 4. Environment Setup & Packaging
+## 3. Python Environment Setup
 
-Create a dedicated virtual environment, install dependencies, and install the repository in editable mode:
+Create the virtual environment(s) and install dependencies:
 
-```bash
-# 1. Create and activate virtual environment
+### Windows (PowerShell — Root `.venv`)
+
+```powershell
 python -m venv .venv
-.\.venv\Scripts\activate      # Windows  (source .venv/bin/activate on Linux)
-
-# 2. Upgrade pip
+.\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 
-# 3. Standard / CPU Installation:
-pip install -r requirements.txt
-pip install -e .
+# Optional: Install CUDA PyTorch wheels first if using an NVIDIA GPU (match your driver CUDA version)
+# pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
 
-# 4. (Optional) For NVIDIA GPU Workstations:
-# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
-# pip install -r requirements.txt
-# pip install -e .
+pip install -r requirements.txt
+pip install -r sim_vision/python/requirements.txt
+pip install -e .
 ```
 
-Verify the environment:
+### Linux / macOS (`sim_vision/python/.venv` + Isolated `.venv-tts`)
+
+`run_simulation.py` automatically detects `.venv` at the repository root or `sim_vision/python/.venv`, and prefers `sim_vision/python/.venv-tts` for `vieneu==3.8.3` to isolate TTS dependencies:
+
 ```bash
-pytest tests/ -q
-ruff check src tests
+python3.12 -m venv sim_vision/python/.venv
+sim_vision/python/.venv/bin/pip install -U pip
+sim_vision/python/.venv/bin/pip install -r sim_vision/python/requirements.txt
+sim_vision/python/.venv/bin/pip install scipy huggingface_hub
+
+python3.12 -m venv sim_vision/python/.venv-tts
+sim_vision/python/.venv-tts/bin/pip install -U pip
+sim_vision/python/.venv-tts/bin/pip install "vieneu==3.8.3" websockets
+```
+
+Verify the Python installation:
+
+```bash
+pytest -q
 python -c "import src; print('Package discovery verified!')"
 ```
 
 ---
 
-## 5. Initialize Git
+## 4. Models, Voices & Godot Import
 
-```bash
-git init
-git add .
-git commit -m "chore: bootstrap project from Deep_learning_template"
-git branch -M main
-```
-
-*Note:* Do not commit `data/`, `experiments/runs/`, `.venv/`, or binary weights — `.gitignore` already excludes them.
+1. **Download weights & NPC voice clips:** Follow [`SETUP_FROM_HF.md`](SETUP_FROM_HF.md#4-tải-model--giọng-npc-từ-hugging-face) (recommended) or use individual download scripts ([`scripts/download_phoasr.py`](scripts/download_phoasr.py), [`scripts/download_tts.py`](scripts/download_tts.py), `python -m identity.download_models` inside `sim_vision/python/`).
+2. **Sync NPC voices to Godot:**
+   ```bash
+   cd sim_vision/python
+   python -m voice.sync_voices
+   cd ../..
+   ```
+3. **One-time Godot 4.7.2 asset import:**
+   ```bash
+   # Linux / macOS:
+   "${GODOT_BIN:-godot}" --headless --path sim_vision/godot --import
+   ```
+   ```powershell
+   # Windows (PowerShell):
+   & $env:GODOT_BIN --headless --path sim_vision/godot --import
+   ```
+4. **Launch full simulation:** See [`README.md`](README.md#4-running-the-simulation-dashboard--rl-training) or run:
+   ```bash
+   python run_simulation.py --controller rl --policy v3 --nlu phobert
+   ```
 
 ---
 
-## 6. Wire Up the AI Agent Workflow
+## 5. AI Agent Governance Workflow
 
-Follow [`docs/shared/HOW_TO_SETUP_AI_AGENT.md`](docs/shared/HOW_TO_SETUP_AI_AGENT.md) step by step:
-1. Immutable constitutional rules under [`agents/rules/`](agents/rules/) are always-on.
-2. Evolving research notes, phases, and experiment plans live in [`docs/`](docs/).
-3. Execute all work through the 6-stage lifecycle: `AUDIT → PLAN → IMPLEMENT → VERIFY → COMMIT → MERGE`.
+Follow [`docs/shared/HOW_TO_SETUP_AI_AGENT.md`](docs/shared/HOW_TO_SETUP_AI_AGENT.md):
+1. Immutable constitutional rules under [`agents/rules/`](agents/rules) are always-on.
+2. Evolving research notes, roadmaps, experiment logs, and bug post-mortems live in [`docs/`](docs).
+3. All engineering changes follow the 6-stage lifecycle in [`agents/rules/AGENT_AI.md`](agents/rules/AGENT_AI.md): `AUDIT → PLAN → IMPLEMENT → VERIFY → COMMIT → MERGE`.
 
 ---
 
-## 7. Verification Checklist
+## 6. Verification Checklist
 
-- [ ] `pytest tests/ -q` passes cleanly.
+- [ ] `pytest -q` passes across [`tests/`](tests) and [`sim_vision/python/tests/`](sim_vision/python/tests).
 - [ ] `python -m pip check` reports no broken requirements.
-- [ ] `python -c "import src"` succeeds via editable packaging.
-- [ ] `configs/config.yaml` exists with valid paths.
-- [ ] `agents/rules/` contains only universal rules and templates.
-- [ ] `docs/` is established for evolving phases and progress.
+- [ ] `python -c "import src"` succeeds via editable packaging (`pip install -e .`).
+- [ ] Godot `4.7.2` headless GUT suite runs cleanly via `$env:GODOT_BIN` / `GODOT_BIN`.
+- [ ] Required weights (`YOLO26n`, `PPOHospital-EngageV3_best.pt`, `models/identity/`, `phoasr_small_hospital_best`, `PhoBERT-base-v2-hospital-nlu`, `Vie-neu-v3-turbo`) are present locally (not committed to Git).
+- [ ] Optional: [`configs/config.yaml.example`](configs/config.yaml.example) copied to `configs/config.yaml` only if running YAML-configured workflows.

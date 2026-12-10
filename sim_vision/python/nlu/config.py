@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 from voice import config as voice_config
@@ -29,7 +30,11 @@ PHOBERT_FT_DIR: Path = resolve_phobert_ft_dir()
 # RDRSegmenter (VnCoreNLP-1.2.jar + models/wordsegmenter), tải 2026-10-22 theo lựa chọn của người dùng.
 VNCORENLP_DIR: Path = Path(os.environ.get("VNCORENLP_DIR", str(PROJECT_ROOT / "models" / "VnCoreNLP")))
 # openjdk@17 qua Homebrew (keg-only, không có trong PATH); pyjnius cần JAVA_HOME trỏ tới thư mục Home.
-DEFAULT_JAVA_HOME: str = "/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
+DEFAULT_JAVA_HOME: str = (
+    "/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
+    if sys.platform == "darwin"
+    else os.environ.get("JAVA_HOME", "")
+)
 
 NLU_DATA_DIR: Path = voice_config.DATA_DIR / "nlu"
 REPORTS_DIR: Path = PROJECT_ROOT / "sim_vision" / "reports"

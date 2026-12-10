@@ -6,7 +6,7 @@
 - **Detailed Plan**: Metadata; §1 Objective & Hypothesis; §2 Controlled Variables & Test Hospital Design Blueprint (Task Compliance Contract, OOD Axes, Diagnostic Tiers); §3 Setup & Hyperparameters; §4 Empirical Results (5W1H); §5 Key Findings, Risks & Pre-Execution Engineering Checklist; §6 Reproduction Protocol; §7 Associated Links.
 - **References**: [`agents/templates/EXPERIMENT_TEMPLATE.md`](../../agents/templates/EXPERIMENT_TEMPLATE.md), [`agents/rules/MD_CONVENTION.md`](../../agents/rules/MD_CONVENTION.md), [`agents/rules/RESULTS_REPORTING.md`](../../agents/rules/RESULTS_REPORTING.md), [`agents/rules/LOGGING_CHECKPOINT_RULES.md`](../../agents/rules/LOGGING_CHECKPOINT_RULES.md), [`docs/RL_V3_DESIGN.md`](../RL_V3_DESIGN.md), [`docs/RL_TRAINING_PLAN.md`](../RL_TRAINING_PLAN.md).
 - **Created**: 2026-12-09T10:06:00+07:00
-- **Last Updated**: 2026-12-10T13:28:00+07:00
+- **Last Updated**: 2026-12-10T18:05:00+07:00
 
 ---
 
@@ -32,7 +32,7 @@ The primary RL policy **`PPO-Godot (T0 Fine-tuned)`** ([`experiments/checkpoints
   - **H3 (Factorized Failure Attribution)**: Separating OOD shifts into single-variable diagnostic tiers (`T1` Visual-only, `T2` Crowd & Clutter-only, `T3` Layout-only, `T4` Full OOD) will isolate upstream perception degradation (YOLO / YuNet / ReID under unseen textures and lighting) from policy-level navigation and engagement failures (90° blind corners, relocated doorways, corridor bottlenecks, and shifted NPC lag behavior).
 
 - **Success Criteria**:
-  1. **Compliance Gate**: `room_test.tscn` exports cleanly via [`export_nav_layout.gd`](../../sim_vision/godot/tools/export_nav_layout.gd) with all canonical room waypoints reachable on `NavGrid` (`clearance ≥ 0.65 m`), passes a 2-episode FSM sanity check without unhandled script errors, and runs end-to-end with YOLO, PhoWhisper STT, PhoBERT NLU, and `TrainEnv`.
+  1. **Compliance Gate**: `room_test.tscn` exports cleanly via [`export_nav_layout.gd`](../../sim_vision/godot/tools/export_nav_layout.gd) with all canonical room waypoints reachable on `NavGrid` (`clearance ≥ 0.65 m`), passes a 2-episode FSM sanity check without unhandled script errors, and runs end-to-end with YOLO, PhoASR-whisper-small STT, PhoBERT NLU, and `TrainEnv`.
   2. **Zero-Shot Criterion (T4)**: `Transfer Ratio = score_T4 / score_T0 ≥ 0.60`, `helped/ep ≥ 1.8`, `collisions/ep ≤ 2.5`, and `stagnation/ep ≤ 1.5`.
   3. **Few-Shot Criterion (T4 @ ≤ 30 episodes)**: Closes ≥ 75% of the zero-shot gap `(score_T4_adapted - score_T4_0shot) / (score_T0 - score_T4_0shot) ≥ 0.75` with ID forgetting `|score_T0_after - score_T0_before| / |score_T0_before| ≤ 0.15`.
 
@@ -41,7 +41,7 @@ The primary RL policy **`PPO-Godot (T0 Fine-tuned)`** ([`experiments/checkpoints
 ## 2. Controlled Variables (Single-Variable Principle) & Test Hospital Design Blueprint
 
 - **Variable Changed**: The evaluation/adaptation hospital environment — moving from the training hospital [`sim_vision/godot/scenes/room.tscn`](../../sim_vision/godot/scenes/room.tscn) (`T0`) to controlled OOD variants (`T1`–`T3`) and the full unseen test hospital `sim_vision/godot/scenes/room_test.tscn` (`T4`).
-- **Held Constant**: RL policy architecture (`59-D` obs, `4-D` action), observation builder ([`PolicyRunner.observe`](../../sim_vision/python/rl_policy_server.py)), perception/voice stack (YOLO `yolo26n_hospital_robot_best_map92.6.pt`, YuNet + SFace + OSNet ReID, PhoWhisper STT, PhoBERT NLU), reward specification ([`src/training/godot_reward.py`](../../src/training/godot_reward.py)), episode duration (`480 s` sim time), deterministic evaluation seeds, and PPO hyperparameters during few-shot adaptation.
+- **Held Constant**: RL policy architecture (`59-D` obs, `4-D` action), observation builder ([`PolicyRunner.observe`](../../sim_vision/python/rl_policy_server.py)), perception/voice stack (YOLO `yolo26n_hospital_robot_best_map92.6.pt`, `YuNet + OSNet x0.25` ReID with `SFace` eval-only, `PhoASR-whisper-small` STT, PhoBERT NLU), reward specification ([`src/training/godot_reward.py`](../../src/training/godot_reward.py)), episode duration (`480 s` sim time), deterministic evaluation seeds, and PPO hyperparameters during few-shot adaptation.
 
 ### 2.1 Task Compliance Contract (Mandatory Invariants)
 
@@ -56,7 +56,7 @@ Any test hospital scene MUST satisfy the following five contracts so evaluation 
    - Required scene child nodes: `Shell/Ceiling`, `Furniture`, `InteriorWalls`, `Entrance/RobotDock`, `Furniture/HospitalElevator` (`ElevatorStation`), `SlidingDoor` instances (`robot_can_open = true` on interior room doors; `false` on exterior entrance doors), and `HospitalNpc` instances (`MedicalStaffNurse`, `MedicalStaffDoctor`, seated/standing patients, and bystanders).
    - `TrainEnv` telemetry (`gt`, `ev`, `bump`, `done`) MUST remain unchanged.
 3. **Canonical Room Keys & Voice/NLU Contract** ([`hospital_map.json`](../../sim_vision/python/voice/hospital_map.json)):
-   - `ROOMS` MUST preserve all Floor-1 canonical keys (`101`/`cap_cuu`, `110`, `112`, `nha_thuoc`, `tiep_don`, `ghe_cho`, `thu_ngan`, `bhyt`, `thang_may`, `nha_ve_sinh`, `hanh_lang`) and upper-floor routing (`Floor 2`: `201`, `205`, `210`, `220`; `Floor 3`: `301`, `302`, `303`, `315`) via `thang_may` so PhoWhisper STT + PhoBERT NLU + `DialogueManager` run zero-modification.
+   - `ROOMS` MUST preserve all Floor-1 canonical keys (`101`/`cap_cuu`, `110`, `112`, `nha_thuoc`, `tiep_don`, `ghe_cho`, `thu_ngan`, `bhyt`, `thang_may`, `nha_ve_sinh`, `hanh_lang`) and upper-floor routing (`Floor 2`: `201`, `205`, `210`, `220`; `Floor 3`: `301`, `302`, `303`, `315`) via `thang_may` so `PhoASR-whisper-small` STT + PhoBERT NLU + `DialogueManager` run zero-modification.
 4. **YOLO 17-Class Visual Vocabulary Contract** ([`classes_17.json`](../../sim_vision/python/classes_17.json)):
    - All foreground props and characters placed at robot camera height MUST come from existing props/models mapped to the 17 YOLO classes (`patient`, `doctor`, `wheelchair`, `queue_kiosk`, `reception_counter`, `sanitizer_stand`, `pccc_station`, `medical_waste_bin`, `water_dispenser`, `wc_station`, `elevator_doors`, `hospital_bed`, `stretcher_cart`, `iv_stand`, `medical_trolley`, `vital_monitor`, `hospital_chair`). Novel architectural textures (floor, walls, ceiling) and lighting ARE allowed and encouraged, as they do not introduce untrained object categories.
 5. **Physical Feasibility & Layout Sync Invariants**:
@@ -70,7 +70,7 @@ Any test hospital scene MUST satisfy the following five contracts so evaluation 
 | :--- | :--- | :--- | :--- |
 | **1. Floorplan & Topology** | Rectangular `24 m × 18 m`, single straight East–West `4.0 m` central corridor (`hanh_lang`) | **Asymmetric `26 m × 22 m` L-shaped / T-junction floorplan**: West–East Main Wing (`3.2 m` wide) intersecting a North–South Clinic Wing (`2.8 m` wide) via a **90° blind corner**, plus a **central lobby island counter/pillar** creating a 2-way loop | Blind-corner turning, obstacle memory across 90° turns, loop disambiguation without straight-line line-of-sight |
 | **2. Room Placement & Dock** | `RobotDock` at West entrance facing East; `101`/`110`/`112` on North row (doors facing South), `nha_thuoc`/`tiep_don`/`thang_may` on South row (doors facing North) | **`RobotDock` moved to South-West** facing North; rooms relocated & rotated: `nha_thuoc` North-West, `tiep_don`/`ghe_cho`/`thu_ngan`/`bhyt` around central South lobby island, `110` & `112` along East vertical Clinic Wing (**doors facing West**), `101/cap_cuu` South-East wing, `thang_may` & `nha_ve_sinh` at North-East end | Eliminates memorized left/right doorway turns and dock-to-lobby heading priors |
-| **3. Visual Domain Shift** | `floor_tiles028`, `wall_paintedplaster017`, `ceiling_officeceiling001`, uniform bright hospital lighting | Warm terrazzo/matte stone floor tiles, cool pale blue-gray/sage painted walls, acoustic grid ceiling, **mixed warm lobby + cooler/dimmer Clinic Wing lighting** | Robustness of YOLO detections, YuNet face detection, SFace/OSNet ReID embeddings, and 5-sector visual depth to color/contrast shifts |
+| **3. Visual Domain Shift** | `floor_tiles028`, `wall_paintedplaster017`, `ceiling_officeceiling001`, uniform bright hospital lighting | Warm terrazzo/matte stone floor tiles, cool pale blue-gray/sage painted walls, acoustic grid ceiling, **mixed warm lobby + cooler/dimmer Clinic Wing lighting** | Robustness of YOLO detections, YuNet face detection, OSNet ReID embeddings (`SFace` eval-only), and 5-sector visual depth to color/contrast shifts |
 | **4. Obstacles & Clutter** | Open `4.0 m` corridor with perimeter benches, wall boards, standard `TiepDon` counter | **Corridor bottlenecks** (`stretcher_cart` + `wheelchair` + `medical_trolley` narrowing selected sections to `1.9–2.1 m`), angled `waiting_bench` clusters, `WetFloorSign_01` & `potted_plant_02` near T-junction corner, relocated `pccc_station` | Clearance modulation, `ObstacleMemory` usage, `RecoveryCue` stall avoidance, and active `"excuse"` path clearing |
 | **5. NPC Crowd & Lag** | 1 patrolling corridor doctor, sparse lobby bystanders, `--lag-prob=0.7` during Round 12 | **2–3 patrolling staff/bystanders** crossing the T-junction, denser reception cluster, patient spawns across **both L-wings** (`50%` Main Wing / `30%` Clinic Wing / `20%` Lobby), `--lag-prob=0.8` | Multi-person slot selection (`person_slots`), distractor rejection (`MedicalStaff` vs needy patient), tether patience, and re-engagement |
 
@@ -111,7 +111,7 @@ To satisfy the single-variable principle and pinpoint *why* performance drops (i
 
 - **Evaluation Benchmark Split (Pass 1: `T0` vs `T4` Zero-Shot)**:
   - `6` deterministic `480 s` (sim-time) evaluation episodes per tier using fixed evaluation base seed (`--seed 100`), matching the 6-episode evaluation protocol in [`docs/RL_V3_DESIGN.md`](../RL_V3_DESIGN.md), on full **3-floor** environments ([`room.tscn`](../../sim_vision/godot/scenes/room.tscn) for `T0` with `--lag-prob 0.7`; [`room_test.tscn`](../../sim_vision/godot/scenes/room_test.tscn) + [`room_test_floor2.tscn`](../../sim_vision/godot/scenes/room_test_floor2.tscn) + [`room_test_floor3.tscn`](../../sim_vision/godot/scenes/room_test_floor3.tscn) for `T4` with `--lag-prob 0.8` and [`hospital_layout_test.json`](../../src/training/hospital_layout_test.json)).
-  - Real perception & voice services active via [`train_godot_v3.py`](../../src/training/train_godot_v3.py): YOLO `yolo26n_hospital_robot_best_map92.6.pt`, PhoWhisper STT + PhoBERT NLU (`--nlu phobert`), YuNet/SFace/OSNet ReID, VieNeu-TTS, lockstep `SimClock` at `30 fps` and `10 Hz` front/rear vision capture.
+  - Real perception & voice services active via [`train_godot_v3.py`](../../src/training/train_godot_v3.py): YOLO `yolo26n_hospital_robot_best_map92.6.pt`, `PhoASR-whisper-small` STT + PhoBERT NLU (`--nlu phobert`), `YuNet + OSNet x0.25` ReID (`SFace` eval-only), VieNeu-TTS, lockstep `SimClock` at `30 fps` and `10 Hz` front/rear vision capture.
 - **Baselines & Models Compared** (Human-Readable Labels vs Exact Checkpoints):
   1. **`PPO-Sim (Python)`** — [`experiments/checkpoints/PPOHospital-EngageV3_round11c_59d.pt`](../../experiments/checkpoints/PPOHospital-EngageV3_round11c_59d.pt) (`59-D`, Python-only pre-trained Round 11c).
   2. **`PPO-Godot (T0 Fine-tuned)`** — [`experiments/checkpoints/PPOHospital-EngageV3_best.pt`](../../experiments/checkpoints/PPOHospital-EngageV3_best.pt) (`59-D`, Round 12 fine-tuned inside `room.tscn`, primary generalization target).
@@ -168,7 +168,7 @@ flowchart TD
 > - **When**: Measured `2026-12-09` (`--seed 100`, `6 episodes × 480 s` per cell) on `PPOHospital-EngageV3_best.pt` and `PPOHospital-EngageV3_round11c_59d.pt`.
 > - **Where**: Raw run logs in [`experiments/generalization_test/runs/`](../../experiments/generalization_test/runs/) and consolidated JSON in [`experiments/generalization_test/zeroshot_summary.json`](../../experiments/generalization_test/zeroshot_summary.json); run on Windows (NVIDIA RTX 4060 Laptop GPU, 8 GB VRAM, Godot 4.7.2).
 > - **Who**: RL / Simulation Team.
-> - **How**: Deterministic `train_godot_v3.py --eval-only` (`policy_mean`) with real YOLO26n, YuNet/SFace/OSNet, PhoWhisper STT, PhoBERT NLU, VieNeu-TTS, lockstep `SimClock`, and scene-synced `hospital_layout.json` / `hospital_layout_test.json`.
+> - **How**: Deterministic `train_godot_v3.py --eval-only` (`policy_mean`) with real YOLO26n, `YuNet + OSNet x0.25` (`SFace` eval-only), `PhoASR-whisper-small` STT, PhoBERT NLU, VieNeu-TTS, lockstep `SimClock`, and scene-synced `hospital_layout.json` / `hospital_layout_test.json`.
 
 ### Metric Description Pairs (`RESULTS_REPORTING.md`)
 
@@ -234,7 +234,7 @@ Before building `room_test.tscn` or running EXP-01, five hardcodings in the curr
 2. **Nav Layout Exporter (`export_nav_layout.gd`)**: [`sim_vision/godot/tools/export_nav_layout.gd`](../../sim_vision/godot/tools/export_nav_layout.gd) hardcodes `res://scenes/room.tscn` and `src/training/hospital_layout.json`. It needs CLI flags (`--scene=...`, `--out=...`) to export `src/training/hospital_layout_test.json`.
 3. **Python NavGrid & Patrol Anchors (`hospital_env.py`, `hospital_env_vision.py`, `godot_reward.py`, `rl_policy_server.py`)**: [`godot_reward.py`](../../src/training/godot_reward.py) uses `nav_grid(fl)` and `ELEVATOR_POSITIONS` from [`hospital_env.py`](../../src/training/hospital_env.py), and [`rl_policy_server.py`](../../sim_vision/python/rl_policy_server.py) uses `PUBLIC_PATROL_WAYPOINTS` from [`hospital_env_vision.py`](../../src/training/hospital_env_vision.py). Running EXP-01 without loading the `room_test` layout JSON would give corrupted geodesic `path_dist` shaping and invalid patrol waypoints!
 4. **Trainer & Main Scene Selection (`train_godot_v3.py`, `main.gd`)**: [`src/training/train_godot_v3.py`](../../src/training/train_godot_v3.py) and [`sim_vision/godot/scripts/main.gd`](../../sim_vision/godot/scripts/main.gd) need `--room-scene` and `--layout` arguments so Godot loads `room_test.tscn` (or `T1`–`T3` variants) while Python loads the matching layout JSON.
-5. **Windows Godot Executable Resolution (`train_godot_v3.py`)**: [`find_godot()`](../../src/training/train_godot_v3.py#L316-L320) only probes Linux/macOS fallback paths (`~/.local/bin/godot`, `/opt/homebrew/bin/godot`). On Windows, `$env:GODOT` MUST be set to the local Godot 4.x binary before running `train_godot_v3.py`.
+5. **Windows Godot Executable Resolution (`train_godot_v3.py`)**: [`find_godot()`](../../src/training/train_godot_v3.py#L328-L339) checks `GODOT` and `GODOT_BIN` environment variables alongside OS fallback paths. On Windows, `$env:GODOT_BIN` can be set to the local Godot 4.7.2 console binary before running `train_godot_v3.py`.
 
 ### Pre-Execution Implementation Checklist
 
@@ -253,12 +253,12 @@ Before building `room_test.tscn` or running EXP-01, five hardcodings in the curr
 > The `--room-scene` and `--layout` flags shown below correspond to the pre-execution plumbing in Step A of the checklist above.
 
 ```powershell
-# 0. Godot 4.7.2 console binary is auto-detected on Windows (or set $env:GODOT explicitly)
-$env:GODOT = "C:\Program Files\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
+# 0. Set $env:GODOT_BIN to your local Godot 4.7.2 console binary (auto-detected if on PATH)
+$env:GODOT_BIN = "<path-to-Godot_v4.7.2-stable_win64_console.exe>"
 
 # 1. Generate 3-floor unseen test hospital scenes & export NavGrid layout
-& $env:GODOT --headless --path sim_vision/godot -s res://tools/build_test_hospital.gd
-& $env:GODOT --headless --path sim_vision/godot -s res://tools/export_nav_layout.gd `
+& $env:GODOT_BIN --headless --path sim_vision/godot -s res://tools/build_test_hospital.gd
+& $env:GODOT_BIN --headless --path sim_vision/godot -s res://tools/export_nav_layout.gd `
   -- --scene=res://scenes/room_test.tscn --out=src/training/hospital_layout_test.json
 
 # 2. Run Zero-Shot Evaluation on T4 (6 deterministic 480s episodes, seed=100, lag-prob=0.8)

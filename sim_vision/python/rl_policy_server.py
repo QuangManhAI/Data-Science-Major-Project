@@ -82,13 +82,39 @@ DEFAULT_CHECKPOINT = "experiments/checkpoints/PPOHospital-PureVisionV2_best.pt"
 class PolicyRunner:
     """Bộ dựng quan sát và suy luận PPO cho mỗi kết nối Godot."""
 
-    def __init__(self, agent: PPOHospitalAgent, lidar_source: str, trace: bool = False) -> None:
+    def __init__(
+        self,
+        agent: PPOHospitalAgent,
+        lidar_source: str,
+        trace: bool = False,
+        policy_family: str = "auto",
+    ) -> None:
         self.agent = agent
         self.obs_dim = agent.obs_dim
+        self.act_dim = agent.act_dim
         self.lidar_source = lidar_source
         self.trace = trace
         self.n_steps = 0
-        if self.obs_dim in (29, OBS_DIM_V2, *V3_DIMS):
+
+        # Disambiguate obs_dim == 31 between Legacy 31-D LiDAR (act_dim=2) and Engage V3 Round 3 (act_dim=4)
+        if policy_family == "auto":
+            if self.act_dim >= 4 and self.obs_dim in V3_DIMS:
+                self.policy_family = "engage_v3"
+            elif self.obs_dim == OBS_DIM_V2:
+                self.policy_family = "pure_vision_v2"
+            elif self.obs_dim == OBS_DIM_PURE_VISION:
+                self.policy_family = "pure_vision_v1"
+            elif self.obs_dim == 37:
+                self.policy_family = "hybrid_37d"
+            else:
+                self.policy_family = "legacy_31d"
+        else:
+            self.policy_family = policy_family
+
+        self.is_v3: bool = self.policy_family == "engage_v3"
+        self.is_pure_vision: bool = self.policy_family in ("pure_vision_v1", "pure_vision_v2", "engage_v3")
+
+        if self.is_pure_vision:
             self.env = HospitalPureVisionEnv(curriculum_stage=1, env_mode="solo")
         else:
             self.env = HospitalVisualShiftEnv(curriculum_stage=1, env_mode="solo")
@@ -101,8 +127,8 @@ class PolicyRunner:
         self.tether_last_d: float = 1.0
         self.tether_unseen_s: float = 0.0
         # Vòng 9 (45-D): cùng lớp với môi trường train ➔ quan sát không lệch nhau
-        self.round9: bool = self.obs_dim >= OBS_DIM_V3_R9
-        self.round11: bool = self.obs_dim >= OBS_DIM_V3
+        self.round9: bool = self.is_v3 and self.obs_dim >= OBS_DIM_V3_R9
+        self.round11: bool = self.is_v3 and self.obs_dim >= OBS_DIM_V3
         self.track = PatientTrack()
         self.mem = ObstacleMemory(DEPTH_HFOV_RAD, DEPTH_MAX_RANGE_M, ROBOT_RADIUS_M)
         self.stall = RecoveryCue()
@@ -169,9 +195,9 @@ class PolicyRunner:
         dets = msg.get("dets", msg.get("yolo_dets", []))
 
         # =========================================================================
-        # 1. PURE VISION MODE (29-D, ZERO LIDAR)
+        # 1. PURE VISION MODE (29-D / V2 21-D / V3 31..59-D, ZERO LIDAR)
         # =========================================================================
-        if self.obs_dim in (29, OBS_DIM_V2, *V3_DIMS):
+        if self.is_pure_vision:
             obs = env._get_obs()
 
             # Parse multi-class YOLO detections from Godot
@@ -389,9 +415,9 @@ class PolicyRunner:
             obs[5:9] = 0.0
             obs[13:17] = 0.0
             obs[13] = 1.0
-        if self.obs_dim in (OBS_DIM_V2, *V3_DIMS):
+        if self.obs_dim == OBS_DIM_V2 or self.is_v3:
             obs = self._to_v2(obs, msg)
-        if self.obs_dim in V3_DIMS:
+        if self.is_v3:
             v3 = msg.get("v3") or {}
             feats = v3_features(v3, hold_doa=DOA_HOLDS_MEMORY and self.obs_dim >= 35)
             obs = np.concatenate([obs, feats[: min(self.obs_dim, OBS_DIM_V3_R8) - OBS_DIM_V2]]).astype(np.float32)
@@ -560,7 +586,15 @@ async def serve_forever(checkpoint: Path, lidar_source: str, port: int, trace: b
     agent = load_agent(checkpoint)
     runner = PolicyRunner(agent, lidar_source, trace)
     server = await serve(lambda ws: handle_connection(ws, runner), RL_WS_HOST, port, max_size=2**24)
-    log.info("Listening on ws://%s:%d (obs_dim=%d, lidar=%s)", RL_WS_HOST, port, agent.obs_dim, lidar_source)
+    log.info(
+        "Listening on ws://%s:%d (family=%s, obs_dim=%d, act_dim=%d, lidar=%s)",
+        RL_WS_HOST,
+        port,
+        runner.policy_family,
+        agent.obs_dim,
+        agent.act_dim,
+        lidar_source,
+    )
     await server.serve_forever()
 
 

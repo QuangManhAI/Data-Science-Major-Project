@@ -4,11 +4,11 @@ Trains the robot in a crowded hospital environment (env_mode="full") with active
 (doctors, nurses, diverse patients walking and seated in lobby/corridors).
 Features:
 - Pure Visual Search (zero-oracle coordinates during patient search).
-- Camera pinhole raycast + YOLOv8 bounding box detection.
+- Camera pinhole raycast + YOLO26n bounding box detection.
 - Extended shift duration (300.0s = 1500 steps per episode) allowing multi-patient chaining.
 - Periodic 5 evenly-spaced checkpoints (every 400 episodes for a 2000-ep run) + best + last.
 - Warm-started from the 2k-ep Visual Search checkpoint:
-    experiments/runs/20261030_171811_PPOHospital-VisualSearch-3floor/checkpoints/PPOHospital-VisualSearch-3floor_best.pt
+    experiments/train/runs/20261030_171811_PPOHospital-VisualSearch-3floor/checkpoints/PPOHospital-VisualSearch-3floor_best.pt
 
 Usage:
     python -m src.training.train_visual_rl_in_the_wild --episodes 2000 --device cuda
@@ -34,9 +34,16 @@ from src.training.hospital_env_vision import HospitalVisualShiftEnv
 from src.utils.checkpoint_utils import capture_rng_state, get_git_commit, seed_everything
 
 
-DEFAULT_WARMSTART_PATH = (
-    "experiments/runs/20261031_140435_PPOHospital-Wild-3floor/checkpoints/PPOHospital-Wild-3floor_best.pt"
-)
+def _default_warmstart_path() -> str:
+    rel = "20261031_140435_PPOHospital-Wild-3floor/checkpoints/PPOHospital-Wild-3floor_best.pt"
+    for base in ("experiments/train/runs", "experiments/runs"):
+        cand = Path(base) / rel
+        if cand.is_file():
+            return str(cand)
+    return f"experiments/train/runs/{rel}"
+
+
+DEFAULT_WARMSTART_PATH = _default_warmstart_path()
 
 EVAL_SEED_BASE = 960_000_000
 EVAL_COLLISION_WEIGHT = 1.0

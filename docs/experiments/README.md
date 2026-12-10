@@ -7,7 +7,7 @@
 | **Owner** | AI Agent & Human Practitioner |
 | **Scope** | Experiments & Hypotheses |
 | **Created** | 2026-09-06T21:05:00+07:00 |
-| **Last Updated** | 2026-09-06T21:05:00+07:00 |
+| **Last Updated** | 2026-12-10T16:52:00+07:00 |
 | **Reference** | [docs/README.md](../README.md), [agents/templates/EXPERIMENT_TEMPLATE.md](../../agents/templates/EXPERIMENT_TEMPLATE.md) |
 
 ---
@@ -25,3 +25,11 @@ This directory contains human-readable experiment specifications, design rationa
    - e.g., `EXP_01_BASELINE_CONVNET.md`, `EXP_02_COSINE_ANNEALING.md`.
 2. Clearly formulate hypotheses before launching training runs.
 3. Once training completes, document quantitative results, failure analysis, and next steps in the designated sections.
+
+---
+
+## Indexed Benchmarks & Experiment Reports
+
+| Benchmark / Experiment | Target | Status | Report & Charts |
+| :--- | :--- | :--- | :--- |
+| Digital Twin Sim-to-Real (`Nhat_sgod`) | `human_m06` (`v48` in Godot) vs `Nhật_3a` | `[COMPLETED]` | [NHAT_SGOD_SIM2REAL_BENCHMARK.md](benchmarks/nhat_sgod/NHAT_SGOD_SIM2REAL_BENCHMARK.md) |

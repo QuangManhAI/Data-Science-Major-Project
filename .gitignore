@@ -48,6 +48,10 @@ build/
 !/experiments/checkpoints/.gitkeep
 /experiments/runs/*
 !/experiments/runs/.gitkeep
+/experiments/train/runs/*
+/experiments/generalization_test/runs/*
+/experiments/generalization_test/fewshot/runs/*
+!/experiments/generalization_test/*.csv
 # Regenerable binary arrays (feature/probability caches) — scripts rebuild them
 /experiments/results/**/*.npz
 # Regenerable model weights (meta-model state dicts) — scripts rebuild them

@@ -10,6 +10,8 @@ from __future__ import annotations
 import collections
 import json
 import math
+import os
+import sys
 from dataclasses import dataclass
 from enum import IntEnum
 from pathlib import Path
@@ -236,10 +238,18 @@ def floor_of(x: float) -> int:
 
 # Walls + furniture of both floors, exported from Godot (sim_vision/godot/tools/export_nav_layout.gd).
 # Re-export after editing room.tscn / room_floor2.tscn so training and Godot stay on the same map.
-LAYOUT_PATH = Path(__file__).with_name("hospital_layout.json")
+LAYOUT_PATH = Path(os.environ.get("HOSPITAL_LAYOUT_PATH") or Path(__file__).with_name("hospital_layout.json"))
 _LAYOUT_DATA: dict[str, Any] = json.loads(LAYOUT_PATH.read_text(encoding="utf-8"))
-# Full-mode NPCs (seated patients, nurse, patrolling doctor) as placed in room.tscn
+# Full-mode NPCs (seated patients, nurse, patrolling doctor) as placed in the active scene
 HOSPITAL_NPCS: tuple[dict[str, Any], ...] = tuple(_LAYOUT_DATA.get("npcs", []))
+
+_DEFAULT_DESTINATIONS: dict[str, tuple[float, float]] = dict(DESTINATION_POSITIONS)
+_DEFAULT_BOUNDS: dict[int, tuple[float, float, float, float]] = {
+    1: (-12.0, 12.0, -9.0, 9.0),
+    2: (38.0, 62.0, -9.0, 9.0),
+    3: (88.0, 112.0, -9.0, 9.0),
+}
+_FLOOR_BOUNDS: dict[int, tuple[float, float, float, float]] = dict(_DEFAULT_BOUNDS)
 
 # NPC behaviour (match HospitalNpc in sim_vision/godot/scripts/hospital_npc.gd)
 NPC_PARDON_TRIGGER_DIST = 1.4
@@ -340,7 +350,7 @@ def _derive_doors() -> dict[tuple[int, str], tuple[tuple[float, ...], tuple[floa
 
 
 # Doorways of the corridor walls; Godot's fallback controller (rl_controller.gd DOORS) must match
-_DOORS = _derive_doors()
+_DOORS = _derive_doors() if str(_LAYOUT_DATA.get("source", "")).endswith("room.tscn") else {}
 
 def _near_doorway(x: float, z: float, radius: float) -> bool:
     """Within `radius` of a corridor doorway centre (doors sit on the corridor walls at z = -2 / +2)."""
@@ -351,7 +361,7 @@ def _near_doorway(x: float, z: float, radius: float) -> bool:
     )
 
 
-# Robot dock just inside the main entrance (west end of the floor-1 corridor), facing into the corridor
+# Robot dock just inside the main entrance, facing into the lobby/corridor
 ROBOT_DOCK: tuple[float, float, float] = (
     float(_LAYOUT_DATA["robot_dock"]["x"]), float(_LAYOUT_DATA["robot_dock"]["z"]), float(_LAYOUT_DATA["robot_dock"]["yaw"]),
 )
@@ -364,24 +374,29 @@ class NavGrid:
 
     def __init__(self, floor: int) -> None:
         self.x_base = 100.0 if floor == 3 else (50.0 if floor == 2 else 0.0)
-        self.x0, self.z0 = self.x_base - 12.0, -9.0
-        self.nx = int(round(24.0 / NAV_CELL_M)) + 1
-        self.nz = int(round(18.0 / NAV_CELL_M)) + 1
+        bx0, bx1, bz0, bz1 = _FLOOR_BOUNDS[floor]
+        self.x0, self.z0 = bx0, bz0
+        self.nx = int(round((bx1 - bx0) / NAV_CELL_M)) + 1
+        self.nz = int(round((bz1 - bz0) / NAV_CELL_M)) + 1
         self.xs = self.x0 + np.arange(self.nx) * NAV_CELL_M
         self.zs = self.z0 + np.arange(self.nz) * NAV_CELL_M
         gx, gz = np.meshgrid(self.xs, self.zs, indexing="ij")
         clearance = np.full(gx.shape, np.inf)
-        for bx0, bx1, bz0, bz1 in _OBSTACLES[floor]:
-            dx = np.maximum(np.maximum(bx0 - gx, gx - bx1), 0.0)
-            dz = np.maximum(np.maximum(bz0 - gz, gz - bz1), 0.0)
+        for bx0_obs, bx1_obs, bz0_obs, bz1_obs in _OBSTACLES[floor]:
+            dx = np.maximum(np.maximum(bx0_obs - gx, gx - bx1_obs), 0.0)
+            dz = np.maximum(np.maximum(bz0_obs - gz, gz - bz1_obs), 0.0)
             clearance = np.minimum(clearance, np.hypot(dx, dz))
-        blocked = (clearance <= NAV_INFLATE_M) | (np.abs(gx - self.x_base) > ROBOT_BOUND_X_M) | (np.abs(gz) > ROBOT_BOUND_Z_M)
+        blocked = (clearance <= NAV_INFLATE_M) | (gx < bx0 + 0.4) | (gx > bx1 - 0.4) | (gz < bz0 + 0.4) | (gz > bz1 - 0.4)
         tight = np.clip((NAV_COMFORT_M - clearance) / (NAV_COMFORT_M - NAV_INFLATE_M), 0.0, 1.0)
         self.cost = 1.0 + NAV_CLEARANCE_COST * tight
         self.clearance = clearance
-        # Keep the component that holds the corridor centre: everything the robot can actually drive to
+        # Keep the connected component holding the floor's anchor (corridor centre or largest drivable region)
         labels, _ = ndimage.label(~blocked, structure=np.ones((3, 3), dtype=bool))
-        self.free = labels == labels[self.cell(self.x_base, 0.0)]
+        seed_lbl = int(labels[self.cell(self.x_base, 0.0)])
+        if seed_lbl == 0:
+            counts = np.bincount(labels.ravel())
+            seed_lbl = int(np.argmax(counts[1:]) + 1) if counts.size > 1 else 0
+        self.free = labels == seed_lbl
         dist_to_free, (self.snap_i, self.snap_j) = ndimage.distance_transform_edt(~self.free, return_indices=True)
         self.approachable = dist_to_free * NAV_CELL_M <= NAV_APPROACH_REACH_M
         self.graph = self._build_graph()
@@ -507,6 +522,73 @@ ELEVATOR_POSITIONS: dict[int, tuple[float, float]] = {
     2: DESTINATION_POSITIONS["thang_may_t2"],
     3: DESTINATION_POSITIONS["thang_may_t3"],
 }
+
+
+def _apply_layout_metadata(data: dict[str, Any]) -> None:
+    bounds_raw = data.get("bounds") or {}
+    for fl in (1, 2, 3):
+        b = bounds_raw.get(str(fl))
+        if b and len(b) >= 4:
+            _FLOOR_BOUNDS[fl] = (float(b[0]), float(b[1]), float(b[2]), float(b[3]))
+        else:
+            _FLOOR_BOUNDS[fl] = _DEFAULT_BOUNDS[fl]
+    DESTINATION_POSITIONS.clear()
+    DESTINATION_POSITIONS.update(_DEFAULT_DESTINATIONS)
+    rooms_raw = data.get("rooms") or {}
+    for k, v in rooms_raw.items():
+        if isinstance(v, (list, tuple)) and len(v) >= 2:
+            DESTINATION_POSITIONS[str(k)] = (float(v[0]), float(v[1]))
+    if "110" in rooms_raw and "xet_nghiem" not in rooms_raw:
+        DESTINATION_POSITIONS["xet_nghiem"] = DESTINATION_POSITIONS["110"]
+    if "101" in rooms_raw and "cap_cuu" not in rooms_raw:
+        DESTINATION_POSITIONS["cap_cuu"] = DESTINATION_POSITIONS["101"]
+    if rooms_raw and "staff" not in rooms_raw:
+        nurses = [n for n in data.get("npcs", []) if n.get("role") == "nurse"]
+        if nurses:
+            DESTINATION_POSITIONS["staff"] = (float(nurses[0]["x"]), float(nurses[0]["z"]) + 1.0)
+    elev_raw = data.get("elevators") or {}
+    for fl, fallback_key in ((1, "thang_may"), (2, "thang_may_t2"), (3, "thang_may_t3")):
+        ev = elev_raw.get(str(fl))
+        if ev and len(ev) >= 2:
+            ELEVATOR_POSITIONS[fl] = (float(ev[0]), float(ev[1]))
+        else:
+            ELEVATOR_POSITIONS[fl] = DESTINATION_POSITIONS[fallback_key]
+
+
+def set_active_layout(layout_path: str | Path) -> dict[str, Any]:
+    """Switch active hospital walls, bounds, rooms, elevators, and NavGrid cache to `layout_path`."""
+    global LAYOUT_PATH, _LAYOUT_DATA, HOSPITAL_NPCS, HOSPITAL_WALLS, HOSPITAL_WALL_NAMES
+    global FLOOR1_WALLS, FLOOR2_WALLS, FLOOR3_WALLS, ROBOT_DOCK, _DOORS
+    p = Path(layout_path)
+    data: dict[str, Any] = json.loads(p.read_text(encoding="utf-8"))
+    LAYOUT_PATH = p
+    _LAYOUT_DATA = data
+    HOSPITAL_NPCS = tuple(data.get("npcs", []))
+    HOSPITAL_WALLS, HOSPITAL_WALL_NAMES = _load_layout(data)
+    FLOOR1_WALLS = tuple(w for w in HOSPITAL_WALLS if floor_of(w.cx) == 1)
+    FLOOR2_WALLS = tuple(w for w in HOSPITAL_WALLS if floor_of(w.cx) == 2)
+    FLOOR3_WALLS = tuple(w for w in HOSPITAL_WALLS if floor_of(w.cx) == 3)
+    for fl, fl_walls in ((1, FLOOR1_WALLS), (2, FLOOR2_WALLS), (3, FLOOR3_WALLS)):
+        _OBSTACLES[fl] = _boxes(fl_walls)
+        _STRUCTURE[fl] = _boxes([
+            w for w, n in zip(HOSPITAL_WALLS, HOSPITAL_WALL_NAMES)
+            if floor_of(w.cx) == fl and ("Shell" in n or "InteriorWalls" in n)
+        ])
+    dock = data["robot_dock"]
+    ROBOT_DOCK = (float(dock["x"]), float(dock["z"]), float(dock["yaw"]))
+    _apply_layout_metadata(data)
+    _NAV_GRIDS.clear()
+    _DOORS = _derive_doors() if str(data.get("source", "")).endswith("room.tscn") else {}
+    vis_mod = sys.modules.get("src.training.hospital_env_vision")
+    if vis_mod is not None and hasattr(vis_mod, "sync_patrol_waypoints"):
+        vis_mod.sync_patrol_waypoints(data)
+    rew_mod = sys.modules.get("src.training.godot_reward")
+    if rew_mod is not None and hasattr(rew_mod, "clear_field_cache"):
+        rew_mod.clear_field_cache()
+    return data
+
+
+_apply_layout_metadata(_LAYOUT_DATA)
 
 
 def resolve_final_target(action: str, slot_key: str, dest_floor: int = 1) -> str:

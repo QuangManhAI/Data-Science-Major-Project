@@ -74,11 +74,31 @@ REWARD_PATIENT_ENGAGED_VIS = 50.0   # Emphasized reward for patient dialogue eng
 REWARD_GUIDE_ARRIVED_VIS = 80.0     # Emphasized reward for clinic room arrival (was 60.0)
 
 # Public corridor patrol waypoints per floor (static hospital map coordinates, NO patient GPS)
-PUBLIC_PATROL_WAYPOINTS: dict[int, list[tuple[float, float]]] = {
+_DEFAULT_PATROL_WAYPOINTS: dict[int, list[tuple[float, float]]] = {
     1: [(0.0, 4.5), (7.0, 0.0), (-7.0, 0.0), (0.0, 0.0)],
     2: [(50.0, 4.5), (57.0, 0.0), (43.0, 0.0), (50.0, 0.0)],
     3: [(100.0, 4.5), (107.0, 0.0), (93.0, 0.0), (100.0, 0.0)],
 }
+PUBLIC_PATROL_WAYPOINTS: dict[int, list[tuple[float, float]]] = {
+    k: list(v) for k, v in _DEFAULT_PATROL_WAYPOINTS.items()
+}
+
+
+def sync_patrol_waypoints(layout_data: dict[str, Any]) -> None:
+    """Update PUBLIC_PATROL_WAYPOINTS from active layout JSON (or restore defaults)."""
+    pw = layout_data.get("patrol_waypoints") or {}
+    if pw:
+        for fl in (1, 2, 3):
+            pts = pw.get(str(fl))
+            if pts:
+                PUBLIC_PATROL_WAYPOINTS[fl] = [(float(x), float(z)) for x, z in pts]
+    else:
+        for fl, pts in _DEFAULT_PATROL_WAYPOINTS.items():
+            PUBLIC_PATROL_WAYPOINTS[fl] = list(pts)
+
+
+import src.training.hospital_env as _he  # noqa: E402
+sync_patrol_waypoints(_he._LAYOUT_DATA)
 
 
 class HospitalVisualShiftEnv(HospitalShiftEnv):

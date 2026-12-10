@@ -7,8 +7,16 @@
 | **Owner** | AI Agent & Human Practitioner |
 | **Scope** | Experiments & Hypotheses |
 | **Created** | 2026-09-06T21:05:00+07:00 |
-| **Last Updated** | 2026-09-06T21:05:00+07:00 |
+| **Last Updated** | 2026-12-10T13:28:00+07:00 |
 | **Reference** | [docs/README.md](../README.md), [agents/templates/EXPERIMENT_TEMPLATE.md](../../agents/templates/EXPERIMENT_TEMPLATE.md) |
+
+---
+
+## Experiment Registry
+
+| ID | Title | Status | Summary |
+| :--- | :--- | :---: | :--- |
+| **EXP-01** | [Zero-Shot & Few-Shot Generalization of PPO Engage V3 on an Unseen Test Hospital Environment](EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md) | Completed | Built 3-floor `room_test.tscn`; Zero-Shot (`PPO-Sim` retained 75% vs `43%` for `PPO-Godot T0 Fine-tuned`), 30-shot `T4` adaptation lifted score `-5.00 → +4.62`, and `n=6` `T0` forgetting check showed zero forgetting (`2.33 → 2.33` helped, score `-37.67 → +14.17`). |
 
 ---
 

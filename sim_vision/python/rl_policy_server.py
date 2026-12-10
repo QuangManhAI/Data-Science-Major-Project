@@ -569,10 +569,18 @@ def main() -> int:
     parser.add_argument("--checkpoint", default=DEFAULT_CHECKPOINT)
     parser.add_argument("--lidar", default="godot", choices=["godot", "sim"])
     parser.add_argument("--port", type=int, default=RL_WS_PORT)
+    parser.add_argument("--layout", default="", help="Optional hospital_layout JSON path (e.g. src/training/hospital_layout_test.json)")
     parser.add_argument("--trace", action="store_true")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    if args.layout:
+        from src.training.hospital_env import set_active_layout
+        lp = Path(args.layout)
+        if not lp.is_absolute() and not lp.is_file():
+            lp = REPO_ROOT / lp
+        set_active_layout(lp)
+        log.info("Loaded layout %s", lp)
     ckpt_path = Path(args.checkpoint)
     if not ckpt_path.is_absolute() and not ckpt_path.is_file():
         ckpt_path = REPO_ROOT / ckpt_path  # launcher chạy với cwd=sim_vision/python

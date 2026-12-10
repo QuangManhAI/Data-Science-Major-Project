@@ -147,6 +147,29 @@ var _human_home_pos: Vector3 = Vector3.ZERO
 var _human_home_yaw: float = 0.0
 
 
+func _enter_tree() -> void:
+	var scene_path: String = SimClock.room_scene
+	if scene_path.is_empty():
+		for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
+			if arg.begins_with("--room-scene="):
+				scene_path = arg.get_slice("=", 1)
+				break
+	if not scene_path.is_empty():
+		var cur_room: Node = get_node_or_null(^"Room")
+		if cur_room == null or cur_room.scene_file_path != scene_path:
+			var packed := load(scene_path) as PackedScene
+			if packed != null:
+				if cur_room != null:
+					remove_child(cur_room)
+					cur_room.queue_free()
+				var new_room: Node = packed.instantiate()
+				new_room.name = "Room"
+				add_child(new_room)
+				move_child(new_room, 0)
+			else:
+				push_error("Main: cannot load --room-scene='%s'" % scene_path)
+
+
 func _ready() -> void:
 	var all_intents_flag: bool = false
 	for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
@@ -211,6 +234,20 @@ func _ready() -> void:
 	if logger != null:
 		logger.open()
 	if human != null:
+		if room != null and room.scene_file_path != "res://scenes/room.tscn":
+			var wps_dict: Dictionary = room.get_patrol_waypoints()
+			var wps_arr: Array = wps_dict.get("1", [])
+			var vec_wps: Array[Vector3] = []
+			for pt: Array in wps_arr:
+				if pt.size() >= 2:
+					vec_wps.append(Vector3(float(pt[0]), 0.0, float(pt[1])))
+			if vec_wps.size() >= 2:
+				human.waypoints = vec_wps
+				human.global_position = vec_wps[0]
+				human.walks = true
+				human.pardon_enabled = true
+			else:
+				human.waypoints = []
 		_human_home_pos = human.global_position
 		_human_home_yaw = human.rotation.y
 		if _human_home_pos == Vector3.ZERO:

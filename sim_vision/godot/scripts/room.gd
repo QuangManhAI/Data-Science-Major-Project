@@ -300,12 +300,45 @@ func get_elevator_station(floor_num: int) -> ElevatorStation:
 
 
 ## Điểm ngẫu nhiên trên sàn theo tầng
-func get_free_position_on_floor(floor_num: int, min_clearance: float, rng: RandomNumberGenerator = null) -> Vector3:
+func get_rooms_dict() -> Dictionary:
+	return ROOMS
+
+
+func get_canonical_room_keys() -> Array[String]:
+	return CANONICAL_ROOM_KEYS
+
+
+func get_spawn_rect(floor_num: int) -> Rect2:
 	if floor_num == 3:
-		return _sample_in_rect(FLOOR3_SPAWN_RECT, min_clearance, rng)
+		return FLOOR3_SPAWN_RECT
 	elif floor_num == 2:
-		return _sample_in_rect(FLOOR2_SPAWN_RECT, min_clearance, rng)
-	return get_free_position(min_clearance, rng)
+		return FLOOR2_SPAWN_RECT
+	return DEFAULT_SPAWN_RECT
+
+
+func get_patient_spawn_rects(floor_num: int) -> Array[Dictionary]:
+	var x_base: float = 100.0 if floor_num == 3 else (50.0 if floor_num == 2 else 0.0)
+	return [
+		{"rect": Rect2(PATIENT_CORRIDOR_RECT.position + Vector2(x_base, 0.0), PATIENT_CORRIDOR_RECT.size), "weight": PATIENT_CORRIDOR_PROB},
+		{"rect": Rect2(PATIENT_LOBBY_RECT.position + Vector2(x_base, 0.0), PATIENT_LOBBY_RECT.size), "weight": 1.0 - PATIENT_CORRIDOR_PROB},
+	]
+
+
+func get_patrol_waypoints() -> Dictionary:
+	return {
+		"1": [[0.0, 4.5], [7.0, 0.0], [-7.0, 0.0], [0.0, 0.0]],
+		"2": [[50.0, 4.5], [57.0, 0.0], [43.0, 0.0], [50.0, 0.0]],
+		"3": [[100.0, 4.5], [107.0, 0.0], [93.0, 0.0], [100.0, 0.0]],
+	}
+
+
+func get_floor_bounds(floor_num: int) -> Array[float]:
+	var x_base: float = 100.0 if floor_num == 3 else (50.0 if floor_num == 2 else 0.0)
+	return [x_base - 12.0, x_base + 12.0, -9.0, 9.0]
+
+
+func get_free_position_on_floor(floor_num: int, min_clearance: float, rng: RandomNumberGenerator = null) -> Vector3:
+	return _sample_in_rect(get_spawn_rect(floor_num), min_clearance, rng)
 
 
 func is_ceiling_visible() -> bool:
@@ -315,7 +348,7 @@ func is_ceiling_visible() -> bool:
 ## Điểm ngẫu nhiên trên sàn (y = 0) trong Sảnh chính + Hành lang trung tâm,
 ## cách tường và mọi đồ vật ≥ `min_clearance`.
 func get_free_position(min_clearance: float, rng: RandomNumberGenerator = null) -> Vector3:
-	return _sample_in_rect(DEFAULT_SPAWN_RECT, min_clearance, rng)
+	return _sample_in_rect(get_spawn_rect(1), min_clearance, rng)
 
 
 ## Trạm robot ngay trong cửa chính (đầu Tây hành lang tầng 1): {"position", "yaw"}; ca trực bắt đầu ở đây.
@@ -328,7 +361,10 @@ func get_robot_dock() -> Dictionary:
 
 ## Điểm đặt bệnh nhân ngẫu nhiên trên tầng `floor_num` (hành lang / sảnh chính, xem PATIENT_*).
 func get_patient_spawn_position(floor_num: int, rng: RandomNumberGenerator) -> Vector3:
-	var x_base: float = 100.0 if floor_num == 3 else (50.0 if floor_num == 2 else 0.0)
+	var rects: Array[Dictionary] = get_patient_spawn_rects(floor_num)
+	var total_w: float = 0.0
+	for item: Dictionary in rects:
+		total_w += float(item.get("weight", 1.0))
 	var footprints: Array[Rect2] = get_obstacle_footprints()
 	var npc_rects: Array[Rect2] = []
 	for node: Node in find_children("*", "", true, false):
@@ -336,19 +372,27 @@ func get_patient_spawn_position(floor_num: int, rng: RandomNumberGenerator) -> V
 			var c: Vector3 = (node as Node3D).global_position
 			npc_rects.append(Rect2(c.x - PATIENT_NPC_HALF_M, c.z - PATIENT_NPC_HALF_M, 2.0 * PATIENT_NPC_HALF_M, 2.0 * PATIENT_NPC_HALF_M))
 	for i: int in 250:
-		var r: Rect2 = PATIENT_CORRIDOR_RECT if rng.randf() < PATIENT_CORRIDOR_PROB else PATIENT_LOBBY_RECT
-		var p := Vector3(x_base + rng.randf_range(r.position.x, r.end.x), 0.0, rng.randf_range(r.position.y, r.end.y))
+		var pick_w: float = rng.randf() * maxf(total_w, 1e-6)
+		var r: Rect2 = rects[0]["rect"]
+		for item: Dictionary in rects:
+			pick_w -= float(item.get("weight", 1.0))
+			if pick_w <= 0.0:
+				r = item["rect"]
+				break
+		var p := Vector3(rng.randf_range(r.position.x, r.end.x), 0.0, rng.randf_range(r.position.y, r.end.y))
 		if Room.is_clear_box(p, footprints, PATIENT_CLEARANCE_M) and Room.is_clear_box(p, npc_rects, PATIENT_NPC_CLEARANCE_M):
 			return p
-	return Vector3(x_base, 0.0, 4.0)
+	var sr: Rect2 = get_spawn_rect(floor_num)
+	return Vector3(sr.get_center().x, 0.0, sr.get_center().y)
 
 
 ## Điểm ngẫu nhiên trên sàn (y = 0) nằm trong phòng `room_key`, cách tường phòng và đồ vật ≥ `min_clearance`.
 func get_free_position_in_room(room_key: String, min_clearance: float, rng: RandomNumberGenerator = null) -> Vector3:
-	if not ROOMS.has(room_key):
+	var rooms: Dictionary = get_rooms_dict()
+	if not rooms.has(room_key):
 		push_error("Room.get_free_position_in_room: unknown room_key '%s'" % room_key)
 		return Vector3.ZERO
-	var r: Rect2 = ROOMS[room_key]["rect"]
+	var r: Rect2 = rooms[room_key]["rect"]
 	return _sample_in_rect(r, min_clearance, rng)
 
 
@@ -372,16 +416,20 @@ func _sample_in_rect(bounds: Rect2, min_clearance: float, rng: RandomNumberGener
 
 ## Trả tọa độ đích (waypoint) cho RL / dẫn đường ứng với mã phòng hoặc cơ sở.
 func get_room_waypoint(room_key: String) -> Vector3:
-	if ROOMS.has(room_key):
-		return ROOMS[room_key]["waypoint"]
+	var rooms: Dictionary = get_rooms_dict()
+	if rooms.has(room_key):
+		return rooms[room_key]["waypoint"]
 	return Vector3.ZERO
 
 
 ## Trả mã phòng chứa điểm `pos` (chiếu xuống mặt phẳng XZ). Không thuộc phòng nào ➔ "".
 func get_room_at(pos: Vector3) -> String:
 	var p := Vector2(pos.x, pos.z)
-	for key: String in CANONICAL_ROOM_KEYS:
-		var r: Rect2 = ROOMS[key]["rect"]
+	var rooms: Dictionary = get_rooms_dict()
+	for key: String in get_canonical_room_keys():
+		if not rooms.has(key):
+			continue
+		var r: Rect2 = rooms[key]["rect"]
 		if r.has_point(p):
 			return key
 	return ""

@@ -1,0 +1,1251 @@
+{
+  "bounds": {
+    "1": [
+      -13.0,
+      13.0,
+      -11.0,
+      11.0
+    ],
+    "2": [
+      37.0,
+      63.0,
+      -10.0,
+      10.0
+    ],
+    "3": [
+      87.0,
+      113.0,
+      -10.0,
+      10.0
+    ]
+  },
+  "elevators": {
+    "1": [
+      5.4,
+      -7.2
+    ],
+    "2": [
+      44.6,
+      -6.2
+    ],
+    "3": [
+      94.6,
+      6.2
+    ]
+  },
+  "lidar_height_y": 0.35,
+  "npcs": [
+    {
+      "half_x": 0.25,
+      "half_z": 0.25,
+      "name": "MedicalStaffNurse",
+      "pardon_enabled": true,
+      "role": "nurse",
+      "seated": false,
+      "walk_speed": 0.48,
+      "walks": false,
+      "waypoints": [],
+      "x": -2.5,
+      "z": 7.6
+    },
+    {
+      "half_x": 0.25,
+      "half_z": 0.25,
+      "name": "MedicalStaffDoctor",
+      "pardon_enabled": true,
+      "role": "doctor",
+      "seated": false,
+      "walk_speed": 0.48,
+      "walks": true,
+      "waypoints": [
+        [
+          5.3,
+          -5.0
+        ],
+        [
+          5.3,
+          7.0
+        ]
+      ],
+      "x": 5.3,
+      "z": -4.936
+    },
+    {
+      "half_x": 0.239999994635582,
+      "half_z": 0.275000005960464,
+      "name": "Patient_01",
+      "pardon_enabled": true,
+      "role": "patient",
+      "seated": false,
+      "walk_speed": 0.48,
+      "walks": true,
+      "waypoints": [
+        [
+          -8.5,
+          -0.5
+        ],
+        [
+          4.5,
+          -0.5
+        ],
+        [
+          -8.5,
+          -0.5
+        ]
+      ],
+      "x": -7.064,
+      "z": -0.5
+    },
+    {
+      "half_x": 0.239999994635582,
+      "half_z": 0.275000005960464,
+      "name": "Patient_02",
+      "pardon_enabled": true,
+      "role": "patient",
+      "seated": false,
+      "walk_speed": 0.48,
+      "walks": true,
+      "waypoints": [
+        [
+          -6.0,
+          3.0
+        ],
+        [
+          1.8,
+          3.0
+        ],
+        [
+          1.8,
+          8.8
+        ],
+        [
+          -6.0,
+          8.8
+        ],
+        [
+          -6.0,
+          3.0
+        ]
+      ],
+      "x": 1.736,
+      "z": 3.198
+    },
+    {
+      "half_x": 0.239999994635582,
+      "half_z": 0.275000005960464,
+      "name": "Patient_03",
+      "pardon_enabled": true,
+      "role": "patient",
+      "seated": true,
+      "walk_speed": 0.48,
+      "walks": false,
+      "waypoints": [],
+      "x": -11.4,
+      "z": 5.8
+    },
+    {
+      "half_x": 0.239999994635582,
+      "half_z": 0.275000005960464,
+      "name": "Patient_04",
+      "pardon_enabled": true,
+      "role": "patient",
+      "seated": true,
+      "walk_speed": 0.48,
+      "walks": false,
+      "waypoints": [],
+      "x": -8.5,
+      "z": 2.5
+    },
+    {
+      "half_x": 0.239999994635582,
+      "half_z": 0.275000005960464,
+      "name": "Patient_05",
+      "pardon_enabled": true,
+      "role": "patient",
+      "seated": false,
+      "walk_speed": 0.48,
+      "walks": false,
+      "waypoints": [],
+      "x": -5.0,
+      "z": 4.4
+    },
+    {
+      "half_x": 0.239999994635582,
+      "half_z": 0.275000005960464,
+      "name": "Patient_06",
+      "pardon_enabled": true,
+      "role": "patient",
+      "seated": false,
+      "walk_speed": 0.48,
+      "walks": false,
+      "waypoints": [],
+      "x": 1.2,
+      "z": 5.4
+    },
+    {
+      "half_x": 0.239999994635582,
+      "half_z": 0.275000005960464,
+      "name": "Patient_07",
+      "pardon_enabled": true,
+      "role": "patient",
+      "seated": false,
+      "walk_speed": 0.48,
+      "walks": false,
+      "waypoints": [],
+      "x": -2.8,
+      "z": 2.2
+    },
+    {
+      "half_x": 0.25,
+      "half_z": 0.25,
+      "name": "F2_StaffWalker",
+      "pardon_enabled": true,
+      "role": "doctor",
+      "seated": false,
+      "walk_speed": 0.48,
+      "walks": true,
+      "waypoints": [
+        [
+          -4.8,
+          0.0
+        ],
+        [
+          9.0,
+          0.0
+        ]
+      ],
+      "x": 45.936,
+      "z": 0.0
+    },
+    {
+      "half_x": 0.25,
+      "half_z": 0.25,
+      "name": "F3_StaffWalker",
+      "pardon_enabled": true,
+      "role": "doctor",
+      "seated": false,
+      "walk_speed": 0.48,
+      "walks": true,
+      "waypoints": [
+        [
+          -4.8,
+          0.0
+        ],
+        [
+          9.0,
+          0.0
+        ]
+      ],
+      "x": 95.936,
+      "z": 0.0
+    },
+    {
+      "half_x": 0.239999994635582,
+      "half_z": 0.275000005960464,
+      "name": "F3_PatWalker",
+      "pardon_enabled": true,
+      "role": "patient",
+      "seated": false,
+      "walk_speed": 0.48,
+      "walks": true,
+      "waypoints": [
+        [
+          -5.4,
+          -5.0
+        ],
+        [
+          -5.4,
+          3.5
+        ]
+      ],
+      "x": 94.536,
+      "z": -4.5
+    }
+  ],
+  "patrol_waypoints": {
+    "1": [
+      [
+        -8.5,
+        -0.6
+      ],
+      [
+        4.8,
+        -0.6
+      ],
+      [
+        5.4,
+        5.5
+      ],
+      [
+        0.5,
+        8.6
+      ],
+      [
+        -5.5,
+        3.2
+      ]
+    ],
+    "2": [
+      [
+        44.6,
+        0.0
+      ],
+      [
+        58.0,
+        0.0
+      ],
+      [
+        50.2,
+        3.8
+      ],
+      [
+        44.6,
+        0.0
+      ]
+    ],
+    "3": [
+      [
+        94.6,
+        0.0
+      ],
+      [
+        108.0,
+        0.0
+      ],
+      [
+        100.2,
+        3.8
+      ],
+      [
+        94.6,
+        0.0
+      ]
+    ]
+  },
+  "rects": [
+    {
+      "name": "Shell/WallNorth_Col",
+      "x0": -13.1,
+      "x1": 13.1,
+      "z0": -11.2,
+      "z1": -11.0
+    },
+    {
+      "name": "Shell/WallEast_Col",
+      "x0": 13.0,
+      "x1": 13.2,
+      "z0": -11.1,
+      "z1": 11.1
+    },
+    {
+      "name": "Shell/WallWest_Col",
+      "x0": -13.2,
+      "x1": -13.0,
+      "z0": -11.1,
+      "z1": 11.1
+    },
+    {
+      "name": "Shell/WallSouthWest_Col",
+      "x0": -13.1,
+      "x1": -9.0,
+      "z0": 11.0,
+      "z1": 11.2
+    },
+    {
+      "name": "Shell/WallSouthEast_Col",
+      "x0": -7.0,
+      "x1": 13.1,
+      "z0": 11.0,
+      "z1": 11.2
+    },
+    {
+      "name": "InteriorWalls/Div_Pharm_112_Col",
+      "x0": -4.59,
+      "x1": -4.41,
+      "z0": -11.0,
+      "z1": -2.2
+    },
+    {
+      "name": "InteriorWalls/Wall_EastElevBay_Col",
+      "x0": 3.91,
+      "x1": 4.09,
+      "z0": -11.0,
+      "z1": -2.2
+    },
+    {
+      "name": "InteriorWalls/NorthCorr_1_Col",
+      "x0": -13.0,
+      "x1": -9.48,
+      "z0": -2.29,
+      "z1": -2.11
+    },
+    {
+      "name": "InteriorWalls/NorthCorr_2_Col",
+      "x0": -7.52,
+      "x1": -1.18,
+      "z0": -2.29,
+      "z1": -2.11
+    },
+    {
+      "name": "InteriorWalls/NorthCorr_3_Col",
+      "x0": 0.78,
+      "x1": 4.0,
+      "z0": -2.29,
+      "z1": -2.11
+    },
+    {
+      "name": "InteriorWalls/SouthCorr_West_Col",
+      "x0": -13.0,
+      "x1": -4.0,
+      "z0": 0.91,
+      "z1": 1.09
+    },
+    {
+      "name": "InteriorWalls/SouthCorr_East_Col",
+      "x0": -0.8,
+      "x1": 4.0,
+      "z0": 0.91,
+      "z1": 1.09
+    },
+    {
+      "name": "InteriorWalls/ClinicWest_North_Col",
+      "x0": 3.91,
+      "x1": 4.09,
+      "z0": 1.0,
+      "z1": 7.0
+    },
+    {
+      "name": "InteriorWalls/ClinicWest_South_Col",
+      "x0": 3.91,
+      "x1": 4.09,
+      "z0": 9.8,
+      "z1": 11.0
+    },
+    {
+      "name": "InteriorWalls/EastRooms_1_Col",
+      "x0": 6.71,
+      "x1": 6.89,
+      "z0": -11.0,
+      "z1": -7.18
+    },
+    {
+      "name": "InteriorWalls/EastRooms_2_Col",
+      "x0": 6.71,
+      "x1": 6.89,
+      "z0": -5.22,
+      "z1": -1.48
+    },
+    {
+      "name": "InteriorWalls/EastRooms_3_Col",
+      "x0": 6.71,
+      "x1": 6.89,
+      "z0": 0.48,
+      "z1": 5.52
+    },
+    {
+      "name": "InteriorWalls/EastRooms_4_Col",
+      "x0": 6.71,
+      "x1": 6.89,
+      "z0": 7.48,
+      "z1": 11.0
+    },
+    {
+      "name": "InteriorWalls/Div_WC_110_Col",
+      "x0": 6.8,
+      "x1": 13.0,
+      "z0": -4.59,
+      "z1": -4.41
+    },
+    {
+      "name": "InteriorWalls/Div_110_101_Col",
+      "x0": 6.8,
+      "x1": 13.0,
+      "z0": 2.41,
+      "z1": 2.59
+    },
+    {
+      "name": "Doors/Door_Entrance/DoorBody/CollisionShape3D",
+      "x0": -8.9,
+      "x1": -7.1,
+      "z0": 11.03,
+      "z1": 11.17
+    },
+    {
+      "name": "Furniture/HospitalElevator/CollisionWallBack",
+      "x0": 4.35,
+      "x1": 6.45,
+      "z0": -10.8,
+      "z1": -10.7
+    },
+    {
+      "name": "Furniture/HospitalElevator/CollisionWallLeft",
+      "x0": 4.35,
+      "x1": 4.45,
+      "z0": -10.8,
+      "z1": -8.6
+    },
+    {
+      "name": "Furniture/HospitalElevator/CollisionWallRight",
+      "x0": 6.35,
+      "x1": 6.45,
+      "z0": -10.8,
+      "z1": -8.6
+    },
+    {
+      "name": "Furniture/LobbyReceptionCounter/Collision",
+      "x0": -4.15,
+      "x1": -0.85,
+      "z0": 5.79,
+      "z1": 6.61
+    },
+    {
+      "name": "Furniture/LobbyBenchWest/Collision",
+      "x0": -12.51,
+      "x1": -11.89,
+      "z0": 4.725,
+      "z1": 6.875
+    },
+    {
+      "name": "Furniture/LobbyBenchNorth/Collision",
+      "x0": -9.575,
+      "x1": -7.425,
+      "z0": 1.49,
+      "z1": 2.11
+    },
+    {
+      "name": "Furniture/LobbyQueueKiosk/Collision",
+      "x0": -6.07,
+      "x1": -5.53,
+      "z0": 8.56,
+      "z1": 9.04
+    },
+    {
+      "name": "Furniture/LobbyWaterDispenser/Collision",
+      "x0": 2.58,
+      "x1": 3.02,
+      "z0": 2.0,
+      "z1": 2.4
+    },
+    {
+      "name": "Furniture/LobbyInfoStandee/Collision",
+      "x0": -12.182,
+      "x1": -11.418,
+      "z0": 9.418,
+      "z1": 10.182
+    },
+    {
+      "name": "Furniture/LobbySanitizerStand/Collision",
+      "x0": -0.39,
+      "x1": -0.01,
+      "z0": 1.81,
+      "z1": 2.19
+    },
+    {
+      "name": "Furniture/CornerWetSign/Collision",
+      "x0": -4.975,
+      "x1": -4.425,
+      "z0": 3.025,
+      "z1": 3.575
+    },
+    {
+      "name": "Furniture/IslandPlant/Collision",
+      "x0": 2.525,
+      "x1": 3.075,
+      "z0": 9.525,
+      "z1": 10.075
+    },
+    {
+      "name": "Furniture/CorridorBottleneckStretcher/Collision",
+      "x0": 0.54,
+      "x1": 2.46,
+      "z0": -2.02,
+      "z1": -1.28
+    },
+    {
+      "name": "Furniture/JunctionWheelchair/Collision",
+      "x0": 5.74,
+      "x1": 6.66,
+      "z0": 1.86,
+      "z1": 2.54
+    },
+    {
+      "name": "Furniture/ClinicWingTrolley/Collision",
+      "x0": 4.16,
+      "x1": 4.84,
+      "z0": 4.25,
+      "z1": 4.75
+    },
+    {
+      "name": "Furniture/CorridorPCCC/Collision",
+      "x0": -12.44,
+      "x1": -12.16,
+      "z0": -0.775,
+      "z1": -0.225
+    },
+    {
+      "name": "Furniture/JunctionSanitizer/Collision",
+      "x0": 4.31,
+      "x1": 4.69,
+      "z0": -2.69,
+      "z1": -2.31
+    },
+    {
+      "name": "Furniture/PharmShelf1/Collision",
+      "x0": -12.35,
+      "x1": -11.25,
+      "z0": -9.775,
+      "z1": -9.225
+    },
+    {
+      "name": "Furniture/PharmShelf2/Collision",
+      "x0": -10.35,
+      "x1": -9.25,
+      "z0": -10.075,
+      "z1": -9.525
+    },
+    {
+      "name": "Furniture/PharmDesk/Collision",
+      "x0": -6.9,
+      "x1": -5.5,
+      "z0": -8.875,
+      "z1": -8.125
+    },
+    {
+      "name": "Furniture/PharmBin/Collision",
+      "x0": -12.39,
+      "x1": -11.61,
+      "z0": -4.69,
+      "z1": -4.31
+    },
+    {
+      "name": "Furniture/R112_Bed/Collision",
+      "x0": 1.7,
+      "x1": 2.7,
+      "z0": -10.05,
+      "z1": -7.95
+    },
+    {
+      "name": "Furniture/R112_Desk/Collision",
+      "x0": -3.3,
+      "x1": -1.9,
+      "z0": -9.175,
+      "z1": -8.425
+    },
+    {
+      "name": "Furniture/R112_Chair/Collision",
+      "x0": -2.89,
+      "x1": -2.31,
+      "z0": -7.89,
+      "z1": -7.31
+    },
+    {
+      "name": "Furniture/R112_Screen/Collision",
+      "x0": -0.31,
+      "x1": 1.31,
+      "z0": -9.38,
+      "z1": -9.02
+    },
+    {
+      "name": "Furniture/WC_Station/Collision",
+      "x0": 11.31,
+      "x1": 11.89,
+      "z0": -10.6,
+      "z1": -8.2
+    },
+    {
+      "name": "Furniture/WC_Bin/Collision",
+      "x0": 7.81,
+      "x1": 8.59,
+      "z0": -9.99,
+      "z1": -9.61
+    },
+    {
+      "name": "Furniture/R110_Desk/Collision",
+      "x0": 11.225,
+      "x1": 11.975,
+      "z0": -3.2,
+      "z1": -1.8
+    },
+    {
+      "name": "Furniture/R110_Trolley/Collision",
+      "x0": 11.46,
+      "x1": 12.14,
+      "z0": 0.95,
+      "z1": 1.45
+    },
+    {
+      "name": "Furniture/R110_Armchair/Collision",
+      "x0": 9.19,
+      "x1": 10.01,
+      "z0": -3.69,
+      "z1": -2.71
+    },
+    {
+      "name": "Furniture/R101_Bed/Collision",
+      "x0": 10.55,
+      "x1": 12.65,
+      "z0": 8.5,
+      "z1": 9.5
+    },
+    {
+      "name": "Furniture/R101_Monitor/Collision",
+      "x0": 11.96,
+      "x1": 12.44,
+      "z0": 4.26,
+      "z1": 4.74
+    },
+    {
+      "name": "Furniture/R101_IV/Collision",
+      "x0": 11.78,
+      "x1": 12.22,
+      "z0": 7.38,
+      "z1": 7.82
+    },
+    {
+      "name": "Furniture/R101_Stretcher/Collision",
+      "x0": 7.54,
+      "x1": 9.46,
+      "z0": 9.03,
+      "z1": 9.77
+    },
+    {
+      "name": "Floor2/Shell/WallNorth_Col",
+      "x0": 36.9,
+      "x1": 63.1,
+      "z0": -10.2,
+      "z1": -10.0
+    },
+    {
+      "name": "Floor2/Shell/WallEast_Col",
+      "x0": 63.0,
+      "x1": 63.2,
+      "z0": -10.1,
+      "z1": 10.1
+    },
+    {
+      "name": "Floor2/Shell/WallWest_Col",
+      "x0": 36.8,
+      "x1": 37.0,
+      "z0": -10.1,
+      "z1": 10.1
+    },
+    {
+      "name": "Floor2/Shell/WallSouth_Col",
+      "x0": 36.9,
+      "x1": 63.1,
+      "z0": 10.0,
+      "z1": 10.2
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_WestRooms_1_Col",
+      "x0": 42.91,
+      "x1": 43.09,
+      "z0": -10.0,
+      "z1": -5.18
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_WestRooms_2_Col",
+      "x0": 42.91,
+      "x1": 43.09,
+      "z0": -3.22,
+      "z1": 4.52
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_WestRooms_3_Col",
+      "x0": 42.91,
+      "x1": 43.09,
+      "z0": 6.48,
+      "z1": 10.0
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_Div_WC_220_Col",
+      "x0": 37.0,
+      "x1": 43.0,
+      "z0": -0.09,
+      "z1": 0.09
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_ElevWall_N_Col",
+      "x0": 46.11,
+      "x1": 46.29,
+      "z0": -10.0,
+      "z1": -1.5
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_ElevWall_S_Col",
+      "x0": 46.11,
+      "x1": 46.29,
+      "z0": 1.5,
+      "z1": 10.0
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_NorthCorr_1_Col",
+      "x0": 46.2,
+      "x1": 49.22,
+      "z0": -1.59,
+      "z1": -1.41
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_NorthCorr_2_Col",
+      "x0": 51.18,
+      "x1": 57.52,
+      "z0": -1.59,
+      "z1": -1.41
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_NorthCorr_3_Col",
+      "x0": 59.48,
+      "x1": 63.0,
+      "z0": -1.59,
+      "z1": -1.41
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_SouthCorr_1_Col",
+      "x0": 46.2,
+      "x1": 49.2,
+      "z0": 1.41,
+      "z1": 1.59
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_SouthCorr_2_Col",
+      "x0": 51.2,
+      "x1": 57.52,
+      "z0": 1.41,
+      "z1": 1.59
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_SouthCorr_3_Col",
+      "x0": 59.48,
+      "x1": 63.0,
+      "z0": 1.41,
+      "z1": 1.59
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_Div_205_201_Col",
+      "x0": 54.41,
+      "x1": 54.59,
+      "z0": -10.0,
+      "z1": -1.5
+    },
+    {
+      "name": "Floor2/InteriorWalls/F2_Div_Sanh_210_Col",
+      "x0": 54.41,
+      "x1": 54.59,
+      "z0": 1.5,
+      "z1": 10.0
+    },
+    {
+      "name": "Floor2/Floor2Elevator/CollisionWallBack",
+      "x0": 43.55,
+      "x1": 45.65,
+      "z0": -9.8,
+      "z1": -9.7
+    },
+    {
+      "name": "Floor2/Floor2Elevator/CollisionWallLeft",
+      "x0": 43.55,
+      "x1": 43.65,
+      "z0": -9.8,
+      "z1": -7.6
+    },
+    {
+      "name": "Floor2/Floor2Elevator/CollisionWallRight",
+      "x0": 45.55,
+      "x1": 45.65,
+      "z0": -9.8,
+      "z1": -7.6
+    },
+    {
+      "name": "Floor2/Furniture/F2_CorrStretcher/Collision",
+      "x0": 52.54,
+      "x1": 54.46,
+      "z0": 0.63,
+      "z1": 1.37
+    },
+    {
+      "name": "Floor2/Furniture/F2_LoungeBench/Collision",
+      "x0": 47.425,
+      "x1": 49.575,
+      "z0": 7.19,
+      "z1": 7.81
+    },
+    {
+      "name": "Floor2/Furniture/F2_Kiosk/Collision",
+      "x0": 52.23,
+      "x1": 52.77,
+      "z0": 3.26,
+      "z1": 3.74
+    },
+    {
+      "name": "Floor2/Furniture/F2_R201_Bed/Collision",
+      "x0": 60.5,
+      "x1": 61.5,
+      "z0": -8.55,
+      "z1": -6.45
+    },
+    {
+      "name": "Floor2/Furniture/F2_R205_Bed/Collision",
+      "x0": 51.7,
+      "x1": 52.7,
+      "z0": -8.55,
+      "z1": -6.45
+    },
+    {
+      "name": "Floor2/Furniture/F2_R210_Desk/Collision",
+      "x0": 60.3,
+      "x1": 61.7,
+      "z0": 7.125,
+      "z1": 7.875
+    },
+    {
+      "name": "Floor2/Furniture/F2_R220_Trolley/Collision",
+      "x0": 38.66,
+      "x1": 39.34,
+      "z0": 7.25,
+      "z1": 7.75
+    },
+    {
+      "name": "Floor2/Furniture/F2_WC/Collision",
+      "x0": 38.31,
+      "x1": 38.89,
+      "z0": -8.7,
+      "z1": -6.3
+    },
+    {
+      "name": "Floor3/Shell/WallNorth_Col",
+      "x0": 86.9,
+      "x1": 113.1,
+      "z0": -10.2,
+      "z1": -10.0
+    },
+    {
+      "name": "Floor3/Shell/WallEast_Col",
+      "x0": 113.0,
+      "x1": 113.2,
+      "z0": -10.1,
+      "z1": 10.1
+    },
+    {
+      "name": "Floor3/Shell/WallWest_Col",
+      "x0": 86.8,
+      "x1": 87.0,
+      "z0": -10.1,
+      "z1": 10.1
+    },
+    {
+      "name": "Floor3/Shell/WallSouth_Col",
+      "x0": 86.9,
+      "x1": 113.1,
+      "z0": 10.0,
+      "z1": 10.2
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_WestRooms_1_Col",
+      "x0": 92.91,
+      "x1": 93.09,
+      "z0": -10.0,
+      "z1": -5.18
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_WestRooms_2_Col",
+      "x0": 92.91,
+      "x1": 93.09,
+      "z0": -3.22,
+      "z1": 4.02
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_WestRooms_3_Col",
+      "x0": 92.91,
+      "x1": 93.09,
+      "z0": 5.98,
+      "z1": 10.0
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_Div_315_WC_Col",
+      "x0": 87.0,
+      "x1": 93.0,
+      "z0": 1.41,
+      "z1": 1.59
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_ElevWall_N_Col",
+      "x0": 96.11,
+      "x1": 96.29,
+      "z0": -10.0,
+      "z1": -1.5
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_ElevWall_S_Col",
+      "x0": 96.11,
+      "x1": 96.29,
+      "z0": 1.5,
+      "z1": 10.0
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_NorthCorr_1_Col",
+      "x0": 96.2,
+      "x1": 99.22,
+      "z0": -1.59,
+      "z1": -1.41
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_NorthCorr_2_Col",
+      "x0": 101.18,
+      "x1": 107.52,
+      "z0": -1.59,
+      "z1": -1.41
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_NorthCorr_3_Col",
+      "x0": 109.48,
+      "x1": 113.0,
+      "z0": -1.59,
+      "z1": -1.41
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_SouthCorr_1_Col",
+      "x0": 96.2,
+      "x1": 99.2,
+      "z0": 1.41,
+      "z1": 1.59
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_SouthCorr_2_Col",
+      "x0": 101.2,
+      "x1": 107.52,
+      "z0": 1.41,
+      "z1": 1.59
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_SouthCorr_3_Col",
+      "x0": 109.48,
+      "x1": 113.0,
+      "z0": 1.41,
+      "z1": 1.59
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_Div_301_302_Col",
+      "x0": 104.41,
+      "x1": 104.59,
+      "z0": -10.0,
+      "z1": -1.5
+    },
+    {
+      "name": "Floor3/InteriorWalls/F3_Div_Sanh_303_Col",
+      "x0": 104.41,
+      "x1": 104.59,
+      "z0": 1.5,
+      "z1": 10.0
+    },
+    {
+      "name": "Floor3/Floor3Elevator/CollisionWallBack",
+      "x0": 93.55,
+      "x1": 95.65,
+      "z0": 9.7,
+      "z1": 9.8
+    },
+    {
+      "name": "Floor3/Floor3Elevator/CollisionWallLeft",
+      "x0": 95.55,
+      "x1": 95.65,
+      "z0": 7.6,
+      "z1": 9.8
+    },
+    {
+      "name": "Floor3/Floor3Elevator/CollisionWallRight",
+      "x0": 93.55,
+      "x1": 93.65,
+      "z0": 7.6,
+      "z1": 9.8
+    },
+    {
+      "name": "Floor3/Furniture/F3_CorrWheelchair/Collision",
+      "x0": 103.66,
+      "x1": 104.34,
+      "z0": -1.41,
+      "z1": -0.49
+    },
+    {
+      "name": "Floor3/Furniture/F3_LoungeBench/Collision",
+      "x0": 99.125,
+      "x1": 101.275,
+      "z0": 7.49,
+      "z1": 8.11
+    },
+    {
+      "name": "Floor3/Furniture/F3_R301_Mon/Collision",
+      "x0": 101.96,
+      "x1": 102.44,
+      "z0": -8.04,
+      "z1": -7.56
+    },
+    {
+      "name": "Floor3/Furniture/F3_R302_Bed/Collision",
+      "x0": 110.5,
+      "x1": 111.5,
+      "z0": -8.55,
+      "z1": -6.45
+    },
+    {
+      "name": "Floor3/Furniture/F3_R303_Desk/Collision",
+      "x0": 110.3,
+      "x1": 111.7,
+      "z0": 7.125,
+      "z1": 7.875
+    },
+    {
+      "name": "Floor3/Furniture/F3_R315_Bed/Collision",
+      "x0": 88.5,
+      "x1": 89.5,
+      "z0": -8.55,
+      "z1": -6.45
+    },
+    {
+      "name": "Floor3/Furniture/F3_WC/Collision",
+      "x0": 88.31,
+      "x1": 88.89,
+      "z0": 6.3,
+      "z1": 8.7
+    }
+  ],
+  "robot_dock": {
+    "x": -8.0,
+    "yaw": 0.0,
+    "z": 9.4
+  },
+  "rooms": {
+    "101": [
+      9.8,
+      6.5
+    ],
+    "110": [
+      9.8,
+      -0.5
+    ],
+    "112": [
+      -0.2,
+      -6.0
+    ],
+    "201": [
+      58.5,
+      -5.5
+    ],
+    "204": [
+      58.5,
+      -5.5
+    ],
+    "205": [
+      50.2,
+      -5.5
+    ],
+    "210": [
+      58.5,
+      5.5
+    ],
+    "220": [
+      40.0,
+      5.5
+    ],
+    "301": [
+      100.2,
+      -5.5
+    ],
+    "302": [
+      108.5,
+      -5.5
+    ],
+    "303": [
+      108.5,
+      5.5
+    ],
+    "315": [
+      90.0,
+      -4.8
+    ],
+    "bhyt": [
+      -5.2,
+      6.2
+    ],
+    "cap_cuu": [
+      9.8,
+      6.5
+    ],
+    "dept_co_xuong_khop": [
+      90.0,
+      -4.8
+    ],
+    "dept_nhi": [
+      108.5,
+      -5.5
+    ],
+    "dept_san": [
+      90.0,
+      -4.8
+    ],
+    "dept_tim_mach": [
+      100.2,
+      -5.5
+    ],
+    "ghe_cho": [
+      -9.5,
+      5.8
+    ],
+    "hanh_lang": [
+      2.0,
+      -0.6
+    ],
+    "hanh_lang_t2": [
+      50.0,
+      0.0
+    ],
+    "hanh_lang_t3": [
+      100.0,
+      0.0
+    ],
+    "nha_thuoc": [
+      -8.5,
+      -6.2
+    ],
+    "nha_ve_sinh": [
+      9.8,
+      -7.5
+    ],
+    "sanh_t2": [
+      50.2,
+      5.2
+    ],
+    "sanh_t3": [
+      100.2,
+      5.2
+    ],
+    "thang_may": [
+      5.4,
+      -7.2
+    ],
+    "thang_may_t2": [
+      44.6,
+      -6.2
+    ],
+    "thang_may_t3": [
+      94.6,
+      6.2
+    ],
+    "thu_ngan": [
+      0.4,
+      6.2
+    ],
+    "tiep_don": [
+      -2.5,
+      4.3
+    ],
+    "wc_t2": [
+      40.0,
+      -5.2
+    ],
+    "wc_t3": [
+      90.0,
+      5.5
+    ]
+  },
+  "source": "sim_vision/godot/scenes/room_test.tscn"
+}

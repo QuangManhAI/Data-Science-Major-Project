@@ -313,8 +313,27 @@ class GodotTrainer:
 
 
 # ---------------------------------------------------------------- processes
+def _python_bin() -> str:
+    for c in (
+        REPO_ROOT / ".venv" / "Scripts" / "python.exe",
+        REPO_ROOT / ".venv" / "bin" / "python",
+        PYTHON_DIR / ".venv" / "Scripts" / "python.exe",
+        PYTHON_DIR / ".venv" / "bin" / "python",
+    ):
+        if c.is_file():
+            return str(c)
+    return sys.executable
+
+
 def find_godot() -> str:
-    for c in (os.environ.get("GODOT"), str(Path.home() / ".local" / "bin" / "godot"), "/opt/homebrew/bin/godot"):
+    for c in (
+        os.environ.get("GODOT"),
+        os.environ.get("GODOT_BIN"),
+        r"C:\Program Files\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe",
+        r"C:\Program Files\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe",
+        str(Path.home() / ".local" / "bin" / "godot"),
+        "/opt/homebrew/bin/godot",
+    ):
         if c and Path(c).is_file():
             return c
     return "godot"
@@ -338,9 +357,8 @@ def yolo_port(args: argparse.Namespace, i: int, kind: str) -> int:
 
 
 def launch_yolo(port: int, log_dir: Path) -> subprocess.Popen:
-    py = PYTHON_DIR / ".venv" / "bin" / "python"
     model = REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n_hospital_robot_best_map92.6.pt"
-    cmd = [str(py if py.is_file() else sys.executable), "yolo_server.py", "--port", str(port)]
+    cmd = [_python_bin(), "yolo_server.py", "--port", str(port)]
     if model.is_file():
         cmd += ["--model", str(model)]
     return subprocess.Popen(cmd, cwd=str(PYTHON_DIR), env={**os.environ, "PYTHONUNBUFFERED": "1"},
@@ -353,11 +371,20 @@ def launch_godot(args: argparse.Namespace, i: int, kind: str, log_dir: Path) -> 
            "--resolution", "320x240", "--", "--controller=rl", "--train-env", f"--env-url=ws://127.0.0.1:{args.port}/{kind}",
            f"--seed={seed}", f"--shift-s={args.shift_s}", f"--capture-hz={args.capture_hz}", f"--lag-prob={args.lag_prob}",
            f"--yolo-url=ws://127.0.0.1:{yolo_port(args, i, kind)}"]
+    if args.room_scene:
+        cmd.append(f"--room-scene={args.room_scene}")
     f = (log_dir / f"godot_{kind}{i}.log").open("w", encoding="utf-8")
     return subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=str(GODOT_DIR))
 
 
 async def amain(args: argparse.Namespace) -> None:
+    if args.layout:
+        from src.training.hospital_env import set_active_layout
+        lp = Path(args.layout)
+        if not lp.is_absolute() and not lp.is_file():
+            lp = REPO_ROOT / lp
+        set_active_layout(lp)
+        os.environ["HOSPITAL_LAYOUT_PATH"] = str(lp.resolve())
     tr = GodotTrainer(args)
     log_dir = tr.run_dir / "logs"
     log_dir.mkdir(exist_ok=True)
@@ -366,8 +393,7 @@ async def amain(args: argparse.Namespace) -> None:
     servers = None
     try:
         if not args.no_servers:
-            py = PYTHON_DIR / ".venv" / "bin" / "python"
-            servers = subprocess.Popen([str(py if py.is_file() else sys.executable), str(REPO_ROOT / "run_simulation.py"),
+            servers = subprocess.Popen([_python_bin(), str(REPO_ROOT / "run_simulation.py"),
                                         "--no-godot", "--no-yolo", "--controller", "fsm", "--nlu", args.nlu, "--log-dir", str(log_dir)],
                                        stdout=(log_dir / "servers.log").open("w"), stderr=subprocess.STDOUT, cwd=str(REPO_ROOT))
             for kind, n in (("train", args.envs), ("eval", args.eval_envs)):
@@ -441,6 +467,8 @@ def main() -> None:
     p.add_argument("--eval-episodes", type=int, default=6)
     p.add_argument("--hours", type=float, default=6.0)
     p.add_argument("--seed", type=int, default=7)
+    p.add_argument("--room-scene", default="", help="Optional Godot room scene path (e.g. res://scenes/room_test.tscn)")
+    p.add_argument("--layout", default="", help="Optional hospital_layout JSON path (e.g. src/training/hospital_layout_test.json)")
     p.add_argument("--out", default=str(REPO_ROOT / "experiments"))
     args = p.parse_args()
     if args.eval_only:

@@ -19,6 +19,7 @@ var shift_s: float = 600.0
 var capture_hz: float = -1.0       # <0 = mặc định của VisionClient
 var env_url: String = ""
 var yolo_url: String = ""          # train nhiều bản Godot song song: mỗi bản một YOLO server riêng
+var room_scene: String = ""        # tuỳ chọn --room-scene=res://scenes/room_test.tscn (giữ qua reload_current_scene)
 
 const HOLD_TIMEOUT_MS: int = 30000   # server treo ➔ bỏ chờ (in cảnh báo) chứ không đứng hình mãi
 
@@ -48,6 +49,8 @@ func _init() -> void:
 			env_url = arg.get_slice("=", 1)
 		elif arg.begins_with("--yolo-url="):
 			yolo_url = arg.get_slice("=", 1)
+		elif arg.begins_with("--room-scene="):
+			room_scene = arg.get_slice("=", 1)
 
 
 func _ready() -> void:

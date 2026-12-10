@@ -10,9 +10,9 @@
     "sface_r2r_ceiling_mean": null,
     "sface_median_gap_le3m": 0.2467,
     "osnet_paired_cos_mean": 0.6932,
-    "osnet_oracle_paired_cos_mean": 0.7301,
-    "osnet_r2r_ceiling_mean": 0.9765,
-    "osnet_median_gap_all": 0.2135,
+    "osnet_oracle_paired_cos_mean": 0.7307,
+    "osnet_r2r_ceiling_mean": 0.9792,
+    "osnet_median_gap_all": 0.2105,
     "face_11way_rank1_s2r_1to3m_pct": 100.0,
     "face_11way_rank1_r2s_1to3m_pct": 87.5,
     "face_11way_rank1_s2r_1to5m_pct": 100.0,
@@ -22,9 +22,9 @@
       0.741,
       0.493
     ],
-    "body_11way_rank1_r2s_1to5m_pct": 89.7,
+    "body_11way_rank1_r2s_1to5m_pct": 82.8,
     "body_11way_rank1_r2s_OwnCos_vs_StrangerCos": [
-      0.701,
+      0.698,
       0.628
     ],
     "body_11way_rank1_s2r_2frame_enroll_pct": 100.0,
@@ -35,7 +35,7 @@
     "far_11way_stranger_face_pct": 0.0,
     "far_11way_stranger_body_pct": 0.33,
     "osnet_p99_far1pct_thresholds": {
-      "real": 0.611,
+      "real": 0.6166,
       "sim": 0.6388
     },
     "sface_stranger_exceed_0363_pct": {
@@ -54,8 +54,8 @@
       "body_rank1_s2r_1to5m_pct": 70.5
     },
     "after_aligned_true_labels": {
-      "f_phone_px": 973.0,
-      "d_off_m": 0.0,
+      "f_phone_px": 962.7,
+      "d_off_m": -0.03,
       "yunet_real_frontal_pct": 6.7,
       "sface_paired_cos": 0.273,
       "osnet_paired_cos": 0.6932,
@@ -73,7 +73,7 @@
       "coco_real_pct": 100.0,
       "coco_sim_pct": 100.0,
       "yolo_conf_real_med": 0.0,
-      "coco_conf_real_med": 0.902,
+      "coco_conf_real_med": 0.921,
       "box_h_real_px": null,
       "box_h_sim_px": 448.0,
       "yunet_real_pct": 0.0,
@@ -83,11 +83,11 @@
       "paired_face_cos": null,
       "r2r_face_cos": null,
       "paired_body_cos": null,
-      "r2r_body_cos": 0.971,
+      "r2r_body_cos": 0.975,
       "face_rank1_s2r_pct": null,
       "face_rank1_r2s_pct": 100.0,
       "body_rank1_s2r_pct": null,
-      "body_rank1_r2s_pct": 83.3
+      "body_rank1_r2s_pct": 100.0
     },
     {
       "distance_m": 2.0,
@@ -98,7 +98,7 @@
       "coco_real_pct": 100.0,
       "coco_sim_pct": 100.0,
       "yolo_conf_real_med": 0.0,
-      "coco_conf_real_med": 0.898,
+      "coco_conf_real_med": 0.906,
       "box_h_real_px": null,
       "box_h_sim_px": 335.0,
       "yunet_real_pct": 0.0,
@@ -123,7 +123,7 @@
       "coco_real_pct": 100.0,
       "coco_sim_pct": 100.0,
       "yolo_conf_real_med": 0.0,
-      "coco_conf_real_med": 0.893,
+      "coco_conf_real_med": 0.883,
       "box_h_real_px": 320.0,
       "box_h_sim_px": 210.0,
       "yunet_real_pct": 16.7,
@@ -133,7 +133,7 @@
       "paired_face_cos": 0.331,
       "r2r_face_cos": null,
       "paired_body_cos": 0.803,
-      "r2r_body_cos": 0.976,
+      "r2r_body_cos": 0.978,
       "face_rank1_s2r_pct": 100.0,
       "face_rank1_r2s_pct": 66.7,
       "body_rank1_s2r_pct": 100.0,
@@ -148,7 +148,7 @@
       "coco_real_pct": 100.0,
       "coco_sim_pct": 100.0,
       "yolo_conf_real_med": 0.0,
-      "coco_conf_real_med": 0.881,
+      "coco_conf_real_med": 0.879,
       "box_h_real_px": 236.0,
       "box_h_sim_px": 160.0,
       "yunet_real_pct": 16.7,
@@ -158,11 +158,11 @@
       "paired_face_cos": 0.215,
       "r2r_face_cos": null,
       "paired_body_cos": 0.584,
-      "r2r_body_cos": 0.975,
+      "r2r_body_cos": 0.977,
       "face_rank1_s2r_pct": 100.0,
       "face_rank1_r2s_pct": 0.0,
       "body_rank1_s2r_pct": 100.0,
-      "body_rank1_r2s_pct": 100.0
+      "body_rank1_r2s_pct": 83.3
     },
     {
       "distance_m": 5.0,
@@ -173,7 +173,7 @@
       "coco_real_pct": 100.0,
       "coco_sim_pct": 100.0,
       "yolo_conf_real_med": 0.0,
-      "coco_conf_real_med": 0.868,
+      "coco_conf_real_med": 0.876,
       "box_h_real_px": null,
       "box_h_sim_px": 128.0,
       "yunet_real_pct": 0.0,
@@ -183,11 +183,11 @@
       "paired_face_cos": null,
       "r2r_face_cos": null,
       "paired_body_cos": null,
-      "r2r_body_cos": 0.978,
+      "r2r_body_cos": 0.983,
       "face_rank1_s2r_pct": null,
       "face_rank1_r2s_pct": 0.0,
       "body_rank1_s2r_pct": null,
-      "body_rank1_r2s_pct": 83.3
+      "body_rank1_r2s_pct": 50.0
     }
   ],
   "by_angle_1to5m": [
@@ -204,7 +204,7 @@
       "r2r_face_cos": null,
       "paired_body_cos": 0.584,
       "paired_body_oracle_cos": 0.708,
-      "r2r_body_cos": 0.97,
+      "r2r_body_cos": 0.975,
       "body_rank1_s2r_pct": 100.0,
       "body_rank1_r2s_pct": 100.0
     },
@@ -220,8 +220,8 @@
       "paired_face_cos": 0.331,
       "r2r_face_cos": null,
       "paired_body_cos": 0.803,
-      "paired_body_oracle_cos": 0.762,
-      "r2r_body_cos": 0.975,
+      "paired_body_oracle_cos": 0.763,
+      "r2r_body_cos": 0.977,
       "body_rank1_s2r_pct": 100.0,
       "body_rank1_r2s_pct": 100.0
     },
@@ -237,7 +237,7 @@
       "paired_face_cos": null,
       "r2r_face_cos": null,
       "paired_body_cos": null,
-      "paired_body_oracle_cos": 0.738,
+      "paired_body_oracle_cos": 0.742,
       "r2r_body_cos": 0.979,
       "body_rank1_s2r_pct": null,
       "body_rank1_r2s_pct": 100.0
@@ -254,8 +254,8 @@
       "paired_face_cos": null,
       "r2r_face_cos": null,
       "paired_body_cos": null,
-      "paired_body_oracle_cos": 0.734,
-      "r2r_body_cos": 0.977,
+      "paired_body_oracle_cos": 0.74,
+      "r2r_body_cos": 0.98,
       "body_rank1_s2r_pct": null,
       "body_rank1_r2s_pct": 80.0
     },
@@ -271,10 +271,10 @@
       "paired_face_cos": null,
       "r2r_face_cos": null,
       "paired_body_cos": null,
-      "paired_body_oracle_cos": 0.72,
-      "r2r_body_cos": 0.979,
+      "paired_body_oracle_cos": 0.717,
+      "r2r_body_cos": 0.983,
       "body_rank1_s2r_pct": null,
-      "body_rank1_r2s_pct": 60.0
+      "body_rank1_r2s_pct": 40.0
     },
     {
       "view_deg": 180,
@@ -288,10 +288,10 @@
       "paired_face_cos": null,
       "r2r_face_cos": null,
       "paired_body_cos": null,
-      "paired_body_oracle_cos": 0.718,
-      "r2r_body_cos": 0.978,
+      "paired_body_oracle_cos": 0.714,
+      "r2r_body_cos": 0.982,
       "body_rank1_s2r_pct": null,
-      "body_rank1_r2s_pct": 100.0
+      "body_rank1_r2s_pct": 80.0
     }
   ],
   "sface_cells_1to5m": [
@@ -563,17 +563,17 @@
       "distance_m": 1.0,
       "trước (0/±45°)": {
         "real_med": null,
-        "sim_med": 0.697,
+        "sim_med": 0.7,
         "gap": null
       },
       "ngang (±90°)": {
         "real_med": null,
-        "sim_med": 0.658,
+        "sim_med": 0.664,
         "gap": null
       },
       "sau (180°)": {
         "real_med": null,
-        "sim_med": 0.639,
+        "sim_med": 0.643,
         "gap": null
       }
     },
@@ -581,48 +581,30 @@
       "distance_m": 2.0,
       "trước (0/±45°)": {
         "real_med": null,
-        "sim_med": 0.785,
+        "sim_med": 0.783,
         "gap": null
       },
       "ngang (±90°)": {
         "real_med": null,
-        "sim_med": 0.68,
+        "sim_med": 0.673,
         "gap": null
       },
       "sau (180°)": {
         "real_med": null,
-        "sim_med": 0.731,
+        "sim_med": 0.73,
         "gap": null
       }
     },
     {
       "distance_m": 3.0,
       "trước (0/±45°)": {
-        "real_med": 0.935,
-        "sim_med": 0.766,
-        "gap": 0.169
+        "real_med": 0.932,
+        "sim_med": 0.765,
+        "gap": 0.167
       },
       "ngang (±90°)": {
         "real_med": null,
-        "sim_med": 0.681,
-        "gap": null
-      },
-      "sau (180°)": {
-        "real_med": null,
-        "sim_med": 0.746,
-        "gap": null
-      }
-    },
-    {
-      "distance_m": 4.0,
-      "trước (0/±45°)": {
-        "real_med": 0.872,
-        "sim_med": 0.709,
-        "gap": 0.163
-      },
-      "ngang (±90°)": {
-        "real_med": null,
-        "sim_med": 0.668,
+        "sim_med": 0.671,
         "gap": null
       },
       "sau (180°)": {
@@ -632,20 +614,38 @@
       }
     },
     {
-      "distance_m": 5.0,
+      "distance_m": 4.0,
       "trước (0/±45°)": {
-        "real_med": null,
-        "sim_med": 0.688,
-        "gap": null
+        "real_med": 0.863,
+        "sim_med": 0.713,
+        "gap": 0.151
       },
       "ngang (±90°)": {
         "real_med": null,
-        "sim_med": 0.654,
+        "sim_med": 0.658,
         "gap": null
       },
       "sau (180°)": {
         "real_med": null,
-        "sim_med": 0.673,
+        "sim_med": 0.734,
+        "gap": null
+      }
+    },
+    {
+      "distance_m": 5.0,
+      "trước (0/±45°)": {
+        "real_med": null,
+        "sim_med": 0.687,
+        "gap": null
+      },
+      "ngang (±90°)": {
+        "real_med": null,
+        "sim_med": 0.645,
+        "gap": null
+      },
+      "sau (180°)": {
+        "real_med": null,
+        "sim_med": 0.662,
         "gap": null
       }
     }
@@ -695,7 +695,7 @@
         "distance_m": 1.0,
         "view_deg": 0,
         "old_shifted_label": "d1.0_v+0",
-        "coco_conf": 0.933,
+        "coco_conf": 0.928,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -706,7 +706,7 @@
         "distance_m": 1.0,
         "view_deg": 0,
         "old_shifted_label": "d1.0_v+0",
-        "coco_conf": 0.931,
+        "coco_conf": 0.918,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -717,7 +717,7 @@
         "distance_m": 1.0,
         "view_deg": 180,
         "old_shifted_label": "d1.0_v+180",
-        "coco_conf": 0.934,
+        "coco_conf": 0.919,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -728,7 +728,7 @@
         "distance_m": 1.0,
         "view_deg": 180,
         "old_shifted_label": "d1.0_v+180",
-        "coco_conf": 0.938,
+        "coco_conf": 0.927,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -739,7 +739,7 @@
         "distance_m": 1.0,
         "view_deg": 45,
         "old_shifted_label": "d1.0_v+45",
-        "coco_conf": 0.917,
+        "coco_conf": 0.93,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -750,7 +750,7 @@
         "distance_m": 1.0,
         "view_deg": 45,
         "old_shifted_label": "d1.0_v+45",
-        "coco_conf": 0.92,
+        "coco_conf": 0.922,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -761,7 +761,7 @@
         "distance_m": 1.0,
         "view_deg": 90,
         "old_shifted_label": "d1.0_v+90",
-        "coco_conf": 0.856,
+        "coco_conf": 0.921,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -772,7 +772,7 @@
         "distance_m": 1.0,
         "view_deg": 90,
         "old_shifted_label": "d1.0_v+90",
-        "coco_conf": 0.845,
+        "coco_conf": 0.911,
         "misclass_on_person": [
           "wheelchair(0.38)"
         ],
@@ -787,7 +787,7 @@
         "distance_m": 1.0,
         "view_deg": -45,
         "old_shifted_label": "d1.0_v-45",
-        "coco_conf": 0.856,
+        "coco_conf": 0.914,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -798,7 +798,7 @@
         "distance_m": 1.0,
         "view_deg": -45,
         "old_shifted_label": "d1.0_v-45",
-        "coco_conf": 0.837,
+        "coco_conf": 0.899,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -809,7 +809,7 @@
         "distance_m": 1.0,
         "view_deg": -90,
         "old_shifted_label": "d1.0_v-90",
-        "coco_conf": 0.868,
+        "coco_conf": 0.921,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -820,7 +820,7 @@
         "distance_m": 1.0,
         "view_deg": -90,
         "old_shifted_label": "d1.0_v-90",
-        "coco_conf": 0.886,
+        "coco_conf": 0.921,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -831,7 +831,7 @@
         "distance_m": 2.0,
         "view_deg": 0,
         "old_shifted_label": "d2.0_v+0",
-        "coco_conf": 0.921,
+        "coco_conf": 0.932,
         "misclass_on_person": [
           "pccc_station(0.60)"
         ],
@@ -846,7 +846,7 @@
         "distance_m": 2.0,
         "view_deg": 0,
         "old_shifted_label": "d2.0_v+0",
-        "coco_conf": 0.929,
+        "coco_conf": 0.926,
         "misclass_on_person": [
           "pccc_station(0.40)"
         ],
@@ -861,7 +861,7 @@
         "distance_m": 2.0,
         "view_deg": 180,
         "old_shifted_label": "d2.0_v+180",
-        "coco_conf": 0.923,
+        "coco_conf": 0.924,
         "misclass_on_person": [
           "wheelchair(0.30)"
         ],
@@ -887,7 +887,7 @@
         "distance_m": 2.0,
         "view_deg": 45,
         "old_shifted_label": "d2.0_v+45",
-        "coco_conf": 0.911,
+        "coco_conf": 0.928,
         "misclass_on_person": [
           "pccc_station(0.34)",
           "wheelchair(0.33)"
@@ -904,7 +904,7 @@
         "distance_m": 2.0,
         "view_deg": 45,
         "old_shifted_label": "d2.0_v+45",
-        "coco_conf": 0.914,
+        "coco_conf": 0.924,
         "misclass_on_person": [
           "pccc_station(0.39)"
         ],
@@ -919,7 +919,7 @@
         "distance_m": 2.0,
         "view_deg": 90,
         "old_shifted_label": "d2.0_v+90",
-        "coco_conf": 0.821,
+        "coco_conf": 0.886,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -930,7 +930,7 @@
         "distance_m": 2.0,
         "view_deg": 90,
         "old_shifted_label": "d2.0_v+90",
-        "coco_conf": 0.86,
+        "coco_conf": 0.883,
         "misclass_on_person": [
           "pccc_station(0.27)"
         ],
@@ -945,7 +945,7 @@
         "distance_m": 2.0,
         "view_deg": -45,
         "old_shifted_label": "d2.0_v-45",
-        "coco_conf": 0.87,
+        "coco_conf": 0.878,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -956,7 +956,7 @@
         "distance_m": 2.0,
         "view_deg": -45,
         "old_shifted_label": "d2.0_v-45",
-        "coco_conf": 0.885,
+        "coco_conf": 0.881,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -967,7 +967,7 @@
         "distance_m": 2.0,
         "view_deg": -90,
         "old_shifted_label": "d2.0_v-90",
-        "coco_conf": 0.879,
+        "coco_conf": 0.888,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -978,7 +978,7 @@
         "distance_m": 2.0,
         "view_deg": -90,
         "old_shifted_label": "d2.0_v-90",
-        "coco_conf": 0.885,
+        "coco_conf": 0.882,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -989,7 +989,7 @@
         "distance_m": 3.0,
         "view_deg": 0,
         "old_shifted_label": "d3.0_v+0",
-        "coco_conf": 0.93,
+        "coco_conf": 0.906,
         "misclass_on_person": [
           "pccc_station(0.80)"
         ],
@@ -1004,7 +1004,7 @@
         "distance_m": 3.0,
         "view_deg": 0,
         "old_shifted_label": "d3.0_v+0",
-        "coco_conf": 0.929,
+        "coco_conf": 0.908,
         "misclass_on_person": [
           "pccc_station(0.66)"
         ],
@@ -1019,7 +1019,7 @@
         "distance_m": 3.0,
         "view_deg": 180,
         "old_shifted_label": "d3.0_v+180",
-        "coco_conf": 0.907,
+        "coco_conf": 0.903,
         "misclass_on_person": [
           "wheelchair(0.30)"
         ],
@@ -1034,7 +1034,7 @@
         "distance_m": 3.0,
         "view_deg": 180,
         "old_shifted_label": "d3.0_v+180",
-        "coco_conf": 0.908,
+        "coco_conf": 0.906,
         "misclass_on_person": [
           "wheelchair(0.54)"
         ],
@@ -1049,7 +1049,7 @@
         "distance_m": 3.0,
         "view_deg": 45,
         "old_shifted_label": "d3.0_v+45",
-        "coco_conf": 0.927,
+        "coco_conf": 0.915,
         "misclass_on_person": [
           "pccc_station(0.81)"
         ],
@@ -1064,7 +1064,7 @@
         "distance_m": 3.0,
         "view_deg": 90,
         "old_shifted_label": "d3.0_v+90",
-        "coco_conf": 0.863,
+        "coco_conf": 0.854,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1075,7 +1075,7 @@
         "distance_m": 3.0,
         "view_deg": 90,
         "old_shifted_label": "d3.0_v+90",
-        "coco_conf": 0.859,
+        "coco_conf": 0.864,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1086,7 +1086,7 @@
         "distance_m": 3.0,
         "view_deg": -45,
         "old_shifted_label": "d3.0_v-45",
-        "coco_conf": 0.879,
+        "coco_conf": 0.86,
         "misclass_on_person": [
           "wheelchair(0.27)"
         ],
@@ -1101,7 +1101,7 @@
         "distance_m": 3.0,
         "view_deg": -45,
         "old_shifted_label": "d3.0_v-45",
-        "coco_conf": 0.869,
+        "coco_conf": 0.86,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1112,7 +1112,7 @@
         "distance_m": 3.0,
         "view_deg": -90,
         "old_shifted_label": "d3.0_v-90",
-        "coco_conf": 0.864,
+        "coco_conf": 0.863,
         "misclass_on_person": [
           "wheelchair(0.35)"
         ],
@@ -1127,7 +1127,7 @@
         "distance_m": 3.0,
         "view_deg": -90,
         "old_shifted_label": "d3.0_v-90",
-        "coco_conf": 0.872,
+        "coco_conf": 0.858,
         "misclass_on_person": [
           "wheelchair(0.28)"
         ],
@@ -1142,7 +1142,7 @@
         "distance_m": 4.0,
         "view_deg": 0,
         "old_shifted_label": "d4.0_v+0",
-        "coco_conf": 0.91,
+        "coco_conf": 0.899,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1153,7 +1153,7 @@
         "distance_m": 4.0,
         "view_deg": 180,
         "old_shifted_label": "d4.0_v+180",
-        "coco_conf": 0.908,
+        "coco_conf": 0.888,
         "misclass_on_person": [],
         "other_scene_dets": [
           "medical_waste_bin(0.25)"
@@ -1166,7 +1166,7 @@
         "distance_m": 4.0,
         "view_deg": 180,
         "old_shifted_label": "d4.0_v+180",
-        "coco_conf": 0.898,
+        "coco_conf": 0.897,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1177,7 +1177,7 @@
         "distance_m": 4.0,
         "view_deg": 45,
         "old_shifted_label": "d4.0_v+45",
-        "coco_conf": 0.915,
+        "coco_conf": 0.912,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1188,7 +1188,7 @@
         "distance_m": 4.0,
         "view_deg": 45,
         "old_shifted_label": "d4.0_v+45",
-        "coco_conf": 0.892,
+        "coco_conf": 0.903,
         "misclass_on_person": [
           "pccc_station(0.27)"
         ],
@@ -1203,7 +1203,7 @@
         "distance_m": 4.0,
         "view_deg": 90,
         "old_shifted_label": "d4.0_v+90",
-        "coco_conf": 0.836,
+        "coco_conf": 0.847,
         "misclass_on_person": [],
         "other_scene_dets": [
           "medical_waste_bin(0.34)"
@@ -1216,7 +1216,7 @@
         "distance_m": 4.0,
         "view_deg": 90,
         "old_shifted_label": "d4.0_v+90",
-        "coco_conf": 0.855,
+        "coco_conf": 0.859,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1227,7 +1227,7 @@
         "distance_m": 4.0,
         "view_deg": -45,
         "old_shifted_label": "d4.0_v-45",
-        "coco_conf": 0.864,
+        "coco_conf": 0.863,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1238,7 +1238,7 @@
         "distance_m": 4.0,
         "view_deg": -45,
         "old_shifted_label": "d4.0_v-45",
-        "coco_conf": 0.87,
+        "coco_conf": 0.871,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1249,7 +1249,7 @@
         "distance_m": 4.0,
         "view_deg": -90,
         "old_shifted_label": "d4.0_v-90",
-        "coco_conf": 0.83,
+        "coco_conf": 0.865,
         "misclass_on_person": [
           "wheelchair(0.29)"
         ],
@@ -1264,7 +1264,7 @@
         "distance_m": 4.0,
         "view_deg": -90,
         "old_shifted_label": "d4.0_v-90",
-        "coco_conf": 0.853,
+        "coco_conf": 0.869,
         "misclass_on_person": [],
         "other_scene_dets": [
           "medical_waste_bin(0.33)"
@@ -1277,7 +1277,7 @@
         "distance_m": 5.0,
         "view_deg": 0,
         "old_shifted_label": "d5.0_v+0",
-        "coco_conf": 0.903,
+        "coco_conf": 0.914,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1288,7 +1288,7 @@
         "distance_m": 5.0,
         "view_deg": 0,
         "old_shifted_label": "d5.0_v+0",
-        "coco_conf": 0.906,
+        "coco_conf": 0.899,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1299,7 +1299,7 @@
         "distance_m": 5.0,
         "view_deg": 180,
         "old_shifted_label": "d5.0_v+180",
-        "coco_conf": 0.901,
+        "coco_conf": 0.884,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1310,7 +1310,7 @@
         "distance_m": 5.0,
         "view_deg": 180,
         "old_shifted_label": "d5.0_v+180",
-        "coco_conf": 0.902,
+        "coco_conf": 0.885,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1321,7 +1321,7 @@
         "distance_m": 5.0,
         "view_deg": 45,
         "old_shifted_label": "d5.0_v+45",
-        "coco_conf": 0.868,
+        "coco_conf": 0.884,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1332,7 +1332,7 @@
         "distance_m": 5.0,
         "view_deg": 45,
         "old_shifted_label": "d5.0_v+45",
-        "coco_conf": 0.868,
+        "coco_conf": 0.888,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1343,7 +1343,7 @@
         "distance_m": 5.0,
         "view_deg": 90,
         "old_shifted_label": "d5.0_v+90",
-        "coco_conf": 0.816,
+        "coco_conf": 0.866,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1354,7 +1354,7 @@
         "distance_m": 5.0,
         "view_deg": 90,
         "old_shifted_label": "d5.0_v+90",
-        "coco_conf": 0.81,
+        "coco_conf": 0.867,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1365,7 +1365,7 @@
         "distance_m": 5.0,
         "view_deg": -45,
         "old_shifted_label": "d5.0_v-45",
-        "coco_conf": 0.862,
+        "coco_conf": 0.865,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1376,7 +1376,7 @@
         "distance_m": 5.0,
         "view_deg": -45,
         "old_shifted_label": "d5.0_v-45",
-        "coco_conf": 0.877,
+        "coco_conf": 0.865,
         "misclass_on_person": [],
         "other_scene_dets": []
       },
@@ -1387,7 +1387,7 @@
         "distance_m": 5.0,
         "view_deg": -90,
         "old_shifted_label": "d5.0_v-90",
-        "coco_conf": 0.839,
+        "coco_conf": 0.852,
         "misclass_on_person": [],
         "other_scene_dets": [
           "medical_waste_bin(0.32)"
@@ -1400,7 +1400,7 @@
         "distance_m": 5.0,
         "view_deg": -90,
         "old_shifted_label": "d5.0_v-90",
-        "coco_conf": 0.835,
+        "coco_conf": 0.856,
         "misclass_on_person": [],
         "other_scene_dets": [
           "medical_waste_bin(0.30)"
@@ -1409,8 +1409,7 @@
     ],
     "yolo_sim_missed_frames": [],
     "r2s_body_top_confused_npcs": {
-      "patient_elder_f09": 2,
-      "medical_nurse": 1
+      "patient_elder_f09": 5
     }
   }
 }

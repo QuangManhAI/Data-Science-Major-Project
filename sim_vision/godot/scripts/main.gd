@@ -464,6 +464,14 @@ func _physics_process(delta: float) -> void:
 				return
 			_thanks_or_finish(esc_p if has_escort else null, cur_floor)
 			return
+		if not _returning_lobby and _staff_alert_action == "emergency" and _emergency_beacon_next_ms >= 0:
+			var now_ms: int = SimClock.now_ms()
+			if now_ms >= _emergency_beacon_next_ms and announcer != null and not announcer.is_speaking() and not Main.is_dialogue_state(state):
+				var b_place: String = announcer.place_name(_staff_alert_place_key)
+				if b_place == "":
+					b_place = "Hành lang"
+				announcer.say("emergency_alert", {"place": b_place, "floor": _staff_alert_floor})
+				_emergency_beacon_next_ms = now_ms + int(EMERGENCY_ALERT_INTERVAL_S * 1000.0)
 		if not _policy_active():
 			robot.set_command(0.0, 0.0)
 			overlay.set_status("LỖI: Mất kết nối tới RL Policy Server (ws://127.0.0.1:8768)!")
@@ -489,11 +497,32 @@ func _physics_process(delta: float) -> void:
 			_rl_bridge.cumulative_team_reward += RLEnvBridgeScript.REWARD_CALL_STAFF
 			_rl_bridge.patients_helped += 1
 			train_event("lobby_return" if _returning_lobby else "staff_called")
+			var was_returning: bool = _returning_lobby
+			var alert_act: String = _staff_alert_action
+			var alert_place_key: String = _staff_alert_place_key
+			var alert_floor: int = _staff_alert_floor
 			_returning_lobby = false
 			_rl_bridge.task_phase = RLEnvBridgeScript.TaskPhase.SEARCH_PATIENT
-			overlay.set_status("Đã báo nhân viên y tế (R_team=%.0f)" % _rl_bridge.cumulative_team_reward)
 			reset_positions(true)
+			if not was_returning and alert_act != "":
+				var place_str: String = announcer.place_name(alert_place_key) if announcer != null else ""
+				if place_str == "":
+					place_str = "Hành lang"
+				if announcer != null:
+					var alert_key: String = "emergency_alert" if alert_act == "emergency" else "call_staff_alert"
+					announcer.say(alert_key, {"place": place_str, "floor": alert_floor})
+				overlay.set_status("Đã báo nhân viên y tế (%s, Tầng %d · R_team=%.0f)" % [place_str, alert_floor, _rl_bridge.cumulative_team_reward])
+			else:
+				overlay.set_status("Đã báo nhân viên y tế (R_team=%.0f)" % _rl_bridge.cumulative_team_reward)
 			return
+		if not _returning_lobby and _staff_alert_action == "emergency" and _emergency_beacon_next_ms >= 0:
+			var now_ms: int = SimClock.now_ms()
+			if now_ms >= _emergency_beacon_next_ms and announcer != null and not announcer.is_speaking() and not Main.is_dialogue_state(state):
+				var b_place: String = announcer.place_name(_staff_alert_place_key)
+				if b_place == "":
+					b_place = "Hành lang"
+				announcer.say("emergency_alert", {"place": b_place, "floor": _staff_alert_floor})
+				_emergency_beacon_next_ms = now_ms + int(EMERGENCY_ALERT_INTERVAL_S * 1000.0)
 		if not _policy_active():
 			robot.set_command(0.0, 0.0)
 			overlay.set_status("LỖI: Mất kết nối tới RL Policy Server (ws://127.0.0.1:8768)!")
@@ -512,9 +541,15 @@ func _leg_target(target: Vector3) -> Vector3:
 	return room.get_room_waypoint(station_key)
 
 
+const EMERGENCY_ALERT_INTERVAL_S: float = 5.0
+
 ## Train trong Godot (scripts/train_env.gd): null khi chạy thường.
 var _train: TrainEnv = null
 var _returning_lobby: bool = false
+var _staff_alert_action: String = ""
+var _staff_alert_place_key: String = ""
+var _staff_alert_floor: int = 1
+var _emergency_beacon_next_ms: int = -1
 var _train_spotted: Dictionary = {}
 
 
@@ -845,6 +880,15 @@ func _on_dialogue_turn_completed(row: Dictionary) -> void:
 		if active_escorted_patient != null and active_escorted_patient.has_method("set_state"):
 			active_escorted_patient.set_state(HospitalNpc.State.ESCORTED)
 		_rl_bridge.begin_post_dialogue_task(act, target_key, fl, active_escorted_patient)
+		if act in ["call_staff", "emergency"]:
+			_staff_alert_action = act
+			_staff_alert_floor = Room.get_floor(robot.global_position)
+			_staff_alert_place_key = room.get_nearest_room_key(robot.global_position) if room != null else "hanh_lang"
+			_emergency_beacon_next_ms = SimClock.now_ms() + int(EMERGENCY_ALERT_INTERVAL_S * 1000.0) if act == "emergency" else -1
+		else:
+			_staff_alert_action = ""
+			_staff_alert_place_key = ""
+			_emergency_beacon_next_ms = -1
 		if act == "guide":
 			_begin_escort_hri()
 		_task_elapsed_s = 0.0  # đích đổi từ bệnh nhân sang phòng / nhân viên
@@ -1241,6 +1285,9 @@ func _hide_wall_ghost(wall: MeshInstance3D) -> void:
 func reset_positions(is_task_transition: bool = false) -> void:
 	_clear_wall_transparency()
 	_returning_lobby = false
+	_staff_alert_action = ""
+	_staff_alert_place_key = ""
+	_emergency_beacon_next_ms = -1
 	if _rl_bridge != null:
 		# Không đặt lại pha thì bệnh nhân vẫn ở GUIDE_ESCORT và cứ đi theo robot sau khi reset
 		_rl_bridge.task_phase = RLEnvBridgeScript.TaskPhase.SEARCH_PATIENT

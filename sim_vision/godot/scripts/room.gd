@@ -435,6 +435,42 @@ func get_room_at(pos: Vector3) -> String:
 	return ""
 
 
+## Mã khu vực/phòng gần nhất trên cùng tầng của `pos` (ưu tiên phòng chứa `pos`, không có ➔ waypoint gần nhất).
+func get_nearest_room_key(pos: Vector3) -> String:
+	var fl: int = Room.get_floor(pos)
+	var p2 := Vector2(pos.x, pos.z)
+	var rooms: Dictionary = get_rooms_dict()
+	var corridor_match: String = ""
+	for key: String in get_canonical_room_keys():
+		if not rooms.has(key):
+			continue
+		var wp: Vector3 = rooms[key]["waypoint"]
+		if Room.get_floor(wp) != fl:
+			continue
+		if rooms[key].has("rect") and (rooms[key]["rect"] as Rect2).has_point(p2):
+			if key.begins_with("hanh_lang"):
+				corridor_match = key
+			else:
+				return key
+	if corridor_match != "":
+		return corridor_match
+	var best_key: String = ""
+	var best_d: float = INF
+	for key: String in get_canonical_room_keys():
+		if not rooms.has(key):
+			continue
+		var wp: Vector3 = rooms[key]["waypoint"]
+		if Room.get_floor(wp) != fl:
+			continue
+		var d: float = p2.distance_to(Vector2(wp.x, wp.z))
+		if d < best_d:
+			best_d = d
+			best_key = key
+	if best_key != "":
+		return best_key
+	return "hanh_lang" if fl == 1 else ("hanh_lang_t2" if fl == 2 else "hanh_lang_t3")
+
+
 ## Hình chiếu XZ (Rect2) của collision từng đồ vật trong node `Furniture`.
 func get_furniture_footprints() -> Array[Rect2]:
 	return _collect_footprints(_furniture)

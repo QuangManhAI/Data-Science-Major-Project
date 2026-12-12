@@ -1,0 +1,56 @@
+{
+  "npc": "lam",
+  "version": "v8",
+  "evaluation_mode": "engineer_visual_review_only (metrics below are strictly reference_only)",
+  "v8_core_fixes": {
+    "under_armpit_hole_and_back_wall": "Removed narrow x=+-0.150 inner rib wall that stabbed through back & left outer armpit open; built conformal watertight elliptical side-flank + armpit gusset shells (0.980 x torso ellipse, y=0.815..1.258, verified outward normals, feathered edges) sharing deterministic torso spine weights (ZERO walk tearing, ZERO holes)",
+    "straight_vertical_shirt_silhouettes": "Bidirectional smooth clamping onto straight boxy T-shirt silhouette (rx=0.192..0.194m) taming bulbous under-armpit flaps & wobbles on BOTH left and right sides + clean horizontal hem at y=0.815m with 360deg tucked inner hem band (ZERO ragged fangs)",
+    "seamless_acidwash_side_color": "High-pass normalized 512x512 direction-blended acid-wash swatch smoothly transitioning from BackRGB [92,92,86] to FrontRGB [108,114,113] (ZERO flat light-grey vertical strip, ZERO dark waist band) + cleaned dark armpit-shadow blotches & skin bleed on back-side texture",
+    "v7_anchors_preserved": "100% preserved lam v7 native 4K head/face/eyes/hair/neck (skipped eye edits per Huy), front shirt + logo, tailored straight smooth culottes, black socks & centered EVA slides"
+  },
+  "video": {
+    "frames": 450,
+    "duration_s": 15.0,
+    "width": 1280,
+    "height": 720,
+    "pix_fmt": "yuv420p",
+    "color_space": "bt709",
+    "REC-01_mae_f0_f1_ref": 3.222,
+    "size_bytes": 9886931
+  },
+  "reference_only": {
+    "mask_continuity": {
+      "idle_000": {
+        "components": 1,
+        "areas_px_approx": [
+          76112
+        ]
+      },
+      "idle_p90": {
+        "components": 1,
+        "areas_px_approx": [
+          51264
+        ]
+      },
+      "idle_m90": {
+        "components": 1,
+        "areas_px_approx": [
+          50664
+        ]
+      },
+      "walk_peak": {
+        "components": 1,
+        "areas_px_approx": [
+          56128
+        ]
+      }
+    }
+  },
+  "real_vs_sim_grids": [
+    "compare_real_vs_sim_1m.png",
+    "compare_real_vs_sim_2m.png",
+    "compare_real_vs_sim_3m.png",
+    "compare_real_vs_sim_4m.png",
+    "compare_real_vs_sim_5m.png"
+  ]
+}

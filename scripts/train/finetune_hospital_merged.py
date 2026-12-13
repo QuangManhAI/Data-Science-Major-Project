@@ -523,6 +523,7 @@ def run_finetune(
     seed: int = 42,
     merged_dir: Path | None = None,
     backup_dir: Path | None = None,
+    hf_backup_repo: str | None = None,
 ) -> dict[str, Any]:
     """Run controlled finetuning with val-only early stopping and exhaustive epoch telemetry."""
     resolved_dev = resolve_device(device)
@@ -590,28 +591,60 @@ def run_finetune(
         "last_train_duration_s": 0.0,
     }
 
-    def _mirror_to_backup(include_summary: bool = False) -> None:
-        if backup_dir is None:
-            return
-        try:
-            backup_dir.mkdir(parents=True, exist_ok=True)
-            (backup_dir / "weights").mkdir(parents=True, exist_ok=True)
-            for fname in [
-                "training_telemetry.jsonl",
-                "training_telemetry.csv",
-                "run_environment.json",
-                "results.csv",
-                *(["val_selection_summary.json"] if include_summary else []),
-            ]:
-                src_f = run_dir / fname
-                if src_f.is_file():
-                    shutil.copy2(src_f, backup_dir / fname)
-            for wname in ["best_composite.pt", "best_unconstrained.pt"]:
-                src_w = run_dir / "weights" / wname
-                if src_w.is_file():
-                    shutil.copy2(src_w, backup_dir / "weights" / wname)
-        except Exception as exc:
-            print(f"⚠️ Backup mirror warning ({backup_dir}): {exc}", flush=True)
+    def _mirror_to_backup(include_summary: bool = False, upload_hf: bool = False) -> None:
+        if backup_dir is not None:
+            try:
+                backup_dir.mkdir(parents=True, exist_ok=True)
+                (backup_dir / "weights").mkdir(parents=True, exist_ok=True)
+                for fname in [
+                    "training_telemetry.jsonl",
+                    "training_telemetry.csv",
+                    "run_environment.json",
+                    "results.csv",
+                    *(["val_selection_summary.json"] if include_summary else []),
+                ]:
+                    src_f = run_dir / fname
+                    if src_f.is_file():
+                        shutil.copy2(src_f, backup_dir / fname)
+                for wname in ["best_composite.pt", "best_unconstrained.pt"]:
+                    src_w = run_dir / "weights" / wname
+                    if src_w.is_file():
+                        shutil.copy2(src_w, backup_dir / "weights" / wname)
+            except Exception as exc:
+                print(f"⚠️ Backup mirror warning ({backup_dir}): {exc}", flush=True)
+
+        hf_token = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN") or "").strip()
+        if upload_hf and hf_backup_repo and hf_token:
+            try:
+                from huggingface_hub import CommitOperationAdd, HfApi
+
+                ops = []
+                for fname in [
+                    "training_telemetry.jsonl",
+                    "training_telemetry.csv",
+                    "run_environment.json",
+                    "results.csv",
+                    *(["val_selection_summary.json"] if include_summary else []),
+                ]:
+                    src_f = run_dir / fname
+                    if src_f.is_file():
+                        ops.append(CommitOperationAdd(path_in_repo=f"{run_name}/run/{fname}", path_or_fileobj=str(src_f)))
+                for wname in ["best_composite.pt", "best_unconstrained.pt"]:
+                    src_w = run_dir / "weights" / wname
+                    if src_w.is_file():
+                        ops.append(
+                            CommitOperationAdd(path_in_repo=f"{run_name}/run/weights/{wname}", path_or_fileobj=str(src_w))
+                        )
+                if ops:
+                    api = HfApi(token=hf_token)
+                    api.create_commit(
+                        repo_id=hf_backup_repo,
+                        repo_type="model",
+                        operations=ops,
+                        commit_message=f"Live checkpoint backup ({run_name})",
+                    )
+            except Exception as exc:
+                print(f"⚠️ HF live backup warning ({hf_backup_repo}): {exc}", flush=True)
 
     def on_train_start(trainer) -> None:
         m = unwrap_model(trainer.model)
@@ -825,7 +858,10 @@ def run_finetune(
                 writer.writerows(flat_rows)
 
         if improved or ep % 5 == 0 or state["early_stop_triggered"] or is_last:
-            _mirror_to_backup(include_summary=False)
+            _mirror_to_backup(
+                include_summary=False,
+                upload_hf=(improved or state["early_stop_triggered"] or is_last),
+            )
 
         print(
             f"  [VAL Ep {ep:03d}/{trainer.epochs}] real2={r2['mAP50']:.2f}%/{r2['mAP50_95']:.2f}% "
@@ -948,7 +984,7 @@ def run_finetune(
     (run_dir / "val_selection_summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    _mirror_to_backup(include_summary=True)
+    _mirror_to_backup(include_summary=True, upload_hf=True)
     print(
         f"\n✅ Finished {run_name} in {elapsed_min:.2f} min "
         f"(epochs_ran={len(seen_epochs)}, best_epoch={summary['selected_epoch']}). "
@@ -986,6 +1022,11 @@ def main() -> None:
         default=None,
         help="Optional persistent directory (e.g. Google Drive) to mirror best checkpoints & telemetry during training",
     )
+    parser.add_argument(
+        "--hf-backup-repo",
+        default=None,
+        help="Optional Hugging Face model repo (uses HF_TOKEN env var) for live checkpoint backup on each new best",
+    )
     args = parser.parse_args()
 
     run_finetune(
@@ -1011,6 +1052,7 @@ def main() -> None:
         seed=args.seed,
         merged_dir=Path(args.merged_dir),
         backup_dir=Path(args.backup_dir) if args.backup_dir else None,
+        hf_backup_repo=(args.hf_backup_repo.strip() if args.hf_backup_repo else None),
     )
 
 

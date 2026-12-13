@@ -1311,6 +1311,57 @@ def build_vietnamese_report() -> None:
                     Chạy ở tần số <code>5 Hz</code> qua <code>127.0.0.1:8768</code> (<code>rl_policy_server.py</code>), policy điều hướng bỏ hoàn toàn LiDAR <code>200°</code> để dùng <strong>observation 59-D</strong> ghép từ 5 vùng depth camera trước (<code>86.4°</code> HFOV, tầm xa <code>4.0 m</code>), box <code>YOLO26n</code> / <code>YuNet</code> / <code>OSNet</code> và bộ nhớ ngắn hạn <code>local_memory.py</code> (nhớ vật cản <code>8.0 s</code> + tether bám người). Mạng PPO 2 lớp <code>128-&gt;128</code> Tanh xuất 4 action liên tục <code>[v, omega, head_pitch, ask]</code>.
                 </p>
 
+                <h3>Các nhiệm vụ &amp; pha vận hành của Robot (Designated Tasks &amp; Phases)</h3>
+                <p class="prose">
+                    Tín hiệu <code>TaskPhase</code> (<code>obs[9..12]</code>) kết hợp cùng bộ điều phối Dialogue/NLU quy định <strong>5 nhiệm vụ cốt lõi</strong> mà robot đảm nhiệm xuyên suốt một ca trực đa tầng liên tục:
+                </p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nhiệm vụ / Job</th>
+                                <th>TaskPhase &amp; Trigger</th>
+                                <th>Hành vi RL &amp; HRI cụ thể</th>
+                                <th>Điều kiện hoàn tất / Chuyển pha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>1. Tìm &amp; Tiếp cận bệnh nhân</strong></td>
+                                <td><code>SEARCH_PATIENT -&gt; APPROACH_PATIENT</code><br><span class="num">VAD/DOA · YOLO26n · YuNet gate</span></td>
+                                <td>Tuần tra sảnh và hành lang, bỏ qua bác sĩ/y tá cùng người vừa phục vụ (<code>SERVED_FORGET_S = 30 s</code>); xoay theo hướng tiếng nói (<code>remembered_voice_dir</code>), chỉnh <code>head_pitch</code> (<code>-15°..+30°</code>) và né vật cản tới <code>&lt;= 1.85 m</code>.</td>
+                                <td><code>ask &gt; 0.5</code> mở lời chào hoặc bệnh nhân lên tiếng -&gt; dừng xe chuyển sang <code>LISTEN</code> (hoặc <code>ARRIVED</code>).</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2. Hội thoại &amp; Giải đáp tại chỗ</strong></td>
+                                <td><code>LISTEN -&gt; THINK -&gt; RESPOND</code><br><span class="num">action=&quot;answer&quot; / &quot;clarify&quot;</span></td>
+                                <td>Giữ vận tốc <code>v = 0, omega = 0</code>; trả lời thủ tục/thông tin bệnh viện bằng tập 83 template đóng (zero hallucination) hoặc hỏi lại tối đa <code>2</code> lần (<code>MAX_CLARIFY = 2</code>) khi môi trường ồn.</td>
+                                <td>Hoàn tất <code>answer</code> -&gt; xóa trạng thái lượt cũ và tiếp tục tìm người khác; nếu quá <code>MAX_CLARIFY</code> -&gt; tự chuyển sang gọi nhân viên.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>3. Dẫn đường đa tầng (Escort)</strong></td>
+                                <td><code>GUIDE_ESCORT</code><br><span class="num">action=&quot;guide&quot;</span></td>
+                                <td>Dẫn bệnh nhân cùng tầng hoặc đi <strong>thang máy</strong> sang Tầng 2/3 (<code>0.52 m/s</code>), bám dây <code>tether &lt;= 2.5 m</code> qua camera sau <code>10 Hz</code> + <code>OSNet Re-ID</code>; tự nói <code>&quot;excuse_me&quot;</code> khi đông người và tự quay lại hỏi (<code>PatientTrack</code> + <code>ask_continue</code>) khi bệnh nhân tụt lại hoặc xin nghỉ.</td>
+                                <td>Tới phòng đích -&gt; chỉ tay &amp; phát thông báo (<code>arrive</code>), gọi <code>PatientIdentity.reset()</code> xóa sạch RAM rồi tự về sảnh Tầng 1.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>4. Gọi nhân viên y tế</strong></td>
+                                <td><code>CALL_STAFF</code><br><span class="num">action=&quot;call_staff&quot;</span></td>
+                                <td>Kích hoạt khi yêu cầu vượt phạm vi hỗ trợ hoặc không nghe rõ sau <code>MAX_CLARIFY</code>: robot tự định tuyến tới bác sĩ/y tá gần nhất (<code>find_nearest_staff_position</code>) mà không kéo bệnh nhân đi cùng.</td>
+                                <td>Tiếp cận nhân viên y tế -&gt; phát loa <code>call_staff_alert</code> báo rõ khu vực gần nhất &amp; số tầng nơi bệnh nhân đang chờ -&gt; về pha tìm người mới.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>5. Cảnh báo khẩn cấp</strong></td>
+                                <td><code>CALL_STAFF</code><br><span class="num">action=&quot;emergency&quot; (emergency_rule)</span></td>
+                                <td>Bật cảnh báo đỏ trên HUD, điều hướng nhanh tới nhân viên y tế gần nhất đồng thời tự động phát loa <code>emergency_alert</code> định kỳ <strong>mỗi <code>5.0 s</code></strong> (đã pre-cache TTS) dọc đường đi để thu hút bác sĩ gần đó.</td>
+                                <td>Tới vị trí bác sĩ/y tá -&gt; lặp lại thông báo khu vực bệnh nhân đang chờ tại bàn giao, xóa trạng thái khẩn cấp và quay lại <code>SEARCH_PATIENT</code>.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Kết quả Định lượng &amp; Khả năng Tổng quát hóa (EXP-01)</h3>
                 <div class="table-wrap">
                     <table>
                         <thead>

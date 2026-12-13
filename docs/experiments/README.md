@@ -34,3 +34,10 @@ This directory contains human-readable experiment specifications, design rationa
 | :--- | :--- | :--- | :--- |
 | Digital Twin Sim-to-Real (`Nhat_sgod`) | `human_m06` (`v48` in Godot) vs `Nhật_3a` | `[COMPLETED]` | [NHAT_SGOD_SIM2REAL_BENCHMARK.md](benchmarks/nhat_sgod/NHAT_SGOD_SIM2REAL_BENCHMARK.md) |
 | Merged Sim + Real YOLO26n (`Phase 1 & 2`) | `v7-Boost` + 4 Public sets (4-Tier Mask) | `[COMPLETED]` | [EXP_01_YOLO26_SIM_REAL_MERGED.md](EXP_01_YOLO26_SIM_REAL_MERGED.md) · [Visual Report](../../experiments/results/hospital_merged_benchmark.md) |
+
+
+### Active Clean v3 Pipeline (COCO-from-Scratch, Pre-Colab Run)
+
+| Exp ID | Title | Status | Base Model | Dataset | Script / Notebook |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| [`EXP-02`](EXP_02_YOLO26_V3_CLEAN_FROM_BASE.md) | YOLO26n Clean v3 — Fine-tune Thẳng Từ COCO Gốc + Semantic Init + Val Early Stop | Active | `models/yolo26n/yolo26n.pt` | `hospital_merged_yolo26_v3` | [`finetune_yolo26_v3_colab.ipynb`](../../notebooks/finetune_yolo26_v3_colab.ipynb) |

@@ -13,6 +13,11 @@ build/
 /data/raw/
 /data/processed/
 /data/external/
+/data/hospital_doctor_nurse_yolo26/
+/data/hospital_env_godot_yolo26/
+/data/hospital_merged_yolo26/
+/data/hospital_merged_yolo26_v2/
+/weights/
 /data/*.tar.gz
 /data/*.zip
 /data/*.pt

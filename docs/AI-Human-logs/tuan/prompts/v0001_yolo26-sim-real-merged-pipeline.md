@@ -88,6 +88,11 @@ các biểu đồ thì đưa vào report luôn để tôi dễ follow up hơn tr
 /plan oke
 ```
 
+### Lượt 14 — Tổng kết quy mô dữ liệu, thời lượng train & đầu việc vào các file `.md`
+```text
+tổng kết quy mô lần train này dữ liệu như nào đã làm các cái gì đưa hết vào các bản report .md cho tôi để tôi nắm
+```
+
 ---
 
 ## 3. Quy trình thực thi của Agent (Agent Workflow)
@@ -103,6 +108,7 @@ các biểu đồ thì đưa vào report luôn để tôi dễ follow up hơn tr
 - [x] Cập nhật Decision Log (`docs/AI-Human-logs/Tuan.md`, `D-075..D-079` toàn bộ `accepted`) & Artifact Walkthrough (`walkthrough.md`)
 - [x] Chuẩn hóa 12 YAML portable (`configs/hospital_merged*.yaml`), đóng gói Model Card `models/yolo26n_hospital_merged_v2/`, thêm Companion Doc (`docs/experiments/EXP_01_YOLO26_SIM_REAL_MERGED.md`), tạo 3 atomic commits & push `feat/yolo26-sim-real-merged`
 - [x] Nhúng đủ 9 biểu đồ & gallery trực quan trực tiếp vào cả [EXP_01_YOLO26_SIM_REAL_MERGED.md](../../../experiments/EXP_01_YOLO26_SIM_REAL_MERGED.md) lẫn [hospital_merged_benchmark.md](../../../../experiments/results/hospital_merged_benchmark.md) và kiểm chứng `0` link ảnh gãy
+- [x] Bổ sung mục **Toàn cảnh quy mô dữ liệu (`6,614` ảnh gốc / `19,009` boxes $\rightarrow$ `v1` & `v2`), thời lượng 5 lượt train (`222.14` phút) & 6 hạng mục đã làm** trực tiếp vào các báo cáo `.md` + walkthrough
 
 ---
 

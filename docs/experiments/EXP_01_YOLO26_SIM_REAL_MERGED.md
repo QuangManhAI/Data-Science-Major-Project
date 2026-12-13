@@ -3,12 +3,46 @@
 - **Motivation/Background**: Các model YOLO26n cũ train thuần trên dữ liệu mô phỏng Godot (`v6`, `v7-Boost`) đạt ~91% trên ảnh Sim nhưng sụp đổ hoàn toàn trên ảnh người thật ngoài đời (`4.39%`–`14.00%` mAP@50). Ngược lại, `yolo26n.pt` pretrained (COCO) nhận diện người nói chung tốt (`76.41%`) nhưng không phân biệt được `patient` vs `doctor` (`0.00% doctor`) và thiếu 15 lớp thiết bị y tế (`5.11%`).
 - **Purpose**: Xây dựng pipeline ghép/tách dữ liệu chống rò rỉ (`v1` và `v2`) cùng cơ chế **4-Tier Domain-Masked `E2ELoss`** để nâng vượt trội khả năng nhận diện `patient` & `doctor` ngoài đời thực mà không làm quên 15 thiết bị bệnh viện.
 - **Overview Pipeline**: (1) Gom cụm `Union-Find(base_stem, video/VLC prefix, sha256, dHash<=8)` tách dữ liệu Public sạch và cố định `Test_V1_Frozen` (926 ảnh); (2) Kiểm toán spot-check loại bỏ bộ nhãn nhiễm `giam_sat_benh_vien` ở Phase 2 và đưa `hospital_person` sạch vào `v2`; (3) So sánh `E1..E5` thuần túy trên tập `val` rồi chấm một lần duy nhất trên các tập Test đóng băng.
-- **Detailed Plan**: §1 Dữ liệu & Kiểm toán chống rò rỉ; §2 Cơ chế 4-Tier Domain-Masked `E2ELoss`; §3 Lựa chọn mô hình thuần Validation (`E1`–`E5`); §4 Kết quả đối chứng 5 cột mốc & hình ảnh Trước/Sau trên Test đóng băng; §5 Tái lập & Liên kết báo cáo chi tiết.
+- **Detailed Plan**: §0 Toàn cảnh Quy mô Dữ liệu, Thời lượng Train & Việc đã làm; §1 Dữ liệu & Kiểm toán chống rò rỉ; §2 Cơ chế 4-Tier Domain-Masked `E2ELoss`; §3 Lựa chọn mô hình thuần Validation (`E1`–`E5`); §4 Kết quả đối chứng 5 cột mốc & hình ảnh Trước/Sau trên Test đóng băng; §5 Tái lập & Liên kết báo cáo chi tiết.
 - **References**: [build_merged_hospital_dataset.py](../../scripts/data_pipeline/build_merged_hospital_dataset.py), [finetune_hospital_merged.py](../../scripts/train/finetune_hospital_merged.py), [eval_hospital_merged.py](../../scripts/eval/eval_hospital_merged.py), [hospital_merged_benchmark.md](../../experiments/results/hospital_merged_benchmark.md), [test_merged_pipeline.py](../../tests/test_merged_pipeline.py).
 - **Created**: 2026-12-13T16:35:00+07:00
-- **Last Updated**: 2026-12-13T16:38:00+07:00
+- **Last Updated**: 2026-12-13T16:48:00+07:00
 
 [STATUS: COMPLETED]
+
+---
+
+## 0. Toàn Cảnh Quy Mô Dữ Liệu, Huấn Luyện & Việc Đã Làm
+
+### 0.1. Quy mô nguồn dữ liệu đầu vào (`6,614` ảnh thô · `19,009` bounding boxes)
+
+| Bộ dữ liệu nguồn | Số ảnh | Số boxes | Phân bố nhãn | Giai đoạn | Cách xử lý trong Pipeline |
+|---|---:|---:|---|---|---|
+| `ManhQuangAI/data-vision-robot-godot` *(Sim)* | **5,254** | **15,681** | Đủ **17 lớp** (`patient`, `doctor`, `15` thiết bị) | P1 & P2 | Giữ nguyên chuẩn `3,715 train / 655 val / 884 test` |
+| `hospital2_filtered_doctor_nurse` *(Real)* | 503 | 1,545 | `354 patient`, `1,191 doctor` | P1 & P2 | Gom cụm `Union-Find` chia `70/15/15` chống leak |
+| `patient_doctor_filtered_doctor` *(Real)* | 199 | 569 | `258 patient`, `311 doctor` | P1 & P2 | Gom cụm `_mp4`/`screenshot` + `dHash <= 8` chia `70/15/15` |
+| `doctor_v2_filtered_doctor` *(Real)* | 313 | 313 | `313 doctor` (chỉ lớp `1`) | P1 & P2 | Lấy keyframe đa dạng (`d2` $\rightarrow$ `val`, `d1/d4/d5` $\rightarrow$ `train`, `0` $\rightarrow$ `test`) |
+| `hospital_person_filtered_patient` *(Real)* | 226 | 542 | `542 patient` (chỉ lớp `0`) | **Phase 2** | Sạch $\rightarrow$ tách cụm phút `vlcsnap` vào `train / val / test_patient_cctv` |
+| `giam_sat_benh_vien_filtered_patient` *(Real)* | 119 | 359 | `359` box (nhiễm nhãn) | **Phase 2** | **Loại khỏi `train`/`val`** (giữ file gốc, tách riêng `test_cctv_person_external`) |
+| **Tổng nguồn Public Real** | **1,360** | **3,328** | `1,465 patient`, `1,815 doctor` *(+359 external)* | — | Tải về tại `data/hospital_doctor_nurse_yolo26/` |
+
+### 0.2. Quy mô dữ liệu sau ghép & chống rò rỉ (`v1` vs `v2`)
+
+| Phiên bản | Tập `train` (ảnh / boxes) | Tập `train` thực chạy (`pub2x`) | Tập `val` (ảnh / boxes) | `Test_V1_Frozen` | Lát cắt bổ sung | Audit SHA-256 & `dHash <= 8` |
+|---|---|---|---|---|---|---|
+| **Phase 1 (`v1`)** | **4,247** ảnh (`3,715 sim + 532 pub`)<br>**12,160** boxes (`Real: 427 pat / 1,091 doc`) | **4,779** lượt ảnh/ep (~299 batch) | **709** ảnh (`655 sim + 54 pub`)<br>**2,084** boxes | **926** ảnh (`884 sim + 42 pub`)<br>**3,209** boxes | — | **0** trùng / **0** leak |
+| **Phase 2 (`v2`)** | **4,397** ảnh (`3,715 sim + 682 pub`)<br>**12,584** boxes (**Real: 851 pat / 1,091 doc**) | **5,079** lượt ảnh/ep (~318 batch) | **750** ảnh (`655 sim + 95 pub`)<br>**2,151** boxes (`Real: 102 pat / 92 doc`) | **926** ảnh (khớp SHA-256 `v1` 100%) | `27 test_patient_cctv` (41 boxes)<br>`119 test_cctv_person_external` | **0** trùng / **0** leak *(cả 10 cặp)* |
+
+### 0.3. Quy mô huấn luyện & toàn bộ công việc đã hoàn tất
+
+- **Tổng thời lượng huấn luyện (`5` thí nghiệm độc lập trên Apple M4 MPS, `imgsz=640`, `batch=16`):** **`222.14 phút` (~3.7 giờ)** (`E1`: 43.46p, `E2`: 42.75p, `E3`: 47.18p, `E4`: 50.86p, `E5`: 37.89p) + đánh giá 5 cột mốc (`Pretrained`, `v6`, `v7-Boost`, `E3`, `E4`) + kiểm thử tự động `7/7 unit tests`.
+- **Tóm tắt 6 hạng mục đã thực hiện trọn gói:**
+  1. **Thu thập & Kiểm toán dữ liệu:** Tải `1,360` ảnh Public + `5,254` ảnh Godot Sim + `v7-Boost`/`yolo26n.pt`; xây pipeline `build_merged_hospital_dataset.py` tách cụm chống rò rỉ.
+  2. **Kiểm toán chất lượng nhãn bằng mắt (Phase 2):** Soi lưới ảnh phát hiện 60–70% bác sĩ áo trắng trong `giam_sat_benh_vien` bị gán nhầm `patient` $\rightarrow$ loại khỏi `train`/`val`; giữ lại `hospital_person` sạch giúp cân bằng gấp đôi mẫu `patient` (`427` $\rightarrow$ `851` box).
+  3. **Thiết kế Loss chuyên biệt cho hợp nhất nhãn khuyết:** Xây `4-Tier Domain-Masked E2ELoss` (mask theo tiền tố ảnh, gắn pickle-safe qua `on_train_start`).
+  4. **Đo lường Baselines & Khắc phục bug evaluator:** Đánh giá công bằng `Pretrained`, `v6`, `v7-Boost`; phát hiện & sửa lỗi thứ tự `collapse_to_zero` trong `eval_hospital_merged.py` để đo đúng lát cắt `person_unified`.
+  5. **Huấn luyện & Chọn lọc 0% rò rỉ Test:** Chạy A/B `E1..E5` chỉ chọn bằng `Composite Val Score` + `Guardrail` chống quên 17 lớp; chấm single-shot cuối trên tập Test đóng băng cho `E3` (Phase 1) và `E4` (Phase 2 Champion).
+  6. **Đóng gói, Báo cáo & Chốt Git:** Viết report kèm đủ 9 biểu đồ/gallery trực quan, Model Card `models/yolo26n_hospital_merged_v2/`, YAML portable, chốt Decision Log `D-075..D-079` (`accepted`), kiểm tra `7/7 pytest` & push lên `origin/feat/yolo26-sim-real-merged`.
 
 ---
 

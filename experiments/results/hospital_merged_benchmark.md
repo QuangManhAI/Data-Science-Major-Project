@@ -21,6 +21,27 @@
 
 ---
 
+## 1.5. Toàn Cảnh Quy Mô Dữ Liệu, Lần Train & Việc Đã Làm
+
+### Bảng quy mô nguồn dữ liệu (`6,614` ảnh gốc · `19,009` boxes $\rightarrow$ `v1` & `v2`)
+
+| Nguồn / Phiên bản | Quy mô ảnh & Boxes | Phân bố người thật (`patient` / `doctor`) | Trạng thái sử dụng |
+|---|---:|---:|---|
+| **Sim Godot** (`ManhQuangAI`) | `5,254` ảnh · `15,681` boxes *(17 lớp)* | Sim `2,402` người + `13,279` thiết bị | Giữ `3,715 train / 655 val / 884 test` |
+| **Public Real gốc (5 bộ HF)** | `1,360` ảnh · `3,328` boxes *(5 thư mục)* | `hospital2` (503) · `patient_doctor` (199) · `doctor_v2` (313) · `hospital_person` (226) · `giam_sat` (119) | Dùng **4 bộ sạch** (`1,241` ảnh); **loại `giam_sat` (`119` ảnh)** khỏi train/val vì nhầm nhãn bác sĩ |
+| **Merged `v1` (Phase 1)** | `4,247` train (`4,779` khi `pub2x`) · `709` val · `926` Test | `427 patient` / `1,091 doctor` | `0` SHA-256 / `0` dHash leak |
+| **Merged `v2` (Phase 2)** | **`4,397` train (`5,079` khi `pub2x`)** · `750` val · `926` `Test_V1` · `27` CCTV · `119` Ext | **`851 patient` / `1,091 doctor`** *(cân bằng)* | **`Test_V1` giữ nguyên 100%** · `0` leak cả 10 cặp |
+
+### Quy mô huấn luyện & tóm tắt toàn bộ các bước đã làm
+- **Tổng 5 lượt train (`222.14 phút` ~ 3.7 giờ trên Apple M4 MPS, `imgsz=640, batch=16`):** `E1` (43.46p) $\rightarrow$ `E2` (42.75p) $\rightarrow$ `E3` (47.18p, thắng Phase 1) $\rightarrow$ `E4` (**50.86p, Phase 2 Champion**) $\rightarrow$ `E5` (37.89p, warm-start từ E3).
+- **Những gì đã hoàn thiện:**
+  1. Tải & kiểm toán toàn bộ dữ liệu + weights (`yolo26n.pt`, `v6`, `v7-Boost`).
+  2. Xây pipeline `Union-Find` chống leak + giữ bất biến `Test_V1_Frozen`; soi mắt phát hiện & loại bộ nhiễm nhãn `giam_sat_benh_vien`, bổ sung `hospital_person` sạch ở `v2`.
+  3. Viết cơ chế `4-Tier Domain-Masked E2ELoss` (bảo vệ 15 lớp thiết bị và lớp đối nghịch) + sửa bug thứ tự `collapse_to_zero` trong evaluator.
+  4. Chạy A/B `E1..E5` chỉ chọn qua `val`, chấm single-shot trên Test đóng băng, sinh đủ 9 biểu đồ/gallery trực quan, Model Card, YAML di động, chốt Decision Log (`D-075`–`D-079`) & kiểm chứng `7/7 unit tests PASSED`.
+
+---
+
 ## 2. Bảng Điểm Tổng Kết 5 Cột Mốc (Cùng `imgsz=640`, Tập Test Đóng Băng)
 
 | Cột mốc Model | Real 2-Lớp (`patient`/`doctor`)<br>mAP@50 / 50-95 / F1 | Real Người (`person_unified`)<br>mAP@50 / F1 | CCTV Bệnh Nhân Mới (`test_patient_cctv`)<br>mAP@50 / 50-95 / F1 | Sim 2-Lớp Người<br>mAP@50 | Sim Đủ 17 Lớp (Chống Quên)<br>mAP@50 / 50-95 | Tốc độ<br>P50 / FPS |
@@ -113,5 +134,5 @@ Trước khi train Phase 2, quá trình soi mẫu bằng mắt (`new_patient_dat
 - **Checkpoint tốt nhất hiện tại (Phase 2 Champion):**
   `models/yolo26n_hospital_merged_v2/yolo26n_hospital_merged_v2_best.pt` (sao chép từ `experiments/runs/train_hospital_merged/E4_v2_pub2x_4tier_lr8e4/weights/best_composite.pt`, Epoch 16, `2.39M` tham số, `6.64 ms / 128.7 FPS` tại `imgsz=640`).
 - **Companion Spec (chuẩn `docs/`):** [EXP_01_YOLO26_SIM_REAL_MERGED.md](../../docs/experiments/EXP_01_YOLO26_SIM_REAL_MERGED.md)
-- **Created:** `2026-12-13T16:14:00+07:00` · **Last Updated:** `2026-12-13T16:38:00+07:00`
+- **Created:** `2026-12-13T16:14:00+07:00` · **Last Updated:** `2026-12-13T16:48:00+07:00`
 - **Lưu ý thực chiến cho Robot:** Trên ảnh camera ngoài đời thật chưa được gán nhãn thiết bị, đôi khi các lớp thiết bị mô phỏng (`2..16`) có thể bật nhầm hộp ở ngưỡng thấp (~`0.41`–`0.49` như thấy ở góc hành lang trong gallery CCTV) vì ảnh Public được mask gradient các lớp đó. Khi triển khai robot ở hành lang thực tế, nên nâng ngưỡng `conf` riêng cho nhóm thiết bị (ví dụ `0.55`–`0.65`) hoặc dùng model 2-lớp/hậu kiểm vùng nếu chưa bổ sung nhãn thật cho thiết bị y tế.

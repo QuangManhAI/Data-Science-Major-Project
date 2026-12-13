@@ -107,6 +107,9 @@ vẽ tôi biểu đồ phân bố split data + take note chi tiết nhé
 ```text
 còn bộ sim đâu ? trình bày nó luôn trong đấy đi
 ```
+```text
+ảnh sim gdot vs tỷ lệ train cột 2, ko thấy thông số val test, để tập real 1 bên
+```
 
 ---
 
@@ -125,8 +128,8 @@ còn bộ sim đâu ? trình bày nó luôn trong đấy đi
 - [x] Nhúng đủ 9 biểu đồ & gallery trực quan trực tiếp vào cả [EXP_01_YOLO26_SIM_REAL_MERGED.md](../../../experiments/EXP_01_YOLO26_SIM_REAL_MERGED.md) lẫn [hospital_merged_benchmark.md](../../../../experiments/results/hospital_merged_benchmark.md) và kiểm chứng `0` link ảnh gãy
 - [x] Bổ sung mục **Toàn cảnh quy mô dữ liệu (`6,614` ảnh gốc / `19,009` boxes $\rightarrow$ `v1` & `v2`), thời lượng 5 lượt train (`222.14` phút) & 6 hạng mục đã làm** trực tiếp vào các báo cáo `.md` + walkthrough
 - [x] Sinh & kiểm tra bằng mắt thêm **3 chart phân tích sâu Real↔Sim** (`merged_yolo26_real_vs_sim_tradeoff.png`, `merged_yolo26_sim_17cls_deepdive.png`, `merged_yolo26_real_sim_pr_and_val4.png`) trong [generate_merged_benchmark_report.py](../../../../scripts/eval/generate_merged_benchmark_report.py), nhúng vào toàn bộ `.md` reports & đồng bộ GitHub
-- [x] Sinh **HTML Dashboard tương tác một màn hình** ([hospital_merged_report.html](../../../../experiments/results/hospital_merged_report.html), tự động nhúng sẵn toàn bộ 11 ảnh dạng base64 `5.07 MB` chạy offline 100%)
-- [x] Sinh & kiểm tra bằng mắt biểu đồ phân bố Split Data chi tiết ([merged_yolo26_data_split_distribution.png](../../../../experiments/results/visualizations/merged_yolo26_data_split_distribution.png)) — gồm cả panel phân bố bộ Sim Godot (`3,715` train / `655` val / `884` test `INSPECT+PATROL`) & tỷ lệ trộn `73.1% Sim : 26.9% Real 2x` mỗi epoch — + bổ sung take-note chi tiết vào toàn bộ báo cáo `.md` & HTML
+- [x] Sinh **HTML Dashboard tương tác một màn hình** ([hospital_merged_report.html](../../../../experiments/results/hospital_merged_report.html), tự động nhúng sẵn toàn bộ 11 ảnh dạng base64 `5.16 MB` chạy offline 100%)
+- [x] Sinh & kiểm tra bằng mắt biểu đồ phân bố Split Data tách bạch 2 bên ([merged_yolo26_data_split_distribution.png](../../../../experiments/results/visualizations/merged_yolo26_data_split_distribution.png)) — `1a` Bên Sim Godot (`3,715` Train / `655` Val / `884` Test) & `1b` Bên Tập Real (`682` [`1,364` `pub2x`] Train / `95` Val / `69` Test [`42` V1 + `27` CCTV] + `119` Ext), cộng tổng `v2` & chi tiết 5 bộ Public — + đồng bộ toàn bộ báo cáo `.md` & HTML
 
 ---
 

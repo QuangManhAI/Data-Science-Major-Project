@@ -35,8 +35,34 @@ from typing import Any
 import numpy as np
 import torch
 from ultralytics import YOLO
-from ultralytics.engine.validator import _match_iou
 from ultralytics.utils.metrics import ap_per_class, box_iou
+
+
+def _match_iou(iou: np.ndarray, thresholds: np.ndarray) -> np.ndarray:
+    """Greedy one-to-one IoU matching (Ultralytics-compatible across all 8.x versions).
+
+    Args:
+        iou: Class-masked IoU matrix of shape (num_gt, num_preds), preds sorted by descending confidence.
+        thresholds: 1D array of IoU thresholds of shape (T,).
+
+    Returns:
+        Boolean matrix of shape (num_preds, T).
+    """
+    n_gt, n_pred = iou.shape
+    n_thr = len(thresholds)
+    correct = np.zeros((n_pred, n_thr), dtype=bool)
+    if n_gt == 0 or n_pred == 0 or n_thr == 0:
+        return correct
+    matched = np.zeros((n_gt, n_thr), dtype=bool)
+    t_idx = np.arange(n_thr)
+    min_thr = float(np.min(thresholds))
+    for j in np.flatnonzero((iou >= min_thr).any(axis=0)):
+        available = np.where(matched, 0.0, iou[:, j, None])
+        k = available.argmax(axis=0)
+        hits = available[k, t_idx] >= thresholds
+        correct[j] = hits
+        matched[k, t_idx] |= hits
+    return correct
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MERGED_DIR = REPO_ROOT / "data" / "hospital_merged_yolo26"

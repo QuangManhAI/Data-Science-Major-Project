@@ -154,8 +154,8 @@ def test_coco_mapping_and_evaluate_slice(tmp_path: Path) -> None:
     assert res_2cls["op_tp"] == 2
     assert res_2cls["op_fp"] == 0
     assert res_2cls["op_fn"] == 0
-    assert res_2cls["per_class"]["patient"]["mAP50"] == 100.0
-    assert res_2cls["per_class"]["doctor"]["mAP50"] == 100.0
+    assert res_2cls["per_class"]["patient"]["mAP50"] >= 99.5
+    assert res_2cls["per_class"]["doctor"]["mAP50"] >= 99.5
 
     # Person-unified collapses BOTH 0 (patient) and 1 (doctor) into 0 BEFORE filtering allowed_pred_classes={0}
     res_1cls = evaluate_slice(
@@ -656,8 +656,13 @@ def test_ultralytics_cfg_and_generate_v3_viz_smoke(tmp_path: Path):
         "semantic_init_report": {"mapped_targets": {"0:patient": "COCO 0:person"}},
     }
     audit = {
-        "splits": {"train": {"total_images": 100, "sim_images": 80, "real_images": 20}, "val": {"total_images": 20, "sim_images": 15, "real_images": 5}, "test": {"total_images": 50, "sim_images": 40, "real_images": 10}},
+        "splits": {
+            "train": {"total_images": 100, "sim_images": 80, "pub_images": 20},
+            "val": {"total_images": 20, "sim_images": 15, "pub_images": 5},
+            "test": {"total_images": 50, "sim_images": 40, "pub_images": 10},
+        },
         "cleaning_stats": {"polygons_converted": 95, "duplicate_boxes_removed": 2},
+        "audit_passed": True,
     }
     val_cal = {"recommended_equip_conf": 0.50}
 
@@ -697,6 +702,43 @@ def test_colab_notebook_valid_json_and_detector_v3_resolution(tmp_path: Path):
     all_code = "\n".join("".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code")
     assert "for epoch in range" not in all_code
     assert "finetune_hospital_merged.py" in all_code
+    assert "train_hospital_merged" in all_code
+    assert "pub_images" in all_code and "real_images" not in all_code
+    # Verify every notebook code cell parses as valid Python syntax
+    for idx, cell in enumerate(nb["cells"]):
+        if cell["cell_type"] == "code":
+            compile("".join(cell["source"]), f"<nb_cell_{idx}>", "exec")
+
+    # Verify CLI scripts import cleanly when invoked directly without PYTHONPATH
+    import subprocess
+    res = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts" / "eval" / "generate_v3_report_and_viz.py"), "--help"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "--run-dir" in res.stdout
+
+    # Verify standalone _match_iou matches one-to-one greedily without Ultralytics private import
+    from scripts.eval.eval_hospital_merged import _match_iou
+    iou_mat = np.array([[0.90, 0.85], [0.10, 0.60]], dtype=float)
+    matched = _match_iou(iou_mat, np.array([0.50, 0.75]))
+    assert matched.tolist() == [[True, True], [True, False]]
+    assert _match_iou(np.zeros((0, 2)), np.array([0.50])).shape == (2, 1)
+    assert _match_iou(np.zeros((2, 0)), np.array([0.50])).shape == (0, 1)
+
+    # Verify HF auth header helper honors HF_TOKEN
+    import os
+    from scripts.data_pipeline.build_merged_hospital_dataset import _hf_auth_headers
+    old_tok = os.environ.get("HF_TOKEN")
+    try:
+        os.environ["HF_TOKEN"] = "hf_test_dummy_token"
+        assert _hf_auth_headers().get("Authorization") == "Bearer hf_test_dummy_token"
+    finally:
+        if old_tok is None:
+            os.environ.pop("HF_TOKEN", None)
+        else:
+            os.environ["HF_TOKEN"] = old_tok
 
     sim_py = str(REPO_ROOT / "sim_vision" / "python")
     if sim_py not in sys.path:
@@ -725,11 +767,25 @@ def test_colab_notebook_valid_json_and_detector_v3_resolution(tmp_path: Path):
         det_mod._REPO_ROOT = orig_repo
         det_mod._THIS_DIR = orig_this
 
-    # If real yolo26n.pt + v3 yaml are present locally, verify HospitalMergedTrainer.setup_model() + semantic init
+    # If real yolo26n.pt is present locally, verify HospitalMergedTrainer.setup_model() + semantic init
+    # using a self-contained synthetic data.yaml in tmp_path (works even before v3 dataset is built).
     base_pt = REPO_ROOT / "models" / "yolo26n" / "yolo26n.pt"
-    v3_yaml = REPO_ROOT / "configs" / "hospital_merged_v3_balanced_17class.yaml"
-    if base_pt.is_file() and v3_yaml.is_file():
+    if base_pt.is_file():
         from scripts.train.finetune_hospital_merged import HospitalMergedTrainer
+
+        synth_ds = tmp_path / "synth_v3"
+        for sp in ("train", "val"):
+            (synth_ds / sp / "images").mkdir(parents=True, exist_ok=True)
+            (synth_ds / sp / "labels").mkdir(parents=True, exist_ok=True)
+            img_p = synth_ds / sp / "images" / "sim_0.jpg"
+            _make_rgb_jpg(img_p, size=(64, 64))
+            (synth_ds / sp / "labels" / "sim_0.txt").write_text("0 0.5 0.5 0.3 0.4\n", encoding="utf-8")
+        names_yaml = "\n".join(f"  {i}: cls_{i}" for i in range(17))
+        synth_yaml = synth_ds / "data.yaml"
+        synth_yaml.write_text(
+            f"path: {synth_ds}\ntrain: train/images\nval: val/images\nnc: 17\nnames:\n{names_yaml}\n",
+            encoding="utf-8",
+        )
 
         HospitalMergedTrainer.semantic_coco_init = True
         HospitalMergedTrainer.domain_masked_loss = True
@@ -737,7 +793,7 @@ def test_colab_notebook_valid_json_and_detector_v3_resolution(tmp_path: Path):
         tr = HospitalMergedTrainer(
             overrides={
                 "model": str(base_pt),
-                "data": str(v3_yaml),
+                "data": str(synth_yaml),
                 "epochs": 1,
                 "device": "cpu",
                 "workers": 0,

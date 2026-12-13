@@ -157,6 +157,15 @@ def extract_group_key(source: str, filename: str) -> str:
     return f"{source}:base_{base}"
 
 
+def _hf_auth_headers() -> dict[str, str]:
+    """Return HuggingFace HTTP headers, honoring HF_TOKEN when available."""
+    headers = {"User-Agent": "Mozilla/5.0"}
+    token = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN") or "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return headers
+
+
 def list_hf_tree(repo_id: str, subpath: str = "") -> list[dict]:
     """Recursively list all files in a HuggingFace dataset repository with pagination."""
     files: list[dict] = []
@@ -164,8 +173,10 @@ def list_hf_tree(repo_id: str, subpath: str = "") -> list[dict]:
     url: str | None = f"https://huggingface.co/api/datasets/{repo_id}/tree/main" + (
         f"/{encoded}" if encoded else ""
     )
+    headers = _hf_auth_headers()
     while url:
-        with urllib.request.urlopen(url, timeout=30) as resp:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=30) as resp:
             items = json.loads(resp.read().decode("utf-8"))
             link_header = resp.headers.get("Link", "")
         for item in items:
@@ -194,6 +205,7 @@ def download_hf_files(
     from requests.adapters import HTTPAdapter
 
     thread_local = threading.local()
+    auth_headers = _hf_auth_headers()
 
     def _get_session() -> requests.Session:
         sess = getattr(thread_local, "session", None)
@@ -201,7 +213,7 @@ def download_hf_files(
             sess = requests.Session()
             adapter = HTTPAdapter(pool_connections=4, pool_maxsize=4)
             sess.mount("https://", adapter)
-            sess.headers.update({"User-Agent": "Mozilla/5.0"})
+            sess.headers.update(auth_headers)
             thread_local.session = sess
         return sess
 
@@ -270,6 +282,7 @@ def download_public_dataset(skip_download: bool = False) -> None:
         return
 
     print(f"📥 Downloading Public dataset from HuggingFace: {HF_PUBLIC_REPO} ...")
+    hf_token = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN") or "").strip() or None
     try:
         from huggingface_hub import snapshot_download
 
@@ -277,6 +290,7 @@ def download_public_dataset(skip_download: bool = False) -> None:
             repo_id=HF_PUBLIC_REPO,
             repo_type="dataset",
             local_dir=str(PUBLIC_DIR),
+            token=hf_token,
         )
         print("✅ Public dataset downloaded via huggingface_hub.")
         return
@@ -311,6 +325,31 @@ def download_hospital_env_and_v7(skip_download: bool = False) -> None:
     hf_cache = HOSPITAL_ENV_DIR / ".cache"
     if hf_cache.exists():
         shutil.rmtree(hf_cache)
+
+    print(f"📥 Downloading Hospital Env dataset from HuggingFace: {HF_HOSPITAL_REPO} ...")
+    hf_token = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN") or "").strip() or None
+    try:
+        from huggingface_hub import snapshot_download
+
+        snapshot_download(
+            repo_id=HF_HOSPITAL_REPO,
+            repo_type="dataset",
+            local_dir=str(HOSPITAL_ENV_DIR),
+            token=hf_token,
+        )
+        model_sub = HOSPITAL_ENV_DIR / "model"
+        if model_sub.is_dir():
+            V7_MODEL_DIR.mkdir(parents=True, exist_ok=True)
+            for src_f in model_sub.rglob("*"):
+                if src_f.is_file():
+                    rel = src_f.relative_to(model_sub)
+                    dst_f = V7_MODEL_DIR / rel
+                    dst_f.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(src_f, dst_f)
+        print("✅ Hospital Env + v7-Boost downloaded via huggingface_hub.")
+        return
+    except Exception as exc:
+        print(f"⚠️ snapshot_download fallback ({exc}); using REST tree downloader...")
 
     print(f"📥 Listing files from HuggingFace dataset: {HF_HOSPITAL_REPO} ...")
     all_items = list_hf_tree(HF_HOSPITAL_REPO, "")

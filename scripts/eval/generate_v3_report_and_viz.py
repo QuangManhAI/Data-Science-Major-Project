@@ -11,9 +11,10 @@ Generates 14+ figures from `training_telemetry.jsonl`, `val_selection_summary.js
 from __future__ import annotations
 
 import argparse
+import base64
 import html
 import json
-import base64
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,8 @@ import numpy as np
 from ultralytics import YOLO
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 RESULTS_DIR = REPO_ROOT / "experiments" / "results"
 VIZ_V3_DIR = RESULTS_DIR / "visualizations_v3"
 
@@ -387,6 +390,8 @@ def build_multi_model_gallery(
     tw, th = 420, 315
     for img_p in picked:
         bgr = cv2.imread(str(img_p))
+        if bgr is None:
+            continue
         cols = []
         for lbl, mod, is_coco in loaded:
             res = mod.predict(str(img_p), imgsz=imgsz, conf=0.25, device=device, verbose=False)[0]
@@ -395,13 +400,15 @@ def build_multi_model_gallery(
                 cf = res.boxes.conf.cpu().numpy()
                 cl = res.boxes.cls.cpu().numpy().astype(int)
                 if not is_coco and lbl.startswith("V3") and equip_conf > 0.25:
-                    keep = [i for i, k in enumerate(cl) if k < 2 or cf[i] >= equip_conf]
+                    keep = np.asarray([i for i, k in enumerate(cl) if k < 2 or cf[i] >= equip_conf], dtype=int)
                     b, cf, cl = b[keep], cf[keep], cl[keep]
             else:
                 b, cf, cl = np.zeros((0, 4)), np.zeros((0,)), np.zeros((0,), dtype=int)
             vis = _draw_boxes(bgr, b, cf, cl, f"{lbl} | {img_p.name[:20]}", coco_mode=is_coco)
             cols.append(cv2.resize(vis, (tw, th)))
         rows.append(np.hstack(cols))
+    if not rows:
+        return
     out_path.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(out_path), np.vstack(rows))
 

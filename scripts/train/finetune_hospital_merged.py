@@ -308,6 +308,10 @@ def evaluate_val_slices_fast(
                 }
             )
 
+    del model
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
     real_samples = [s for s in samples if s["domain"] == "real_public"]
     real_patient_samples = [s for s in real_samples if s["name"].startswith(("pub_hp_", "pub_gs_"))]
     real_2cls_samples = [s for s in real_samples if not s["name"].startswith(("pub_hp_", "pub_gs_"))]
@@ -518,12 +522,13 @@ def run_finetune(
     max_sim_drop: float = 100.0,
     seed: int = 42,
     merged_dir: Path | None = None,
+    backup_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Run controlled finetuning with val-only early stopping and exhaustive epoch telemetry."""
     resolved_dev = resolve_device(device)
     is_cuda = resolved_dev not in {"cpu", "mps"}
     if workers is None:
-        workers = 4 if is_cuda else 0
+        workers = min(4, max(2, os.cpu_count() or 2)) if is_cuda else 0
     amp_flag = bool(is_cuda)
 
     resolved_merged_dir = merged_dir or (REPO_ROOT / "data" / "hospital_merged_yolo26_v3")
@@ -584,6 +589,29 @@ def run_finetune(
         "train_t0": time.time(),
         "last_train_duration_s": 0.0,
     }
+
+    def _mirror_to_backup(include_summary: bool = False) -> None:
+        if backup_dir is None:
+            return
+        try:
+            backup_dir.mkdir(parents=True, exist_ok=True)
+            (backup_dir / "weights").mkdir(parents=True, exist_ok=True)
+            for fname in [
+                "training_telemetry.jsonl",
+                "training_telemetry.csv",
+                "run_environment.json",
+                "results.csv",
+                *(["val_selection_summary.json"] if include_summary else []),
+            ]:
+                src_f = run_dir / fname
+                if src_f.is_file():
+                    shutil.copy2(src_f, backup_dir / fname)
+            for wname in ["best_composite.pt", "best_unconstrained.pt"]:
+                src_w = run_dir / "weights" / wname
+                if src_w.is_file():
+                    shutil.copy2(src_w, backup_dir / "weights" / wname)
+        except Exception as exc:
+            print(f"⚠️ Backup mirror warning ({backup_dir}): {exc}", flush=True)
 
     def on_train_start(trainer) -> None:
         m = unwrap_model(trainer.model)
@@ -648,11 +676,14 @@ def run_finetune(
         e2e_tel = crit.get_epoch_telemetry() if (crit is not None and hasattr(crit, "get_epoch_telemetry")) else {}
 
         gnorms = HospitalMergedTrainer.epoch_grad_norms
+        finite_gnorms = [g for g in gnorms if np.isfinite(g)]
+        nonfinite_count = len(gnorms) - len(finite_gnorms)
         grad_stats = {
-            "grad_norm_mean": round(float(np.mean(gnorms)), 4) if gnorms else 0.0,
-            "grad_norm_max": round(float(np.max(gnorms)), 4) if gnorms else 0.0,
-            "grad_norm_p95": round(float(np.percentile(gnorms, 95)), 4) if gnorms else 0.0,
-            "grad_clip_count": int(sum(1 for g in gnorms if g > 10.0)),
+            "grad_norm_mean": round(float(np.mean(finite_gnorms)), 4) if finite_gnorms else 0.0,
+            "grad_norm_max": round(float(np.max(finite_gnorms)), 4) if finite_gnorms else 0.0,
+            "grad_norm_p95": round(float(np.percentile(finite_gnorms, 95)), 4) if finite_gnorms else 0.0,
+            "grad_clip_count": int(sum(1 for g in finite_gnorms if g > 10.0)),
+            "grad_nonfinite_count": int(nonfinite_count),
             "optimizer_steps": len(gnorms),
         }
         w_delta, state["prev_weights"] = _param_delta_l2(m, state["prev_weights"])
@@ -662,9 +693,19 @@ def run_finetune(
         ul_row: dict[str, float] = {}
         res_csv = run_dir / "results.csv"
         if res_csv.is_file():
-            rows = list(csv.DictReader(res_csv.open("r", encoding="utf-8")))
+            with res_csv.open("r", encoding="utf-8") as f_csv:
+                rows = list(csv.DictReader(f_csv))
             if rows:
-                ul_row = {k.strip(): float(v) for k, v in rows[-1].items() if k.strip() != "epoch"}
+                for k, v in rows[-1].items():
+                    ks = k.strip()
+                    if ks == "epoch" or v is None or str(v).strip() == "":
+                        continue
+                    try:
+                        fv = float(v)
+                        if np.isfinite(fv):
+                            ul_row[ks] = fv
+                    except ValueError:
+                        continue
 
         wdir = Path(trainer.wdir)
         if comp > state["best_unconstrained"]:
@@ -782,6 +823,9 @@ def run_finetune(
                 writer = csv.DictWriter(fc, fieldnames=fieldnames)
                 writer.writeheader()
                 writer.writerows(flat_rows)
+
+        if improved or ep % 5 == 0 or state["early_stop_triggered"] or is_last:
+            _mirror_to_backup(include_summary=False)
 
         print(
             f"  [VAL Ep {ep:03d}/{trainer.epochs}] real2={r2['mAP50']:.2f}%/{r2['mAP50_95']:.2f}% "
@@ -904,6 +948,7 @@ def run_finetune(
     (run_dir / "val_selection_summary.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
     )
+    _mirror_to_backup(include_summary=True)
     print(
         f"\n✅ Finished {run_name} in {elapsed_min:.2f} min "
         f"(epochs_ran={len(seen_epochs)}, best_epoch={summary['selected_epoch']}). "
@@ -935,6 +980,12 @@ def main() -> None:
     parser.add_argument("--max-sim-drop", type=float, default=100.0)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--merged-dir", type=Path, default=REPO_ROOT / "data" / "hospital_merged_yolo26_v3")
+    parser.add_argument(
+        "--backup-dir",
+        type=Path,
+        default=None,
+        help="Optional persistent directory (e.g. Google Drive) to mirror best checkpoints & telemetry during training",
+    )
     args = parser.parse_args()
 
     run_finetune(
@@ -959,6 +1010,7 @@ def main() -> None:
         max_sim_drop=args.max_sim_drop,
         seed=args.seed,
         merged_dir=Path(args.merged_dir),
+        backup_dir=Path(args.backup_dir) if args.backup_dir else None,
     )
 
 

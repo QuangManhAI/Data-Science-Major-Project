@@ -98,6 +98,12 @@ tổng kết 1 vài điểm đáng chú ý sau khi finetune cho tôi 1 số char
 ```text
 cho tôi bản hmtl report đơn giản trực quan dễ hiểu nhất có thể để xem nắm luôn kết quả đi
 ```
+```text
+khi tôi tải về bị mất các ảnh tìm cách đưa thẳng vào luôn để tải html về là có sẵn
+```
+```text
+vẽ tôi biểu đồ phân bố split data + take note chi tiết nhé
+```
 
 ---
 
@@ -116,7 +122,8 @@ cho tôi bản hmtl report đơn giản trực quan dễ hiểu nhất có thể
 - [x] Nhúng đủ 9 biểu đồ & gallery trực quan trực tiếp vào cả [EXP_01_YOLO26_SIM_REAL_MERGED.md](../../../experiments/EXP_01_YOLO26_SIM_REAL_MERGED.md) lẫn [hospital_merged_benchmark.md](../../../../experiments/results/hospital_merged_benchmark.md) và kiểm chứng `0` link ảnh gãy
 - [x] Bổ sung mục **Toàn cảnh quy mô dữ liệu (`6,614` ảnh gốc / `19,009` boxes $\rightarrow$ `v1` & `v2`), thời lượng 5 lượt train (`222.14` phút) & 6 hạng mục đã làm** trực tiếp vào các báo cáo `.md` + walkthrough
 - [x] Sinh & kiểm tra bằng mắt thêm **3 chart phân tích sâu Real↔Sim** (`merged_yolo26_real_vs_sim_tradeoff.png`, `merged_yolo26_sim_17cls_deepdive.png`, `merged_yolo26_real_sim_pr_and_val4.png`) trong [generate_merged_benchmark_report.py](../../../../scripts/eval/generate_merged_benchmark_report.py), nhúng vào toàn bộ `.md` reports & đồng bộ GitHub
-- [x] Sinh **HTML Dashboard tương tác một màn hình** ([hospital_merged_report.html](../../../../experiments/results/hospital_merged_report.html)) kèm 4 KPI cards, tab gallery Trước/Sau & lightbox zoom ảnh, kiểm chứng không có broken link & push lên `origin/feat/yolo26-sim-real-merged`
+- [x] Sinh **HTML Dashboard tương tác một màn hình** ([hospital_merged_report.html](../../../../experiments/results/hospital_merged_report.html), tự động nhúng sẵn toàn bộ 11 ảnh dạng base64 `5.07 MB` chạy offline 100%)
+- [x] Sinh & kiểm tra bằng mắt biểu đồ phân bố Split Data chi tiết ([merged_yolo26_data_split_distribution.png](../../../../experiments/results/visualizations/merged_yolo26_data_split_distribution.png)) + bổ sung take-note chi tiết theo từng nguồn/lớp vào toàn bộ báo cáo `.md` & HTML
 
 ---
 

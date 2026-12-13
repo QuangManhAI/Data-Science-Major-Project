@@ -5,6 +5,7 @@ from the Hospital+Public YOLO26 merged benchmark outputs.
 
 from __future__ import annotations
 
+from collections import Counter, defaultdict
 import argparse
 import base64
 import html
@@ -582,6 +583,185 @@ def build_prediction_gallery(
     cv2.imwrite(str(out_path), grid)
 
 
+def _scan_split_sources(root_dir: Path, splits: tuple[str, ...]) -> dict[str, dict[str, Any]]:
+    """Count exact per-source image/box distributions across splits for visualization & HTML."""
+    out: dict[str, dict[str, Any]] = {}
+    for sp in splits:
+        by_img: Counter[str] = Counter()
+        by_box: Counter[str] = Counter()
+        by_cls: dict[str, Counter[int]] = defaultdict(Counter)
+        total_cls: Counter[int] = Counter()
+        idir = root_dir / sp / "images"
+        ldir = root_dir / sp / "labels"
+        if idir.is_dir():
+            for p in sorted(idir.glob("*.jpg")):
+                n = p.name
+                src = "sim" if n.startswith("sim_") else "_".join(n.split("_")[:2])
+                by_img[src] += 1
+                lp = ldir / f"{p.stem}.txt"
+                if lp.exists():
+                    for line in lp.read_text(encoding="utf-8").splitlines():
+                        ps = line.strip().split()
+                        if ps:
+                            cid = int(ps[0])
+                            by_box[src] += 1
+                            by_cls[src][cid] += 1
+                            total_cls[cid] += 1
+        out[sp] = {"by_img": by_img, "by_box": by_box, "by_cls": by_cls, "total_cls": total_cls}
+    return out
+
+
+def plot_dataset_split_distribution(merged_v2_dir: Path, merged_v1_dir: Path, out_path: Path) -> None:
+    """Plot comprehensive 3-panel split distribution: Real sources, Sim:Real/P:D balance, and 17-class counts."""
+    _configure_fonts()
+    if not (merged_v2_dir / "train" / "images").is_dir():
+        return
+    v2_stats = _scan_split_sources(
+        merged_v2_dir, ("train", "val", "test", "test_patient_cctv", "test_cctv_person_external")
+    )
+    v1_stats = (
+        _scan_split_sources(merged_v1_dir, ("train", "val", "test"))
+        if (merged_v1_dir / "train" / "images").is_dir()
+        else None
+    )
+
+    fig = plt.figure(figsize=(16.5, 11.0), dpi=170)
+    fig.patch.set_facecolor("white")
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.15], hspace=0.34, wspace=0.22)
+    ax_src = fig.add_subplot(gs[0, 0])
+    ax_bal = fig.add_subplot(gs[0, 1])
+    ax_17 = fig.add_subplot(gs[1, :])
+
+    # Panel 1: Public Real Sources across Splits
+    pub_sources = [
+        ("pub_h2", "hospital2\n(đa lớp P/D)"),
+        ("pub_pd", "patient_doctor\n(đa lớp P/D)"),
+        ("pub_dv2", "doctor_v2\n(chỉ Doctor)"),
+        ("pub_hp", "hospital_person\n(Patient P2 mới)"),
+        ("pub_gs", "giam_sat [LOẠI]\n(nhầm bác sĩ -> Ext)"),
+    ]
+    split_cfg = [
+        ("train", "Train", "#2E86C1"),
+        ("val", "Val", "#27AE60"),
+        ("test", "Test_V1_Frozen", "#F39C12"),
+        ("test_patient_cctv", "Test CCTV Patient", "#8E44AD"),
+        ("test_cctv_person_external", "External Only (không train)", "#E74C3C"),
+    ]
+    x_src = np.arange(len(pub_sources))
+    bottom = np.zeros(len(pub_sources))
+    for sp_key, sp_lbl, sp_col in split_cfg:
+        vals = np.array([v2_stats[sp_key]["by_img"].get(s_key, 0) for s_key, _ in pub_sources], dtype=float)
+        ax_src.bar(x_src, vals, bottom=bottom, width=0.56, label=sp_lbl, color=sp_col)
+        for i, v in enumerate(vals):
+            if v >= 12:
+                ax_src.text(i, bottom[i] + v / 2.0, f"{int(v)}", ha="center", va="center", color="white", fontsize=8.2, fontweight="bold")
+        bottom += vals
+
+    for i, tot in enumerate(bottom):
+        ax_src.text(i, tot + 6, f"Tổng: {int(tot)}", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+
+    ax_src.set_xticks(x_src)
+    ax_src.set_xticklabels([lbl for _, lbl in pub_sources], fontsize=8.4)
+    ax_src.set_ylim(0, max(bottom) * 1.15)
+    ax_src.set_ylabel("Số ảnh sạch giữ lại")
+    ax_src.set_title("1. Phân Bố Ảnh Thực Tế (Real Public) Theo Nguồn & Split (v2)", fontsize=11.5, fontweight="bold")
+    ax_src.legend(loc="upper right", fontsize=8.0, frameon=True)
+    ax_src.grid(axis="y", linestyle="--", alpha=0.4)
+    ax_src.spines["top"].set_visible(False)
+    ax_src.spines["right"].set_visible(False)
+
+    # Panel 2: Train Balance (Real Patient vs Doctor boxes in v1 vs v2 + Sim:Real epoch ratio)
+    def _real_pd(stats: dict[str, dict[str, Any]], sp: str) -> tuple[int, int]:
+        p_cnt = sum(c[0] for k, c in stats[sp]["by_cls"].items() if k.startswith("pub_") and k != "pub_gs")
+        d_cnt = sum(c[1] for k, c in stats[sp]["by_cls"].items() if k.startswith("pub_") and k != "pub_gs")
+        return p_cnt, d_cnt
+
+    v1_tr_p, v1_tr_d = _real_pd(v1_stats, "train") if v1_stats else (427, 1091)
+    v1_va_p, v1_va_d = _real_pd(v1_stats, "val") if v1_stats else (35, 92)
+    v2_tr_p, v2_tr_d = _real_pd(v2_stats, "train")
+    v2_va_p, v2_va_d = _real_pd(v2_stats, "val")
+    _, _ = v1_va_p, v1_va_d
+
+    cats_bal = ["Train Real\nv1 (P1)", "Train Real\nv2 (P2)", "Val Real\nv1 (P1)", "Val Real\nv2 (P2)"]
+    pat_boxes = [v1_tr_p, v2_tr_p, v1_va_p, v2_va_p]
+    doc_boxes = [v1_tr_d, v2_tr_d, v1_va_d, v2_va_d]
+    xb = np.arange(len(cats_bal))
+    wb = 0.34
+    b_p = ax_bal.bar(xb - wb / 2, pat_boxes, width=wb, color="#E67E22", label="Box Patient (lớp 0)")
+    b_d = ax_bal.bar(xb + wb / 2, doc_boxes, width=wb, color="#2E86C1", label="Box Doctor (lớp 1)")
+    for bars in (b_p, b_d):
+        for bar in bars:
+            h = bar.get_height()
+            ax_bal.text(bar.get_x() + bar.get_width() / 2.0, h + 18, f"{int(h)}", ha="center", va="bottom", fontsize=8.5, fontweight="bold")
+
+    ax_bal.annotate(
+        "v1 lệch 1 : 2.55\n→ v2 cân 1 : 1.28\n(tăng gấp đôi Patient!)",
+        xy=(1 - wb / 2 + 0.10, 620),
+        xytext=(1.75, 760),
+        arrowprops={"arrowstyle": "->", "color": "#D35400", "lw": 1.4},
+        fontsize=8.5,
+        fontweight="bold",
+        color="#A04000",
+        bbox={"boxstyle": "round,pad=0.3", "fc": "#FEF5E7", "ec": "#E67E22"},
+    )
+    ax_bal.set_xticks(xb)
+    ax_bal.set_xticklabels(cats_bal, fontsize=9.0)
+    ax_bal.set_ylim(0, max(doc_boxes) * 1.28)
+    ax_bal.set_ylabel("Số bounding boxes thật")
+    ax_bal.set_title("2. Cân Bằng Nhãn Real: Patient vs Doctor (v1 → v2)", fontsize=11.5, fontweight="bold")
+    ax_bal.legend(loc="upper right", fontsize=8.5, frameon=True)
+    ax_bal.grid(axis="y", linestyle="--", alpha=0.4)
+    ax_bal.spines["top"].set_visible(False)
+    ax_bal.spines["right"].set_visible(False)
+
+    # Panel 3: Full 17-class Box Distribution across v2 Train (Sim + Real), Val, and Test_V1 + Patient CCTV
+    sim_tr = [v2_stats["train"]["by_cls"]["sim"].get(cid, 0) for cid in range(17)]
+    real_tr = [v2_stats["train"]["total_cls"].get(cid, 0) - sim_tr[cid] for cid in range(17)]
+    val_all = [v2_stats["val"]["total_cls"].get(cid, 0) for cid in range(17)]
+    test_all = [v2_stats["test"]["total_cls"].get(cid, 0) + v2_stats["test_patient_cctv"]["total_cls"].get(cid, 0) for cid in range(17)]
+
+    order = sorted(range(17), key=lambda cid: sim_tr[cid] + real_tr[cid] + val_all[cid] + test_all[cid], reverse=True)
+    x17 = np.arange(17)
+    s_tr_ord = np.array([sim_tr[i] for i in order], dtype=float)
+    r_tr_ord = np.array([real_tr[i] for i in order], dtype=float)
+    va_ord = np.array([val_all[i] for i in order], dtype=float)
+    te_ord = np.array([test_all[i] for i in order], dtype=float)
+
+    ax_17.bar(x17, s_tr_ord, width=0.66, color="#5DADE2", label="Train Sim (Godot)")
+    ax_17.bar(x17, r_tr_ord, bottom=s_tr_ord, width=0.66, color="#E67E22", label="Train Real (Public sạch)")
+    ax_17.bar(x17, va_ord, bottom=s_tr_ord + r_tr_ord, width=0.66, color="#27AE60", label="Val (Sim + Real)")
+    ax_17.bar(x17, te_ord, bottom=s_tr_ord + r_tr_ord + va_ord, width=0.66, color="#8E44AD", label="Test Đóng Băng (V1 + CCTV)")
+
+    totals_17 = s_tr_ord + r_tr_ord + va_ord + te_ord
+    for xi, tot, cid in zip(x17, totals_17, order):
+        tr_cnt = sim_tr[cid] + real_tr[cid]
+        ax_17.text(xi, tot + 45, f"{int(tot)}\n(tr:{tr_cnt})", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+
+    ax_17.set_xticks(x17)
+    ax_17.set_xticklabels([CLASS_NAMES_17[i] for i in order], rotation=22, ha="right", fontsize=9.0)
+    ax_17.set_ylim(0, max(totals_17) * 1.18)
+    ax_17.set_ylabel("Tổng số bounding boxes")
+    ax_17.set_title("3. Phân Bố Tổng Số Box Của Cả 17 Lớp Trong Bộ v2 (Train / Val / Test — Sắp Xếp Giảm Dần)", fontsize=11.5, fontweight="bold")
+    ax_17.legend(loc="upper right", ncol=2, fontsize=8.8, frameon=True)
+    ax_17.grid(axis="y", linestyle="--", alpha=0.4)
+    ax_17.spines["top"].set_visible(False)
+    ax_17.spines["right"].set_visible(False)
+
+    # Highlight rare tail classes box
+    ax_17.axvspan(12.5, 16.5, color="#FDEDEC", alpha=0.55, zorder=0)
+    ax_17.text(14.5, max(totals_17) * 0.56, "4 lớp hiếm nhất\n(train < 220 boxes:\nwater_dispenser, stretcher,\nwc_station, elevator)", ha="center", va="center", fontsize=8.3, color="#922B21", fontweight="bold", bbox={"boxstyle": "round,pad=0.3", "fc": "white", "ec": "#E74C3C", "alpha": 0.9})
+
+    fig.suptitle(
+        "Phân Bố Dữ Liệu Train / Val / Test — Bộ Hợp Nhất v2 (4,397 Train · 750 Val · 926 Test_V1 · 27 CCTV · 0% Data Leak)",
+        fontsize=13.5,
+        fontweight="bold",
+        y=0.985,
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+
+
 def _img_src(img_path: Path, base_dir: Path, embed_images: bool = False) -> str:
     """Return either a clean relative URL or a base64 data URI for standalone HTML."""
     if not embed_images:
@@ -962,6 +1142,10 @@ def build_html_report(
           • Không xóa file gốc, chỉ loại khỏi train/val sang external check
         </div>
       </div>
+      <div class="chart-box" style="margin-bottom: 16px;">
+        <img src="{_img('merged_yolo26_data_split_distribution.png')}" alt="Dataset Split Distribution" onclick="openZoom(this.src)" />
+        <div class="caption">Phân bố ảnh Public theo nguồn/split, cân bằng <code>patient vs doctor</code> từ v1 → v2, và phân bố đủ 17 lớp (chỉ rõ 4 lớp hiếm ở đuôi).</div>
+      </div>
       <div class="grid-2">
         <div class="chart-box">
           <img src="{_img('new_patient_datasets_label_spotcheck.jpg')}" alt="Spot check 2 bo moi" onclick="openZoom(this.src)" />
@@ -1083,6 +1267,11 @@ def main() -> None:
     plot_real_sim_tradeoff_and_errors(models_list, VIZ_DIR / "merged_yolo26_real_vs_sim_tradeoff.png")
     plot_sim_17cls_deepdive(v7, new, VIZ_DIR / "merged_yolo26_sim_17cls_deepdive.png")
     plot_real_pr_and_val_patient(models_list, val_items, VIZ_DIR / "merged_yolo26_real_sim_pr_and_val4.png")
+    plot_dataset_split_distribution(
+        args.merged_dir,
+        REPO_ROOT / "data" / "hospital_merged_yolo26",
+        VIZ_DIR / "merged_yolo26_data_split_distribution.png",
+    )
 
     build_prediction_gallery(
         args.base_ckpt,

@@ -6,7 +6,7 @@
 - **Detailed Plan**: §0 Toàn cảnh Quy mô Dữ liệu, Thời lượng Train & Việc đã làm; §1 Dữ liệu & Kiểm toán chống rò rỉ; §2 Cơ chế 4-Tier Domain-Masked `E2ELoss`; §3 Lựa chọn mô hình thuần Validation (`E1`–`E5`); §4 Kết quả đối chứng 5 cột mốc & hình ảnh Trước/Sau trên Test đóng băng; §5 Tái lập & Liên kết báo cáo chi tiết.
 - **References**: [build_merged_hospital_dataset.py](../../scripts/data_pipeline/build_merged_hospital_dataset.py), [finetune_hospital_merged.py](../../scripts/train/finetune_hospital_merged.py), [eval_hospital_merged.py](../../scripts/eval/eval_hospital_merged.py), [hospital_merged_benchmark.md](../../experiments/results/hospital_merged_benchmark.md), [test_merged_pipeline.py](../../tests/test_merged_pipeline.py).
 - **Created**: 2026-12-13T16:35:00+07:00
-- **Last Updated**: 2026-12-13T17:10:00+07:00
+- **Last Updated**: 2026-12-13T17:38:00+07:00
 
 [STATUS: COMPLETED]
 
@@ -32,6 +32,19 @@
 |---|---|---|---|---|---|---|
 | **Phase 1 (`v1`)** | **4,247** ảnh (`3,715 sim + 532 pub`)<br>**12,160** boxes (`Real: 427 pat / 1,091 doc`) | **4,779** lượt ảnh/ep (~299 batch) | **709** ảnh (`655 sim + 54 pub`)<br>**2,084** boxes | **926** ảnh (`884 sim + 42 pub`)<br>**3,209** boxes | — | **0** trùng / **0** leak |
 | **Phase 2 (`v2`)** | **4,397** ảnh (`3,715 sim + 682 pub`)<br>**12,584** boxes (**Real: 851 pat / 1,091 doc**) | **5,079** lượt ảnh/ep (~318 batch) | **750** ảnh (`655 sim + 95 pub`)<br>**2,151** boxes (`Real: 102 pat / 92 doc`) | **926** ảnh (khớp SHA-256 `v1` 100%) | `27 test_patient_cctv` (41 boxes)<br>`119 test_cctv_person_external` | **0** trùng / **0** leak *(cả 10 cặp)* |
+
+![Phân bố dữ liệu chi tiết theo nguồn, cân bằng Patient/Doctor và đủ 17 lớp](../../experiments/results/visualizations/merged_yolo26_data_split_distribution.png)
+
+> [!NOTE]
+> **Take-note chi tiết về phân bố Split Data (`v2`):**
+> - **Chi tiết từng nguồn Public sau khử trùng lặp & chia cụm (`1,015 + 226 + 119 = 1,360` ảnh gốc $\rightarrow$ `846` ảnh sạch dùng trong `train/val/Test_V1/CCTV` + `119` external):**
+>   - `hospital2` (`407` sạch): `344 train` / `31 val` / `32 Test_V1_Frozen` (loại Roboflow `.rf.` trùng trong val/test).
+>   - `patient_doctor` (`161` sạch): `143 train` / `8 val` / `10 Test_V1_Frozen`.
+>   - `doctor_v2` (`60` keyframe đa dạng từ video `d1,d2,d4,d5`): `45 train` / `15 val` / **`0 Test_V1_Frozen`** (tránh làm thiên lệch test).
+>   - `hospital_person` (`218` sạch ở `v2`, chỉ `0: patient`): `150 train` (`424` box) / `41 val` (`67` box) / `0 Test_V1` / **`27 test_patient_cctv` (`41` box)** — ghim sẵn cụm lớn `C00` (`96` ảnh) & `C07` (`11` ảnh) vào `train` để `dHash` không va chạm `v1`/`Sim`.
+>   - `giam_sat_benh_vien` (`119` ảnh): **`0 train / 0 val / 0 Test_V1`** (giữ nguyên file gốc trên đĩa, chỉ tách riêng sang `test_cctv_person_external`).
+> - **Tại sao `v2` thắng `Phase 1 (E3)`?** Ở `v1`, `train` Real lệch **`427 patient` vs `1,091 doctor` (`1 : 2.55`)**, `val` lệch **`35` vs `92`**. Sang `v2`, `train` tăng gấp đôi `patient` lên **`851` vs `1,091` (`1 : 1.28`)** và `val` đạt **`102` vs `92` (`~1 : 1`)**, giúp gỡ hoàn toàn thói quen gán nhầm bệnh nhân thành bác sĩ!
+> - **4 lớp hiếm nhất trong 17 lớp (vùng hồng trên chart):** `water_dispenser` (`338` tổng / `212` train), `stretcher_cart` (`185` / `94` train), `wc_station` (`180` / `84` train), `elevator_doors` (`153` / `81` train) — giải thích vì sao `water_dispenser` và `stretcher_cart` nhạy hơn khi tắt `mosaic=0.0`.
 
 ### 0.3. Quy mô huấn luyện & toàn bộ công việc đã hoàn tất
 

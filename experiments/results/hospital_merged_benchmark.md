@@ -32,6 +32,13 @@
 | **Merged `v1` (Phase 1)** | `4,247` train (`4,779` khi `pub2x`) · `709` val · `926` Test | `427 patient` / `1,091 doctor` | `0` SHA-256 / `0` dHash leak |
 | **Merged `v2` (Phase 2)** | **`4,397` train (`5,079` khi `pub2x`)** · `750` val · `926` `Test_V1` · `27` CCTV · `119` Ext | **`851 patient` / `1,091 doctor`** *(cân bằng)* | **`Test_V1` giữ nguyên 100%** · `0` leak cả 10 cặp |
 
+![Phân bố dữ liệu chi tiết theo nguồn, cân bằng Patient/Doctor và 17 lớp](visualizations/merged_yolo26_data_split_distribution.png)
+
+> **Take-note nhanh về phân bố Split Data (`v2`):**
+> - **Chia từng bộ Public thật sạch:** `hospital2` (`344 train / 31 val / 32 Test_V1`), `patient_doctor` (`143 / 8 / 10`), `doctor_v2` (`45 / 15 / 0 Test_V1` để khỏi lệch test), `hospital_person` (`150 / 41 / 0 Test_V1 / 27 CCTV Patient`), và `giam_sat_benh_vien` (`0 train / 0 val / 119 External Only`).
+> - **Bước ngoặt cân bằng `v1 → v2`:** `v1` bị lệch `Patient : Doctor = 427 : 1,091` (`1 : 2.55`); `v2` kéo lên **`851 : 1,091` (`1 : 1.28`)** và `Val` cân **`102 : 92`** $\rightarrow$ chấm dứt lỗi nhận nhầm bệnh nhân thành bác sĩ.
+> - **4 lớp Sim hiếm nhất (`< 220` box train):** `water_dispenser` (`212`), `stretcher_cart` (`94`), `wc_station` (`84`), `elevator_doors` (`81`) — giải thích trực tiếp độ nhạy thấp hơn ở `water_dispenser` & `stretcher_cart`.
+
 ### Quy mô huấn luyện & tóm tắt toàn bộ các bước đã làm
 - **Tổng 5 lượt train (`222.14 phút` ~ 3.7 giờ trên Apple M4 MPS, `imgsz=640, batch=16`):** `E1` (43.46p) $\rightarrow$ `E2` (42.75p) $\rightarrow$ `E3` (47.18p, thắng Phase 1) $\rightarrow$ `E4` (**50.86p, Phase 2 Champion**) $\rightarrow$ `E5` (37.89p, warm-start từ E3).
 - **Những gì đã hoàn thiện:**
@@ -147,5 +154,5 @@ Trước khi train Phase 2, quá trình soi mẫu bằng mắt (`new_patient_dat
   `models/yolo26n_hospital_merged_v2/yolo26n_hospital_merged_v2_best.pt` (sao chép từ `experiments/runs/train_hospital_merged/E4_v2_pub2x_4tier_lr8e4/weights/best_composite.pt`, Epoch 16, `2.39M` tham số, `6.64 ms / 128.7 FPS` tại `imgsz=640`).
 - **HTML Dashboard tương tác (mở trực tiếp trên trình duyệt):** [hospital_merged_report.html](hospital_merged_report.html)
 - **Companion Spec (chuẩn `docs/`):** [EXP_01_YOLO26_SIM_REAL_MERGED.md](../../docs/experiments/EXP_01_YOLO26_SIM_REAL_MERGED.md)
-- **Created:** `2026-12-13T16:14:00+07:00` · **Last Updated:** `2026-12-13T17:10:00+07:00`
+- **Created:** `2026-12-13T16:14:00+07:00` · **Last Updated:** `2026-12-13T17:38:00+07:00`
 - **Lưu ý thực chiến cho Robot:** Trên ảnh camera ngoài đời thật chưa được gán nhãn thiết bị, đôi khi các lớp thiết bị mô phỏng (`2..16`) có thể bật nhầm hộp ở ngưỡng thấp (~`0.41`–`0.49` như thấy ở góc hành lang trong gallery CCTV) vì ảnh Public được mask gradient các lớp đó. Khi triển khai robot ở hành lang thực tế, nên nâng ngưỡng `conf` riêng cho nhóm thiết bị (ví dụ `0.55`–`0.65`) hoặc dùng model 2-lớp/hậu kiểm vùng nếu chưa bổ sung nhãn thật cho thiết bị y tế.

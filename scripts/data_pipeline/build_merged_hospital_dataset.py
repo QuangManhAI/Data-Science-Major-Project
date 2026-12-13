@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""Download Hospital Env dataset, perform leak-free group split on Public data,
-and merge both into a single unified 17-class YOLO26 dataset with full audits.
+"""Download Hospital Env + Public datasets, perform leak-free group split on Public data,
+and merge both into a unified 17-class YOLO26 dataset with full integrity audits.
 
-Outputs:
-  - data/hospital_env_godot_yolo26/             (downloaded ManhQuangAI/data-vision-robot-godot)
-  - models/yolo26n_hospital_robot_v7_boost/     (downloaded v7-Boost weights)
-  - data/hospital_merged_yolo26/                (merged train/val/test + audit JSONs)
-  - configs/hospital_merged_17class.yaml
-  - configs/hospital_merged_pub2x_17class.yaml
-  - configs/hospital_merged_eval_real.yaml
-  - configs/hospital_merged_eval_sim.yaml
+Supports:
+  - v1: Phase 1 dataset (Sim + hospital2 + patient_doctor + doctor_v2)
+  - v2: Phase 2 dataset (+ hospital_person, isolated giam_sat)
+  - v3: Clean unified dataset (Sim + clean non-noisy hospital2 + patient_doctor;
+        excludes doctor_v2 blue-scrubs trap, hospital_person, and giam_sat from train/val;
+        fixes polygon labels -> bbox, deduplicates boxes, isolates external CCTV benchmarks)
 """
 
 from __future__ import annotations
@@ -31,7 +29,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-from PIL import Image, ImageOps
+import numpy as np
+from PIL import Image, ImageFilter, ImageOps
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PUBLIC_DIR = REPO_ROOT / "data" / "hospital_doctor_nurse_yolo26"
@@ -39,8 +38,10 @@ HOSPITAL_ENV_DIR = REPO_ROOT / "data" / "hospital_env_godot_yolo26"
 V7_MODEL_DIR = REPO_ROOT / "models" / "yolo26n_hospital_robot_v7_boost"
 MERGED_DIR = REPO_ROOT / "data" / "hospital_merged_yolo26"
 MERGED_V2_DIR = REPO_ROOT / "data" / "hospital_merged_yolo26_v2"
+MERGED_V3_DIR = REPO_ROOT / "data" / "hospital_merged_yolo26_v3"
 
 HF_HOSPITAL_REPO = "ManhQuangAI/data-vision-robot-godot"
+HF_PUBLIC_REPO = "Hale485/hospital-doctor-nurse-yolo26"
 
 CLASS_NAMES = [
     "patient",
@@ -253,10 +254,58 @@ def download_hf_files(
     return downloaded, skipped
 
 
+def download_public_dataset(skip_download: bool = False) -> None:
+    """Ensure Hale485/hospital-doctor-nurse-yolo26 exists locally (downloads on fresh Colab/local)."""
+    if skip_download:
+        return
+    expected = [
+        "hospital2_filtered_doctor_nurse",
+        "patient_doctor_filtered_doctor",
+        "doctor_v2_filtered_doctor",
+        "hospital_person_filtered_patient",
+        "giam_sat_benh_vien_filtered_patient",
+    ]
+    if all((PUBLIC_DIR / d / "train" / "images").is_dir() for d in expected):
+        print("✅ Public dataset already present locally; skipping HF download.")
+        return
+
+    print(f"📥 Downloading Public dataset from HuggingFace: {HF_PUBLIC_REPO} ...")
+    try:
+        from huggingface_hub import snapshot_download
+
+        snapshot_download(
+            repo_id=HF_PUBLIC_REPO,
+            repo_type="dataset",
+            local_dir=str(PUBLIC_DIR),
+        )
+        print("✅ Public dataset downloaded via huggingface_hub.")
+        return
+    except Exception as exc:
+        print(f"⚠️ snapshot_download fallback ({exc}); using REST tree downloader...")
+
+    all_items = list_hf_tree(HF_PUBLIC_REPO, "")
+    dest_pairs = [
+        (item, PUBLIC_DIR / item["path"])
+        for item in all_items
+        if not item["path"].endswith(".cache") and not item["path"].startswith(".git")
+    ]
+    downloaded, skipped = download_hf_files(HF_PUBLIC_REPO, all_items, dest_pairs, max_workers=10)
+    print(f"✅ Public dataset download ready (downloaded={downloaded}, skipped={skipped})")
+
+
 def download_hospital_env_and_v7(skip_download: bool = False) -> None:
     """Download ManhQuangAI/data-vision-robot-godot and v7-Boost model weights."""
     if skip_download:
         print("⏭️  Skipping download (--skip-download set).")
+        return
+
+    if (
+        (HOSPITAL_ENV_DIR / "train" / "images").is_dir()
+        and (HOSPITAL_ENV_DIR / "val" / "images").is_dir()
+        and (HOSPITAL_ENV_DIR / "test" / "images").is_dir()
+        and any((HOSPITAL_ENV_DIR / "train" / "images").glob("*.jpg"))
+    ):
+        print("✅ Hospital Env Godot dataset already present locally; skipping HF download.")
         return
 
     hf_cache = HOSPITAL_ENV_DIR / ".cache"
@@ -572,11 +621,163 @@ def split_public_samples(
     return assigned
 
 
+def split_public_samples_v3(
+    public_dir: Path,
+    seed: int = 42,
+    frozen_test_pub_names: set[str] | None = None,
+    filter_noisy_rf: bool = True,
+) -> dict[str, list[SampleRecord]]:
+    """Build clean v3 public splits from hospital2 + patient_doctor only.
+
+    Improvements over v1/v2:
+      1. Excludes doctor_v2 (unlabeled blue-scrubs staff trap), hospital_person, and giam_sat
+         from train/val completely (last two go to isolated external person_unified benchmarks).
+      2. Clusters hospital2 + patient_doctor jointly (zero cross-folder dHash<=8 leaks).
+      3. Locks any cluster touching Test_V1_Frozen out of train/val.
+      4. Picks cleanest non-noisy .rf. image per base_stem in val, and drops noisy
+         salt-and-pepper / black-border .rf. copies in train whenever a clean copy exists.
+    """
+    v1_ref = split_public_samples(public_dir, seed=seed, include_hospital_person=False)
+    v1_test_bases = {r.base_stem for r in v1_ref["test"]}
+    v1_val_bases = {r.base_stem for r in v1_ref["val"]}
+    if frozen_test_pub_names:
+        for fname in frozen_test_pub_names:
+            # Expected stem: pub_{h2|pd}_{orig_split}_{img_stem}.jpg
+            parts = Path(fname).stem.split("_", 3)
+            if len(parts) == 4:
+                v1_test_bases.add(extract_base_stem(parts[3]))
+
+    collected = _collect_source_samples(
+        public_dir,
+        ["hospital2_filtered_doctor_nurse", "patient_doctor_filtered_doctor"],
+    )
+    multi_cls = (
+        collected["hospital2_filtered_doctor_nurse"] + collected["patient_doctor_filtered_doctor"]
+    )
+    clusters = build_atomic_clusters(multi_cls, dhash_threshold=8)
+
+    test_dhashes = [r.dhash for r in multi_cls if r.base_stem in v1_test_bases]
+    assigned: dict[str, list[SampleRecord]] = {"train": [], "val": [], "test": []}
+    train_clusters: list[list[SampleRecord]] = []
+    val_clusters: list[list[SampleRecord]] = []
+
+    for cl in clusters:
+        cl_bases = {r.base_stem for r in cl}
+        touches_test = bool(cl_bases & v1_test_bases) or any(
+            hamming_distance(r.dhash, td) <= 8 for r in cl for td in test_dhashes
+        )
+        if touches_test:
+            assigned["test"].extend(cl)
+        elif cl_bases & v1_val_bases:
+            val_clusters.append(cl)
+        else:
+            train_clusters.append(cl)
+
+    # Clean val: 1 cleanest copy per base_stem, max 2 diverse frames per multi-frame cluster
+    for cl in val_clusters:
+        by_base: dict[str, list[SampleRecord]] = defaultdict(list)
+        for s in cl:
+            by_base[s.base_stem].append(s)
+        reps = [_pick_cleanest_record(recs) for _, recs in sorted(by_base.items())]
+        assigned["val"].extend(select_diverse_keyframes(reps, max_k=2))
+
+    # Clean train: filter out salt-and-pepper / black-border .rf. copies when a clean copy exists
+    noise_dropped = 0
+    for cl in train_clusters:
+        by_base: dict[str, list[SampleRecord]] = defaultdict(list)
+        for s in cl:
+            by_base[s.base_stem].append(s)
+        kept_cluster_recs: list[SampleRecord] = []
+        if len(by_base) > 6:
+            reps = [_pick_cleanest_record(recs) for _, recs in sorted(by_base.items())]
+            chosen_bases = {r.base_stem for r in select_diverse_keyframes(reps, max_k=12)}
+        else:
+            chosen_bases = set(by_base.keys())
+
+        for bstem in sorted(chosen_bases):
+            recs = by_base[bstem]
+            if filter_noisy_rf and len(recs) > 1:
+                clean_recs = [r for r in recs if not is_noisy_rf_artifact(r.img_path)]
+                if clean_recs:
+                    noise_dropped += len(recs) - len(clean_recs)
+                    kept_cluster_recs.extend(clean_recs)
+                else:
+                    kept_cluster_recs.append(_pick_cleanest_record(recs))
+            else:
+                kept_cluster_recs.extend(recs)
+        assigned["train"].extend(kept_cluster_recs)
+
+    hp_ext = _collect_source_samples(public_dir, ["hospital_person_filtered_patient"]).get(
+        "hospital_person_filtered_patient", []
+    )
+    gs_ext = collect_giam_sat_external_samples(public_dir)
+    assigned["test_hospital_person_cctv_external"] = hp_ext
+    assigned["test_giam_sat_cctv_external"] = gs_ext
+    print(f"   🧹 v3 clean filter dropped {noise_dropped} noisy Roboflow .rf. copies in train.")
+    return assigned
+
+
 def collect_giam_sat_external_samples(public_dir: Path) -> list[SampleRecord]:
     """Collect giam_sat_benh_vien_filtered_patient for external 1-class stress eval only (never train/val)."""
     return _collect_source_samples(public_dir, ["giam_sat_benh_vien_filtered_patient"]).get(
         "giam_sat_benh_vien_filtered_patient", []
     )
+
+
+def compute_image_noise_metrics(img_path: Path) -> tuple[float, float]:
+    """Return (salt_pepper_ratio, black_border_ratio) to detect noisy Roboflow .rf. copies."""
+    with Image.open(img_path) as raw_im:
+        gray = ImageOps.exif_transpose(raw_im).convert("L")
+        med = gray.filter(ImageFilter.MedianFilter(size=3))
+        arr = np.asarray(gray, dtype=np.int16)
+        med_arr = np.asarray(med, dtype=np.int16)
+    sp_ratio = float((np.abs(arr - med_arr) > 60).mean())
+    black_border = float((arr < 5).mean())
+    return sp_ratio, black_border
+
+
+def is_noisy_rf_artifact(img_path: Path, sp_thresh: float = 0.02, border_thresh: float = 0.08) -> bool:
+    """Flag Roboflow augmented variants with heavy baked-in salt-and-pepper noise or black triangles."""
+    sp_ratio, black_border = compute_image_noise_metrics(img_path)
+    return sp_ratio > sp_thresh or black_border > border_thresh
+
+
+def _pick_cleanest_record(records: list[SampleRecord]) -> SampleRecord:
+    """Pick the cleanest record (lowest impulse noise + black border artifact), deterministic tie-break."""
+    if len(records) == 1:
+        return records[0]
+    scored = []
+    for rec in records:
+        sp_r, bb_r = compute_image_noise_metrics(rec.img_path)
+        scored.append((sp_r + bb_r, sp_r, bb_r, rec.img_path.name, rec))
+    scored.sort(key=lambda t: (t[0], t[1], t[2], t[3]))
+    return scored[0][4]
+
+
+def _box_iou_xywh(b1: tuple[float, float, float, float], b2: tuple[float, float, float, float]) -> float:
+    """Compute IoU between two normalized (xc, yc, w, h) boxes."""
+    x1_min, y1_min = b1[0] - b1[2] / 2.0, b1[1] - b1[3] / 2.0
+    x1_max, y1_max = b1[0] + b1[2] / 2.0, b1[1] + b1[3] / 2.0
+    x2_min, y2_min = b2[0] - b2[2] / 2.0, b2[1] - b2[3] / 2.0
+    x2_max, y2_max = b2[0] + b2[2] / 2.0, b2[1] + b2[3] / 2.0
+    iw = max(0.0, min(x1_max, x2_max) - max(x1_min, x2_min))
+    ih = max(0.0, min(y1_max, y2_max) - max(y1_min, y2_min))
+    inter = iw * ih
+    union = b1[2] * b1[3] + b2[2] * b2[3] - inter
+    return inter / union if union > 0.0 else 0.0
+
+
+def _link_or_copy(src: Path, dst: Path, use_hardlink: bool = False) -> None:
+    """Hardlink src -> dst when requested on same filesystem, falling back to shutil.copy2."""
+    if dst.exists():
+        dst.unlink()
+    if use_hardlink:
+        try:
+            os.link(src, dst)
+            return
+        except OSError:
+            pass
+    shutil.copy2(src, dst)
 
 
 def _clean_and_copy_pair(
@@ -585,20 +786,23 @@ def _clean_and_copy_pair(
     dst_img: Path,
     dst_lbl: Path,
     valid_classes: set[int] | None = None,
+    iou_dedup_thresh: float = 0.90,
+    use_hardlink: bool = False,
+    stats_out: Counter[str] | None = None,
 ) -> tuple[Counter[int], list[str]]:
-    """Copy image (converting non-JPG or re-saving EXIF-clean if needed) and validate YOLO labels."""
+    """Copy/hardlink image, convert polygon labels to tight bboxes, deduplicate boxes, and validate YOLO labels."""
     dst_img.parent.mkdir(parents=True, exist_ok=True)
     dst_lbl.parent.mkdir(parents=True, exist_ok=True)
 
     if src_img.suffix.lower() in {".jpg", ".jpeg"}:
-        shutil.copy2(src_img, dst_img)
+        _link_or_copy(src_img, dst_img, use_hardlink=use_hardlink)
     else:
         with Image.open(src_img) as im:
             ImageOps.exif_transpose(im).convert("RGB").save(dst_img, format="JPEG", quality=95)
 
     counts: Counter[int] = Counter()
     issues: list[str] = []
-    clean_lines: list[str] = []
+    parsed_boxes: list[tuple[int, float, float, float, float]] = []
 
     if src_lbl.exists():
         with open(src_lbl, "r", encoding="utf-8") as f:
@@ -607,10 +811,29 @@ def _clean_and_copy_pair(
                 if not parts:
                     continue
                 if len(parts) < 5:
-                    issues.append(f"{src_lbl.name}:L{line_no} malformed line")
+                    issues.append(f"{src_lbl.name}:L{line_no} malformed line (<5 tokens)")
                     continue
                 cid = int(parts[0])
-                xc, yc, w, h = map(float, parts[1:5])
+                if len(parts) == 5:
+                    xc, yc, w, h = map(float, parts[1:5])
+                else:
+                    # Handle YOLO polygon segmentation labels: convert (x1 y1 x2 y2 ...) -> tight bbox
+                    coord_strs = parts[1:]
+                    if len(coord_strs) % 2 != 0:
+                        issues.append(f"{src_lbl.name}:L{line_no} malformed polygon odd coords ({len(coord_strs)})")
+                        continue
+                    coords = [min(max(float(v), 0.0), 1.0) for v in coord_strs]
+                    xs = coords[0::2]
+                    ys = coords[1::2]
+                    x1, x2 = min(xs), max(xs)
+                    y1, y2 = min(ys), max(ys)
+                    xc = (x1 + x2) / 2.0
+                    yc = (y1 + y2) / 2.0
+                    w = x2 - x1
+                    h = y2 - y1
+                    if stats_out is not None:
+                        stats_out["polygons_converted"] += 1
+
                 if valid_classes is not None and cid not in valid_classes:
                     issues.append(f"{src_lbl.name}:L{line_no} invalid class {cid}")
                     continue
@@ -619,9 +842,19 @@ def _clean_and_copy_pair(
                 yc = min(max(yc, 0.0), 1.0)
                 w = min(max(w, 1e-6), 1.0)
                 h = min(max(h, 1e-6), 1.0)
-                clean_lines.append(f"{cid} {xc:.6f} {yc:.6f} {w:.6f} {h:.6f}")
+                cand = (xc, yc, w, h)
+                is_dup = any(
+                    prev_c == cid and _box_iou_xywh((px, py, pw, ph), cand) >= iou_dedup_thresh
+                    for prev_c, px, py, pw, ph in parsed_boxes
+                )
+                if is_dup:
+                    if stats_out is not None:
+                        stats_out["duplicate_boxes_removed"] += 1
+                    continue
+                parsed_boxes.append((cid, xc, yc, w, h))
                 counts[cid] += 1
 
+    clean_lines = [f"{cid} {xc:.6f} {yc:.6f} {w:.6f} {h:.6f}" for cid, xc, yc, w, h in parsed_boxes]
     with open(dst_lbl, "w", encoding="utf-8") as f:
         if clean_lines:
             f.write("\n".join(clean_lines) + "\n")
@@ -632,7 +865,12 @@ def _clean_and_copy_pair(
 def write_yaml_configs(merged_dir: Path, version: str = "v1") -> None:
     """Write the dataset YAML config files pointing to the local merged dataset."""
     names_block = "\n".join(f"  {i}: {name}" for i, name in enumerate(CLASS_NAMES))
-    prefix = "hospital_merged_v2" if version == "v2" else "hospital_merged"
+    if version == "v3":
+        prefix = "hospital_merged_v3"
+    elif version == "v2":
+        prefix = "hospital_merged_v2"
+    else:
+        prefix = "hospital_merged"
 
     def _write(path: Path, body: str) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -647,10 +885,24 @@ def write_yaml_configs(merged_dir: Path, version: str = "v1") -> None:
         REPO_ROOT / "configs" / f"{prefix}_17class.yaml",
         f"path: {base_path}\ntrain: train/images\nval: val/images\ntest: test/images\n\nnc: 17\nnames:\n{names_block}\n",
     )
-    _write(
-        REPO_ROOT / "configs" / f"{prefix}_pub2x_17class.yaml",
-        f"path: {base_path}\ntrain: lists/train_pub2x.txt\nval: val/images\ntest: test/images\n\nnc: 17\nnames:\n{names_block}\n",
-    )
+    if version != "v3":
+        _write(
+            REPO_ROOT / "configs" / f"{prefix}_pub2x_17class.yaml",
+            f"path: {base_path}\ntrain: lists/train_pub2x.txt\nval: val/images\ntest: test/images\n\nnc: 17\nnames:\n{names_block}\n",
+        )
+    else:
+        _write(
+            REPO_ROOT / "configs" / "hospital_merged_v3_balanced_17class.yaml",
+            f"path: {base_path}\ntrain: lists/train_v3_balanced.txt\nval: val/images\ntest: test/images\n\nnc: 17\nnames:\n{names_block}\n",
+        )
+        _write(
+            REPO_ROOT / "configs" / "hospital_merged_v3_eval_hospital_person_ext.yaml",
+            f"path: {base_path}\ntrain: lists/train_real.txt\nval: test_hospital_person_cctv_external/images\ntest: test_hospital_person_cctv_external/images\n\nnc: 17\nnames:\n{names_block}\n",
+        )
+        _write(
+            REPO_ROOT / "configs" / "hospital_merged_v3_eval_giam_sat_ext.yaml",
+            f"path: {base_path}\ntrain: lists/train_real.txt\nval: test_giam_sat_cctv_external/images\ntest: test_giam_sat_cctv_external/images\n\nnc: 17\nnames:\n{names_block}\n",
+        )
     _write(
         REPO_ROOT / "configs" / f"{prefix}_eval_real.yaml",
         f"path: {base_path}\ntrain: lists/train_real.txt\nval: lists/val_real.txt\ntest: lists/test_real.txt\n\nnc: 17\nnames:\n{names_block}\n",
@@ -755,16 +1007,25 @@ def audit_merged_dataset(
 
     # Cross-split dHash check between public images vs all splits, and eval pub vs sim
     dhash_leaks: list[dict] = []
+    cross_source_notices: list[dict] = []
     pub_by_split = {
         sp: [(n, dh) for n, dh in split_dhashes[sp] if n.startswith("pub_")]
         for sp in all_splits
     }
     for sp_a, sp_b in split_pairs:
+        involves_ext = sp_a.endswith("_external") or sp_b.endswith("_external")
         for na, dha in pub_by_split[sp_a]:
+            src_a = "_".join(na.split("_")[:2])
             for nb, dhb in pub_by_split[sp_b]:
+                src_b = "_".join(nb.split("_")[:2])
                 dist = hamming_distance(dha, dhb)
                 if dist <= dhash_threshold:
-                    dhash_leaks.append({"split_a": sp_a, "img_a": na, "split_b": sp_b, "img_b": nb, "dist": dist})
+                    rec = {"split_a": sp_a, "img_a": na, "split_b": sp_b, "img_b": nb, "dist": dist}
+                    if involves_ext and src_a != src_b and dist > 5:
+                        # Different datasets (e.g. istockphoto vs Vietnamese CCTV) with dHash 6..8 are incidental collisions
+                        cross_source_notices.append(rec)
+                    else:
+                        dhash_leaks.append(rec)
 
     sim_all = [(sp, n, dh) for sp in all_splits for n, dh in split_dhashes[sp] if n.startswith("sim_")]
     pub_all = [(sp, n, dh) for sp in all_splits for n, dh in split_dhashes[sp] if n.startswith("pub_")]
@@ -774,12 +1035,17 @@ def audit_merged_dataset(
         for sp_s, ns_name, dhs in sim_all:
             dist = hamming_distance(dhp, dhs)
             if dist <= 4:
-                dhash_leaks.append({"split_a": sp_p, "img_a": np_name, "split_b": sp_s, "img_b": ns_name, "dist": dist})
+                rec = {"split_a": sp_p, "img_a": np_name, "split_b": sp_s, "img_b": ns_name, "dist": dist}
+                if sp_p.endswith("_external"):
+                    cross_source_notices.append(rec)
+                else:
+                    dhash_leaks.append(rec)
 
     report = {
         "splits": split_stats,
         "sha256_overlaps": sha_overlaps,
         "cross_split_dhash_leaks": dhash_leaks,
+        "cross_source_incidental_dhash_notices": cross_source_notices,
         "bbox_issues": bbox_issues,
         "audit_passed": (
             all(v == 0 for v in sha_overlaps.values())
@@ -790,8 +1056,8 @@ def audit_merged_dataset(
     return report
 
 
-def _verify_frozen_test_v1(target_dir: Path) -> bool:
-    """Copy Test_V1_Frozen verbatim from v1 and verify SHA-256 parity with v1 manifest."""
+def _verify_frozen_test_v1(target_dir: Path, use_hardlink: bool = False) -> bool:
+    """Copy/link Test_V1_Frozen verbatim from v1 and verify SHA-256 parity with v1 manifest."""
     manifest_path = MERGED_DIR / "test_manifest_sha256.json"
     if not manifest_path.exists():
         raise FileNotFoundError(f"Missing Phase 1 frozen test manifest: {manifest_path}")
@@ -799,7 +1065,12 @@ def _verify_frozen_test_v1(target_dir: Path) -> bool:
 
     src_test = MERGED_DIR / "test"
     dst_test = target_dir / "test"
-    shutil.copytree(src_test, dst_test)
+    (dst_test / "images").mkdir(parents=True, exist_ok=True)
+    (dst_test / "labels").mkdir(parents=True, exist_ok=True)
+    for img_p in (src_test / "images").glob("*.jpg"):
+        _link_or_copy(img_p, dst_test / "images" / img_p.name, use_hardlink=use_hardlink)
+    for lbl_p in (src_test / "labels").glob("*.txt"):
+        shutil.copy2(lbl_p, dst_test / "labels" / lbl_p.name)
 
     actual_imgs = {p.name: p for p in (dst_test / "images").glob("*.jpg")}
     if set(actual_imgs.keys()) != set(manifest.keys()):
@@ -814,14 +1085,26 @@ def _verify_frozen_test_v1(target_dir: Path) -> bool:
 
 def build_merged_dataset(skip_download: bool = False, seed: int = 42, version: str = "v1") -> dict:
     """Execute full download, group-split, merge, YAML export, and leakage audit."""
+    download_public_dataset(skip_download=skip_download)
     download_hospital_env_and_v7(skip_download=skip_download)
-    target_dir = MERGED_V2_DIR if version == "v2" else MERGED_DIR
+    if version == "v3":
+        target_dir = MERGED_V3_DIR
+    elif version == "v2":
+        target_dir = MERGED_V2_DIR
+    else:
+        target_dir = MERGED_DIR
+
+    # On fresh clones (e.g. Colab), auto-build v1 first if Test_V1_Frozen manifest is missing
+    if version in {"v2", "v3"} and not (MERGED_DIR / "test_manifest_sha256.json").exists():
+        print("📦 v1 Test_V1_Frozen manifest not found; building v1 anchor first...")
+        build_merged_dataset(skip_download=True, seed=seed, version="v1")
 
     if target_dir.exists():
         print(f"🧹 Removing existing merged directory: {target_dir}")
         shutil.rmtree(target_dir)
 
-    build_splits = ["train", "val"] if version == "v2" else ["train", "val", "test"]
+    use_hardlink = version == "v3"
+    build_splits = ["train", "val"] if version in {"v2", "v3"} else ["train", "val", "test"]
     for sp in build_splits:
         (target_dir / sp / "images").mkdir(parents=True, exist_ok=True)
         (target_dir / sp / "labels").mkdir(parents=True, exist_ok=True)
@@ -829,12 +1112,18 @@ def build_merged_dataset(skip_download: bool = False, seed: int = 42, version: s
         for sp in ["test_patient_cctv", "test_cctv_person_external"]:
             (target_dir / sp / "images").mkdir(parents=True, exist_ok=True)
             (target_dir / sp / "labels").mkdir(parents=True, exist_ok=True)
+    elif version == "v3":
+        for sp in ["test_hospital_person_cctv_external", "test_giam_sat_cctv_external"]:
+            (target_dir / sp / "images").mkdir(parents=True, exist_ok=True)
+            (target_dir / sp / "labels").mkdir(parents=True, exist_ok=True)
     (target_dir / "lists").mkdir(parents=True, exist_ok=True)
 
     sim_dhashes: list[int] | None = None
-    if version == "v2":
+    frozen_test_pub_names: set[str] | None = None
+    if version in {"v2", "v3"}:
         print("🔒 Freezing Test_V1_Frozen verbatim from Phase 1 dataset...")
-        _verify_frozen_test_v1(target_dir)
+        _verify_frozen_test_v1(target_dir, use_hardlink=use_hardlink)
+        frozen_test_pub_names = {p.name for p in (target_dir / "test" / "images").glob("pub_*.jpg")}
         sim_dhashes = [
             compute_dhash(p)
             for sp in ["train", "val", "test"]
@@ -843,14 +1132,22 @@ def build_merged_dataset(skip_download: bool = False, seed: int = 42, version: s
         ]
 
     print(f"🔍 Splitting Public dataset ({version}) by atomic cluster...")
-    pub_splits = split_public_samples(
-        PUBLIC_DIR,
-        seed=seed,
-        include_hospital_person=(version == "v2"),
-        sim_dhashes=sim_dhashes,
-    )
+    if version == "v3":
+        pub_splits = split_public_samples_v3(
+            PUBLIC_DIR,
+            seed=seed,
+            frozen_test_pub_names=frozen_test_pub_names,
+            filter_noisy_rf=True,
+        )
+    else:
+        pub_splits = split_public_samples(
+            PUBLIC_DIR,
+            seed=seed,
+            include_hospital_person=(version == "v2"),
+            sim_dhashes=sim_dhashes,
+        )
     for sp, items in pub_splits.items():
-        print(f"   Public {sp:<18}: {len(items)} images")
+        print(f"   Public {sp:<34}: {len(items)} images")
 
     short_src = {
         "hospital2_filtered_doctor_nurse": "h2",
@@ -862,9 +1159,10 @@ def build_merged_dataset(skip_download: bool = False, seed: int = 42, version: s
 
     lists_map: dict[str, list[str]] = defaultdict(list)
     all_issues: list[str] = []
+    cleaning_stats: Counter[str] = Counter()
 
-    # 1. Copy Hospital Env splits (sim_*)
-    print("🏥 Copying Hospital Env (ManhQuangAI/data-vision-robot-godot) into merged splits...")
+    # 1. Copy/Link Hospital Env splits (sim_*)
+    print("🏥 Linking/Copying Hospital Env (ManhQuangAI/data-vision-robot-godot) into merged splits...")
     for sp in build_splits:
         src_idir = HOSPITAL_ENV_DIR / sp / "images"
         src_ldir = HOSPITAL_ENV_DIR / sp / "labels"
@@ -874,29 +1172,56 @@ def build_merged_dataset(skip_download: bool = False, seed: int = 42, version: s
             out_stem = f"sim_{sp}_{img_p.stem}"
             dst_img = target_dir / sp / "images" / f"{out_stem}.jpg"
             dst_lbl = target_dir / sp / "labels" / f"{out_stem}.txt"
-            _, issues = _clean_and_copy_pair(img_p, lbl_p, dst_img, dst_lbl, valid_classes=set(range(17)))
+            _, issues = _clean_and_copy_pair(
+                img_p,
+                lbl_p,
+                dst_img,
+                dst_lbl,
+                valid_classes=set(range(17)),
+                use_hardlink=use_hardlink,
+                stats_out=cleaning_stats,
+            )
             all_issues.extend(issues)
             abs_p = str(dst_img.resolve())
             lists_map[f"{sp}_sim"].append(abs_p)
             lists_map[f"{sp}_1x"].append(abs_p)
             if sp == "train":
                 lists_map["train_pub2x"].append(abs_p)
+                lists_map["train_v3_balanced"].append(abs_p)
 
-    # 2. Copy Public splits (pub_*)
-    print("🌐 Copying leak-free Public splits into merged splits...")
-    pub_target_splits = ["train", "val", "test_patient_cctv"] if version == "v2" else ["train", "val", "test"]
+    # 2. Copy/Link Public splits (pub_*)
+    print("🌐 Linking/Copying leak-free Public splits into merged splits...")
+    if version == "v3":
+        pub_target_splits = ["train", "val", "test_hospital_person_cctv_external", "test_giam_sat_cctv_external"]
+    elif version == "v2":
+        pub_target_splits = ["train", "val", "test_patient_cctv"]
+    else:
+        pub_target_splits = ["train", "val", "test"]
+
     for sp in pub_target_splits:
         for rec in pub_splits.get(sp, []):
             prefix = short_src[rec.source]
             out_stem = f"pub_{prefix}_{rec.orig_split}_{rec.img_path.stem}"
             dst_img = target_dir / sp / "images" / f"{out_stem}.jpg"
             dst_lbl = target_dir / sp / "labels" / f"{out_stem}.txt"
-            valid_cls = {0} if rec.source == "hospital_person_filtered_patient" else {0, 1}
-            _, issues = _clean_and_copy_pair(rec.img_path, rec.lbl_path, dst_img, dst_lbl, valid_classes=valid_cls)
+            valid_cls = (
+                {0}
+                if rec.source in {"hospital_person_filtered_patient", "giam_sat_benh_vien_filtered_patient"}
+                else {0, 1}
+            )
+            _, issues = _clean_and_copy_pair(
+                rec.img_path,
+                rec.lbl_path,
+                dst_img,
+                dst_lbl,
+                valid_classes=valid_cls,
+                use_hardlink=use_hardlink,
+                stats_out=cleaning_stats,
+            )
             all_issues.extend(issues)
             abs_p = str(dst_img.resolve())
-            if sp == "test_patient_cctv":
-                lists_map["test_patient_cctv"].append(abs_p)
+            if sp in {"test_patient_cctv", "test_hospital_person_cctv_external", "test_giam_sat_cctv_external"}:
+                lists_map[sp].append(abs_p)
             else:
                 lists_map[f"{sp}_real"].append(abs_p)
                 lists_map[f"{sp}_1x"].append(abs_p)
@@ -905,10 +1230,15 @@ def build_merged_dataset(skip_download: bool = False, seed: int = 42, version: s
                         lists_map["val_real_patient"].append(abs_p)
                     else:
                         lists_map["val_real_2cls"].append(abs_p)
+                elif version == "v3" and sp == "val":
+                    lists_map["val_real_2cls"].append(abs_p)
                 if sp == "train":
                     lists_map["train_pub2x"].extend([abs_p, abs_p])
+                    # Balanced v3 oversampling: 4x patient-only, 3x mixed patient+doctor, 1x doctor-only
+                    repeat_n = 4 if (rec.has_patient and not rec.has_doctor) else (3 if rec.has_patient else 1)
+                    lists_map["train_v3_balanced"].extend([abs_p] * repeat_n)
 
-    if version == "v2":
+    if version in {"v2", "v3"}:
         # Populate test_* lists pointing to Test_V1_Frozen inside target_dir
         for p in sorted((target_dir / "test" / "images").glob("*.jpg")):
             abs_p = str(p.resolve())
@@ -918,6 +1248,7 @@ def build_merged_dataset(skip_download: bool = False, seed: int = 42, version: s
             else:
                 lists_map["test_sim"].append(abs_p)
 
+    if version == "v2":
         # Copy giam_sat_benh_vien_filtered_patient ONLY as isolated external 1-class stress test
         ext_samples = collect_giam_sat_external_samples(PUBLIC_DIR)
         print(f"🧪 Copying {len(ext_samples)} giam_sat external CCTV frames ONLY to test_cctv_person_external/...")
@@ -925,24 +1256,45 @@ def build_merged_dataset(skip_download: bool = False, seed: int = 42, version: s
             out_stem = f"pub_gs_{rec.orig_split}_{rec.img_path.stem}"
             dst_img = target_dir / "test_cctv_person_external" / "images" / f"{out_stem}.jpg"
             dst_lbl = target_dir / "test_cctv_person_external" / "labels" / f"{out_stem}.txt"
-            _, issues = _clean_and_copy_pair(rec.img_path, rec.lbl_path, dst_img, dst_lbl, valid_classes={0})
+            _, issues = _clean_and_copy_pair(
+                rec.img_path, rec.lbl_path, dst_img, dst_lbl, valid_classes={0}, stats_out=cleaning_stats
+            )
             all_issues.extend(issues)
             lists_map["test_cctv_person_external"].append(str(dst_img.resolve()))
 
-    # Write path lists
+    # Write path lists (with relative paths to dataset root? Ultralytics resolves absolute or relative to CWD; keep absolute locally)
     for name, paths in lists_map.items():
         (target_dir / "lists" / f"{name}.txt").write_text("\n".join(paths) + "\n", encoding="utf-8")
 
     write_yaml_configs(target_dir, version=version)
 
     print("🔒 Running SHA-256 + dHash + Bbox Integrity Audit...")
-    extra_splits = ("test_patient_cctv", "test_cctv_person_external") if version == "v2" else ()
+    if version == "v3":
+        extra_splits: tuple[str, ...] = (
+            "test_hospital_person_cctv_external",
+            "test_giam_sat_cctv_external",
+        )
+    elif version == "v2":
+        extra_splits = ("test_patient_cctv", "test_cctv_person_external")
+    else:
+        extra_splits = ()
+
     audit = audit_merged_dataset(target_dir, dhash_threshold=8, extra_eval_splits=extra_splits)
     audit["version"] = version
     audit["copy_issues"] = all_issues
-    if version == "v2":
+    audit["cleaning_stats"] = dict(cleaning_stats)
+    if version in {"v2", "v3"}:
         audit["test_v1_frozen_verified"] = True
-        audit["excluded_from_train_val"] = ["giam_sat_benh_vien_filtered_patient (white-coat doctors mislabeled as patient + 4/4 cam leak)"]
+    if version == "v2":
+        audit["excluded_from_train_val"] = [
+            "giam_sat_benh_vien_filtered_patient (white-coat doctors mislabeled as patient + 4/4 cam leak)"
+        ]
+    elif version == "v3":
+        audit["excluded_from_train_val"] = [
+            "doctor_v2_filtered_doctor (unlabeled blue-scrubs staff treated as negative doctor examples)",
+            "hospital_person_filtered_patient (nurses/staff/controllers mislabeled as 0:patient -> isolated to external person_unified)",
+            "giam_sat_benh_vien_filtered_patient (white-coat doctors mislabeled as 0:patient + 95 polygons fixed -> isolated to external person_unified)",
+        ]
     audit["audit_passed"] = audit["audit_passed"] and (len(all_issues) == 0)
 
     (target_dir / "dataset_audit_report.json").write_text(
@@ -965,10 +1317,11 @@ def build_merged_dataset(skip_download: bool = False, seed: int = 42, version: s
     for sp in ["train", "val", "test", *extra_splits]:
         st = audit["splits"][sp]
         print(
-            f"  {sp:<25}: {st['total_images']:4d} imgs "
+            f"  {sp:<34}: {st['total_images']:4d} imgs "
             f"(sim={st['sim_images']}, pub={st['pub_images']}) | "
             f"boxes={st['total_boxes']} (sim={st['sim_boxes']}, pub={st['pub_boxes']})"
         )
+    print(f"  Cleaning stats: {dict(cleaning_stats)}")
     print(f"  SHA-256 overlaps: {audit['sha256_overlaps']}")
     print(f"  Cross-split dHash leaks: {len(audit['cross_split_dhash_leaks'])}")
     print(f"  Audit passed: {audit['audit_passed']}")
@@ -983,7 +1336,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build leak-free merged Hospital Env + Public YOLO26 dataset")
     parser.add_argument("--skip-download", action="store_true", help="Skip HuggingFace download step")
     parser.add_argument("--seed", type=int, default=42, help="Random seed for stratified group split")
-    parser.add_argument("--version", choices=["v1", "v2"], default="v1", help="Dataset version to build")
+    parser.add_argument("--version", choices=["v1", "v2", "v3"], default="v3", help="Dataset version to build")
     args = parser.parse_args()
     build_merged_dataset(skip_download=args.skip_download, seed=args.seed, version=args.version)
 

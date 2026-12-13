@@ -17,6 +17,7 @@ build/
 /data/hospital_env_godot_yolo26/
 /data/hospital_merged_yolo26/
 /data/hospital_merged_yolo26_v2/
+/data/hospital_merged_yolo26_v3/
 /weights/
 /data/*.tar.gz
 /data/*.zip

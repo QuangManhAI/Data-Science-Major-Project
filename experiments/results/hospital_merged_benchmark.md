@@ -79,6 +79,8 @@ Trước khi train Phase 2, quá trình soi mẫu bằng mắt (`new_patient_dat
 
 ![Spot check 2 bộ Patient mới](visualizations/new_patient_datasets_label_spotcheck.jpg)
 
+![Kiểm tra nhãn sạch hospital_person v2 (Val & Test CCTV)](visualizations/v2_hp_val_test_spotcheck.jpg)
+
 ---
 
 ## 5. Quá Trình Thử Nghiệm & Chọn Model (100% Trên Tập `Val`, Không Chạm `Test`)
@@ -111,5 +113,5 @@ Trước khi train Phase 2, quá trình soi mẫu bằng mắt (`new_patient_dat
 - **Checkpoint tốt nhất hiện tại (Phase 2 Champion):**
   `models/yolo26n_hospital_merged_v2/yolo26n_hospital_merged_v2_best.pt` (sao chép từ `experiments/runs/train_hospital_merged/E4_v2_pub2x_4tier_lr8e4/weights/best_composite.pt`, Epoch 16, `2.39M` tham số, `6.64 ms / 128.7 FPS` tại `imgsz=640`).
 - **Companion Spec (chuẩn `docs/`):** [EXP_01_YOLO26_SIM_REAL_MERGED.md](../../docs/experiments/EXP_01_YOLO26_SIM_REAL_MERGED.md)
-- **Created:** `2026-12-13T16:14:00+07:00` · **Last Updated:** `2026-12-13T16:35:00+07:00`
+- **Created:** `2026-12-13T16:14:00+07:00` · **Last Updated:** `2026-12-13T16:38:00+07:00`
 - **Lưu ý thực chiến cho Robot:** Trên ảnh camera ngoài đời thật chưa được gán nhãn thiết bị, đôi khi các lớp thiết bị mô phỏng (`2..16`) có thể bật nhầm hộp ở ngưỡng thấp (~`0.41`–`0.49` như thấy ở góc hành lang trong gallery CCTV) vì ảnh Public được mask gradient các lớp đó. Khi triển khai robot ở hành lang thực tế, nên nâng ngưỡng `conf` riêng cho nhóm thiết bị (ví dụ `0.55`–`0.65`) hoặc dùng model 2-lớp/hậu kiểm vùng nếu chưa bổ sung nhãn thật cho thiết bị y tế.

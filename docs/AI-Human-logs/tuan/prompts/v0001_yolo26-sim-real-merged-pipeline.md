@@ -80,6 +80,14 @@ https://huggingface.co/datasets/Hale485/hospital-doctor-nurse-yolo26 đã có đ
 /plan ok commit + push
 ```
 
+### Lượt 13 — Nhúng đủ biểu đồ trực tiếp vào báo cáo (`/plan`)
+```text
+các biểu đồ thì đưa vào report luôn để tôi dễ follow up hơn trực quan
+```
+```text
+/plan oke
+```
+
 ---
 
 ## 3. Quy trình thực thi của Agent (Agent Workflow)
@@ -94,6 +102,7 @@ https://huggingface.co/datasets/Hale485/hospital-doctor-nurse-yolo26 đã có đ
 - [x] Đánh giá single-shot Phase 2 Champion trên `Test_V1_Frozen` + `test_patient_cctv` + `test_cctv_person_external`, sinh toàn bộ biểu đồ, gallery & báo cáo tiếng Việt gọn nhẹ (`experiments/results/hospital_merged_benchmark.md`)
 - [x] Cập nhật Decision Log (`docs/AI-Human-logs/Tuan.md`, `D-075..D-079` toàn bộ `accepted`) & Artifact Walkthrough (`walkthrough.md`)
 - [x] Chuẩn hóa 12 YAML portable (`configs/hospital_merged*.yaml`), đóng gói Model Card `models/yolo26n_hospital_merged_v2/`, thêm Companion Doc (`docs/experiments/EXP_01_YOLO26_SIM_REAL_MERGED.md`), tạo 3 atomic commits & push `feat/yolo26-sim-real-merged`
+- [x] Nhúng đủ 9 biểu đồ & gallery trực quan trực tiếp vào cả [EXP_01_YOLO26_SIM_REAL_MERGED.md](../../../experiments/EXP_01_YOLO26_SIM_REAL_MERGED.md) lẫn [hospital_merged_benchmark.md](../../../../experiments/results/hospital_merged_benchmark.md) và kiểm chứng `0` link ảnh gãy
 
 ---
 

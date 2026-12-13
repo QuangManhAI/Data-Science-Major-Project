@@ -3,10 +3,10 @@
 - **Motivation/Background**: Các model YOLO26n cũ train thuần trên dữ liệu mô phỏng Godot (`v6`, `v7-Boost`) đạt ~91% trên ảnh Sim nhưng sụp đổ hoàn toàn trên ảnh người thật ngoài đời (`4.39%`–`14.00%` mAP@50). Ngược lại, `yolo26n.pt` pretrained (COCO) nhận diện người nói chung tốt (`76.41%`) nhưng không phân biệt được `patient` vs `doctor` (`0.00% doctor`) và thiếu 15 lớp thiết bị y tế (`5.11%`).
 - **Purpose**: Xây dựng pipeline ghép/tách dữ liệu chống rò rỉ (`v1` và `v2`) cùng cơ chế **4-Tier Domain-Masked `E2ELoss`** để nâng vượt trội khả năng nhận diện `patient` & `doctor` ngoài đời thực mà không làm quên 15 thiết bị bệnh viện.
 - **Overview Pipeline**: (1) Gom cụm `Union-Find(base_stem, video/VLC prefix, sha256, dHash<=8)` tách dữ liệu Public sạch và cố định `Test_V1_Frozen` (926 ảnh); (2) Kiểm toán spot-check loại bỏ bộ nhãn nhiễm `giam_sat_benh_vien` ở Phase 2 và đưa `hospital_person` sạch vào `v2`; (3) So sánh `E1..E5` thuần túy trên tập `val` rồi chấm một lần duy nhất trên các tập Test đóng băng.
-- **Detailed Plan**: §1 Dữ liệu & Kiểm toán chống rò rỉ; §2 Cơ chế 4-Tier Domain-Masked `E2ELoss`; §3 Lựa chọn mô hình thuần Validation (`E1`–`E5`); §4 Kết quả đối chứng 5 cột mốc trên Test đóng băng; §5 Tái lập & Liên kết báo cáo chi tiết.
+- **Detailed Plan**: §1 Dữ liệu & Kiểm toán chống rò rỉ; §2 Cơ chế 4-Tier Domain-Masked `E2ELoss`; §3 Lựa chọn mô hình thuần Validation (`E1`–`E5`); §4 Kết quả đối chứng 5 cột mốc & hình ảnh Trước/Sau trên Test đóng băng; §5 Tái lập & Liên kết báo cáo chi tiết.
 - **References**: [build_merged_hospital_dataset.py](../../scripts/data_pipeline/build_merged_hospital_dataset.py), [finetune_hospital_merged.py](../../scripts/train/finetune_hospital_merged.py), [eval_hospital_merged.py](../../scripts/eval/eval_hospital_merged.py), [hospital_merged_benchmark.md](../../experiments/results/hospital_merged_benchmark.md), [test_merged_pipeline.py](../../tests/test_merged_pipeline.py).
 - **Created**: 2026-12-13T16:35:00+07:00
-- **Last Updated**: 2026-12-13T16:35:00+07:00
+- **Last Updated**: 2026-12-13T16:38:00+07:00
 
 [STATUS: COMPLETED]
 
@@ -15,8 +15,12 @@
 ## 1. Dữ Liệu & Kiểm Toán Chống Rò Rỉ
 
 - **Nguồn dữ liệu:** `ManhQuangAI/data-vision-robot-godot` (`5,254` ảnh Sim 17 lớp) + `Hale485/hospital-doctor-nurse-yolo26` (`hospital2`, `patient_doctor`, `doctor_v2`, bổ sung `hospital_person` ở `v2`).
-- **Phát hiện kiểm toán Phase 2:** Qua ảnh spot-check [new_patient_datasets_label_spotcheck.jpg](../../experiments/results/visualizations/new_patient_datasets_label_spotcheck.jpg), bộ `giam_sat_benh_vien_filtered_patient` (`119` ảnh) bị gắn nhầm 60–70% bác sĩ áo blouse trắng thành `0: patient` và rò rỉ 4/4 camera across splits $\rightarrow$ loại khỏi `train`/`val` và chỉ tách thành external person check (`test_cctv_person_external`).
+- **Phát hiện kiểm toán Phase 2:** Qua soi mẫu bằng mắt, bộ `giam_sat_benh_vien_filtered_patient` (`119` ảnh) bị gắn nhầm 60–70% bác sĩ áo blouse trắng thành `0: patient` và rò rỉ 4/4 camera across splits $\rightarrow$ loại khỏi `train`/`val` và chỉ tách thành external person check (`test_cctv_person_external`). Trong khi đó, `hospital_person_filtered_patient` (`226` ảnh) có nhãn bệnh nhân/người thân sạch nên được tách theo cụm phút `vlcsnap` + `dHash <= 8` vào `v2`.
 - **Quy mô tập `v2` (`data/hospital_merged_yolo26_v2/`):** `4,397 train` (`3,715 sim + 682 pub`: `851 patient`, `1,091 doctor`), `750 val`, `926 Test_V1_Frozen` (SHA-256 khớp `v1` 100%), `27 test_patient_cctv`. Audit tự động xác nhận **`0` trùng lặp SHA-256** và **`0` rò rỉ `dHash <= 8`** trên toàn bộ 10 cặp split.
+
+![Spot-check 2 bộ Patient mới — Lý do loại giam_sat_benh_vien](../../experiments/results/visualizations/new_patient_datasets_label_spotcheck.jpg)
+
+![Kiểm tra nhãn sạch hospital_person v2 (Val & Test CCTV)](../../experiments/results/visualizations/v2_hp_val_test_spotcheck.jpg)
 
 ---
 
@@ -43,6 +47,8 @@ Gắn trực tiếp qua `on_train_start` (`pickle-safe`) vào cả hai nhánh `o
 | **`E4_v2_pub2x_4tier_lr8e4`** | `v7-Boost` / `v2` | 69.74% / 35.40% | **92.19% / 53.15%** | 95.44% / 71.98% | **58.127** | **Phase 2 Champion** |
 | `E5_v2_warm_from_phase1` | `E3` / `v2` | 67.50% / 32.77% | 90.40% / 51.36% | 95.54% / **73.09%** | 57.578 | Kém hơn joint `E4` |
 
+![Quá trình huấn luyện & chọn Model trên Validation E1-E5](../../experiments/results/visualizations/merged_yolo26_val_ab_training.png)
+
 ---
 
 ## 4. Đối Chứng 5 Cột Mốc Trên Test Đóng Băng (`imgsz=640`, MPS)
@@ -55,10 +61,30 @@ Gắn trực tiếp qua `on_train_start` (`pickle-safe`) vào cả hai nhánh `o
 | `Phase 1 Winner (E3)` | 61.76% / 26.87% / 68.91% | 44.22% / 79.30% | 79.88% | 14.76% / 13.33% | 90.26% / 65.96% | 6.53 ms / 129.3 |
 | **`Phase 2 Champion (E4)`** | **72.92% / 36.02% / 73.47%** | **60.76% / 85.08%** | **84.72%** | **90.43% / 90.00%** | 90.09% / **66.29%** | **6.64 ms / 128.7** |
 
+![Biểu đồ so sánh 5 cột mốc trên tập Test đóng băng](../../experiments/results/visualizations/merged_yolo26_model_comparison.png)
+
+![Bước nhảy nhận diện người thật: Patient vs Doctor vs Person Unified](../../experiments/results/visualizations/merged_yolo26_real_patient_doctor.png)
+
+![Chi tiết 17 lớp trên Sim Test — Kiểm tra chống quên thiết bị](../../experiments/results/visualizations/merged_yolo26_per_class_17.png)
+
+### 4.1. Hình Ảnh Thực Tế Trước & Sau Finetune (`v7-Boost` Trái vs `Phase 2 Champion` Phải)
+
+- **Camera CCTV Bệnh nhân Việt Nam (`test_patient_cctv`):** `v7-Boost` bỏ sót toàn bộ người ở hành lang; `Phase 2 Champion` khoanh đúng từng người thành `patient` (`0.82`–`0.84`).
+
+![Gallery CCTV Bệnh Nhân Việt Nam — test_patient_cctv](../../experiments/results/visualizations/merged_yolo26_test_gallery_patient_cctv.jpg)
+
+- **Ảnh Thật Đa Lớp (`Test_V1_Frozen`):** `Phase 2 Champion` tách chuẩn `patient` (vàng) nằm giường/xe lăn và `doctor` (xanh) mặc áo blouse/scrubs.
+
+![Gallery Ảnh Thật Đa Lớp — Test_V1_Frozen](../../experiments/results/visualizations/merged_yolo26_test_gallery_real.jpg)
+
+- **Mô phỏng Godot 17 Lớp (`Test_V1_Frozen`):** Giữ vững toàn bộ 15 thiết bị y tế & nhân vật mô phỏng.
+
+![Gallery Mô Phỏng Godot 17 Lớp — Test_V1_Frozen](../../experiments/results/visualizations/merged_yolo26_test_gallery_sim.jpg)
+
 ---
 
 ## 5. Tài Liệu & Kiểm Chứng Chi Tiết
 
-- Báo cáo trực quan kèm đầy đủ biểu đồ & gallery: [hospital_merged_benchmark.md](../../experiments/results/hospital_merged_benchmark.md)
+- Báo cáo tóm tắt dễ đọc (kèm giải thích chỉ số cho người mới): [hospital_merged_benchmark.md](../../experiments/results/hospital_merged_benchmark.md)
 - Nhật ký Prompt & Quyết định: [v0001_yolo26-sim-real-merged-pipeline.md](../AI-Human-logs/tuan/prompts/v0001_yolo26-sim-real-merged-pipeline.md), [Tuan.md](../AI-Human-logs/Tuan.md) (`D-075`–`D-079`).
 - Kiểm thử tự động (`pytest tests/test_merged_pipeline.py -v`): **7/7 PASSED**.

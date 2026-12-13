@@ -625,20 +625,53 @@ def plot_dataset_split_distribution(merged_v2_dir: Path, merged_v1_dir: Path, ou
         else None
     )
 
-    fig = plt.figure(figsize=(16.5, 11.0), dpi=170)
+    fig = plt.figure(figsize=(18.0, 11.4), dpi=170)
     fig.patch.set_facecolor("white")
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 1.15], hspace=0.34, wspace=0.22)
-    ax_src = fig.add_subplot(gs[0, 0])
-    ax_bal = fig.add_subplot(gs[0, 1])
+    gs = fig.add_gridspec(2, 3, width_ratios=[0.78, 1.32, 1.25], height_ratios=[1.0, 1.15], hspace=0.36, wspace=0.26)
+    ax_sim = fig.add_subplot(gs[0, 0])
+    ax_src = fig.add_subplot(gs[0, 1])
+    ax_bal = fig.add_subplot(gs[0, 2])
     ax_17 = fig.add_subplot(gs[1, :])
 
-    # Panel 1: Public Real Sources across Splits
+    # Panel 1a: Sim Godot Source & Epoch Train pub2x Ratio (Sim + Real)
+    sim_tr_n = v2_stats["train"]["by_img"].get("sim", 0)
+    sim_va_n = v2_stats["val"]["by_img"].get("sim", 0)
+    sim_te_n = v2_stats["test"]["by_img"].get("sim", 0)
+    pub_tr_n = sum(v for k, v in v2_stats["train"]["by_img"].items() if k.startswith("pub_"))
+
+    ax_sim.bar([0], [sim_tr_n], width=0.52, color="#2E86C1", label="Sim Train (3,715)")
+    ax_sim.bar([0], [sim_va_n], bottom=[sim_tr_n], width=0.52, color="#27AE60", label="Sim Val (655)")
+    ax_sim.bar([0], [sim_te_n], bottom=[sim_tr_n + sim_va_n], width=0.52, color="#F39C12", label="Sim Test (884)")
+    ax_sim.bar([1], [sim_tr_n], width=0.52, color="#2E86C1")
+    ax_sim.bar([1], [pub_tr_n * 2], bottom=[sim_tr_n], width=0.52, color="#E67E22", label="Real pub2x (1,364)")
+
+    ax_sim.text(0, sim_tr_n / 2, f"{sim_tr_n}\n(70.7%)", ha="center", va="center", color="white", fontsize=8.0, fontweight="bold")
+    ax_sim.text(0, sim_tr_n + sim_va_n / 2, f"{sim_va_n}", ha="center", va="center", color="white", fontsize=7.6, fontweight="bold")
+    ax_sim.text(0, sim_tr_n + sim_va_n + sim_te_n / 2, f"{sim_te_n}", ha="center", va="center", color="white", fontsize=7.6, fontweight="bold")
+    ax_sim.text(0, sim_tr_n + sim_va_n + sim_te_n + 110, f"Tổng: {sim_tr_n+sim_va_n+sim_te_n}", ha="center", va="bottom", fontsize=8.4, fontweight="bold")
+
+    tot_ep = sim_tr_n + pub_tr_n * 2
+    ax_sim.text(1, sim_tr_n / 2, f"Sim\n{sim_tr_n}\n(73.1%)", ha="center", va="center", color="white", fontsize=8.0, fontweight="bold")
+    ax_sim.text(1, sim_tr_n + pub_tr_n, f"Real 2x\n{pub_tr_n*2}\n(26.9%)", ha="center", va="center", color="white", fontsize=7.8, fontweight="bold")
+    ax_sim.text(1, tot_ep + 110, f"Epoch: {tot_ep}", ha="center", va="bottom", fontsize=8.4, fontweight="bold")
+
+    ax_sim.set_xticks([0, 1])
+    ax_sim.set_xticklabels(["Bộ Sim gốc\n(Godot 3D)", "Train 1 Epoch\n(Sim + Real 2x)"], fontsize=8.6)
+    ax_sim.set_ylim(0, 7400)
+    ax_sim.set_ylabel("Số lượng ảnh / lượt ảnh")
+    ax_sim.set_title("1. Bộ Sim Godot & Tỷ Lệ Train", fontsize=11.2, fontweight="bold")
+    ax_sim.legend(loc="upper center", ncol=2, fontsize=7.2, frameon=True)
+    ax_sim.grid(axis="y", linestyle="--", alpha=0.4)
+    ax_sim.spines["top"].set_visible(False)
+    ax_sim.spines["right"].set_visible(False)
+
+    # Panel 1b: 5 Public Real Sources across Splits
     pub_sources = [
-        ("pub_h2", "hospital2\n(đa lớp P/D)"),
-        ("pub_pd", "patient_doctor\n(đa lớp P/D)"),
-        ("pub_dv2", "doctor_v2\n(chỉ Doctor)"),
-        ("pub_hp", "hospital_person\n(Patient P2 mới)"),
-        ("pub_gs", "giam_sat [LOẠI]\n(nhầm bác sĩ -> Ext)"),
+        ("pub_h2", "hospital2\n(đa lớp)"),
+        ("pub_pd", "patient_doc\n(đa lớp)"),
+        ("pub_dv2", "doctor_v2\n(Doctor)"),
+        ("pub_hp", "hospital_person\n(Patient P2)"),
+        ("pub_gs", "giam_sat\n(LOẠI->Ext)"),
     ]
     split_cfg = [
         ("train", "Train", "#2E86C1"),
@@ -664,8 +697,8 @@ def plot_dataset_split_distribution(merged_v2_dir: Path, merged_v1_dir: Path, ou
     ax_src.set_xticklabels([lbl for _, lbl in pub_sources], fontsize=8.4)
     ax_src.set_ylim(0, max(bottom) * 1.15)
     ax_src.set_ylabel("Số ảnh sạch giữ lại")
-    ax_src.set_title("1. Phân Bố Ảnh Thực Tế (Real Public) Theo Nguồn & Split (v2)", fontsize=11.5, fontweight="bold")
-    ax_src.legend(loc="upper right", fontsize=8.0, frameon=True)
+    ax_src.set_title("2. Năm Bộ Real Public Theo Nguồn & Split (v2)", fontsize=11.2, fontweight="bold")
+    ax_src.legend(loc="upper right", fontsize=7.8, frameon=True)
     ax_src.grid(axis="y", linestyle="--", alpha=0.4)
     ax_src.spines["top"].set_visible(False)
     ax_src.spines["right"].set_visible(False)
@@ -708,13 +741,13 @@ def plot_dataset_split_distribution(merged_v2_dir: Path, merged_v1_dir: Path, ou
     ax_bal.set_xticklabels(cats_bal, fontsize=9.0)
     ax_bal.set_ylim(0, max(doc_boxes) * 1.28)
     ax_bal.set_ylabel("Số bounding boxes thật")
-    ax_bal.set_title("2. Cân Bằng Nhãn Real: Patient vs Doctor (v1 → v2)", fontsize=11.5, fontweight="bold")
-    ax_bal.legend(loc="upper right", fontsize=8.5, frameon=True)
+    ax_bal.set_title("3. Cân Bằng Nhãn Real: Patient vs Doctor (v1 → v2)", fontsize=11.2, fontweight="bold")
+    ax_bal.legend(loc="upper right", fontsize=8.0, frameon=True)
     ax_bal.grid(axis="y", linestyle="--", alpha=0.4)
     ax_bal.spines["top"].set_visible(False)
     ax_bal.spines["right"].set_visible(False)
 
-    # Panel 3: Full 17-class Box Distribution across v2 Train (Sim + Real), Val, and Test_V1 + Patient CCTV
+    # Panel 4: Full 17-class Box Distribution across v2 Train (Sim + Real), Val, and Test_V1 + Patient CCTV
     sim_tr = [v2_stats["train"]["by_cls"]["sim"].get(cid, 0) for cid in range(17)]
     real_tr = [v2_stats["train"]["total_cls"].get(cid, 0) - sim_tr[cid] for cid in range(17)]
     val_all = [v2_stats["val"]["total_cls"].get(cid, 0) for cid in range(17)]
@@ -741,7 +774,7 @@ def plot_dataset_split_distribution(merged_v2_dir: Path, merged_v1_dir: Path, ou
     ax_17.set_xticklabels([CLASS_NAMES_17[i] for i in order], rotation=22, ha="right", fontsize=9.0)
     ax_17.set_ylim(0, max(totals_17) * 1.18)
     ax_17.set_ylabel("Tổng số bounding boxes")
-    ax_17.set_title("3. Phân Bố Tổng Số Box Của Cả 17 Lớp Trong Bộ v2 (Train / Val / Test — Sắp Xếp Giảm Dần)", fontsize=11.5, fontweight="bold")
+    ax_17.set_title("4. Phân Bố Tổng Số Box Của Cả 17 Lớp Trong Bộ v2 (Sim + Real · Train / Val / Test)", fontsize=11.5, fontweight="bold")
     ax_17.legend(loc="upper right", ncol=2, fontsize=8.8, frameon=True)
     ax_17.grid(axis="y", linestyle="--", alpha=0.4)
     ax_17.spines["top"].set_visible(False)
@@ -1127,14 +1160,14 @@ def build_html_report(
       <h2>5. Quy Mô Dữ Liệu, Kiểm Toán Nhãn &amp; Chống Rò Rỉ Tuyệt Đối</h2>
       <div class="grid-3" style="margin-bottom: 16px;">
         <div class="note-box note-blue">
-          <strong>Nguồn dữ liệu thô (6,614 ảnh · 19,009 boxes)</strong><br />
-          • Sim Godot: <code>5,254</code> ảnh (<code>15,681</code> boxes, 17 lớp)<br />
+          <strong>Bộ Sim Godot &amp; Nguồn thô (6,614 ảnh · 19,009 boxes)</strong><br />
+          • Sim Godot (<code>5,254</code> ảnh, 17 lớp): <code>3,715</code> train + <code>655</code> val <em>(11 cảnh P/EXP/TGT/U1..U8)</em> · <code>884</code> test <em>(2 kịch bản riêng INSPECT/PATROL)</em><br />
           • Public Real (5 bộ HF): <code>1,360</code> ảnh (<code>3,328</code> boxes)
         </div>
         <div class="note-box note-green">
           <strong>Bộ sạch <code>v2</code> ({tr_st.get('total_images', 4397)} train · {va_st.get('total_images', 750)} val · {te_st.get('total_images', 926)} test)</strong><br />
-          • Real train cân bằng: <code>851 patient</code> / <code>1,091 doctor</code><br />
-          • CCTV mới: <code>{hp_st.get('total_images', 27)}</code> ảnh · Audit leak: <strong>0 SHA-256 / 0 dHash</strong>
+          • Tỷ lệ train/epoch (<code>pub2x</code>): <code>3,715 Sim (73.1%)</code> : <code>1,364 Real 2x (26.9%)</code><br />
+          • Real cân bằng: <code>851 patient</code> / <code>1,091 doctor</code> · CCTV mới: <code>{hp_st.get('total_images', 27)}</code> · Leak: <strong>0 SHA-256 / 0 dHash</strong>
         </div>
         <div class="note-box note-amber">
           <strong>Loại bỏ bộ nhãn lỗi <code>giam_sat_benh_vien</code></strong><br />
@@ -1144,7 +1177,7 @@ def build_html_report(
       </div>
       <div class="chart-box" style="margin-bottom: 16px;">
         <img src="{_img('merged_yolo26_data_split_distribution.png')}" alt="Dataset Split Distribution" onclick="openZoom(this.src)" />
-        <div class="caption">Phân bố ảnh Public theo nguồn/split, cân bằng <code>patient vs doctor</code> từ v1 → v2, và phân bố đủ 17 lớp (chỉ rõ 4 lớp hiếm ở đuôi).</div>
+        <div class="caption">4 biểu đồ toàn cảnh split: (1) Bộ Sim Godot &amp; tỷ lệ Sim/Real mỗi epoch (<code>73.1% vs 26.9%</code>), (2) 5 bộ Public Real theo nguồn, (3) Cân bằng <code>patient vs doctor</code> từ v1 → v2, và (4) Đủ 17 lớp kèm 4 lớp hiếm ở đuôi.</div>
       </div>
       <div class="grid-2">
         <div class="chart-box">

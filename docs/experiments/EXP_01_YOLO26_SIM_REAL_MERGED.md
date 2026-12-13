@@ -6,7 +6,7 @@
 - **Detailed Plan**: §0 Toàn cảnh Quy mô Dữ liệu, Thời lượng Train & Việc đã làm; §1 Dữ liệu & Kiểm toán chống rò rỉ; §2 Cơ chế 4-Tier Domain-Masked `E2ELoss`; §3 Lựa chọn mô hình thuần Validation (`E1`–`E5`); §4 Kết quả đối chứng 5 cột mốc & hình ảnh Trước/Sau trên Test đóng băng; §5 Tái lập & Liên kết báo cáo chi tiết.
 - **References**: [build_merged_hospital_dataset.py](../../scripts/data_pipeline/build_merged_hospital_dataset.py), [finetune_hospital_merged.py](../../scripts/train/finetune_hospital_merged.py), [eval_hospital_merged.py](../../scripts/eval/eval_hospital_merged.py), [hospital_merged_benchmark.md](../../experiments/results/hospital_merged_benchmark.md), [test_merged_pipeline.py](../../tests/test_merged_pipeline.py).
 - **Created**: 2026-12-13T16:35:00+07:00
-- **Last Updated**: 2026-12-13T17:38:00+07:00
+- **Last Updated**: 2026-12-13T17:45:00+07:00
 
 [STATUS: COMPLETED]
 
@@ -36,7 +36,10 @@
 ![Phân bố dữ liệu chi tiết theo nguồn, cân bằng Patient/Doctor và đủ 17 lớp](../../experiments/results/visualizations/merged_yolo26_data_split_distribution.png)
 
 > [!NOTE]
-> **Take-note chi tiết về phân bố Split Data (`v2`):**
+> **Take-note chi tiết về phân bố Split Data (`v2` — cả Sim lẫn Real):**
+> - **Bộ Sim Godot (`5,254` ảnh, `15,681` boxes, đủ 17 lớp) & Tỷ lệ trộn mỗi Epoch:**
+>   - `train`: `3,715` ảnh (`70.7%`, `10,642` boxes) thuộc 11 cảnh gốc (`P: 1,358`, `EXP: 517`, `TGT: 345`, `TGT2: 207`, `U1..U8: 1,288`); `val`: `655` ảnh (`12.5%`, `1,957` boxes) cùng 11 nhóm cảnh; `test`: **`884` ảnh (`16.8%`, `3,082` boxes) tách hẳn sang 2 kịch bản robot mới (`INSPECT: 353`, `PATROL: 531`)** $\rightarrow$ không trùng scene với train/val.
+>   - Trong mỗi epoch train `pub2x` (`E4`), model thấy **`3,715` lượt ảnh Sim (`73.1%`) + `1,364` lượt ảnh Real (`682 × 2`, `26.9%`) = `5,079` lượt/epoch**, giữ xương sống 17 lớp mà vẫn đủ tín hiệu thích nghi ảnh thật.
 > - **Chi tiết từng nguồn Public sau khử trùng lặp & chia cụm (`1,015 + 226 + 119 = 1,360` ảnh gốc $\rightarrow$ `846` ảnh sạch dùng trong `train/val/Test_V1/CCTV` + `119` external):**
 >   - `hospital2` (`407` sạch): `344 train` / `31 val` / `32 Test_V1_Frozen` (loại Roboflow `.rf.` trùng trong val/test).
 >   - `patient_doctor` (`161` sạch): `143 train` / `8 val` / `10 Test_V1_Frozen`.

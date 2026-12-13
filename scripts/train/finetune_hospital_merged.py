@@ -228,24 +228,114 @@ def attach_domain_masked_criterion(model: torch.nn.Module) -> None:
 
 
 class HospitalMergedTrainer(DetectionTrainer):
-    """DetectionTrainer subclass enabling domain-masked E2ELoss, semantic COCO head init, and grad telemetry."""
+    """DetectionTrainer subclass enabling:
+      - 2-stage COCO backbone protection (Stage-1 freeze warmup + Stage-2 differential LR)
+      - Domain-masked E2ELoss & Semantic COCO head init (person -> patient/doctor)
+      - Separate Backbone vs Head pre-clip gradient L2 norm telemetry
+    """
 
     domain_masked_loss: bool = False
     semantic_coco_init: bool = False
+    semantic_include_furniture: bool = False
     semantic_init_report: dict[str, Any] = {}
+    backbone_layers: int = 11
+    backbone_freeze_epochs: int = 10
+    backbone_lr_mult: float = 0.2
     epoch_grad_norms: list[float] = []
+    epoch_backbone_grad_norms: list[float] = []
+    epoch_head_grad_norms: list[float] = []
+
+    @classmethod
+    def is_backbone_param(cls, fullname: str) -> bool:
+        parts = fullname.split(".")
+        if len(parts) >= 2 and parts[0] == "model" and parts[1].isdigit():
+            return int(parts[1]) < cls.backbone_layers
+        return False
 
     def get_model(self, cfg: str | dict | None = None, weights: torch.nn.Module | None = None, verbose: bool = True):
         model = super().get_model(cfg=cfg, weights=weights, verbose=verbose)
         if self.semantic_coco_init and weights is not None:
-            HospitalMergedTrainer.semantic_init_report = apply_semantic_coco_head_init(model, weights, verbose=verbose)
+            HospitalMergedTrainer.semantic_init_report = apply_semantic_coco_head_init(
+                model,
+                weights,
+                verbose=verbose,
+                include_furniture=self.semantic_include_furniture,
+            )
         return model
 
+    def build_optimizer(self, model, name="auto", lr=0.001, momentum=0.9, decay=1e-5, iterations=1e5):
+        """Build AdamW/SGD optimizer with differential LR for COCO backbone vs neck/head."""
+        if str(name).lower() not in {"adam", "adamw", "sgd", "adamax", "nadam", "radam"} or self.backbone_lr_mult >= 0.999:
+            return super().build_optimizer(model, name=name, lr=lr, momentum=momentum, decay=decay, iterations=iterations)
+
+        bn = tuple(v for k, v in torch.nn.__dict__.items() if "Norm" in k)
+        # 6 groups: head (w, bn, bias) at lr; backbone (w, bn, bias) at lr * backbone_lr_mult
+        groups: dict[str, list[torch.nn.Parameter]] = {
+            "head_weight": [],
+            "head_bn": [],
+            "head_bias": [],
+            "backbone_weight": [],
+            "backbone_bn": [],
+            "backbone_bias": [],
+        }
+        for module_name, module in unwrap_model(model).named_modules():
+            for param_name, param in module.named_parameters(recurse=False):
+                fullname = f"{module_name}.{param_name}" if module_name else param_name
+                prefix = "backbone" if self.is_backbone_param(fullname) else "head"
+                if "bias" in fullname:
+                    groups[f"{prefix}_bias"].append(param)
+                elif isinstance(module, bn) or "logit_scale" in fullname:
+                    groups[f"{prefix}_bn"].append(param)
+                else:
+                    groups[f"{prefix}_weight"].append(param)
+
+        opt_name = {"adam": "Adam", "adamw": "AdamW", "sgd": "SGD", "adamax": "Adamax", "nadam": "NAdam", "radam": "RAdam"}[
+            str(name).lower()
+        ]
+        bb_lr = lr * float(self.backbone_lr_mult)
+        base_kw = {"betas": (momentum, 0.999)} if opt_name != "SGD" else {"momentum": momentum, "nesterov": True}
+
+        param_groups = [
+            {"params": groups["head_weight"], "lr": lr, "weight_decay": decay, "param_group": "weight", "scope": "head", **base_kw},
+            {"params": groups["head_bn"], "lr": lr, "weight_decay": 0.0, "param_group": "bn", "scope": "head", **base_kw},
+            {"params": groups["head_bias"], "lr": lr, "weight_decay": 0.0, "param_group": "bias", "scope": "head", **base_kw},
+            {"params": groups["backbone_weight"], "lr": bb_lr, "weight_decay": decay, "param_group": "weight", "scope": "backbone", **base_kw},
+            {"params": groups["backbone_bn"], "lr": bb_lr, "weight_decay": 0.0, "param_group": "bn", "scope": "backbone", **base_kw},
+            {"params": groups["backbone_bias"], "lr": bb_lr, "weight_decay": 0.0, "param_group": "bias", "scope": "backbone", **base_kw},
+        ]
+        param_groups = [pg for pg in param_groups if pg["params"]]
+        fused = {"fused": True} if opt_name in {"Adam", "AdamW"} and next(model.parameters()).is_cuda else {}
+        return getattr(torch.optim, opt_name)(params=param_groups, **fused)
+
+    def apply_backbone_freeze_state(self, frozen: bool) -> None:
+        """Freeze or unfreeze backbone layers (model.0..model.{backbone_layers-1}) + BN stats cleanly."""
+        m = unwrap_model(self.model)
+        self.freeze_layer_names = [f"model.{i}." for i in range(self.backbone_layers)] if frozen else []
+        for fullname, p in m.named_parameters():
+            if self.is_backbone_param(fullname):
+                p.requires_grad = not frozen
+            else:
+                p.requires_grad = True
+
     def optimizer_step(self):
-        """Perform optimizer step while recording pre-clip gradient L2 norm for telemetry."""
+        """Perform optimizer step while recording pre-clip total, backbone, and head gradient L2 norms."""
         self.scaler.unscale_(self.optimizer)
+        m = unwrap_model(self.model)
+        bb_sq = 0.0
+        hd_sq = 0.0
+        with torch.no_grad():
+            for fullname, p in m.named_parameters():
+                if p.grad is None:
+                    continue
+                g_sq = float(p.grad.detach().float().pow(2).sum().item())
+                if self.is_backbone_param(fullname):
+                    bb_sq += g_sq
+                else:
+                    hd_sq += g_sq
         total_norm = torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=10.0)
         HospitalMergedTrainer.epoch_grad_norms.append(float(total_norm))
+        HospitalMergedTrainer.epoch_backbone_grad_norms.append(float(np.sqrt(bb_sq)))
+        HospitalMergedTrainer.epoch_head_grad_norms.append(float(np.sqrt(hd_sq)))
         self.scaler.step(self.optimizer)
         self.scaler.update()
         self.optimizer.zero_grad()
@@ -376,9 +466,18 @@ def evaluate_val_slices_fast(
             + 0.50 * val_sim_17cls["mAP50_95"]
         )
     else:
-        # Penalize real-world equipment hallucinations via val_real_all17.op_f1 alongside mAP50-95
-        real_blend = 0.70 * val_real_2cls["mAP50_95"] + 0.30 * val_real_all17["op_f1"]
-        composite_score = 0.50 * real_blend + 0.50 * val_sim_17cls["mAP50_95"]
+        # Balanced Val-Only Composite Score: rewards real patient/doctor accuracy, COCO person-unified
+        # preservation, real all-17 hallucination-free F1, and full Sim 17-class accuracy & tightness.
+        real_score = (
+            0.35 * val_real_2cls["mAP50"]
+            + 0.25 * val_real_2cls["mAP50_95"]
+            + 0.20 * val_real_person_unified["mAP50"]
+            + 0.20 * val_real_all17["op_f1"]
+        )
+        sim_score = 0.50 * val_sim_17cls["mAP50"] + 0.50 * val_sim_17cls["mAP50_95"]
+        composite_score = 0.55 * real_score + 0.45 * sim_score
+        out["real_score"] = round(real_score, 3)
+        out["sim_score"] = round(sim_score, 3)
 
     if with_diagnostics:
         dr = compute_extended_diagnostics(
@@ -422,22 +521,50 @@ def _get_memory_stats(device: str) -> dict[str, float]:
     return stats
 
 
-def _model_param_l2(model: torch.nn.Module) -> float:
+def _split_param_l2(model: torch.nn.Module) -> tuple[float, float, float]:
+    bb_sq = 0.0
+    hd_sq = 0.0
     with torch.no_grad():
-        sq = sum(float(p.detach().float().pow(2).sum().item()) for p in model.parameters())
-    return float(np.sqrt(sq))
+        for fullname, p in model.named_parameters():
+            v = float(p.detach().float().pow(2).sum().item())
+            if HospitalMergedTrainer.is_backbone_param(fullname):
+                bb_sq += v
+            else:
+                hd_sq += v
+    return float(np.sqrt(bb_sq + hd_sq)), float(np.sqrt(bb_sq)), float(np.sqrt(hd_sq))
 
 
-def _param_delta_l2(model: torch.nn.Module, prev_snapshot: list[torch.Tensor]) -> tuple[float, list[torch.Tensor]]:
-    sq = 0.0
-    new_snap: list[torch.Tensor] = []
+def _split_param_delta_l2(
+    model: torch.nn.Module,
+    prev_snapshot: dict[str, torch.Tensor],
+    init_backbone_snapshot: dict[str, torch.Tensor],
+) -> tuple[float, float, float, float, dict[str, torch.Tensor]]:
+    tot_sq = 0.0
+    bb_sq = 0.0
+    hd_sq = 0.0
+    drift_sq = 0.0
+    new_snap: dict[str, torch.Tensor] = {}
     with torch.no_grad():
-        for idx, p in enumerate(model.parameters()):
+        for fullname, p in model.named_parameters():
             cur = p.detach().float().cpu()
-            if idx < len(prev_snapshot):
-                sq += float((cur - prev_snapshot[idx]).pow(2).sum().item())
-            new_snap.append(cur)
-    return float(np.sqrt(sq)), new_snap
+            is_bb = HospitalMergedTrainer.is_backbone_param(fullname)
+            if fullname in prev_snapshot:
+                d_sq = float((cur - prev_snapshot[fullname]).pow(2).sum().item())
+                tot_sq += d_sq
+                if is_bb:
+                    bb_sq += d_sq
+                else:
+                    hd_sq += d_sq
+            if is_bb and fullname in init_backbone_snapshot:
+                drift_sq += float((cur - init_backbone_snapshot[fullname]).pow(2).sum().item())
+            new_snap[fullname] = cur
+    return (
+        float(np.sqrt(tot_sq)),
+        float(np.sqrt(bb_sq)),
+        float(np.sqrt(hd_sq)),
+        float(np.sqrt(drift_sq)),
+        new_snap,
+    )
 
 
 def _collect_run_environment(
@@ -507,17 +634,27 @@ def run_finetune(
     epochs: int = 100,
     batch: int = 16,
     imgsz: int = 640,
-    lr0: float = 1e-3,
-    lrf: float = 0.01,
+    lr0: float = 5e-4,
+    lrf: float = 0.05,
     device: str = "auto",
     workers: int | None = None,
     domain_masked_loss: bool = True,
     semantic_coco_init: bool = False,
+    semantic_include_furniture: bool = False,
+    backbone_layers: int = 11,
+    backbone_freeze_epochs: int = 10,
+    backbone_lr_mult: float = 0.2,
+    box_gain: float = 7.5,
+    cls_gain: float = 0.5,
+    dfl_gain: float = 1.5,
+    erasing: float = 0.25,
+    scale: float = 0.6,
+    degrees: float = 8.0,
     mosaic: float = 0.0,
     close_mosaic: int = 0,
     eval_interval: int = 1,
     patience: int = 15,
-    warmup_min_epoch: int = 15,
+    warmup_min_epoch: int = 20,
     min_delta: float = 0.05,
     max_sim_drop: float = 100.0,
     seed: int = 42,
@@ -525,7 +662,7 @@ def run_finetune(
     backup_dir: Path | None = None,
     hf_backup_repo: str | None = None,
 ) -> dict[str, Any]:
-    """Run controlled finetuning with val-only early stopping and exhaustive epoch telemetry."""
+    """Run controlled 2-stage COCO-protected finetuning with val-only early stopping and exhaustive telemetry."""
     resolved_dev = resolve_device(device)
     is_cuda = resolved_dev not in {"cpu", "mps"}
     if workers is None:
@@ -550,12 +687,22 @@ def run_finetune(
 
     print("==================================================================")
     print(f"🚀 FINETUNE RUN: {run_name}")
-    print(f"   Init model:         {init_model} (semantic_coco_init={semantic_coco_init})")
-    print(f"   Data YAML:          {data_yaml}")
-    print(f"   Domain masked loss: {domain_masked_loss} (mosaic={mosaic})")
     print(
-        f"   MaxEpochs={epochs} | EarlyStop patience={patience} (after ep {warmup_min_epoch}) | "
-        f"Batch={batch} | Imgsz={imgsz} | lr0={lr0} | Device={resolved_dev} | amp={amp_flag} | workers={workers}"
+        f"   Init model:         {init_model} "
+        f"(semantic_coco_init={semantic_coco_init}, include_furniture={semantic_include_furniture})"
+    )
+    print(f"   Data YAML:          {data_yaml}")
+    print(
+        f"   Backbone Guard:     Stage-1 freeze={backbone_freeze_epochs}ep (layers 0..{backbone_layers - 1}) | "
+        f"Stage-2 diff LR={backbone_lr_mult}x (head={lr0}, backbone={lr0 * backbone_lr_mult:.1e})"
+    )
+    print(
+        f"   Loss & Reg:         domain_mask={domain_masked_loss} | box={box_gain}, cls={cls_gain}, dfl={dfl_gain} | "
+        f"warmup_bias_lr=0.0 | erasing={erasing}, scale={scale}, degrees={degrees}, mosaic={mosaic}"
+    )
+    print(
+        f"   Schedule:           MaxEpochs={epochs} | EarlyStop patience={patience} (after ep {warmup_min_epoch}) | "
+        f"Batch={batch} | Imgsz={imgsz} | Device={resolved_dev} | amp={amp_flag} | workers={workers}"
     )
     print("==================================================================")
 
@@ -566,8 +713,8 @@ def run_finetune(
     base_sim_map50 = base_val["val_sim_17cls"]["mAP50"]
     print(
         f"📌 Baseline on VAL ({resolved_merged_dir.name}): real_2cls={base_val['val_real_2cls']['mAP50']:.2f}%/"
-        f"{base_val['val_real_2cls']['mAP50_95']:.2f}% | real_all17_F1={base_val['val_real_all17']['op_f1']:.2f}% "
-        f"(eqFP={base_val['val_real_all17']['equipment_fp_count']}) | "
+        f"{base_val['val_real_2cls']['mAP50_95']:.2f}% | real_uni={base_val['val_real_person_unified']['mAP50']:.2f}% | "
+        f"real_all17_F1={base_val['val_real_all17']['op_f1']:.2f}% (eqFP={base_val['val_real_all17']['equipment_fp_count']}) | "
         f"sim_17cls={base_sim_map50:.2f}%/{base_val['val_sim_17cls']['mAP50_95']:.2f}% | "
         f"Composite={base_val['composite_score']:.3f}"
     )
@@ -585,10 +732,12 @@ def run_finetune(
         "early_stop_triggered": False,
         "early_stop_epoch": None,
         "stop_reason": "completed_max_epochs",
-        "prev_weights": [],
+        "prev_weights": {},
+        "init_backbone_weights": {},
         "epoch_t0": time.time(),
         "train_t0": time.time(),
         "last_train_duration_s": 0.0,
+        "backbone_frozen": False,
     }
 
     def _mirror_to_backup(include_summary: bool = False, upload_hf: bool = False) -> None:
@@ -650,7 +799,11 @@ def run_finetune(
         m = unwrap_model(trainer.model)
         if domain_masked_loss:
             attach_domain_masked_criterion(m)
-        state["prev_weights"] = [p.detach().float().cpu() for p in m.parameters()]
+        snap = {n: p.detach().float().cpu() for n, p in m.named_parameters()}
+        state["prev_weights"] = snap
+        state["init_backbone_weights"] = {
+            n: t.clone() for n, t in snap.items() if HospitalMergedTrainer.is_backbone_param(n)
+        }
         state["train_t0"] = time.time()
         _collect_run_environment(
             run_dir,
@@ -664,7 +817,21 @@ def run_finetune(
 
     def on_train_epoch_start(trainer) -> None:
         HospitalMergedTrainer.epoch_grad_norms = []
+        HospitalMergedTrainer.epoch_backbone_grad_norms = []
+        HospitalMergedTrainer.epoch_head_grad_norms = []
         state["epoch_t0"] = time.time()
+
+        should_freeze = backbone_freeze_epochs > 0 and trainer.epoch < backbone_freeze_epochs
+        if should_freeze != state["backbone_frozen"] or trainer.epoch == 0:
+            trainer.apply_backbone_freeze_state(frozen=should_freeze)
+            state["backbone_frozen"] = should_freeze
+            stage_label = (
+                f"STAGE 1 — Backbone FROZEN (layers 0..{backbone_layers - 1}) for head warmup"
+                if should_freeze
+                else f"STAGE 2 — Backbone UNFROZEN with differential LR ({backbone_lr_mult}x)"
+            )
+            print(f"🔄 [Epoch {trainer.epoch + 1:03d}] {stage_label}", flush=True)
+
         m = unwrap_model(trainer.model)
         crit = getattr(m, "criterion", None)
         if crit is not None and hasattr(crit, "reset_epoch_stats"):
@@ -703,24 +870,57 @@ def run_finetune(
         comp = val_res["composite_score"]
         guard_ok = sim_m50 >= (base_sim_map50 - max_sim_drop)
 
-        # Optimization, gradient, E2E branch & weight telemetry
+        # Optimization, gradient (total / backbone / head), E2E branch & weight telemetry
         m = unwrap_model(trainer.model)
         crit = getattr(m, "criterion", None)
         e2e_tel = crit.get_epoch_telemetry() if (crit is not None and hasattr(crit, "get_epoch_telemetry")) else {}
+        if e2e_tel:
+            sim_b = float(e2e_tel.get("domain_o2m_sim_bce", 0.0))
+            pub_b = float(e2e_tel.get("domain_o2m_pub_bce", 0.0))
+            e2e_tel["pub_to_sim_bce_ratio"] = round(pub_b / max(1e-6, sim_b), 4) if sim_b > 0 else 0.0
+
+        def _gnorm_summary(vals: list[float], prefix: str) -> dict[str, Any]:
+            fin = [g for g in vals if np.isfinite(g)]
+            return {
+                f"{prefix}_mean": round(float(np.mean(fin)), 4) if fin else 0.0,
+                f"{prefix}_max": round(float(np.max(fin)), 4) if fin else 0.0,
+                f"{prefix}_p95": round(float(np.percentile(fin, 95)), 4) if fin else 0.0,
+            }
 
         gnorms = HospitalMergedTrainer.epoch_grad_norms
         finite_gnorms = [g for g in gnorms if np.isfinite(g)]
         nonfinite_count = len(gnorms) - len(finite_gnorms)
+        clip_cnt = int(sum(1 for g in finite_gnorms if g > 10.0))
         grad_stats = {
-            "grad_norm_mean": round(float(np.mean(finite_gnorms)), 4) if finite_gnorms else 0.0,
-            "grad_norm_max": round(float(np.max(finite_gnorms)), 4) if finite_gnorms else 0.0,
-            "grad_norm_p95": round(float(np.percentile(finite_gnorms, 95)), 4) if finite_gnorms else 0.0,
-            "grad_clip_count": int(sum(1 for g in finite_gnorms if g > 10.0)),
+            **_gnorm_summary(gnorms, "grad_norm"),
+            **_gnorm_summary(HospitalMergedTrainer.epoch_backbone_grad_norms, "backbone_grad_norm"),
+            **_gnorm_summary(HospitalMergedTrainer.epoch_head_grad_norms, "head_grad_norm"),
+            "grad_clip_count": clip_cnt,
+            "grad_clip_rate": round(clip_cnt / max(1, len(finite_gnorms)), 4),
             "grad_nonfinite_count": int(nonfinite_count),
             "optimizer_steps": len(gnorms),
         }
-        w_delta, state["prev_weights"] = _param_delta_l2(m, state["prev_weights"])
-        w_l2 = _model_param_l2(m)
+
+        w_delta, bb_delta, hd_delta, bb_drift_coco, state["prev_weights"] = _split_param_delta_l2(
+            m, state["prev_weights"], state["init_backbone_weights"]
+        )
+        w_l2, bb_l2, hd_l2 = _split_param_l2(m)
+        total_params = sum(p.numel() for p in m.parameters())
+        trainable_params = sum(p.numel() for p in m.parameters() if p.requires_grad)
+
+        lr_head = 0.0
+        lr_backbone = 0.0
+        for pg in trainer.optimizer.param_groups:
+            if pg.get("scope") == "backbone":
+                lr_backbone = float(pg["lr"])
+            elif pg.get("scope") == "head":
+                lr_head = float(pg["lr"])
+        if lr_head == 0.0 and trainer.optimizer.param_groups:
+            lr_head = float(trainer.optimizer.param_groups[0]["lr"])
+        if state["backbone_frozen"]:
+            lr_backbone = 0.0
+        elif lr_backbone == 0.0:
+            lr_backbone = lr_head
 
         # Read Ultralytics train/val loss rows from results.csv
         ul_row: dict[str, float] = {}
@@ -739,6 +939,10 @@ def run_finetune(
                             ul_row[ks] = fv
                     except ValueError:
                         continue
+        if "val/cls_loss" in ul_row and "train/cls_loss" in ul_row:
+            ul_row["gap/cls_loss"] = round(ul_row["val/cls_loss"] - ul_row["train/cls_loss"], 5)
+        if "val/box_loss" in ul_row and "train/box_loss" in ul_row:
+            ul_row["gap/box_loss"] = round(ul_row["val/box_loss"] - ul_row["train/box_loss"], 5)
 
         wdir = Path(trainer.wdir)
         if comp > state["best_unconstrained"]:
@@ -774,34 +978,56 @@ def run_finetune(
 
         r2 = val_res["val_real_2cls"]
         r17 = val_res["val_real_all17"]
+        runi = val_res["val_real_person_unified"]
         s17 = val_res["val_sim_17cls"]
         dr = val_res.get("diag_real", {})
         ds = val_res.get("diag_sim", {})
 
         entry = {
             "epoch": ep,
+            "stage": "stage1_frozen_backbone" if state["backbone_frozen"] else "stage2_unfrozen_diff_lr",
+            "backbone_frozen": bool(state["backbone_frozen"]),
             "composite_score": comp,
+            "real_score": val_res.get("real_score", 0.0),
+            "sim_score": val_res.get("sim_score", 0.0),
             "improved": improved,
             "best_composite_so_far": round(state["best_composite"], 3),
             "best_epoch_so_far": state["best_epoch"],
             "epochs_since_best": state["epochs_since_best"],
             "guardrail_ok": guard_ok,
             "val_real_mAP50": r2["mAP50"],
+            "val_real_mAP75": r2.get("mAP75", 0.0),
             "val_real_mAP50_95": r2["mAP50_95"],
+            "val_real_precision": r2["precision"],
+            "val_real_recall": r2["recall"],
+            "val_real_f1": r2["f1"],
             "val_real_patient_mAP50": r2["per_class"].get("patient", {}).get("mAP50", 0.0),
+            "val_real_patient_mAP50_95": r2["per_class"].get("patient", {}).get("mAP50_95", 0.0),
+            "val_real_patient_recall": r2["per_class"].get("patient", {}).get("recall", 0.0),
             "val_real_doctor_mAP50": r2["per_class"].get("doctor", {}).get("mAP50", 0.0),
+            "val_real_doctor_mAP50_95": r2["per_class"].get("doctor", {}).get("mAP50_95", 0.0),
+            "val_real_doctor_recall": r2["per_class"].get("doctor", {}).get("recall", 0.0),
             "val_real_all17_op_f1": r17["op_f1"],
             "val_real_all17_op_precision": r17["op_precision"],
+            "val_real_all17_op_recall": r17["op_recall"],
             "val_real_equip_fp": r17["equipment_fp_count"],
-            "val_real_person_unified_mAP50": val_res["val_real_person_unified"]["mAP50"],
+            "val_real_person_unified_mAP50": runi["mAP50"],
+            "val_real_person_unified_mAP50_95": runi["mAP50_95"],
+            "val_real_person_unified_op_f1": runi["op_f1"],
             "val_sim_mAP50": sim_m50,
+            "val_sim_mAP75": s17.get("mAP75", 0.0),
             "val_sim_mAP50_95": s17["mAP50_95"],
+            "val_sim_op_f1": s17["op_f1"],
+            "val_sim_op_precision": s17["op_precision"],
+            "val_sim_op_recall": s17["op_recall"],
             "val_sim_2cls_mAP50": val_res["val_sim_2cls"]["mAP50"],
         }
         history.append(entry)
 
         full_record: dict[str, Any] = {
             "epoch": ep,
+            "stage": entry["stage"],
+            "backbone_frozen": bool(state["backbone_frozen"]),
             "timing": {
                 "train_duration_s": round(train_dur_s, 2),
                 "val_duration_s": round(val_dur_s, 2),
@@ -814,8 +1040,17 @@ def run_finetune(
             "e2e_and_domain": e2e_tel,
             "optimization": {
                 **grad_stats,
+                "lr_head": round(lr_head, 7),
+                "lr_backbone": round(lr_backbone, 7),
+                "trainable_params": int(trainable_params),
+                "total_params": int(total_params),
                 "weight_l2_norm": round(w_l2, 4),
+                "backbone_weight_l2_norm": round(bb_l2, 4),
+                "head_weight_l2_norm": round(hd_l2, 4),
                 "weight_delta_l2_norm": round(w_delta, 4),
+                "backbone_weight_delta_l2_norm": round(bb_delta, 4),
+                "head_weight_delta_l2_norm": round(hd_delta, 4),
+                "backbone_drift_from_coco_l2": round(bb_drift_coco, 4),
             },
             "memory": _get_memory_stats(resolved_dev),
             "val_summary": entry,
@@ -826,6 +1061,7 @@ def run_finetune(
                 "ece": dr.get("calibration", {}).get("ece", 0.0),
                 "mean_tp_conf": dr.get("calibration", {}).get("mean_tp_conf", 0.0),
                 "mean_fp_conf": dr.get("calibration", {}).get("mean_fp_conf", 0.0),
+                "mean_tp_iou": dr.get("calibration", {}).get("mean_tp_iou", 0.0),
                 "error_taxonomy": dr.get("error_taxonomy", {}),
             },
             "val_sim_diag": {
@@ -833,6 +1069,7 @@ def run_finetune(
                 "ece": ds.get("calibration", {}).get("ece", 0.0),
                 "mean_tp_conf": ds.get("calibration", {}).get("mean_tp_conf", 0.0),
                 "mean_fp_conf": ds.get("calibration", {}).get("mean_fp_conf", 0.0),
+                "mean_tp_iou": ds.get("calibration", {}).get("mean_tp_iou", 0.0),
                 "iou_sweep_mAP": s17.get("iou_sweep_mAP", {}),
                 "error_taxonomy": ds.get("error_taxonomy", {}),
             },
@@ -863,11 +1100,12 @@ def run_finetune(
                 upload_hf=(improved or state["early_stop_triggered"] or is_last),
             )
 
+        st_tag = "S1-FRZ" if state["backbone_frozen"] else "S2-DLR"
         print(
-            f"  [VAL Ep {ep:03d}/{trainer.epochs}] real2={r2['mAP50']:.2f}%/{r2['mAP50_95']:.2f}% "
-            f"(pat={entry['val_real_patient_mAP50']:.1f}%, doc={entry['val_real_doctor_mAP50']:.1f}%) | "
-            f"real17_F1={r17['op_f1']:.2f}% (eqFP={r17['equipment_fp_count']}) | "
-            f"sim17={sim_m50:.2f}%/{s17['mAP50_95']:.2f}% | "
+            f"  [VAL Ep {ep:03d}/{trainer.epochs} {st_tag}] real2={r2['mAP50']:.2f}%/{r2['mAP50_95']:.2f}% "
+            f"(pat={entry['val_real_patient_mAP50']:.1f}%, doc={entry['val_real_doctor_mAP50']:.1f}%, "
+            f"uni={runi['mAP50']:.1f}%) | real17_F1={r17['op_f1']:.2f}% (eqFP={r17['equipment_fp_count']}) | "
+            f"sim17={sim_m50:.2f}%/{s17['mAP50_95']:.2f}% | drift={bb_drift_coco:.2f} | "
             f"Comp={comp:.3f} (best={state['best_composite']:.3f}@{state['best_epoch']}) | "
             f"wait={state['epochs_since_best']}/{patience}",
             flush=True,
@@ -894,22 +1132,23 @@ def run_finetune(
         "lrf": lrf,
         "cos_lr": True,
         "warmup_epochs": 3.0,
-        "box": 8.5,
-        "cls": 1.2,
-        "dfl": 1.8,
+        "warmup_bias_lr": 0.0,  # CRITICAL: prevent AdamW 0.1 bias LR explosion on epochs 1..3!
+        "box": box_gain,
+        "cls": cls_gain,
+        "dfl": dfl_gain,
         "mosaic": mosaic,
         "close_mosaic": close_mosaic,
         "mixup": 0.0,
         "copy_paste": 0.0,
         "auto_augment": None,
-        "erasing": 0.0,
-        "scale": 0.4,
-        "degrees": 6.0,
+        "erasing": erasing,
+        "scale": scale,
+        "degrees": degrees,
         "translate": 0.1,
         "fliplr": 0.5,
-        "hsv_h": 0.01,
-        "hsv_s": 0.3,
-        "hsv_v": 0.3,
+        "hsv_h": 0.015,
+        "hsv_s": 0.4,
+        "hsv_v": 0.4,
         "patience": 0,  # Disable Ultralytics' unmasked val stopper; Composite Val Score controls early stop
         "save": True,
         "save_period": -1,
@@ -919,7 +1158,11 @@ def run_finetune(
 
     HospitalMergedTrainer.domain_masked_loss = domain_masked_loss
     HospitalMergedTrainer.semantic_coco_init = semantic_coco_init
+    HospitalMergedTrainer.semantic_include_furniture = semantic_include_furniture
     HospitalMergedTrainer.semantic_init_report = {}
+    HospitalMergedTrainer.backbone_layers = backbone_layers
+    HospitalMergedTrainer.backbone_freeze_epochs = backbone_freeze_epochs
+    HospitalMergedTrainer.backbone_lr_mult = backbone_lr_mult
     trainer = HospitalMergedTrainer(overrides=overrides)
     trainer.add_callback("on_train_start", on_train_start)
     trainer.add_callback("on_train_epoch_start", on_train_epoch_start)
@@ -950,6 +1193,7 @@ def run_finetune(
         "merged_dir": str(resolved_merged_dir),
         "init_model": str(init_model),
         "semantic_coco_init": semantic_coco_init,
+        "semantic_include_furniture": semantic_include_furniture,
         "semantic_init_report": HospitalMergedTrainer.semantic_init_report,
         "data_yaml": str(data_yaml),
         "domain_masked_loss": domain_masked_loss,
@@ -959,10 +1203,20 @@ def run_finetune(
             "patience": patience,
             "warmup_min_epoch": warmup_min_epoch,
             "min_delta": min_delta,
+            "backbone_layers": backbone_layers,
+            "backbone_freeze_epochs": backbone_freeze_epochs,
+            "backbone_lr_mult": backbone_lr_mult,
             "batch": batch,
             "imgsz": imgsz,
             "lr0": lr0,
             "lrf": lrf,
+            "warmup_bias_lr": 0.0,
+            "box": box_gain,
+            "cls": cls_gain,
+            "dfl": dfl_gain,
+            "erasing": erasing,
+            "scale": scale,
+            "degrees": degrees,
             "mosaic": mosaic,
             "amp": amp_flag,
             "workers": workers,
@@ -1001,17 +1255,27 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--batch", type=int, default=16)
     parser.add_argument("--imgsz", type=int, default=640)
-    parser.add_argument("--lr0", type=float, default=1e-3)
-    parser.add_argument("--lrf", type=float, default=0.01)
+    parser.add_argument("--lr0", type=float, default=5e-4)
+    parser.add_argument("--lrf", type=float, default=0.05)
     parser.add_argument("--device", default="auto")
     parser.add_argument("--workers", type=int, default=None)
     parser.add_argument("--domain-masked-loss", action="store_true")
     parser.add_argument("--semantic-coco-init", action="store_true")
+    parser.add_argument("--semantic-include-furniture", action="store_true")
+    parser.add_argument("--backbone-layers", type=int, default=11)
+    parser.add_argument("--backbone-freeze-epochs", type=int, default=10)
+    parser.add_argument("--backbone-lr-mult", type=float, default=0.2)
+    parser.add_argument("--box-gain", type=float, default=7.5)
+    parser.add_argument("--cls-gain", type=float, default=0.5)
+    parser.add_argument("--dfl-gain", type=float, default=1.5)
+    parser.add_argument("--erasing", type=float, default=0.25)
+    parser.add_argument("--scale", type=float, default=0.6)
+    parser.add_argument("--degrees", type=float, default=8.0)
     parser.add_argument("--mosaic", type=float, default=0.0)
     parser.add_argument("--close-mosaic", type=int, default=0)
     parser.add_argument("--eval-interval", type=int, default=1)
     parser.add_argument("--patience", type=int, default=15)
-    parser.add_argument("--warmup-min-epoch", type=int, default=15)
+    parser.add_argument("--warmup-min-epoch", type=int, default=20)
     parser.add_argument("--min-delta", type=float, default=0.05)
     parser.add_argument("--max-sim-drop", type=float, default=100.0)
     parser.add_argument("--seed", type=int, default=42)
@@ -1042,6 +1306,16 @@ def main() -> None:
         workers=args.workers,
         domain_masked_loss=args.domain_masked_loss,
         semantic_coco_init=args.semantic_coco_init,
+        semantic_include_furniture=args.semantic_include_furniture,
+        backbone_layers=args.backbone_layers,
+        backbone_freeze_epochs=args.backbone_freeze_epochs,
+        backbone_lr_mult=args.backbone_lr_mult,
+        box_gain=args.box_gain,
+        cls_gain=args.cls_gain,
+        dfl_gain=args.dfl_gain,
+        erasing=args.erasing,
+        scale=args.scale,
+        degrees=args.degrees,
         mosaic=args.mosaic,
         close_mosaic=args.close_mosaic,
         eval_interval=args.eval_interval,

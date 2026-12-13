@@ -16,7 +16,7 @@
   - [`scripts/eval/eval_hospital_merged.py`](../../scripts/eval/eval_hospital_merged.py)
   - [`scripts/eval/generate_v3_report_and_viz.py`](../../scripts/eval/generate_v3_report_and_viz.py)
 - **Created**: 2026-12-13T18:40:00+07:00
-- **Last Updated**: 2026-12-13T18:40:00+07:00
+- **Last Updated**: 2026-12-13T22:35:00+07:00
 
 ---
 
@@ -66,21 +66,44 @@ Kết quả từ `audit_merged_dataset()` (`data/hospital_merged_yolo26_v3/datas
 
 ---
 
-## 4. Bộ Trực Quan Hóa Hai Đối Tượng ([`generate_v3_report_and_viz.py`](../../scripts/eval/generate_v3_report_and_viz.py))
+## 4. Bộ Trực Quan Hóa Hai Đối Tượng — 20 Biểu Đồ ([`generate_v3_report_and_viz.py`](../../scripts/eval/generate_v3_report_and_viz.py))
 
-- **Nhóm A — Cho người không có context (`01..07`)**:
-  - `01_story_what_changed_infographic.png`: Vì sao bản cũ hỏng & `v3` sửa gì + thanh so sánh dễ hiểu.
-  - `02_data_recipe_and_quarantine.png`: Công thức dữ liệu sạch vs phần bị cách ly.
+- **Nhóm A — Cho người không có context (`01..08`, hiển thị đầy đủ ngay trong Notebook):**
+  - `01_story_what_changed_infographic.png`: Vì sao bản cũ (`E4` & `E5`) lỗi & 6 bản vá gốc của `v3.1` + so sánh headline.
+  - `02_data_recipe_and_quarantine.png`: Công thức dữ liệu sạch vs phần bị cách ly & bảo chứng 0% leak.
   - `03_layperson_accuracy_scorecard.png`: Bảng điểm *"Trên 100 vật thể thật, AI bắt đúng bao nhiêu / sót / báo nhầm"*.
-  - `04_training_journey_plain_story.png`: Câu chuyện hành trình học 100 epoch → đạt đỉnh → tự dừng đúng lúc.
-  - `05..07_gallery_*_before_after.jpg`: So sánh ảnh đối chứng trực quan qua nhiều thế hệ model.
-- **Nhóm B — Phân tích Kỹ thuật Sâu (`08..14`) + HTML Dashboard**:
-  - `08_train_loss_and_e2e_dynamics.png`, `09_val_trajectory_and_early_stop.png`, `10_sim_17cls_epoch_heatmap.png`, `11_test_milestone_comparison.png`, `12_confusion_matrices_and_error_taxonomy.png`, `13_pr_f1_iou_size_calibration.png`, `14_system_latency_and_hardware.png`.
+  - `04_training_journey_plain_story.png`: Câu chuyện hành trình học 2 giai đoạn (khóa nền COCO → mở khóa tinh chỉnh → đạt đỉnh → tự dừng đúng lúc).
+  - `05_layperson_real_vs_sim_tradeoff.png`: Bản đồ "Không đánh đổi" (`Real ↔ Sim`) & đếm hộp TP/FN/FP qua từng thế hệ model.
+  - `06..08_gallery_*_before_after.jpg`: Ảnh đối chứng trực quan qua nhiều thế hệ model (Real / CCTV / Sim).
+- **Nhóm B — Phân tích Kỹ thuật Toàn Diện Từ Logs (`09..20`, hiển thị đầy đủ ngay trong Notebook) + HTML Dashboard:**
+  - `09_train_loss_and_e2e_dynamics.png`: Box/Cls/L1 loss, **Val − Train Generalization Gap**, E2E `o2m`/`o2o`, Domain BCE Sim vs Real.
+  - `10_optimization_backbone_protection.png`: Differential LR (Backbone vs Head), Pre-Clip Gradient L2 & Clip Rate, `ΔW`, **Backbone Drift khỏi COCO vs Val Person Unified**.
+  - `11_val_trajectory_and_early_stop.png`: Quỹ đạo Val đa lát cắt, `Real Score` vs `Sim Score`, Equipment FP, Role Swaps & Early-Stop Patience.
+  - `12_val_diagnostics_over_epochs.png`: Error Taxonomy, S/M/L Recall, ECE, Mean TP/FP Conf & Mean TP IoU xuyên suốt các epoch.
+  - `13_sim_17cls_epoch_heatmap.png`: Heatmap hội tụ đủ 17 lớp Sim qua các epoch (đánh dấu Stage 1→2 & Best Epoch).
+  - `14_test_milestone_comparison.png`: Benchmark Single-Shot Test công bằng (PR-curve full `conf>=0.001`, chú thích rõ zero-shot vs in-domain).
+  - `15_test_sim_17cls_per_class_delta.png`: Xếp hạng đủ 17 lớp trên Sim Test + biểu đồ Delta xanh/đỏ so với `E4`.
+  - `16_test_real_patient_doctor_deepdive.png`: Soi sâu `Patient`/`Doctor`/`Person Unified`, tác động `equip_conf` (raw vs calibrated) & 2 tập CCTV zero-shot.
+  - `17_confusion_matrices_and_error_taxonomy.png`: Ma trận nhầm lẫn 18×18 có số % + phân loại 6 nhóm lỗi.
+  - `18_pr_f1_iou_size_calibration.png`: PR Curves, Conf & Val-Calibration Sweep, IoU `0.50→0.95`, S/M/L Recall, ECE & TP/FP Histogram.
+  - `19_worst_failure_images_audit.png`: Tỷ lệ ảnh 0 lỗi & Top-10 ảnh FN+FP nặng nhất (Real & Sim).
+  - `20_system_latency_and_hardware.png`: Thời lượng/epoch, VRAM/RAM, Latency (`P50/P95/FPS`: GPU vs CPU vs ONNX) & **PyTorch ↔ ONNX Parity**.
   - Xuất báo cáo offline hoàn chỉnh: `experiments/results/hospital_merged_report_v3.html` và `experiments/results/hospital_merged_benchmark_v3.md`.
 
 ---
 
-## 5. Trạng Thái Hiện Tại & Cách Chạy Trên Google Colab
+## 5. Post-Mortem Lần Chạy `E5_v3_coco_clean_100ep` & Các Bản Vá Cho `E6_v3_coco_protected_100ep` (`v3.1`)
 
-- Toàn bộ pipeline code, unit test (`26/26` passed), kiểm toán bộ dữ liệu `v3` (`Audit passed: True`) và notebook Colab [`notebooks/finetune_yolo26_v3_colab.ipynb`](../../notebooks/finetune_yolo26_v3_colab.ipynb) đã hoàn thiện trên nhánh `feat/yolo26-sim-real-merged`.
-- Để thực thi huấn luyện 100 epoch trên GPU Colab: mở `notebooks/finetune_yolo26_v3_colab.ipynb`, chọn `Runtime → GPU` (T4/L4/A100) và chạy `Runtime → Run all`. Toàn bộ artifact sẽ tự đồng bộ về `Google Drive/MyDrive/hospital_yolo26_v3/E5_v3_coco_clean_100ep/`.
+Lần chạy `E5` trên Colab T4 đã bộc lộ **6 nguyên nhân** khiến điểm tổng thể thấp hơn `E4` (tất cả đã được vá triệt để trước lần chạy `E6`):
+1. **Bug Evaluator (`eval_hospital_merged.py`):** Áp `--equip-conf 0.55` ngay trong `remap_predictions()` **trước `ap_per_class()`**, cắt cụt PR-curve của 15/17 lớp thiết bị (làm Sim Test tụt giả về `72.2%` dù Val Sim đạt `~95%` ngang `E4`). → **Đã sửa:** `ap_per_class()` luôn giữ đủ `conf >= 0.001`, `equip_conf` chỉ áp ở operating point + thêm guardrail `sim_recall_drop <= 2.5%` khi calibrate trên `val`.
+2. **Bug AdamW `warmup_bias_lr = 0.1`:** Truyền `optimizer="AdamW"` bỏ qua nhánh `auto` của Ultralytics nên bias LR chạy tới `0.1` (gấp `100× lr0`) ở Ep 1–3 (`Max Grad L2 = 2,650`, `ΔWeight L2 = 125`). → **Đã sửa:** đặt cứng `warmup_bias_lr = 0.0`.
+3. **Catastrophic Forgetting Backbone COCO:** `freeze=0`, `lr0=1e-3`, `cls=1.2` suốt 85 epoch trên 80% Sim 3D xóa mất khả năng nhìn người CCTV của COCO (`giam_sat` tụt `63.0% → 8.4%`, `real_person_unified` tụt `76.4% → 74.6%`). → **Đã sửa:** **2-Stage Backbone Protection** (`backbone_freeze_epochs=10` khóa `layers 0..10` + BN stats, sau đó mở khóa với **Differential LR `0.2×`**, `lr0=5e-4`, loss gain chuẩn `box=7.5, cls=0.5, dfl=1.5`) + theo dõi `backbone_drift_from_coco_l2` mỗi epoch.
+4. **Overfit 414 ảnh Real:** Lặp cứng `4×/3×` suốt 85 epoch trong khi tắt sạch `erasing`/`mosaic` làm overfit nặng lớp `patient`. → **Đã sửa:** giảm lặp về `2×` patient / `1×` doctor, bật `erasing=0.25`, `scale=0.6`, `degrees=8.0`.
+5. **Ảo giác thiết bị do copy COCO `bed`/`chair`:** Copy COCO `bed`/`chair` vào lớp bị mask `2..16` gây `24` FP thiết bị trên Val Real. → **Đã sửa:** `semantic_init` mặc định chỉ copy `COCO person → patient & doctor`.
+6. **Composite Val Score & Số lượng biểu đồ:** Bổ sung `val_real_mAP50` + `val_real_person_unified` vào `Composite Val Score` (`warmup_min_epoch=20`, `patience=15`), nâng bộ trực quan hóa lên **20 biểu đồ** và hiển thị **đủ 20/20** ngay trong notebook Colab.
+
+---
+
+## 6. Trạng Thái Hiện Tại & Cách Chạy `E6` Trên Google Colab
+
+- Mở [`notebooks/finetune_yolo26_v3_colab.ipynb`](../../notebooks/finetune_yolo26_v3_colab.ipynb), chọn `Select Kernel → Colab → GPU T4`, dán `HF_TOKEN` và bấm **Run All** (`RUN_NAME = "E6_v3_coco_protected_100ep"`). Toàn bộ checkpoint, telemetry, **20 biểu đồ** & HTML Dashboard sẽ tự đồng bộ về Hugging Face Hub + file `.zip`.

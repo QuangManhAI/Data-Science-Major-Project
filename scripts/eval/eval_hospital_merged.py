@@ -245,6 +245,10 @@ def evaluate_slice(
             allowed_classes=allowed_gt_classes,
             collapse_to_zero=collapse_to_zero,
         )
+        # IMPORTANT: Do NOT apply equip_conf_override before PR-curve / ap_per_class!
+        # Truncating classes 2..16 at e.g. 0.55 before ap_per_class artificially destroys
+        # mAP@50 and mAP@50-95. Keep full conf>=0.001 predictions for PR/mAP, and apply
+        # equip_conf_override strictly at the operating point below.
         p_boxes, p_confs, p_cls = remap_predictions(
             item["pred_boxes"],
             item["pred_confs"],
@@ -252,7 +256,7 @@ def evaluate_slice(
             class_lut=pred_lut,
             allowed_classes=allowed_pred_classes,
             collapse_to_zero=collapse_to_zero,
-            equip_conf_override=equip_conf_override,
+            equip_conf_override=None,
         )
         if len(p_confs) > 0:
             order = np.argsort(-p_confs)
@@ -272,8 +276,9 @@ def evaluate_slice(
         conf_all.append(p_confs)
         pred_cls_all.append(p_cls)
 
-        # Operating point @ op_conf (IoU=0.50)
-        mask_op = p_confs >= op_conf
+        # Operating point @ op_conf (with optional stricter threshold for equipment classes 2..16)
+        eff_eq_conf = max(op_conf, float(equip_conf_override)) if equip_conf_override is not None else op_conf
+        mask_op = np.where(p_cls >= 2, p_confs >= eff_eq_conf, p_confs >= op_conf) if len(p_cls) > 0 else np.zeros((0,), dtype=bool)
         p_op_b = p_boxes[mask_op]
         p_op_c = p_cls[mask_op]
         for pc in p_op_c:
@@ -453,6 +458,7 @@ def compute_extended_diagnostics(
             allowed_classes=allowed_gt_classes,
             collapse_to_zero=collapse_to_zero,
         )
+        # Keep all predictions for conf_sweep; apply equip_conf_override strictly at operating point
         p_b, p_cf, p_c = remap_predictions(
             item["pred_boxes"],
             item["pred_confs"],
@@ -460,7 +466,7 @@ def compute_extended_diagnostics(
             class_lut=pred_lut,
             allowed_classes=allowed_pred_classes,
             collapse_to_zero=collapse_to_zero,
-            equip_conf_override=equip_conf_override,
+            equip_conf_override=None,
         )
         if len(p_cf) > 0:
             order = np.argsort(-p_cf)
@@ -480,7 +486,8 @@ def compute_extended_diagnostics(
             gt_buckets.append(bk)
             size_bins[bk]["gt"] += 1
 
-        mask_op = p_cf >= op_conf
+        eff_eq_conf = max(op_conf, float(equip_conf_override)) if equip_conf_override is not None else op_conf
+        mask_op = np.where(p_c >= 2, p_cf >= eff_eq_conf, p_cf >= op_conf) if len(p_c) > 0 else np.zeros((0,), dtype=bool)
         op_b, op_cf_v, op_c = p_b[mask_op], p_cf[mask_op], p_c[mask_op]
 
         img_tp = 0
@@ -642,6 +649,20 @@ def compute_extended_diagnostics(
         for bk, st in size_bins.items()
     }
 
+    def _pcts(arr: np.ndarray) -> dict[str, float]:
+        if len(arr) == 0:
+            return {"p10": 0.0, "p25": 0.0, "p50": 0.0, "p75": 0.0, "p90": 0.0}
+        return {
+            f"p{q}": round(float(np.percentile(arr, q)), 4)
+            for q in (10, 25, 50, 75, 90)
+        }
+
+    worst_images = sorted(
+        per_image_rows,
+        key=lambda r: (-(r["fn"] + r["fp"]), -r["fn"], -r["equip_fp"], r["image"]),
+    )[:15]
+    per_img_error_counts = [r["fn"] + r["fp"] for r in per_image_rows]
+
     return {
         "size_buckets": size_summary,
         "conf_sweep": conf_sweep_rows,
@@ -651,12 +672,21 @@ def compute_extended_diagnostics(
             "mean_tp_conf": round(float(tp_confs.mean()), 4) if len(tp_confs) else 0.0,
             "mean_fp_conf": round(float(fp_confs.mean()), 4) if len(fp_confs) else 0.0,
             "mean_tp_iou": round(float(np.mean(tp_ious)), 4) if tp_ious else 0.0,
+            "tp_conf_percentiles": _pcts(tp_confs),
+            "fp_conf_percentiles": _pcts(fp_confs),
             "tp_conf_hist": np.histogram(tp_confs, bins=10, range=(0.0, 1.0))[0].tolist(),
             "fp_conf_hist": np.histogram(fp_confs, bins=10, range=(0.0, 1.0))[0].tolist(),
         },
         "error_taxonomy": dict(taxonomy),
         "confusion_matrix_labels": [names[c] for c in cls_keys] + ["background"],
         "confusion_matrix": conf_mat.tolist(),
+        "worst_images": worst_images,
+        "per_image_error_summary": {
+            "total_images": len(per_image_rows),
+            "zero_error_images": int(sum(1 for e in per_img_error_counts if e == 0)),
+            "mean_errors_per_img": round(float(np.mean(per_img_error_counts)), 3) if per_img_error_counts else 0.0,
+            "max_errors_per_img": int(max(per_img_error_counts)) if per_img_error_counts else 0,
+        },
         "per_image_rows": per_image_rows,
     }
 
@@ -686,6 +716,7 @@ def calibrate_thresholds_on_val(
 
     candidates = [0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75]
     sweep = []
+    base_sim_recall: float | None = None
     for eq_thr in candidates:
         real_all17 = evaluate_slice(
             real_samples,
@@ -703,6 +734,9 @@ def calibrate_thresholds_on_val(
             op_conf=op_conf,
             equip_conf_override=eq_thr,
         )
+        if base_sim_recall is None:
+            base_sim_recall = sim_17["op_recall"]
+        sim_recall_drop = round(max(0.0, base_sim_recall - sim_17["op_recall"]), 2)
         score = round(0.5 * real_all17["op_f1"] + 0.5 * sim_17["op_f1"], 3)
         sweep.append(
             {
@@ -711,12 +745,16 @@ def calibrate_thresholds_on_val(
                 "val_real_all17_op_precision": real_all17["op_precision"],
                 "val_real_equip_fp": real_all17["equipment_fp_count"],
                 "val_sim_17_op_f1": sim_17["op_f1"],
+                "val_sim_17_op_precision": sim_17["op_precision"],
                 "val_sim_17_op_recall": sim_17["op_recall"],
                 "val_sim_17_mAP50": sim_17["mAP50"],
+                "sim_recall_drop_vs_025": sim_recall_drop,
+                "recall_guard_ok": sim_recall_drop <= 2.5,
                 "calibration_score": score,
             }
         )
-    best = max(sweep, key=lambda r: (r["calibration_score"], -r["val_real_equip_fp"], -r["equip_conf"]))
+    guarded = [r for r in sweep if r["recall_guard_ok"]] or sweep
+    best = max(guarded, key=lambda r: (r["calibration_score"], -r["val_real_equip_fp"], -r["equip_conf"]))
     result = {
         "model_path": str(model_path),
         "split": "val",
@@ -901,6 +939,15 @@ def run_evaluation(
     metrics_out["slices"]["real_2class"] = evaluate_slice(
         real_samples, two_cls_names, {0, 1}, {0, 1}, pred_lut=coco_lut, op_conf=op_conf
     )
+    metrics_out["slices"]["real_all17_raw_025"] = evaluate_slice(
+        real_samples,
+        CLASS_NAMES_17,
+        {0, 1},
+        set(range(17)),
+        pred_lut=coco_lut,
+        op_conf=op_conf,
+        equip_conf_override=None,
+    )
     metrics_out["slices"]["real_all17_unfiltered"] = evaluate_slice(
         real_samples,
         CLASS_NAMES_17,
@@ -914,7 +961,16 @@ def run_evaluation(
         sim_samples, two_cls_names, {0, 1}, {0, 1}, pred_lut=coco_lut, op_conf=op_conf
     )
 
-    # 3. Sim 17-class breakdown
+    # 3. Sim 17-class breakdown (full PR-curve mAP + operating point at calibrated equip_conf)
+    metrics_out["slices"]["sim_17class_raw_025"] = evaluate_slice(
+        sim_samples,
+        CLASS_NAMES_17,
+        set(range(17)),
+        set(range(17)),
+        pred_lut=coco_lut,
+        op_conf=op_conf,
+        equip_conf_override=None,
+    )
     metrics_out["slices"]["sim_17class_custom"] = evaluate_slice(
         sim_samples,
         CLASS_NAMES_17,

@@ -80,16 +80,20 @@ def apply_semantic_coco_head_init(
     target_model: torch.nn.Module,
     source: torch.nn.Module | Path | str,
     verbose: bool = True,
+    include_furniture: bool = False,
 ) -> dict[str, Any]:
-    """Copy COCO semantic rows (person/bed/chair) into a 17-class YOLO26 Detect head.
+    """Copy COCO semantic rows into a 17-class YOLO26 Detect head.
 
-    Transfers rows across all FPN detection scales in both `cv3` and `one2one_cv3`.
-    Returns an audit dictionary describing exact transferred classes and tensor shapes.
+    By default (`include_furniture=False`), transfers ONLY `person -> patient(0) & doctor(1)`
+    across all FPN scales in both `cv3` and `one2one_cv3`. Leaving `hospital_bed(11)` and
+    `hospital_chair(16)` with standard `head.bias_init()` priors avoids injecting real-world
+    bed/chair false positives on `pub_*` images whose classes 2..16 are domain-masked out.
+    Set `include_furniture=True` to additionally copy COCO `bed` and `chair/couch/bench`.
     """
     src_model, src_names = _extract_model_and_names(source)
     name_to_src_id = {v: k for k, v in src_names.items()}
 
-    required = {"person", "bed", "chair"}
+    required = {"person", "bed", "chair"} if include_furniture else {"person"}
     missing = [r for r in sorted(required) if r not in name_to_src_id]
     if missing:
         return {
@@ -99,24 +103,33 @@ def apply_semantic_coco_head_init(
         }
 
     person_id = name_to_src_id["person"]
-    bed_id = name_to_src_id["bed"]
-    chair_blend: list[tuple[int, float]] = [(name_to_src_id["chair"], 0.70)]
-    if "couch" in name_to_src_id:
-        chair_blend.append((name_to_src_id["couch"], 0.15))
-    if "bench" in name_to_src_id:
-        chair_blend.append((name_to_src_id["bench"], 0.15))
-    total_w = sum(w for _, w in chair_blend)
-    chair_blend = [(cid, w / total_w) for cid, w in chair_blend]
-
-    tgt_head = target_model.model[-1]
-    src_head = src_model.model[-1]
-
     target_map: dict[int, list[tuple[int, float]]] = {
         0: [(person_id, 1.0)],  # patient <- person
         1: [(person_id, 1.0)],  # doctor  <- person
-        11: [(bed_id, 1.0)],    # hospital_bed <- bed
-        16: chair_blend,        # hospital_chair <- 0.70*chair + 0.15*couch + 0.15*bench
     }
+    mapped_desc: dict[str, str] = {
+        "0:patient": f"COCO {person_id}:person",
+        "1:doctor": f"COCO {person_id}:person",
+    }
+
+    if include_furniture:
+        bed_id = name_to_src_id["bed"]
+        chair_blend: list[tuple[int, float]] = [(name_to_src_id["chair"], 0.70)]
+        if "couch" in name_to_src_id:
+            chair_blend.append((name_to_src_id["couch"], 0.15))
+        if "bench" in name_to_src_id:
+            chair_blend.append((name_to_src_id["bench"], 0.15))
+        total_w = sum(w for _, w in chair_blend)
+        chair_blend = [(cid, w / total_w) for cid, w in chair_blend]
+        target_map[11] = [(bed_id, 1.0)]
+        target_map[16] = chair_blend
+        mapped_desc["11:hospital_bed"] = f"COCO {bed_id}:bed"
+        mapped_desc["16:hospital_chair"] = " + ".join(
+            f"{w:.2f}*COCO_{cid}:{src_names[cid]}" for cid, w in chair_blend
+        )
+
+    tgt_head = target_model.model[-1]
+    src_head = src_model.model[-1]
 
     transferred_branches: list[str] = []
     scale_shapes: dict[str, list[list[int]]] = {}
@@ -150,21 +163,18 @@ def apply_semantic_coco_head_init(
             transferred_branches.append(branch_attr)
             scale_shapes[branch_attr] = shapes_for_branch
 
+    unmapped_cnt = 17 - len(target_map)
     report = {
         "applied": True,
+        "include_furniture": include_furniture,
         "branches": transferred_branches,
         "scale_shapes": scale_shapes,
-        "mapped_targets": {
-            "0:patient": "COCO 0:person",
-            "1:doctor": "COCO 0:person",
-            "11:hospital_bed": f"COCO {bed_id}:bed",
-            "16:hospital_chair": " + ".join(f"{w:.2f}*COCO_{cid}:{src_names[cid]}" for cid, w in chair_blend),
-        },
-        "unmapped_classes_count": 13,
+        "mapped_targets": mapped_desc,
+        "unmapped_classes_count": unmapped_cnt,
     }
     if verbose:
         print(
             f"🧠 Semantic COCO head init applied across {transferred_branches}: "
-            f"{report['mapped_targets']} (remaining 13 classes keep head.bias_init priors)"
+            f"{report['mapped_targets']} (remaining {unmapped_cnt} classes keep head.bias_init priors)"
         )
     return report

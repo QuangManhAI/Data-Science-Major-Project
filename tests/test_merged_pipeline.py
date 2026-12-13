@@ -449,11 +449,23 @@ def test_semantic_coco_head_init_transfers_person_bed_chair():
                 s[-1].weight.fill_(-99.0)
                 s[-1].bias.fill_(-99.0)
 
-    report = apply_semantic_coco_head_init(tgt, src, verbose=False)
-    assert report["applied"] is True
-    assert set(report["branches"]) == {"cv3", "one2one_cv3"}
+    # Default mode (include_furniture=False): ONLY transfers person -> patient(0) & doctor(1),
+    # leaving bed(11) & chair(16) untouched to prevent real-world equipment FPs on domain-masked pub_* images.
+    report_default = apply_semantic_coco_head_init(tgt, src, verbose=False)
+    assert report_default["applied"] is True
+    assert report_default["include_furniture"] is False
+    assert set(report_default["branches"]) == {"cv3", "one2one_cv3"}
+    for branch in (tgt.model[-1].cv3, tgt.model[-1].one2one_cv3):
+        conv = branch[0][-1]
+        assert torch.allclose(conv.weight[0], torch.ones_like(conv.weight[0]))
+        assert torch.allclose(conv.weight[1], torch.ones_like(conv.weight[1]))
+        assert torch.allclose(conv.weight[11], torch.full_like(conv.weight[11], -99.0))
+        assert torch.allclose(conv.weight[16], torch.full_like(conv.weight[16], -99.0))
 
-    # Verify person -> patient(0) & doctor(1), bed -> hospital_bed(11), chair blend -> hospital_chair(16), others untouched
+    # Optional include_furniture=True: also transfers bed -> hospital_bed(11) & chair blend -> hospital_chair(16)
+    report = apply_semantic_coco_head_init(tgt, src, verbose=False, include_furniture=True)
+    assert report["applied"] is True
+    assert report["include_furniture"] is True
     expected_chair_w = 0.70 * 4.0 + 0.15 * 8.0 + 0.15 * 12.0
     for branch in (tgt.model[-1].cv3, tgt.model[-1].one2one_cv3):
         conv = branch[0][-1]
@@ -535,6 +547,26 @@ def test_eval_slice_diagnostics_and_single_shot_guard(tmp_path: Path):
     gated = evaluate_slice(samples, CLASS_NAMES_17, {0, 1}, set(range(17)), op_conf=0.25, equip_conf_override=0.50)
     assert gated["equipment_fp_count"] == 0
 
+    # Regression guard: equip_conf_override MUST NOT truncate PR-curve / mAP50 for Sim equipment classes!
+    sim_lbl = tmp_path / "sim_test_01.txt"
+    sim_lbl.write_text("11 0.15 0.15 0.20 0.20\n", encoding="utf-8")
+    sim_samples = [
+        {
+            "name": "sim_test_01.jpg",
+            "domain": "sim_hospital",
+            "lbl_path": sim_lbl,
+            "width": 100,
+            "height": 100,
+            "pred_boxes": np.asarray([[5.0, 5.0, 25.0, 25.0]], dtype=float),
+            "pred_confs": np.asarray([0.40], dtype=float),
+            "pred_cls": np.asarray([11], dtype=int),
+        }
+    ]
+    sim_raw = evaluate_slice(sim_samples, CLASS_NAMES_17, set(range(17)), set(range(17)), op_conf=0.25, equip_conf_override=None)
+    sim_gated = evaluate_slice(sim_samples, CLASS_NAMES_17, set(range(17)), set(range(17)), op_conf=0.25, equip_conf_override=0.55)
+    assert sim_raw["mAP50"] == sim_gated["mAP50"] >= 99.0  # PR-curve stays 100% untruncated!
+    assert sim_raw["op_tp"] == 1 and sim_gated["op_tp"] == 0  # Only operating point is gated!
+
     diag = compute_extended_diagnostics(samples, CLASS_NAMES_17, {0, 1}, set(range(17)), op_conf=0.25)
     assert len(diag["confusion_matrix"]) == 18
     assert diag["error_taxonomy"]["tp"] == 1
@@ -558,19 +590,27 @@ def test_ultralytics_cfg_and_generate_v3_viz_smoke(tmp_path: Path):
     from ultralytics.cfg import DEFAULT_CFG, get_cfg
     from scripts.eval.generate_v3_report_and_viz import (
         CLASS_NAMES_17,
+        V3_FIGURE_CATALOG,
         plot_01_story_what_changed,
         plot_02_data_recipe_and_quarantine,
         plot_03_layperson_scorecard,
         plot_04_training_journey_plain_story,
-        plot_08_train_loss_and_e2e_dynamics,
-        plot_09_val_trajectory_and_early_stop,
-        plot_10_sim_17cls_epoch_heatmap,
-        plot_11_test_milestone_comparison,
-        plot_12_confusion_and_error_taxonomy,
-        plot_13_pr_f1_iou_size_calibration,
-        plot_14_system_latency_and_hardware,
+        plot_05_real_vs_sim_tradeoff,
+        plot_09_train_loss_and_e2e_dynamics,
+        plot_10_optimization_backbone_protection,
+        plot_11_val_trajectory_and_early_stop,
+        plot_12_val_diagnostics_over_epochs,
+        plot_13_sim_17cls_epoch_heatmap,
+        plot_14_test_milestone_comparison,
+        plot_15_test_sim_17cls_per_class_delta,
+        plot_16_test_real_patient_doctor_deepdive,
+        plot_17_confusion_and_error_taxonomy,
+        plot_18_pr_f1_iou_size_calibration,
+        plot_19_worst_failure_images_audit,
+        plot_20_system_latency_and_hardware,
         write_v3_markdown_and_html,
     )
+    assert len(V3_FIGURE_CATALOG) == 20
 
     cfg = get_cfg(DEFAULT_CFG, {"auto_augment": None, "erasing": 0.0, "patience": 0, "mosaic": 0.0})
     assert cfg.patience == 0
@@ -671,21 +711,29 @@ def test_ultralytics_cfg_and_generate_v3_viz_smoke(tmp_path: Path):
     plot_02_data_recipe_and_quarantine(audit, viz / "02_data_recipe_and_quarantine.png")
     plot_03_layperson_scorecard(mock_m, viz / "03_layperson_accuracy_scorecard.png")
     plot_04_training_journey_plain_story(telemetry, run_summary, viz / "04_training_journey_plain_story.png")
-    plot_08_train_loss_and_e2e_dynamics(telemetry, viz / "08_train_loss_and_e2e_dynamics.png")
-    plot_09_val_trajectory_and_early_stop(telemetry, run_summary, viz / "09_val_trajectory_and_early_stop.png")
-    plot_10_sim_17cls_epoch_heatmap(telemetry, viz / "10_sim_17cls_epoch_heatmap.png")
-    plot_11_test_milestone_comparison(models, viz / "11_test_milestone_comparison.png")
-    plot_12_confusion_and_error_taxonomy(mock_m, viz / "12_confusion_matrices_and_error_taxonomy.png")
-    plot_13_pr_f1_iou_size_calibration(mock_m, val_cal, viz / "13_pr_f1_iou_size_calibration.png")
-    plot_14_system_latency_and_hardware(telemetry, mock_m, viz / "14_system_latency_and_hardware.png")
+    plot_05_real_vs_sim_tradeoff(models, viz / "05_layperson_real_vs_sim_tradeoff.png")
+    plot_09_train_loss_and_e2e_dynamics(telemetry, run_summary, viz / "09_train_loss_and_e2e_dynamics.png")
+    plot_10_optimization_backbone_protection(telemetry, run_summary, viz / "10_optimization_backbone_protection.png")
+    plot_11_val_trajectory_and_early_stop(telemetry, run_summary, viz / "11_val_trajectory_and_early_stop.png")
+    plot_12_val_diagnostics_over_epochs(telemetry, run_summary, viz / "12_val_diagnostics_over_epochs.png")
+    plot_13_sim_17cls_epoch_heatmap(telemetry, run_summary, viz / "13_sim_17cls_epoch_heatmap.png")
+    plot_14_test_milestone_comparison(models, viz / "14_test_milestone_comparison.png")
+    plot_15_test_sim_17cls_per_class_delta(models, viz / "15_test_sim_17cls_per_class_delta.png")
+    plot_16_test_real_patient_doctor_deepdive(models, viz / "16_test_real_patient_doctor_deepdive.png")
+    plot_17_confusion_and_error_taxonomy(mock_m, viz / "17_confusion_matrices_and_error_taxonomy.png")
+    plot_18_pr_f1_iou_size_calibration(mock_m, val_cal, viz / "18_pr_f1_iou_size_calibration.png")
+    plot_19_worst_failure_images_audit(mock_m, viz / "19_worst_failure_images_audit.png")
+    plot_20_system_latency_and_hardware(telemetry, mock_m, viz / "20_system_latency_and_hardware.png")
     md_out = tmp_path / "report.md"
     html_out = tmp_path / "report.html"
     write_v3_markdown_and_html(models, run_summary, audit, val_cal, viz, md_out, html_out)
 
-    for png in viz.glob("*.png"):
+    pngs = list(viz.glob("*.png"))
+    assert len(pngs) == 17
+    for png in pngs:
         assert png.stat().st_size > 1000
     assert md_out.is_file() and html_out.is_file()
-    assert "hospital_merged_report_v3" in html_out.read_text(encoding="utf-8") or "YOLO26n" in html_out.read_text(encoding="utf-8")
+    assert "YOLO26n" in html_out.read_text(encoding="utf-8")
 
 
 def test_colab_notebook_valid_json_and_detector_v3_resolution(tmp_path: Path):
@@ -788,7 +836,11 @@ def test_colab_notebook_valid_json_and_detector_v3_resolution(tmp_path: Path):
         )
 
         HospitalMergedTrainer.semantic_coco_init = True
+        HospitalMergedTrainer.semantic_include_furniture = False
         HospitalMergedTrainer.domain_masked_loss = True
+        HospitalMergedTrainer.backbone_layers = 11
+        HospitalMergedTrainer.backbone_freeze_epochs = 10
+        HospitalMergedTrainer.backbone_lr_mult = 0.2
         HospitalMergedTrainer.semantic_init_report = {}
         tr = HospitalMergedTrainer(
             overrides={
@@ -797,8 +849,11 @@ def test_colab_notebook_valid_json_and_detector_v3_resolution(tmp_path: Path):
                 "epochs": 1,
                 "device": "cpu",
                 "workers": 0,
+                "optimizer": "AdamW",
+                "lr0": 5e-4,
+                "warmup_bias_lr": 0.0,
                 "auto_augment": None,
-                "erasing": 0.0,
+                "erasing": 0.25,
                 "patience": 0,
                 "mosaic": 0.0,
                 "project": str(tmp_path / "runs"),
@@ -809,4 +864,23 @@ def test_colab_notebook_valid_json_and_detector_v3_resolution(tmp_path: Path):
         )
         tr.setup_model()
         assert HospitalMergedTrainer.semantic_init_report.get("applied") is True
+        assert HospitalMergedTrainer.semantic_init_report.get("include_furniture") is False
         assert HospitalMergedTrainer.semantic_init_report.get("scale_shapes", {}).get("cv3", [[0]])[0][:2] == [17, 80]
+
+        # Verify differential LR optimizer & Stage-1/Stage-2 backbone freeze toggling
+        opt = tr.build_optimizer(tr.model, name="AdamW", lr=5e-4, momentum=0.9, decay=5e-4)
+        head_lrs = [pg["lr"] for pg in opt.param_groups if pg.get("scope") == "head"]
+        bb_lrs = [pg["lr"] for pg in opt.param_groups if pg.get("scope") == "backbone"]
+        assert head_lrs and all(lr == pytest.approx(5e-4) for lr in head_lrs)
+        assert bb_lrs and all(lr == pytest.approx(1e-4) for lr in bb_lrs)
+
+        tr.apply_backbone_freeze_state(frozen=True)
+        bb_grads_frz = [p.requires_grad for n, p in tr.model.named_parameters() if HospitalMergedTrainer.is_backbone_param(n)]
+        hd_grads_frz = [p.requires_grad for n, p in tr.model.named_parameters() if not HospitalMergedTrainer.is_backbone_param(n)]
+        assert bb_grads_frz and not any(bb_grads_frz)
+        assert hd_grads_frz and all(hd_grads_frz)
+        assert len(tr.freeze_layer_names) == 11
+
+        tr.apply_backbone_freeze_state(frozen=False)
+        assert all(p.requires_grad for p in tr.model.parameters())
+        assert tr.freeze_layer_names == []

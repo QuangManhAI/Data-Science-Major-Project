@@ -1273,8 +1273,9 @@ def build_merged_dataset(skip_download: bool = False, seed: int = 42, version: s
                     lists_map["val_real_2cls"].append(abs_p)
                 if sp == "train":
                     lists_map["train_pub2x"].extend([abs_p, abs_p])
-                    # Balanced v3 oversampling: 4x patient-only, 3x mixed patient+doctor, 1x doctor-only
-                    repeat_n = 4 if (rec.has_patient and not rec.has_doctor) else (3 if rec.has_patient else 1)
+                    # Gentle balanced v3 oversampling: 2x patient-only & mixed, 1x doctor-only
+                    # (avoids memorizing 414 stock photos 340+ times over 85 epochs)
+                    repeat_n = 2 if rec.has_patient else 1
                     lists_map["train_v3_balanced"].extend([abs_p] * repeat_n)
 
     if version in {"v2", "v3"}:

@@ -95,6 +95,9 @@ tổng kết quy mô lần train này dữ liệu như nào đã làm các cái 
 ```text
 tổng kết 1 vài điểm đáng chú ý sau khi finetune cho tôi 1 số chart để nắm được trên cả real và sim nữa vì trong các chart hiện tại nó chưa cụ thể lắm
 ```
+```text
+cho tôi bản hmtl report đơn giản trực quan dễ hiểu nhất có thể để xem nắm luôn kết quả đi
+```
 
 ---
 
@@ -113,6 +116,7 @@ tổng kết 1 vài điểm đáng chú ý sau khi finetune cho tôi 1 số char
 - [x] Nhúng đủ 9 biểu đồ & gallery trực quan trực tiếp vào cả [EXP_01_YOLO26_SIM_REAL_MERGED.md](../../../experiments/EXP_01_YOLO26_SIM_REAL_MERGED.md) lẫn [hospital_merged_benchmark.md](../../../../experiments/results/hospital_merged_benchmark.md) và kiểm chứng `0` link ảnh gãy
 - [x] Bổ sung mục **Toàn cảnh quy mô dữ liệu (`6,614` ảnh gốc / `19,009` boxes $\rightarrow$ `v1` & `v2`), thời lượng 5 lượt train (`222.14` phút) & 6 hạng mục đã làm** trực tiếp vào các báo cáo `.md` + walkthrough
 - [x] Sinh & kiểm tra bằng mắt thêm **3 chart phân tích sâu Real↔Sim** (`merged_yolo26_real_vs_sim_tradeoff.png`, `merged_yolo26_sim_17cls_deepdive.png`, `merged_yolo26_real_sim_pr_and_val4.png`) trong [generate_merged_benchmark_report.py](../../../../scripts/eval/generate_merged_benchmark_report.py), nhúng vào toàn bộ `.md` reports & đồng bộ GitHub
+- [x] Sinh **HTML Dashboard tương tác một màn hình** ([hospital_merged_report.html](../../../../experiments/results/hospital_merged_report.html)) kèm 4 KPI cards, tab gallery Trước/Sau & lightbox zoom ảnh, kiểm chứng không có broken link & push lên `origin/feat/yolo26-sim-real-merged`
 
 ---
 

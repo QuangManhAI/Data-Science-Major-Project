@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo Cáo Kết Quả YOLO26n Hospital (Sim + Real)</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1b2430;
+      --muted: #5b6778;
+      --border: #e3e8ef;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff;
+      padding: 28px 30px;
+      border-radius: 16px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.14);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      margin-bottom: 10px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.25; }
+    .hero p { margin: 0; color: #dbeafe; font-size: 15px; max-width: 900px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .kpi-label { font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 28px; font-weight: 800; margin: 6px 0 4px; color: #0f172a; }
+    .kpi-delta { font-size: 13px; font-weight: 600; color: var(--green); }
+    .kpi-sub { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    h2 { margin: 0 0 6px; font-size: 19px; color: #0f172a; }
+    .lead { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+    .chart-box img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      display: block;
+      background: #fff;
+    }
+    .caption { font-size: 12.5px; color: var(--muted); margin-top: 8px; text-align: center; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .note-box {
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+    }
+    .note-green { background: var(--green-soft); border-left: 4px solid var(--green); }
+    .note-blue { background: var(--blue-soft); border-left: 4px solid var(--blue); }
+    .note-amber { background: var(--amber-soft); border-left: 4px solid var(--amber); }
+    .note-red { background: var(--red-soft); border-left: 4px solid var(--red); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; overflow-x: auto; display: block; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f1f5f9; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; color: #334155; }
+    .winner-row { background: #f0fdf4; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+    .badge-win { background: var(--green); color: #fff; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .glossary { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .pill { background: #f1f5f9; padding: 6px 12px; border-radius: 8px; font-size: 12.5px; color: #334155; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 12.5px; }
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
+      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.45); cursor: zoom-out; }
+    .footer { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-tag">YOLO26n Hospital Robot Perception · Phase 1 &amp; Phase 2 Final Report</div>
+      <h1>Kết Quả Hợp Nhất Dữ Liệu Mô Phỏng (Godot) &amp; Bệnh Viện Thực Tế</h1>
+      <p>
+        Giải quyết triệt để lỗi model cũ bị "mù người thật" ngoài đời mà vẫn giữ nguyên khả năng nhận diện đủ 17 lớp thiết bị &amp; nhân vật trong mô phỏng — kiểm chứng trên tập Test đóng băng với <strong>0% rò rỉ dữ liệu</strong>.
+      </p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Ảnh Thật Đa Lớp (Patient + Doctor)</div>
+        <div class="kpi-val">72.9% <span style="font-size:15px;color:#64748b;">mAP@50</span></div>
+        <div class="kpi-delta">+58.9 điểm vs v7-Boost (14.0%)</div>
+        <div class="kpi-sub">Phase 1: 61.8% · Bắt đúng 90/127 người</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">CCTV Bệnh Nhân Việt Nam Mới</div>
+        <div class="kpi-val">90.4% <span style="font-size:15px;color:#64748b;">mAP@50</span></div>
+        <div class="kpi-delta">+84.8 điểm vs v7-Boost (5.7%)</div>
+        <div class="kpi-sub">Bắt đúng 36/41 bệnh nhân (nhầm FP=3)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Mô Phỏng Godot 17 Lớp</div>
+        <div class="kpi-val">90.1% <span style="font-size:15px;color:#64748b;">mAP@50</span></div>
+        <div class="kpi-delta">Box nét hơn: mAP50-95 65.5% → 66.3%</div>
+        <div class="kpi-sub">Không quên 15 thiết bị · Giảm nhầm FP (176 → 169)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Người Thật Chung &amp; Tốc Độ</div>
+        <div class="kpi-val">84.7% · 129 FPS</div>
+        <div class="kpi-delta">Vượt Pretrained COCO (76.4%)</div>
+        <div class="kpi-sub">Độ trễ 6.64 ms/ảnh (MPS 640px · 2.39M params)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. Hình Tóm Tắt Một Nhìn Là Hiểu Ngay (Real ↔ Sim &amp; Số Đếm Thực Tế)</h2>
+      <p class="lead">Bấm vào bất kỳ hình nào để phóng to toàn màn hình. Bên trái là bước nhảy từ góc mù Real sang vùng lý tưởng; bên phải là số vật thể Bắt đúng / Bỏ sót / Báo nhầm ở ngưỡng chạy thật <code>conf=0.25</code>.</p>
+      <div class="chart-box">
+        <img src="visualizations/merged_yolo26_real_vs_sim_tradeoff.png" alt="Real vs Sim Trade-off" onclick="openZoom(this.src)" />
+      </div>
+      <div class="glossary">
+        <span class="pill"><strong>mAP@50</strong>: Độ chính xác tổng hợp (khớp khung ≥ 50%, càng cao càng tốt)</span>
+        <span class="pill"><strong>mAP@50-95</strong>: Độ ôm sát khung viền (khắt khe hơn)</span>
+        <span class="pill"><strong>TP / FN / FP</strong>: Bắt đúng / Bỏ sót / Báo nhầm</span>
+        <span class="pill"><strong>Test_V1_Frozen</strong>: 926 ảnh khóa cứng 0% rò rỉ</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Bảng Điểm Đối Chứng 5 Cột Mốc (Cùng <code>imgsz=640</code>, Tập Test Đóng Băng)</h2>
+      <p class="lead">Tất cả mô hình được chấm bình đẳng trên cùng tập Test sau khi đã hoàn tất huấn luyện và chọn model trên <code>val</code>.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Cột mốc Model</th>
+            <th>Real 2-Lớp (<code>patient</code>/<code>doctor</code>)</th>
+            <th>Real <code>patient</code> / <code>doctor</code></th>
+            <th>Real Người (<code>person</code>)</th>
+            <th>CCTV Bệnh Nhân Mới</th>
+            <th>Sim 2-Lớp Người</th>
+            <th>Sim 17 Lớp (mAP50 / 50-95)</th>
+            <th>Tốc độ (M4 MPS)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Pretrained COCO</strong></td><td><strong>5.63%</strong> <span class='sub'>/ F1 12.3%</span></td><td>11.3% / 0.0%</td><td>76.41%</td><td><strong>91.12%</strong> <span class='sub'>(37/41, FP=3)</span></td><td>29.12%</td><td>5.11% <span class='sub'>/ 2.26%</span></td><td>7.14 ms <span class='sub'>(125.1 FPS)</span></td></tr>
+<tr><td><strong>Hospital v6 (cũ)</strong></td><td><strong>4.39%</strong> <span class='sub'>/ F1 3.0%</span></td><td>3.4% / 5.3%</td><td>9.14%</td><td><strong>4.88%</strong> <span class='sub'>(1/41, FP=3)</span></td><td>94.12%</td><td>91.93% <span class='sub'>/ 67.87%</span></td><td>6.54 ms <span class='sub'>(131.8 FPS)</span></td></tr>
+<tr><td><strong>Hospital v7-Boost</strong></td><td><strong>14.00%</strong> <span class='sub'>/ F1 12.7%</span></td><td>7.2% / 20.8%</td><td>22.42%</td><td><strong>5.67%</strong> <span class='sub'>(0/41, FP=2)</span></td><td>94.38%</td><td>90.72% <span class='sub'>/ 65.51%</span></td><td>6.62 ms <span class='sub'>(131.3 FPS)</span></td></tr>
+<tr><td><strong>Phase 1 (3 Public)</strong></td><td><strong>61.76%</strong> <span class='sub'>/ F1 68.9%</span></td><td>44.2% / 79.3%</td><td>79.88%</td><td><strong>14.76%</strong> <span class='sub'>(3/41, FP=1)</span></td><td>94.01%</td><td>90.26% <span class='sub'>/ 65.96%</span></td><td>6.53 ms <span class='sub'>(129.3 FPS)</span></td></tr>
+<tr class='winner-row'><td><strong>Phase 2 Champion</strong> <span class='badge badge-win'>TỐT NHẤT</span></td><td><strong>72.92%</strong> <span class='sub'>/ F1 73.5%</span></td><td>60.8% / 85.1%</td><td>84.72%</td><td><strong>90.43%</strong> <span class='sub'>(36/41, FP=3)</span></td><td>93.36%</td><td>90.09% <span class='sub'>/ 66.29%</span></td><td>6.64 ms <span class='sub'>(128.7 FPS)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>3. Ảnh Thực Tế Trước &amp; Sau Finetune (<code>v7-Boost</code> Trái vs <code>Phase 2 Champion</code> Phải)</h2>
+      <p class="lead">Chuyển tab để xem kết quả chạy trực tiếp trên ảnh bệnh viện thật, camera CCTV hành lang Việt Nam và môi trường mô phỏng Godot 17 lớp.</p>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'gal-cctv')">1. CCTV Bệnh Nhân VN (27 ảnh Test)</button>
+        <button class="tab-btn" onclick="switchTab(event, 'gal-real')">2. Ảnh Thật Đa Lớp (Patient &amp; Doctor)</button>
+        <button class="tab-btn" onclick="switchTab(event, 'gal-sim')">3. Mô Phỏng Godot (17 Lớp Thiết Bị)</button>
+      </div>
+      <div id="gal-cctv" class="tab-panel active chart-box">
+        <img src="visualizations/merged_yolo26_test_gallery_patient_cctv.jpg" alt="CCTV Patient Gallery" onclick="openZoom(this.src)" />
+        <div class="caption">Model cũ (trái) bỏ sót 100% bệnh nhân ngoài hành lang; Phase 2 Champion (phải) nhận diện chính xác từng người thành <code>patient</code> (0.82–0.84).</div>
+      </div>
+      <div id="gal-real" class="tab-panel chart-box">
+        <img src="visualizations/merged_yolo26_test_gallery_real.jpg" alt="Real Multi-Class Gallery" onclick="openZoom(this.src)" />
+        <div class="caption">Hàng 3 &amp; 4: Phase 2 Champion (phải) sửa dứt điểm lỗi nhận nhầm y tá thành <code>patient</code> và tách riêng từng bác sĩ áo blouse thay vì gộp khung lỗi.</div>
+      </div>
+      <div id="gal-sim" class="tab-panel chart-box">
+        <img src="visualizations/merged_yolo26_test_gallery_sim.jpg" alt="Sim 17-Class Gallery" onclick="openZoom(this.src)" />
+        <div class="caption">Giữ nguyên độ nhạy cho xe lăn, giường bệnh, cáng cứu thương, cọc truyền dịch, monitor, thùng rác, ghế chờ trong Godot.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Phân Tích Sâu Trên Cả Real &amp; Sim Sau Finetune</h2>
+      <div class="grid-2">
+        <div>
+          <div class="chart-box">
+            <img src="visualizations/merged_yolo26_real_patient_doctor.png" alt="Real Patient vs Doctor Progress" onclick="openZoom(this.src)" />
+          </div>
+          <div class="caption"><strong>Ảnh thật:</strong> Nhờ bổ sung bộ <code>hospital_person</code> ở Phase 2, cả <code>patient</code> (+16.5%) lẫn <code>doctor</code> (+5.8%) đều tăng mạnh cùng lúc.</div>
+        </div>
+        <div>
+          <div class="chart-box">
+            <img src="visualizations/merged_yolo26_real_sim_pr_and_val4.png" alt="Real PR and Val Patient" onclick="openZoom(this.src)" />
+          </div>
+          <div class="caption"><strong>Precision vs Recall:</strong> Báo nhầm trên Real/CCTV giảm cực mạnh (Precision 71%–99%); điểm còn dư địa nâng tiếp là <code>patient Recall</code> (47% trên Test đa lớp).</div>
+        </div>
+      </div>
+      <div style="height: 16px;"></div>
+      <div class="chart-box">
+        <img src="visualizations/merged_yolo26_sim_17cls_deepdive.png" alt="Sim 17-class Deep Dive" onclick="openZoom(this.src)" />
+      </div>
+      <div class="caption"><strong>Sim 17 lớp:</strong> Các lớp <code>elevator_doors</code> (+5.7% / +10.6%), <code>iv_stand</code> (+3.6%), <code>wc_station</code> (+5.0% mAP50-95) sắc nét hơn; 4 lớp đáng bổ sung data Sim thêm là <code>water_dispenser</code>, <code>stretcher_cart</code>, <code>vital_monitor</code>, <code>medical_trolley</code> (Precision rất cao 90–100% nhưng Recall 57–76%).</div>
+    </div>
+
+    <div class="card">
+      <h2>5. Quy Mô Dữ Liệu, Kiểm Toán Nhãn &amp; Chống Rò Rỉ Tuyệt Đối</h2>
+      <div class="grid-3" style="margin-bottom: 16px;">
+        <div class="note-box note-blue">
+          <strong>Nguồn dữ liệu thô (6,614 ảnh · 19,009 boxes)</strong><br />
+          • Sim Godot: <code>5,254</code> ảnh (<code>15,681</code> boxes, 17 lớp)<br />
+          • Public Real (5 bộ HF): <code>1,360</code> ảnh (<code>3,328</code> boxes)
+        </div>
+        <div class="note-box note-green">
+          <strong>Bộ sạch <code>v2</code> (4397 train · 750 val · 926 test)</strong><br />
+          • Real train cân bằng: <code>851 patient</code> / <code>1,091 doctor</code><br />
+          • CCTV mới: <code>27</code> ảnh · Audit leak: <strong>0 SHA-256 / 0 dHash</strong>
+        </div>
+        <div class="note-box note-amber">
+          <strong>Loại bỏ bộ nhãn lỗi <code>giam_sat_benh_vien</code></strong><br />
+          • Soi bằng mắt phát hiện <strong>60–70% bác sĩ áo trắng bị gán nhầm <code>patient</code></strong> + lộ 4/4 camera<br />
+          • Không xóa file gốc, chỉ loại khỏi train/val sang external check
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="chart-box">
+          <img src="visualizations/new_patient_datasets_label_spotcheck.jpg" alt="Spot check 2 bo moi" onclick="openZoom(this.src)" />
+          <div class="caption">Bằng chứng lỗi nhãn <code>giam_sat_benh_vien</code> (2 hàng dưới: bác sĩ áo blouse bị khoanh vàng thành <code>patient</code>).</div>
+        </div>
+        <div class="chart-box">
+          <img src="visualizations/v2_hp_val_test_spotcheck.jpg" alt="Clean hospital_person val test" onclick="openZoom(this.src)" />
+          <div class="caption">Dữ liệu sạch <code>hospital_person</code> đưa vào <code>val</code> và <code>test_patient_cctv</code> sau tách cụm phút + dHash.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>6. Quá Trình Chọn Model Trên Validation (<code>222.1 phút</code> cho 5 Run, 0% Chạm Test)</h2>
+      <p class="lead">Dùng cơ chế <strong>4-Tier Domain-Masked E2ELoss</strong>: chỉ tính loss cho đúng lớp có nhãn thật trên mỗi nguồn ảnh để không phạt nhầm thiết bị khi học người thật.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Thử nghiệm</th>
+            <th>Epoch chọn</th>
+            <th>Val Real 2-Lớp</th>
+            <th>Val Real Patient mới</th>
+            <th>Val Sim 17-Lớp</th>
+            <th>Composite Score</th>
+            <th>Thời gian MPS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>E1_unmasked_1x</code></td><td>Ep 12</td><td>61.44% / 30.02%</td><td>—</td><td>95.73% / 72.42%</td><td><strong>51.220</strong></td><td>43.46 phút</td></tr>
+<tr><td><code>E2_masked_1x</code></td><td>Ep 12</td><td>56.59% / 30.50%</td><td>—</td><td>96.15% / 72.54%</td><td><strong>51.520</strong></td><td>42.75 phút</td></tr>
+<tr><td><code>E3_phase1_pub2x</code></td><td>Ep 14</td><td>72.39% / 36.28%</td><td>—</td><td>95.82% / 72.61%</td><td><strong>54.445</strong></td><td>47.18 phút</td></tr>
+<tr class='winner-row'><td><code>E4_phase2_v2</code> <span class="badge badge-win">CHAMPION</span></td><td>Ep 16</td><td>69.74% / 35.40%</td><td>92.19% / 53.15%</td><td>95.44% / 71.98%</td><td><strong>58.127</strong></td><td>50.86 phút</td></tr>
+<tr><td><code>E5_phase2_warm</code></td><td>Ep 12</td><td>67.50% / 32.77%</td><td>90.40% / 51.36%</td><td>95.54% / 73.09%</td><td><strong>57.578</strong></td><td>37.89 phút</td></tr>
+        </tbody>
+      </table>
+      <div style="height: 14px;"></div>
+      <div class="chart-box">
+        <img src="visualizations/merged_yolo26_val_ab_training.png" alt="Validation Curves" onclick="openZoom(this.src)" />
+      </div>
+      <div style="height: 14px;"></div>
+      <div class="note-box note-blue">
+        <strong>Checkpoint bàn giao &amp; Lưu ý triển khai robot:</strong> Trọng số Champion nằm tại <code>models/yolo26n_hospital_merged_v2/yolo26n_hospital_merged_v2_best.pt</code> (<code>Phase 2 Champion</code>). Khi chạy camera hành lang ngoài đời thực vốn chưa gán nhãn thiết bị, nên đặt ngưỡng <code>conf ≥ 0.55–0.65</code> riêng cho nhóm 15 thiết bị nếu muốn tránh hộp giả ở góc tường/sàn.
+      </div>
+    </div>
+
+    <div class="footer">
+      Báo cáo sinh tự động từ kết quả thực nghiệm thật · Nhánh Git: <code>feat/yolo26-sim-real-merged</code> · Kiểm thử: <code>7/7 pytest PASSED</code>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="closeZoom()">
+    <img id="lightbox-img" src="" alt="Zoomed Chart" />
+  </div>
+
+  <script>
+    function openZoom(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeZoom() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeZoom();
+    });
+    function switchTab(ev, targetId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      ev.currentTarget.classList.add('active');
+      document.getElementById(targetId).classList.add('active');
+    }
+  </script>
+</body>
+</html>

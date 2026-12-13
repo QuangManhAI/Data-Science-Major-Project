@@ -6,7 +6,7 @@
 - **Detailed Plan**: §0 Toàn cảnh Quy mô Dữ liệu, Thời lượng Train & Việc đã làm; §1 Dữ liệu & Kiểm toán chống rò rỉ; §2 Cơ chế 4-Tier Domain-Masked `E2ELoss`; §3 Lựa chọn mô hình thuần Validation (`E1`–`E5`); §4 Kết quả đối chứng 5 cột mốc & hình ảnh Trước/Sau trên Test đóng băng; §5 Tái lập & Liên kết báo cáo chi tiết.
 - **References**: [build_merged_hospital_dataset.py](../../scripts/data_pipeline/build_merged_hospital_dataset.py), [finetune_hospital_merged.py](../../scripts/train/finetune_hospital_merged.py), [eval_hospital_merged.py](../../scripts/eval/eval_hospital_merged.py), [hospital_merged_benchmark.md](../../experiments/results/hospital_merged_benchmark.md), [test_merged_pipeline.py](../../tests/test_merged_pipeline.py).
 - **Created**: 2026-12-13T16:35:00+07:00
-- **Last Updated**: 2026-12-13T17:04:00+07:00
+- **Last Updated**: 2026-12-13T17:10:00+07:00
 
 [STATUS: COMPLETED]
 
@@ -107,13 +107,13 @@ Gắn trực tiếp qua `on_train_start` (`pickle-safe`) vào cả hai nhánh `o
 
 ![Chi tiết 17 lớp trên Sim Test — Kiểm tra chống quên thiết bị](../../experiments/results/visualizations/merged_yolo26_per_class_17.png)
 
-### 4.2. Các Điểm Đáng Chú Ý Sau Finetune (Cả Real Lẫn Sim)
+### 4.1. Các Điểm Đáng Chú Ý Sau Finetune (Cả Real Lẫn Sim)
 
 - **Không đánh đổi mô phỏng để lấy ảnh thật:** Trên bản đồ `Real ↔ Sim`, `E4` tiến thẳng từ góc trên-trái (`14.0%, 90.7%`) sang vùng lý tưởng (`72.9%, 90.1%`), nâng số người thật bắt đúng từ **`9/127` $\rightarrow$ `90/127`**, `CCTV Patient` từ **`0/41` $\rightarrow$ `36/41`** (`FP` chỉ có `3`), trong khi trên Sim giữ **`2,674/3,082`** vật thể đúng và thậm chí **giảm số báo nhầm `FP` từ `176` $\rightarrow$ `169`**.
 - **Trên Real (`Test_V1_Frozen` & `CCTV`):** Điểm mạnh nhất sau Phase 2 là **`Precision` tăng vọt** (`patient P`: `48.5%` $\rightarrow$ `70.9%`, `doctor P`: `68.7%` $\rightarrow$ `89.2%`, `CCTV P`: `27.0%` $\rightarrow$ `98.9%` trên PR curve / `92.3%` tại `0.25`), triệt tiêu lỗi gán nhầm bệnh nhân thành bác sĩ của Phase 1. Dư địa còn lại nằm ở **`patient Recall` trên tập ảnh thật tổng hợp (`46.9%`)**.
 - **Trên Sim (`884` ảnh `custom evaluator`):** Nhiều lớp tăng mạnh độ sắc nét hộp & độ nhạy nhờ luyện chung với người thật: `elevator_doors` (**`+5.7% mAP50` / `+10.6% mAP50-95`**), `iv_stand` (**`+3.6%` / `+2.7%`**), `wc_station` (**`+5.0% mAP50-95`**, `Precision=100%`), `wheelchair` (`Precision +10.4%`). Ngược lại, **4 lớp Sim cần để ý bổ sung data hoặc hard-negative mining ở vòng sau** đều thuộc dạng *Precision rất cao (90–100%) nhưng Recall thấp*: `water_dispenser` (`R=57.1%`, `-8.6% mAP50`), `stretcher_cart` (`P=100%, R=62.9%`), `vital_monitor` (`R=69.4%`), `medical_trolley` (`R=76.4%`).
 
-### 4.1. Hình Ảnh Thực Tế Trước & Sau Finetune (`v7-Boost` Trái vs `Phase 2 Champion` Phải)
+### 4.2. Hình Ảnh Thực Tế Trước & Sau Finetune (`v7-Boost` Trái vs `Phase 2 Champion` Phải)
 
 - **Camera CCTV Bệnh nhân Việt Nam (`test_patient_cctv`):** `v7-Boost` bỏ sót toàn bộ người ở hành lang; `Phase 2 Champion` khoanh đúng từng người thành `patient` (`0.82`–`0.84`).
 
@@ -131,6 +131,7 @@ Gắn trực tiếp qua `on_train_start` (`pickle-safe`) vào cả hai nhánh `o
 
 ## 5. Tài Liệu & Kiểm Chứng Chi Tiết
 
+- **Báo cáo HTML tương tác (mở trình duyệt, có phóng to ảnh & chuyển tab gallery):** [hospital_merged_report.html](../../experiments/results/hospital_merged_report.html)
 - Báo cáo tóm tắt dễ đọc (kèm giải thích chỉ số cho người mới): [hospital_merged_benchmark.md](../../experiments/results/hospital_merged_benchmark.md)
 - Nhật ký Prompt & Quyết định: [v0001_yolo26-sim-real-merged-pipeline.md](../AI-Human-logs/tuan/prompts/v0001_yolo26-sim-real-merged-pipeline.md), [Tuan.md](../AI-Human-logs/Tuan.md) (`D-075`–`D-079`).
 - Kiểm thử tự động (`pytest tests/test_merged_pipeline.py -v`): **7/7 PASSED**.

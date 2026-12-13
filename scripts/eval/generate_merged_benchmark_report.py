@@ -6,6 +6,8 @@ from the Hospital+Public YOLO26 merged benchmark outputs.
 from __future__ import annotations
 
 import argparse
+import base64
+import html
 import json
 from pathlib import Path
 from typing import Any
@@ -580,8 +582,463 @@ def build_prediction_gallery(
     cv2.imwrite(str(out_path), grid)
 
 
+def _img_src(img_path: Path, base_dir: Path, embed_images: bool = False) -> str:
+    """Return either a clean relative URL or a base64 data URI for standalone HTML."""
+    if not embed_images:
+        return img_path.relative_to(base_dir).as_posix()
+    mime = "image/png" if img_path.suffix.lower() == ".png" else "image/jpeg"
+    b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{b64}"
+
+
+def build_html_report(
+    models: list[tuple[str, dict[str, Any]]],
+    val_items: list[tuple[str, dict[str, Any]]],
+    viz_dir: Path,
+    out_path: Path,
+    merged_dir: Path = MERGED_DIR,
+    embed_images: bool = False,
+) -> None:
+    """Generate a simple, visual, self-explanatory Vietnamese HTML dashboard report."""
+    base_dir = out_path.parent
+    champ_name, champ = models[-1]
+    v7 = models[2][1]
+    p1 = models[3][1] if len(models) >= 5 else v7
+
+    r2_c = champ["slices"]["real_2class"]
+    r2_v7 = v7["slices"]["real_2class"]
+    r2_p1 = p1["slices"]["real_2class"]
+    cctv_c = champ["slices"]["test_patient_cctv_strict"]
+    cctv_v7 = v7["slices"]["test_patient_cctv_strict"]
+    s17_c = champ["slices"]["sim_17class_custom"]
+    s17_v7 = v7["slices"]["sim_17class_custom"]
+    uni_c = champ["slices"]["real_person_unified"]
+    lat_c = champ.get("latency", {})
+
+    audit_path = merged_dir / "dataset_audit_report.json"
+    audit = json.loads(audit_path.read_text(encoding="utf-8")) if audit_path.exists() else {}
+    tr_st = audit.get("splits", {}).get("train", {})
+    va_st = audit.get("splits", {}).get("val", {})
+    te_st = audit.get("splits", {}).get("test", {})
+    hp_st = audit.get("splits", {}).get("test_patient_cctv", {})
+    total_train_min = round(sum(float(s.get("train_minutes", 0.0)) for _, s in val_items), 2)
+
+    def _row_cells(lbl: str, m: dict[str, Any], is_winner: bool = False) -> str:
+        sl = m["slices"]
+        r2 = sl["real_2class"]
+        pat = r2["per_class"]["patient"]["mAP50"]
+        doc = r2["per_class"]["doctor"]["mAP50"]
+        uni = sl["real_person_unified"]["mAP50"]
+        cc = sl["test_patient_cctv_strict"]
+        s2 = sl["sim_2class"]["mAP50"]
+        s17 = sl["sim_17class_custom"]
+        lt = m.get("latency", {})
+        cls = " class='winner-row'" if is_winner else ""
+        badge = " <span class='badge badge-win'>TỐT NHẤT</span>" if is_winner else ""
+        return (
+            f"<tr{cls}>"
+            f"<td><strong>{html.escape(lbl.replace(chr(10), ' '))}</strong>{badge}</td>"
+            f"<td><strong>{r2['mAP50']:.2f}%</strong> <span class='sub'>/ F1 {r2['op_f1']:.1f}%</span></td>"
+            f"<td>{pat:.1f}% / {doc:.1f}%</td>"
+            f"<td>{uni:.2f}%</td>"
+            f"<td><strong>{cc['mAP50']:.2f}%</strong> <span class='sub'>({cc['op_tp']}/{cc['op_tp']+cc['op_fn']}, FP={cc['op_fp']})</span></td>"
+            f"<td>{s2:.2f}%</td>"
+            f"<td>{s17['mAP50']:.2f}% <span class='sub'>/ {s17['mAP50_95']:.2f}%</span></td>"
+            f"<td>{lt.get('p50_ms', 0):.2f} ms <span class='sub'>({lt.get('fps', 0):.1f} FPS)</span></td>"
+            f"</tr>"
+        )
+
+    table_rows = "\n".join(
+        _row_cells(lbl, m, is_winner=(idx == len(models) - 1))
+        for idx, (lbl, m) in enumerate(models)
+    )
+
+    val_rows = []
+    for lbl, s in val_items:
+        sv = s.get("selected_val", {})
+        r2v = sv.get("val_real_2cls", {})
+        rpv = sv.get("val_real_patient", {})
+        s17v = sv.get("val_sim_17cls", {})
+        rp_txt = f"{rpv['mAP50']:.2f}% / {rpv['mAP50_95']:.2f}%" if rpv else "—"
+        is_best = lbl == "E4_phase2_v2"
+        cls = " class='winner-row'" if is_best else ""
+        val_rows.append(
+            f"<tr{cls}>"
+            f"<td><code>{html.escape(lbl)}</code>{' <span class=\"badge badge-win\">CHAMPION</span>' if is_best else ''}</td>"
+            f"<td>Ep {s.get('selected_epoch', '-')}</td>"
+            f"<td>{r2v.get('mAP50', 0):.2f}% / {r2v.get('mAP50_95', 0):.2f}%</td>"
+            f"<td>{rp_txt}</td>"
+            f"<td>{s17v.get('mAP50', 0):.2f}% / {s17v.get('mAP50_95', 0):.2f}%</td>"
+            f"<td><strong>{sv.get('composite_score', 0):.3f}</strong></td>"
+            f"<td>{s.get('train_minutes', 0):.2f} phút</td>"
+            f"</tr>"
+        )
+    val_rows_html = "\n".join(val_rows)
+
+    def _img(name: str) -> str:
+        return _img_src(viz_dir / name, base_dir, embed_images=embed_images)
+
+    doc_html = f"""<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo Cáo Kết Quả YOLO26n Hospital (Sim + Real)</title>
+  <style>
+    :root {{
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1b2430;
+      --muted: #5b6778;
+      --border: #e3e8ef;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }}
+    .wrap {{ max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }}
+    .hero {{
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff;
+      padding: 28px 30px;
+      border-radius: 16px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    }}
+    .hero-tag {{
+      display: inline-block;
+      background: rgba(255,255,255,0.14);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      margin-bottom: 10px;
+    }}
+    .hero h1 {{ margin: 0 0 8px; font-size: 26px; line-height: 1.25; }}
+    .hero p {{ margin: 0; color: #dbeafe; font-size: 15px; max-width: 900px; }}
+    .kpi-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }}
+    .kpi {{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }}
+    .kpi-label {{ font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }}
+    .kpi-val {{ font-size: 28px; font-weight: 800; margin: 6px 0 4px; color: #0f172a; }}
+    .kpi-delta {{ font-size: 13px; font-weight: 600; color: var(--green); }}
+    .kpi-sub {{ font-size: 12.5px; color: var(--muted); margin-top: 4px; }}
+    .card {{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }}
+    h2 {{ margin: 0 0 6px; font-size: 19px; color: #0f172a; }}
+    .lead {{ margin: 0 0 16px; font-size: 14px; color: var(--muted); }}
+    .chart-box img {{
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      display: block;
+      background: #fff;
+    }}
+    .caption {{ font-size: 12.5px; color: var(--muted); margin-top: 8px; text-align: center; }}
+    .grid-2 {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+    }}
+    .grid-3 {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }}
+    .note-box {{
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+    }}
+    .note-green {{ background: var(--green-soft); border-left: 4px solid var(--green); }}
+    .note-blue {{ background: var(--blue-soft); border-left: 4px solid var(--blue); }}
+    .note-amber {{ background: var(--amber-soft); border-left: 4px solid var(--amber); }}
+    .note-red {{ background: var(--red-soft); border-left: 4px solid var(--red); }}
+    table {{ width: 100%; border-collapse: collapse; font-size: 13.5px; overflow-x: auto; display: block; }}
+    th, td {{ padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }}
+    th {{ background: #f1f5f9; font-size: 12px; text-transform: uppercase; letter-spacing: 0.3px; color: #334155; }}
+    .winner-row {{ background: #f0fdf4; }}
+    .sub {{ font-size: 12px; color: var(--muted); }}
+    .badge {{
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      vertical-align: middle;
+    }}
+    .badge-win {{ background: var(--green); color: #fff; }}
+    .tabs {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }}
+    .tab-btn {{
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }}
+    .tab-btn.active {{ background: #0f172a; color: #fff; border-color: #0f172a; }}
+    .tab-panel {{ display: none; }}
+    .tab-panel.active {{ display: block; }}
+    .glossary {{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }}
+    .pill {{ background: #f1f5f9; padding: 6px 12px; border-radius: 8px; font-size: 12.5px; color: #334155; }}
+    code {{ background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 12.5px; }}
+    .lightbox {{
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
+      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 24px;
+    }}
+    .lightbox.open {{ display: flex; }}
+    .lightbox img {{ max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.45); cursor: zoom-out; }}
+    .footer {{ text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 28px; }}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-tag">YOLO26n Hospital Robot Perception · Phase 1 &amp; Phase 2 Final Report</div>
+      <h1>Kết Quả Hợp Nhất Dữ Liệu Mô Phỏng (Godot) &amp; Bệnh Viện Thực Tế</h1>
+      <p>
+        Giải quyết triệt để lỗi model cũ bị "mù người thật" ngoài đời mà vẫn giữ nguyên khả năng nhận diện đủ 17 lớp thiết bị &amp; nhân vật trong mô phỏng — kiểm chứng trên tập Test đóng băng với <strong>0% rò rỉ dữ liệu</strong>.
+      </p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Ảnh Thật Đa Lớp (Patient + Doctor)</div>
+        <div class="kpi-val">{r2_c['mAP50']:.1f}% <span style="font-size:15px;color:#64748b;">mAP@50</span></div>
+        <div class="kpi-delta">+{r2_c['mAP50'] - r2_v7['mAP50']:.1f} điểm vs v7-Boost ({r2_v7['mAP50']:.1f}%)</div>
+        <div class="kpi-sub">Phase 1: {r2_p1['mAP50']:.1f}% · Bắt đúng {r2_c['op_tp']}/{r2_c['op_tp']+r2_c['op_fn']} người</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">CCTV Bệnh Nhân Việt Nam Mới</div>
+        <div class="kpi-val">{cctv_c['mAP50']:.1f}% <span style="font-size:15px;color:#64748b;">mAP@50</span></div>
+        <div class="kpi-delta">+{cctv_c['mAP50'] - cctv_v7['mAP50']:.1f} điểm vs v7-Boost ({cctv_v7['mAP50']:.1f}%)</div>
+        <div class="kpi-sub">Bắt đúng {cctv_c['op_tp']}/{cctv_c['op_tp']+cctv_c['op_fn']} bệnh nhân (nhầm FP={cctv_c['op_fp']})</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Mô Phỏng Godot 17 Lớp</div>
+        <div class="kpi-val">{s17_c['mAP50']:.1f}% <span style="font-size:15px;color:#64748b;">mAP@50</span></div>
+        <div class="kpi-delta">Box nét hơn: mAP50-95 {s17_v7['mAP50_95']:.1f}% → {s17_c['mAP50_95']:.1f}%</div>
+        <div class="kpi-sub">Không quên 15 thiết bị · Giảm nhầm FP ({s17_v7['op_fp']} → {s17_c['op_fp']})</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Người Thật Chung &amp; Tốc Độ</div>
+        <div class="kpi-val">{uni_c['mAP50']:.1f}% · {lat_c.get('fps', 0):.0f} FPS</div>
+        <div class="kpi-delta">Vượt Pretrained COCO ({models[0][1]['slices']['real_person_unified']['mAP50']:.1f}%)</div>
+        <div class="kpi-sub">Độ trễ {lat_c.get('p50_ms', 0):.2f} ms/ảnh (MPS 640px · 2.39M params)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. Hình Tóm Tắt Một Nhìn Là Hiểu Ngay (Real ↔ Sim &amp; Số Đếm Thực Tế)</h2>
+      <p class="lead">Bấm vào bất kỳ hình nào để phóng to toàn màn hình. Bên trái là bước nhảy từ góc mù Real sang vùng lý tưởng; bên phải là số vật thể Bắt đúng / Bỏ sót / Báo nhầm ở ngưỡng chạy thật <code>conf=0.25</code>.</p>
+      <div class="chart-box">
+        <img src="{_img('merged_yolo26_real_vs_sim_tradeoff.png')}" alt="Real vs Sim Trade-off" onclick="openZoom(this.src)" />
+      </div>
+      <div class="glossary">
+        <span class="pill"><strong>mAP@50</strong>: Độ chính xác tổng hợp (khớp khung ≥ 50%, càng cao càng tốt)</span>
+        <span class="pill"><strong>mAP@50-95</strong>: Độ ôm sát khung viền (khắt khe hơn)</span>
+        <span class="pill"><strong>TP / FN / FP</strong>: Bắt đúng / Bỏ sót / Báo nhầm</span>
+        <span class="pill"><strong>Test_V1_Frozen</strong>: 926 ảnh khóa cứng 0% rò rỉ</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Bảng Điểm Đối Chứng 5 Cột Mốc (Cùng <code>imgsz=640</code>, Tập Test Đóng Băng)</h2>
+      <p class="lead">Tất cả mô hình được chấm bình đẳng trên cùng tập Test sau khi đã hoàn tất huấn luyện và chọn model trên <code>val</code>.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Cột mốc Model</th>
+            <th>Real 2-Lớp (<code>patient</code>/<code>doctor</code>)</th>
+            <th>Real <code>patient</code> / <code>doctor</code></th>
+            <th>Real Người (<code>person</code>)</th>
+            <th>CCTV Bệnh Nhân Mới</th>
+            <th>Sim 2-Lớp Người</th>
+            <th>Sim 17 Lớp (mAP50 / 50-95)</th>
+            <th>Tốc độ (M4 MPS)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {table_rows}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>3. Ảnh Thực Tế Trước &amp; Sau Finetune (<code>v7-Boost</code> Trái vs <code>Phase 2 Champion</code> Phải)</h2>
+      <p class="lead">Chuyển tab để xem kết quả chạy trực tiếp trên ảnh bệnh viện thật, camera CCTV hành lang Việt Nam và môi trường mô phỏng Godot 17 lớp.</p>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'gal-cctv')">1. CCTV Bệnh Nhân VN (27 ảnh Test)</button>
+        <button class="tab-btn" onclick="switchTab(event, 'gal-real')">2. Ảnh Thật Đa Lớp (Patient &amp; Doctor)</button>
+        <button class="tab-btn" onclick="switchTab(event, 'gal-sim')">3. Mô Phỏng Godot (17 Lớp Thiết Bị)</button>
+      </div>
+      <div id="gal-cctv" class="tab-panel active chart-box">
+        <img src="{_img('merged_yolo26_test_gallery_patient_cctv.jpg')}" alt="CCTV Patient Gallery" onclick="openZoom(this.src)" />
+        <div class="caption">Model cũ (trái) bỏ sót 100% bệnh nhân ngoài hành lang; Phase 2 Champion (phải) nhận diện chính xác từng người thành <code>patient</code> (0.82–0.84).</div>
+      </div>
+      <div id="gal-real" class="tab-panel chart-box">
+        <img src="{_img('merged_yolo26_test_gallery_real.jpg')}" alt="Real Multi-Class Gallery" onclick="openZoom(this.src)" />
+        <div class="caption">Hàng 3 &amp; 4: Phase 2 Champion (phải) sửa dứt điểm lỗi nhận nhầm y tá thành <code>patient</code> và tách riêng từng bác sĩ áo blouse thay vì gộp khung lỗi.</div>
+      </div>
+      <div id="gal-sim" class="tab-panel chart-box">
+        <img src="{_img('merged_yolo26_test_gallery_sim.jpg')}" alt="Sim 17-Class Gallery" onclick="openZoom(this.src)" />
+        <div class="caption">Giữ nguyên độ nhạy cho xe lăn, giường bệnh, cáng cứu thương, cọc truyền dịch, monitor, thùng rác, ghế chờ trong Godot.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Phân Tích Sâu Trên Cả Real &amp; Sim Sau Finetune</h2>
+      <div class="grid-2">
+        <div>
+          <div class="chart-box">
+            <img src="{_img('merged_yolo26_real_patient_doctor.png')}" alt="Real Patient vs Doctor Progress" onclick="openZoom(this.src)" />
+          </div>
+          <div class="caption"><strong>Ảnh thật:</strong> Nhờ bổ sung bộ <code>hospital_person</code> ở Phase 2, cả <code>patient</code> (+16.5%) lẫn <code>doctor</code> (+5.8%) đều tăng mạnh cùng lúc.</div>
+        </div>
+        <div>
+          <div class="chart-box">
+            <img src="{_img('merged_yolo26_real_sim_pr_and_val4.png')}" alt="Real PR and Val Patient" onclick="openZoom(this.src)" />
+          </div>
+          <div class="caption"><strong>Precision vs Recall:</strong> Báo nhầm trên Real/CCTV giảm cực mạnh (Precision 71%–99%); điểm còn dư địa nâng tiếp là <code>patient Recall</code> (47% trên Test đa lớp).</div>
+        </div>
+      </div>
+      <div style="height: 16px;"></div>
+      <div class="chart-box">
+        <img src="{_img('merged_yolo26_sim_17cls_deepdive.png')}" alt="Sim 17-class Deep Dive" onclick="openZoom(this.src)" />
+      </div>
+      <div class="caption"><strong>Sim 17 lớp:</strong> Các lớp <code>elevator_doors</code> (+5.7% / +10.6%), <code>iv_stand</code> (+3.6%), <code>wc_station</code> (+5.0% mAP50-95) sắc nét hơn; 4 lớp đáng bổ sung data Sim thêm là <code>water_dispenser</code>, <code>stretcher_cart</code>, <code>vital_monitor</code>, <code>medical_trolley</code> (Precision rất cao 90–100% nhưng Recall 57–76%).</div>
+    </div>
+
+    <div class="card">
+      <h2>5. Quy Mô Dữ Liệu, Kiểm Toán Nhãn &amp; Chống Rò Rỉ Tuyệt Đối</h2>
+      <div class="grid-3" style="margin-bottom: 16px;">
+        <div class="note-box note-blue">
+          <strong>Nguồn dữ liệu thô (6,614 ảnh · 19,009 boxes)</strong><br />
+          • Sim Godot: <code>5,254</code> ảnh (<code>15,681</code> boxes, 17 lớp)<br />
+          • Public Real (5 bộ HF): <code>1,360</code> ảnh (<code>3,328</code> boxes)
+        </div>
+        <div class="note-box note-green">
+          <strong>Bộ sạch <code>v2</code> ({tr_st.get('total_images', 4397)} train · {va_st.get('total_images', 750)} val · {te_st.get('total_images', 926)} test)</strong><br />
+          • Real train cân bằng: <code>851 patient</code> / <code>1,091 doctor</code><br />
+          • CCTV mới: <code>{hp_st.get('total_images', 27)}</code> ảnh · Audit leak: <strong>0 SHA-256 / 0 dHash</strong>
+        </div>
+        <div class="note-box note-amber">
+          <strong>Loại bỏ bộ nhãn lỗi <code>giam_sat_benh_vien</code></strong><br />
+          • Soi bằng mắt phát hiện <strong>60–70% bác sĩ áo trắng bị gán nhầm <code>patient</code></strong> + lộ 4/4 camera<br />
+          • Không xóa file gốc, chỉ loại khỏi train/val sang external check
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="chart-box">
+          <img src="{_img('new_patient_datasets_label_spotcheck.jpg')}" alt="Spot check 2 bo moi" onclick="openZoom(this.src)" />
+          <div class="caption">Bằng chứng lỗi nhãn <code>giam_sat_benh_vien</code> (2 hàng dưới: bác sĩ áo blouse bị khoanh vàng thành <code>patient</code>).</div>
+        </div>
+        <div class="chart-box">
+          <img src="{_img('v2_hp_val_test_spotcheck.jpg')}" alt="Clean hospital_person val test" onclick="openZoom(this.src)" />
+          <div class="caption">Dữ liệu sạch <code>hospital_person</code> đưa vào <code>val</code> và <code>test_patient_cctv</code> sau tách cụm phút + dHash.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>6. Quá Trình Chọn Model Trên Validation (<code>{total_train_min:.1f} phút</code> cho 5 Run, 0% Chạm Test)</h2>
+      <p class="lead">Dùng cơ chế <strong>4-Tier Domain-Masked E2ELoss</strong>: chỉ tính loss cho đúng lớp có nhãn thật trên mỗi nguồn ảnh để không phạt nhầm thiết bị khi học người thật.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Thử nghiệm</th>
+            <th>Epoch chọn</th>
+            <th>Val Real 2-Lớp</th>
+            <th>Val Real Patient mới</th>
+            <th>Val Sim 17-Lớp</th>
+            <th>Composite Score</th>
+            <th>Thời gian MPS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {val_rows_html}
+        </tbody>
+      </table>
+      <div style="height: 14px;"></div>
+      <div class="chart-box">
+        <img src="{_img('merged_yolo26_val_ab_training.png')}" alt="Validation Curves" onclick="openZoom(this.src)" />
+      </div>
+      <div style="height: 14px;"></div>
+      <div class="note-box note-blue">
+        <strong>Checkpoint bàn giao &amp; Lưu ý triển khai robot:</strong> Trọng số Champion nằm tại <code>models/yolo26n_hospital_merged_v2/yolo26n_hospital_merged_v2_best.pt</code> (<code>{html.escape(champ_name.replace(chr(10), ' '))}</code>). Khi chạy camera hành lang ngoài đời thực vốn chưa gán nhãn thiết bị, nên đặt ngưỡng <code>conf ≥ 0.55–0.65</code> riêng cho nhóm 15 thiết bị nếu muốn tránh hộp giả ở góc tường/sàn.
+      </div>
+    </div>
+
+    <div class="footer">
+      Báo cáo sinh tự động từ kết quả thực nghiệm thật · Nhánh Git: <code>feat/yolo26-sim-real-merged</code> · Kiểm thử: <code>7/7 pytest PASSED</code>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="closeZoom()">
+    <img id="lightbox-img" src="" alt="Zoomed Chart" />
+  </div>
+
+  <script>
+    function openZoom(src) {{
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }}
+    function closeZoom() {{
+      document.getElementById('lightbox').classList.remove('open');
+    }}
+    document.addEventListener('keydown', function(e) {{
+      if (e.key === 'Escape') closeZoom();
+    }});
+    function switchTab(ev, targetId) {{
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      ev.currentTarget.classList.add('active');
+      document.getElementById(targetId).classList.add('active');
+    }}
+  </script>
+</body>
+</html>
+"""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(doc_html, encoding="utf-8")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate benchmark charts and galleries")
+    parser = argparse.ArgumentParser(description="Generate benchmark charts, HTML dashboard, and galleries")
     parser.add_argument("--pretrained-json", required=True, type=Path)
     parser.add_argument("--v6-json", required=True, type=Path)
     parser.add_argument("--v7-json", required=True, type=Path)
@@ -591,6 +1048,7 @@ def main() -> None:
     parser.add_argument("--new-ckpt", required=True, type=Path)
     parser.add_argument("--merged-dir", type=Path, default=MERGED_DIR)
     parser.add_argument("--val-summaries", nargs="+", required=True, help="Pairs of label=path_to_val_summary.json")
+    parser.add_argument("--embed-html-images", action="store_true", help="Embed base64 images directly into HTML")
     parser.add_argument("--device", default="mps")
     parser.add_argument("--imgsz", type=int, default=640)
     args = parser.parse_args()
@@ -654,7 +1112,15 @@ def main() -> None:
         split_name="test_patient_cctv",
         merged_dir=args.merged_dir,
     )
-    print(f"✅ Generated all charts & visual galleries in {VIZ_DIR}")
+    build_html_report(
+        models_list,
+        val_items,
+        VIZ_DIR,
+        RESULTS_DIR / "hospital_merged_report.html",
+        merged_dir=args.merged_dir,
+        embed_images=args.embed_html_images,
+    )
+    print(f"✅ Generated all charts, visual galleries & HTML report in {RESULTS_DIR}")
 
 
 if __name__ == "__main__":

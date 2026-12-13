@@ -978,7 +978,7 @@ def run_evaluation(
                     "precision": round(float(val_res.box.p[pos]) * 100.0, 2),
                     "recall": round(float(val_res.box.r[pos]) * 100.0, 2),
                     "mAP50": round(float(val_res.box.ap50[pos]) * 100.0, 2),
-                    "mAP50_95": round(float(val_res.box.maps[pos]) * 100.0, 2),
+                    "mAP50_95": round(float(val_res.box.ap[pos]) * 100.0, 2),
                 }
         metrics_out["slices"]["sim_17class_official_val"] = {
             "num_images": len(sim_samples),

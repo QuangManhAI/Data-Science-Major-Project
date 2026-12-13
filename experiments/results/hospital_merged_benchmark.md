@@ -61,7 +61,19 @@
 
 ![Biểu đồ tổng quan 5 cột mốc](visualizations/merged_yolo26_model_comparison.png)
 
+![Tổng quan Real vs Sim Trade-off & Bắt đúng / Bỏ sót / Báo nhầm TP-FN-FP](visualizations/merged_yolo26_real_vs_sim_tradeoff.png)
+
 ![Tiến bộ Patient vs Doctor vs Person Unified](visualizations/merged_yolo26_real_patient_doctor.png)
+
+![Phân tích Precision-Recall trên Real & Quá trình học Patient Phase 2](visualizations/merged_yolo26_real_sim_pr_and_val4.png)
+
+### 2.5. Một Vài Điểm Đáng Chú Ý Nhất Sau Finetune (Trên Cả Real & Sim)
+
+1. **Không phải đánh đổi Sim để lấy Real:** Trên Sim (`3,082` boxes), `E4` vẫn bắt đúng `2,674` vật thể (nhỉnh hơn ở độ ôm sát box `mAP50-95: 65.5% → 66.3%`) và thậm chí **giảm báo nhầm (`FP: 176 → 169`)**, đồng thời đẩy số người bắt đúng ngoài đời từ **`9/127` → `90/127`** và `CCTV` từ **`0/41` → `36/41`**.
+2. **Trên Real — Báo nhầm giảm mạnh, chỉ còn thiếu một ít độ nhạy (`Recall`) ở `patient` khó:** `Precision` nhảy từ `48.5% → 70.9%` (`patient`), `68.7% → 89.2%` (`doctor`) và `98.9%` (`CCTV`), chứng tỏ model phân biệt `patient` vs `doctor` rất chắc tay; dư địa cải thiện tiếp là nâng `Recall` của `patient` trên ảnh góc hẹp/nằm giường (`46.9%`).
+3. **Trên Sim 17 lớp — Khung viền nét hơn ở nhiều lớp, chỉ hụt Recall nhẹ ở 3–4 thiết bị đặc thù:** `elevator_doors` tăng **`+5.7%` mAP@50 / `+10.6%` mAP@50-95**, `iv_stand` tăng **`+3.6%` / `+2.7%`**, `wc_station` tăng **`+5.0%` mAP@50-95**; ngược lại `water_dispenser` (`-8.6% mAP50`, `R=57.1%`) và `stretcher_cart` (`P=100%` nhưng `R=62.9%`) là những lớp Sim đáng bổ sung góc chụp nhất ở vòng tiếp theo.
+
+![Phân tích sâu 17 lớp Sim: Biến động Delta và Precision vs Recall](visualizations/merged_yolo26_sim_17cls_deepdive.png)
 
 ---
 
@@ -134,5 +146,5 @@ Trước khi train Phase 2, quá trình soi mẫu bằng mắt (`new_patient_dat
 - **Checkpoint tốt nhất hiện tại (Phase 2 Champion):**
   `models/yolo26n_hospital_merged_v2/yolo26n_hospital_merged_v2_best.pt` (sao chép từ `experiments/runs/train_hospital_merged/E4_v2_pub2x_4tier_lr8e4/weights/best_composite.pt`, Epoch 16, `2.39M` tham số, `6.64 ms / 128.7 FPS` tại `imgsz=640`).
 - **Companion Spec (chuẩn `docs/`):** [EXP_01_YOLO26_SIM_REAL_MERGED.md](../../docs/experiments/EXP_01_YOLO26_SIM_REAL_MERGED.md)
-- **Created:** `2026-12-13T16:14:00+07:00` · **Last Updated:** `2026-12-13T16:48:00+07:00`
+- **Created:** `2026-12-13T16:14:00+07:00` · **Last Updated:** `2026-12-13T17:04:00+07:00`
 - **Lưu ý thực chiến cho Robot:** Trên ảnh camera ngoài đời thật chưa được gán nhãn thiết bị, đôi khi các lớp thiết bị mô phỏng (`2..16`) có thể bật nhầm hộp ở ngưỡng thấp (~`0.41`–`0.49` như thấy ở góc hành lang trong gallery CCTV) vì ảnh Public được mask gradient các lớp đó. Khi triển khai robot ở hành lang thực tế, nên nâng ngưỡng `conf` riêng cho nhóm thiết bị (ví dụ `0.55`–`0.65`) hoặc dùng model 2-lớp/hậu kiểm vùng nếu chưa bổ sung nhãn thật cho thiết bị y tế.

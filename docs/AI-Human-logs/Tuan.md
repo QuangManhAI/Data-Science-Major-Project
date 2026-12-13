@@ -141,3 +141,30 @@
 - **Context:** Phase 1 `E3` collapsed on strict `test_patient_cctv` (`14.76%`) despite seeing humans (`79.86%`) due to `patient`/`doctor` real-box imbalance. Joint training (`E4`, from `v7-Boost` on `v2`) beat warm-start (`E5`, from `E3`) on `val_v2` (`58.127` vs `57.578`).
 - **Decision:** Promote `E4_v2_pub2x_4tier_lr8e4` Epoch 16 as final Champion (`real_2cls=72.92%`, `test_patient_cctv=90.43%`, `sim_17cls=90.09% / 66.29%`, `128.7 FPS`), exported to `models/yolo26n_hospital_merged_v2/`.
 - **Evidence:** `experiments/results/phase2_champion_test_640.json`; `docs/experiments/EXP_01_YOLO26_SIM_REAL_MERGED.md`.
+
+
+---
+
+### D-080 — Thống Nhất Bộ Dữ Liệu Sạch `v3` & Cách Ly Trap Dữ Liệu Công Khai
+- **Date**: 2026-12-13T18:40:00+07:00
+- **Context**: Kiểm toán hậu kiểm `E4` (`v2`) chỉ ra `hospital_person` đánh nhầm nhân viên y tế thành `patient`, `doctor_v2` bỏ trống điều dưỡng mặc scrubs xanh dương, `100/199` ảnh `patient_doctor` có bản `.rf.` muối-tiêu/viền đen, và `95` polygon ở `giam_sat` bị cắt cụt.
+- **Decision**: Dựng `data/hospital_merged_yolo26_v3/` chỉ từ Sim (`5,254`) + `hospital2` + `patient_doctor` sạch; loại bỏ `doctor_v2`, `hospital_person`, `giam_sat` khỏi `train`/`val`; chuyển `hospital_person` (`226`) & `giam_sat` (`119`) sang benchmark CCTV ngoại vi; sửa 95 polygon, khử box trùng IoU ≥ 0.90, lọc 73 bản `.rf.` nhiễu ở train, khóa `Test_V1_Frozen` (`926`), cân bằng `train_v3_balanced.txt` (`4x`/`3x`/`1x`).
+- **Evidence**: [`BUG-03`](../bugs/BUG_03_YOLO26_V2_DATA_TRAINING_EVAL_DEFECTS.md), `Audit passed: True` (`0` leak).
+
+### D-081 — Huấn Luyện Sạch Từ COCO `yolo26n.pt` Gốc Với Semantic COCO Head Init
+- **Date**: 2026-12-13T18:40:00+07:00
+- **Context**: `v7-Boost` chỉ đạt `22.42%` mAP@50 trên `person_unified` thật so với `76.41%` của `yolo26n.pt` gốc, còn `cls_remap=True` của Ultralytics chuyển `0/17` hàng đầu ra do lệch tên lớp COCO vs Hospital.
+- **Decision**: Train thẳng từ `models/yolo26n/yolo26n.pt` và chạy `apply_semantic_coco_head_init()` (`person → patient & doctor`, `bed → hospital_bed`, `0.70*chair + 0.15*couch + 0.15*bench → hospital_chair`) trên cả nhánh `cv3` và `one2one_cv3` (`[17, 80, 1, 1]`).
+- **Evidence**: [`scripts/train/semantic_init.py`](../../scripts/train/semantic_init.py), [`EXP-02`](../experiments/EXP_02_YOLO26_V3_CLEAN_FROM_BASE.md).
+
+### D-082 — Val-Driven Early Stop (100 Epochs), Unfiltered All-17 Tracking & Single-Shot Test Guard
+- **Date**: 2026-12-13T18:40:00+07:00
+- **Context**: `E4` dừng sớm ở 16 epoch với lặp `epoch: 17`, lưu checkpoint `26.13 MB` chưa strip, và hàm đánh giá 2-lớp lọc bỏ lớp thiết bị khiến ảo giác trên hành lang thật không bị phát hiện.
+- **Decision**: Cài đặt `HospitalMergedTrainer` + `InstrumentedDomainMaskedE2ELoss`, chạy tối đa `100` epoch, đánh giá mỗi epoch (`eval_interval=1`) strictly trên `val` gồm cả `real_all17_unfiltered`, dừng sớm qua `trainer.stop = True` (`patience=15`, `warmup_min_epoch=15`), lưu `best_composite.pt` qua `strip_optimizer()`, tắt `erasing`/`randaugment`, hiệu chỉnh `equip_conf` trên `val`, và khóa `--split test` bằng `--require-train-finished`.
+- **Evidence**: [`scripts/train/finetune_hospital_merged.py`](../../scripts/train/finetune_hospital_merged.py), [`scripts/eval/eval_hospital_merged.py`](../../scripts/eval/eval_hospital_merged.py).
+
+### D-083 — Hỗ Trợ CUDA Colab, Dual-Audience Viz Suite & Đóng Gói `detector.py`
+- **Date**: 2026-12-13T18:40:00+07:00
+- **Context**: Phiên bản `v2` chỉ check `mps` nên rơi về CPU trên Colab CUDA, thiếu bộ tải public dataset tự động và thiếu biểu đồ giải thích cho người không có ngữ cảnh.
+- **Decision**: Sửa `resolve_device()` & `workers` hỗ trợ CUDA `"0"`, viết `generate_v3_report_and_viz.py` (14 biểu đồ + gallery + offline HTML Dashboard), đóng gói metadata `models/yolo26n_hospital_merged_v3/`, cập nhật `sim_vision/python/detector.py` ưu tiên `v3` với fallback `v6_best` + `equip_conf`, và hoàn thiện notebook [`finetune_yolo26_v3_colab.ipynb`](../../notebooks/finetune_yolo26_v3_colab.ipynb) sẵn sàng chạy trên Google Colab.
+- **Evidence**: `26/26` tests passed across `test_detector.py`, `test_merged_pipeline.py`, `test_camera_vision_model.py`.

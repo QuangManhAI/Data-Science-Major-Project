@@ -27,6 +27,8 @@ def resolve_model_path(path: str | Path | None = None) -> str:
                 return str(cand)
         return str(p)
     candidates: list[Path] = [
+        _THIS_DIR / "yolo26n_hospital_merged_v3_best.pt",
+        _REPO_ROOT / "models" / "yolo26n_hospital_merged_v3" / "yolo26n_hospital_merged_v3_best.pt",
         _THIS_DIR / "yolo26n_hospital_robot_best_map92.6.pt",
         _REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n_hospital_robot_best_map92.6.pt",
         _REPO_ROOT / "sim_vision" / "python" / "yolo26n_hospital_robot_best_map92.6.pt",
@@ -40,7 +42,7 @@ def resolve_model_path(path: str | Path | None = None) -> str:
     return str(candidates[0] if candidates else "")
 
 
-DEFAULT_YOLO_PATH = resolve_model_path("models/yolo26n_hospital_robot_v6_best/yolo26n_hospital_robot_best_map92.6.pt")
+DEFAULT_YOLO_PATH = resolve_model_path()
 FALLBACK_YOLO_PATH = resolve_model_path("sim_vision/python/yolo26n_hospital_robot_best_map92.6.pt")
 
 HOSPITAL_CLASSES: dict[int, str] = {
@@ -168,18 +170,30 @@ def is_coco_names(names: dict[int, str]) -> bool:
 class YoloDetector:
     """YOLO model loader qua ultralytics."""
 
-    def __init__(self, model_path: str = DEFAULT_YOLO_PATH, conf: float = YOLO_CONF, device: str = "auto") -> None:
+    def __init__(
+        self,
+        model_path: str = DEFAULT_YOLO_PATH,
+        conf: float = YOLO_CONF,
+        device: str = "auto",
+        equip_conf: float | None = None,
+    ) -> None:
         from ultralytics import YOLO
 
         resolved_path = resolve_model_path(model_path)
 
         self._model: Any = YOLO(resolved_path)
         self._conf: float = conf
-        # GPU Apple (MPS): ~8 ms / frame thay vì ~19 ms trên CPU, box giống hệt (lệch < 0.001 px).
+        self._equip_conf: float | None = equip_conf
+        # GPU CUDA / Apple MPS tự động nếu có, fallback CPU.
         if device == "auto":
             import torch
 
-            device = "mps" if torch.backends.mps.is_available() else "cpu"
+            if torch.cuda.is_available():
+                device = "0"
+            elif torch.backends.mps.is_available():
+                device = "mps"
+            else:
+                device = "cpu"
         self.device: str = device
         self._names: dict[int, str] = load_class_mapping(resolved_path)
         if hasattr(self._model, "names") and isinstance(self._model.names, dict) and self._model.names:
@@ -201,16 +215,18 @@ class YoloDetector:
             self._coco_remap = lut
             self._names = names
         # Chạy nháp một lần để khởi động model
+        infer_conf = min(self._conf, self._equip_conf) if self._equip_conf is not None else self._conf
         self._model(
             np.zeros((480, 640, 3), dtype=np.uint8),
-            conf=self._conf,
+            conf=infer_conf,
             verbose=False,
             device=self.device,
         )
 
     def detect(self, img: np.ndarray) -> tuple[list[dict[str, Any]], float]:
         t0 = time.perf_counter()
-        result = self._model(img, conf=self._conf, verbose=False, device=self.device)[0]
+        infer_conf = min(self._conf, self._equip_conf) if self._equip_conf is not None else self._conf
+        result = self._model(img, conf=infer_conf, verbose=False, device=self.device)[0]
         boxes = result.boxes
         h, w = img.shape[:2]
         if len(boxes) == 0:
@@ -221,5 +237,12 @@ class YoloDetector:
         clss = boxes.cls.cpu().numpy().astype(int)
         if self._coco_remap is not None:
             clss = self._coco_remap[clss]
+        if self._equip_conf is not None:
+            keep = ((clss < 2) & (confs >= self._conf)) | ((clss >= 2) & (confs >= self._equip_conf))
+            xyxy = xyxy[keep]
+            confs = confs[keep]
+            clss = clss[keep]
+            if len(clss) == 0:
+                return [], (time.perf_counter() - t0) * 1000.0
         dets = normalize_boxes(xyxy, confs, clss, w, h, self._names)
         return dets, (time.perf_counter() - t0) * 1000.0

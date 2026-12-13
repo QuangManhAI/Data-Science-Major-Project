@@ -286,3 +286,471 @@ def test_four_tier_domain_mask_and_v2_isolation(tmp_path: Path) -> None:
     assert not (tr_keys & te_keys)
     assert not (va_keys & te_keys)
     assert all(r.source != "giam_sat_benh_vien_filtered_patient" for sp in ("train", "val", "test") for r in splits[sp])
+
+
+
+# ==============================================================================
+# YOLO26 v3 Clean Pipeline, Semantic Init, E2E Telemetry & Eval Guard Tests
+# ==============================================================================
+
+
+def _make_rgb_jpg(path: Path, size: tuple[int, int] = (96, 96), color: tuple[int, int, int] = (140, 150, 160), salt_pepper: float = 0.0, seed: int = 0) -> None:
+    import numpy as np
+    from PIL import Image
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    arr = np.full((size[1], size[0], 3), color, dtype=np.uint8)
+    rng = np.random.default_rng(seed)
+    arr = np.clip(arr.astype(np.int16) + rng.integers(-12, 13, size=arr.shape), 0, 255).astype(np.uint8)
+    if salt_pepper > 0.0:
+        mask = rng.random((size[1], size[0])) < salt_pepper
+        vals = rng.integers(0, 2, size=(size[1], size[0])) * 255
+        for c in range(3):
+            arr[:, :, c] = np.where(mask, vals, arr[:, :, c])
+    Image.fromarray(arr).save(path, format="JPEG", quality=95)
+
+
+def test_clean_and_copy_pair_polygon_conversion_and_box_dedup(tmp_path: Path):
+    from collections import Counter
+    from scripts.data_pipeline.build_merged_hospital_dataset import _clean_and_copy_pair
+
+    src_img = tmp_path / "src.jpg"
+    src_lbl = tmp_path / "src.txt"
+    dst_img = tmp_path / "dst.jpg"
+    dst_lbl = tmp_path / "dst.txt"
+    _make_rgb_jpg(src_img)
+    src_lbl.write_text(
+        "\n".join(
+            [
+                "0 0.1 0.1 0.5 0.1 0.5 0.6 0.1 0.6",
+                "0 0.300000 0.350000 0.400000 0.500000",
+                "1 0.800000 0.800000 0.200000 0.200000",
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    stats: Counter[str] = Counter()
+    counts, issues = _clean_and_copy_pair(
+        src_img, src_lbl, dst_img, dst_lbl, valid_classes=set(range(17)), use_hardlink=False, stats_out=stats
+    )
+    assert issues == []
+    assert stats["polygons_converted"] == 1
+    assert stats["duplicate_boxes_removed"] == 1
+    assert counts == {0: 1, 1: 1}
+    lines = dst_lbl.read_text(encoding="utf-8").strip().splitlines()
+    assert len(lines) == 2
+    parts0 = [float(x) for x in lines[0].split()]
+    assert parts0[0] == 0.0
+    assert abs(parts0[1] - 0.3) < 1e-4 and abs(parts0[2] - 0.35) < 1e-4
+    assert abs(parts0[3] - 0.4) < 1e-4 and abs(parts0[4] - 0.5) < 1e-4
+
+
+def test_is_noisy_rf_artifact_and_v3_split_excludes_traps(tmp_path: Path):
+    from scripts.data_pipeline.build_merged_hospital_dataset import (
+        is_noisy_rf_artifact,
+        split_public_samples_v3,
+    )
+
+    pub = tmp_path / "public"
+    for sp in ["train", "valid", "test"]:
+        for folder in [
+            "hospital2_filtered_doctor_nurse",
+            "patient_doctor_filtered_doctor",
+            "doctor_v2_filtered_doctor",
+            "hospital_person_filtered_patient",
+            "giam_sat_benh_vien_filtered_patient",
+        ]:
+            (pub / folder / sp / "images").mkdir(parents=True, exist_ok=True)
+            (pub / folder / sp / "labels").mkdir(parents=True, exist_ok=True)
+
+    # Create clean + heavily salt-and-peppered variants sharing base_stem in train
+    clean_p = pub / "patient_doctor_filtered_doctor" / "train" / "images" / "scene_a_jpg.rf.clean1.jpg"
+    noisy_p = pub / "patient_doctor_filtered_doctor" / "train" / "images" / "scene_a_jpg.rf.noisy1.jpg"
+    _make_rgb_jpg(clean_p, color=(130, 140, 150), salt_pepper=0.0, seed=1)
+    _make_rgb_jpg(noisy_p, color=(130, 140, 150), salt_pepper=0.25, seed=2)
+    for stem_p in [clean_p, noisy_p]:
+        (stem_p.parents[1] / "labels" / f"{stem_p.stem}.txt").write_text("0 0.5 0.5 0.2 0.2\n", encoding="utf-8")
+
+    assert is_noisy_rf_artifact(noisy_p) is True
+    assert is_noisy_rf_artifact(clean_p) is False
+
+    # Populate enough distinct clusters across hospital2 & patient_doctor plus trap folders
+    for idx in range(6):
+        c_col = ((idx * 37) % 200 + 25, (idx * 71) % 200 + 25, (idx * 113) % 200 + 25)
+        h2_img = pub / "hospital2_filtered_doctor_nurse" / "train" / "images" / f"h2_{idx}_jpg.rf.aaa.jpg"
+        _make_rgb_jpg(h2_img, color=c_col, seed=idx + 10)
+        (h2_img.parents[1] / "labels" / f"{h2_img.stem}.txt").write_text("1 0.4 0.4 0.2 0.3\n", encoding="utf-8")
+
+    dv2_img = pub / "doctor_v2_filtered_doctor" / "train" / "images" / "d2-frame01.jpg"
+    _make_rgb_jpg(dv2_img, color=(90, 90, 200), seed=55)
+    (dv2_img.parents[1] / "labels" / "d2-frame01.txt").write_text("1 0.5 0.5 0.3 0.5\n", encoding="utf-8")
+
+    hp_img = pub / "hospital_person_filtered_patient" / "test" / "images" / "vlcsnap-2025-01-01-01h01m01s.jpg"
+    _make_rgb_jpg(hp_img, color=(180, 120, 90), seed=66)
+    (hp_img.parents[1] / "labels" / "vlcsnap-2025-01-01-01h01m01s.txt").write_text("0 0.5 0.5 0.2 0.4\n", encoding="utf-8")
+
+    gs_img = pub / "giam_sat_benh_vien_filtered_patient" / "valid" / "images" / "cam_1_001.jpg"
+    _make_rgb_jpg(gs_img, color=(70, 160, 110), seed=77)
+    (gs_img.parents[1] / "labels" / "cam_1_001.txt").write_text("0 0.4 0.5 0.1 0.3\n", encoding="utf-8")
+
+    splits = split_public_samples_v3(pub, seed=42, filter_noisy_rf=True)
+    for sp_name in ["train", "val", "test"]:
+        sources = {r.source for r in splits[sp_name]}
+        assert "doctor_v2_filtered_doctor" not in sources
+        assert "hospital_person_filtered_patient" not in sources
+        assert "giam_sat_benh_vien_filtered_patient" not in sources
+
+    assert len(splits["test_hospital_person_cctv_external"]) == 1
+    assert len(splits["test_giam_sat_cctv_external"]) == 1
+    train_names = {r.img_path.name for r in splits["train"]}
+    assert "scene_a_jpg.rf.noisy1.jpg" not in train_names
+    assert "scene_a_jpg.rf.clean1.jpg" in train_names
+
+
+def test_semantic_coco_head_init_transfers_person_bed_chair():
+    import torch
+    import torch.nn as nn
+    from scripts.train.semantic_init import apply_semantic_coco_head_init
+
+    class _Head(nn.Module):
+        def __init__(self, nc: int):
+            super().__init__()
+            self.cv3 = nn.ModuleList([nn.Sequential(nn.Identity(), nn.Conv2d(80, nc, 1)) for _ in range(3)])
+            self.one2one_cv3 = nn.ModuleList([nn.Sequential(nn.Identity(), nn.Conv2d(80, nc, 1)) for _ in range(3)])
+
+    class _DummyModel(nn.Module):
+        def __init__(self, nc: int, names: dict[int, str]):
+            super().__init__()
+            self.model = nn.ModuleList([_Head(nc)])
+            self.names = names
+
+    coco_names = {i: f"coco_{i}" for i in range(80)}
+    coco_names.update({0: "person", 13: "bench", 56: "chair", 57: "couch", 59: "bed"})
+    src = _DummyModel(80, coco_names)
+    with torch.no_grad():
+        for branch in (src.model[-1].cv3, src.model[-1].one2one_cv3):
+            for s in branch:
+                s[-1].weight.zero_()
+                s[-1].bias.zero_()
+                s[-1].weight[0].fill_(1.0)
+                s[-1].bias[0] = 10.0
+                s[-1].weight[59].fill_(2.0)
+                s[-1].bias[59] = 20.0
+                s[-1].weight[56].fill_(4.0)
+                s[-1].weight[57].fill_(8.0)
+                s[-1].weight[13].fill_(12.0)
+
+    tgt = _DummyModel(17, {i: f"h_{i}" for i in range(17)})
+    with torch.no_grad():
+        for branch in (tgt.model[-1].cv3, tgt.model[-1].one2one_cv3):
+            for s in branch:
+                s[-1].weight.fill_(-99.0)
+                s[-1].bias.fill_(-99.0)
+
+    report = apply_semantic_coco_head_init(tgt, src, verbose=False)
+    assert report["applied"] is True
+    assert set(report["branches"]) == {"cv3", "one2one_cv3"}
+
+    # Verify person -> patient(0) & doctor(1), bed -> hospital_bed(11), chair blend -> hospital_chair(16), others untouched
+    expected_chair_w = 0.70 * 4.0 + 0.15 * 8.0 + 0.15 * 12.0
+    for branch in (tgt.model[-1].cv3, tgt.model[-1].one2one_cv3):
+        conv = branch[0][-1]
+        assert torch.allclose(conv.weight[0], torch.ones_like(conv.weight[0]))
+        assert torch.allclose(conv.weight[1], torch.ones_like(conv.weight[1]))
+        assert torch.allclose(conv.weight[11], torch.full_like(conv.weight[11], 2.0))
+        assert torch.allclose(conv.weight[16], torch.full_like(conv.weight[16], expected_chair_w))
+        assert torch.allclose(conv.weight[2], torch.full_like(conv.weight[2], -99.0))
+
+
+def test_instrumented_e2e_loss_tracks_o2m_o2o_and_domain_telemetry():
+    import torch
+    from ultralytics.cfg import DEFAULT_CFG
+    from ultralytics.nn.tasks import DetectionModel
+    from ultralytics.utils import IterableSimpleNamespace
+    from scripts.train.finetune_hospital_merged import (
+        InstrumentedDomainMaskedE2ELoss,
+        attach_domain_masked_criterion,
+    )
+
+    model = DetectionModel("yolo26n.yaml", ch=3, nc=17, verbose=False)
+    model.args = IterableSimpleNamespace(**vars(DEFAULT_CFG))
+    attach_domain_masked_criterion(model)
+    assert isinstance(model.criterion, InstrumentedDomainMaskedE2ELoss)
+
+    model.criterion.reset_epoch_stats()
+    x = torch.randn(2, 3, 64, 64)
+    preds = model(x)
+    batch = {
+        "im_file": ["/tmp/sim_train_0001.jpg", "/tmp/pub_h2_train_0001.jpg"],
+        "batch_idx": torch.tensor([0.0, 1.0]),
+        "cls": torch.tensor([[11.0], [0.0]]),
+        "bboxes": torch.tensor([[0.5, 0.5, 0.2, 0.2], [0.4, 0.5, 0.2, 0.4]]),
+    }
+    loss, loss_items = model.criterion(preds, batch)
+    assert torch.isfinite(loss).all()
+    assert isinstance(loss_items, dict) and len(loss_items) == 3
+
+    tel = model.criterion.get_epoch_telemetry()
+    assert tel["domain_sim_imgs"] == 1
+    assert tel["domain_pub_imgs"] == 1
+    assert tel["o2m_cls_loss"] >= 0.0
+    assert tel["o2o_cls_loss"] >= 0.0
+
+
+def test_eval_slice_diagnostics_and_single_shot_guard(tmp_path: Path):
+    import json
+    import numpy as np
+    import pytest
+    from scripts.eval.eval_hospital_merged import (
+        CLASS_NAMES_17,
+        compute_extended_diagnostics,
+        evaluate_slice,
+        resolve_device,
+        run_evaluation,
+    )
+
+    assert resolve_device("cpu") == "cpu"
+
+    lbl = tmp_path / "pub_h2_test_01.txt"
+    lbl.write_text("0 0.5 0.5 0.2 0.4\n", encoding="utf-8")
+    samples = [
+        {
+            "name": "pub_h2_test_01.jpg",
+            "domain": "real_public",
+            "lbl_path": lbl,
+            "width": 100,
+            "height": 100,
+            "pred_boxes": np.asarray([[40.0, 30.0, 60.0, 70.0], [5.0, 5.0, 25.0, 25.0]], dtype=float),
+            "pred_confs": np.asarray([0.92, 0.38], dtype=float),
+            "pred_cls": np.asarray([0, 11], dtype=int),
+        }
+    ]
+
+    unfiltered = evaluate_slice(samples, CLASS_NAMES_17, {0, 1}, set(range(17)), op_conf=0.25, equip_conf_override=None)
+    assert unfiltered["equipment_fp_count"] == 1
+    assert unfiltered["equipment_fp_by_class"] == {"hospital_bed": 1}
+
+    gated = evaluate_slice(samples, CLASS_NAMES_17, {0, 1}, set(range(17)), op_conf=0.25, equip_conf_override=0.50)
+    assert gated["equipment_fp_count"] == 0
+
+    diag = compute_extended_diagnostics(samples, CLASS_NAMES_17, {0, 1}, set(range(17)), op_conf=0.25)
+    assert len(diag["confusion_matrix"]) == 18
+    assert diag["error_taxonomy"]["tp"] == 1
+    assert diag["error_taxonomy"]["equipment_hallucination_fp"] == 1
+    assert "size_buckets" in diag and "calibration" in diag
+
+    incomplete = tmp_path / "val_selection_summary.json"
+    incomplete.write_text(json.dumps({"train_finished": False}), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="Single-shot test guard"):
+        run_evaluation(
+            model_path=tmp_path / "dummy.pt",
+            split="test",
+            merged_dir=tmp_path,
+            require_train_finished=True,
+            train_summary_path=incomplete,
+        )
+
+
+def test_ultralytics_cfg_and_generate_v3_viz_smoke(tmp_path: Path):
+    import numpy as np
+    from ultralytics.cfg import DEFAULT_CFG, get_cfg
+    from scripts.eval.generate_v3_report_and_viz import (
+        CLASS_NAMES_17,
+        plot_01_story_what_changed,
+        plot_02_data_recipe_and_quarantine,
+        plot_03_layperson_scorecard,
+        plot_04_training_journey_plain_story,
+        plot_08_train_loss_and_e2e_dynamics,
+        plot_09_val_trajectory_and_early_stop,
+        plot_10_sim_17cls_epoch_heatmap,
+        plot_11_test_milestone_comparison,
+        plot_12_confusion_and_error_taxonomy,
+        plot_13_pr_f1_iou_size_calibration,
+        plot_14_system_latency_and_hardware,
+        write_v3_markdown_and_html,
+    )
+
+    cfg = get_cfg(DEFAULT_CFG, {"auto_augment": None, "erasing": 0.0, "patience": 0, "mosaic": 0.0})
+    assert cfg.patience == 0
+
+    sl = {
+        "real_2class": {
+            "num_images": 42, "mAP50": 80.0, "mAP50_95": 45.0, "op_precision": 82.0, "op_recall": 78.0,
+            "op_f1": 79.9, "op_tp": 40, "op_fp": 9, "op_fn": 11,
+            "per_class": {"patient": {"mAP50": 75.0}, "doctor": {"mAP50": 85.0}},
+            "pr_curves": {"patient": {"recall": [0.0, 50.0, 100.0], "precision": [100.0, 80.0, 60.0]}},
+        },
+        "real_all17_unfiltered": {
+            "num_images": 42, "mAP50": 80.0, "mAP50_95": 45.0, "op_precision": 80.0, "op_recall": 78.0,
+            "op_f1": 79.0, "op_tp": 40, "op_fp": 10, "op_fn": 11, "equipment_fp_count": 1,
+        },
+        "real_person_unified": {
+            "num_images": 42, "mAP50": 88.0, "mAP50_95": 52.0, "op_precision": 86.0, "op_recall": 84.0,
+            "op_f1": 85.0, "op_tp": 45, "op_fp": 7, "op_fn": 8,
+        },
+        "sim_17class_custom": {
+            "num_images": 884, "mAP50": 91.0, "mAP50_95": 68.0, "op_precision": 90.0, "op_recall": 88.0,
+            "op_f1": 89.0, "op_tp": 800, "op_fp": 88, "op_fn": 100,
+            "iou_sweep_mAP": {"0.50": 91.0, "0.75": 75.0},
+            "per_class": {c: {"mAP50": 90.0, "mAP50_95": 67.0} for c in CLASS_NAMES_17},
+            "pr_curves": {"hospital_bed": {"recall": [0.0, 50.0, 100.0], "precision": [100.0, 95.0, 80.0]}},
+        },
+        "ext_hospital_person_person_unified": {
+            "num_images": 226, "mAP50": 82.0, "mAP50_95": 49.0, "op_precision": 81.0, "op_recall": 79.0,
+            "op_f1": 80.0, "op_tp": 180, "op_fp": 42, "op_fn": 48,
+        },
+        "ext_hospital_person_all17_unfiltered": {"equipment_fp_count": 2},
+        "ext_giam_sat_person_unified": {
+            "num_images": 119, "mAP50": 77.0, "mAP50_95": 42.0, "op_precision": 76.0, "op_recall": 74.0,
+            "op_f1": 75.0, "op_tp": 220, "op_fp": 69, "op_fn": 77,
+        },
+        "ext_giam_sat_all17_unfiltered": {"equipment_fp_count": 3},
+    }
+    diag = {
+        "real_all17": {
+            "size_buckets": {"small": {"recall": 40.0, "gt_boxes": 5}, "medium": {"recall": 75.0, "gt_boxes": 15}, "large": {"recall": 90.0, "gt_boxes": 31}},
+            "conf_sweep": [{"conf": 0.25, "f1": 79.0, "equip_fp": 1}, {"conf": 0.5, "f1": 76.0, "equip_fp": 0}],
+            "calibration": {"ece": 0.05, "bins": [{"lo": 0.25, "hi": 0.5, "count": 5, "avg_conf": 0.4, "accuracy": 0.6}], "tp_conf_hist": [1]*10, "fp_conf_hist": [1]*10},
+            "error_taxonomy": {"tp": 40, "localization_error": 2, "class_confusion": 2, "equipment_hallucination_fp": 1, "background_fp": 4, "missed_fn": 11},
+        },
+        "sim_17class": {
+            "size_buckets": {"small": {"recall": 60.0, "gt_boxes": 50}, "medium": {"recall": 85.0, "gt_boxes": 200}, "large": {"recall": 95.0, "gt_boxes": 650}},
+            "conf_sweep": [{"conf": 0.25, "f1": 89.0, "equip_fp": 0}, {"conf": 0.5, "f1": 87.0, "equip_fp": 0}],
+            "calibration": {"ece": 0.03, "bins": [{"lo": 0.25, "hi": 0.5, "count": 10, "avg_conf": 0.45, "accuracy": 0.85}], "tp_conf_hist": [2]*10, "fp_conf_hist": [1]*10},
+            "confusion_matrix": np.eye(18, dtype=int).tolist(),
+            "confusion_matrix_labels": CLASS_NAMES_17 + ["background"],
+            "error_taxonomy": {"tp": 800, "localization_error": 20, "class_confusion": 10, "equipment_hallucination_fp": 0, "background_fp": 58, "missed_fn": 100},
+        },
+    }
+    mock_m = {"slices": sl, "diagnostics": diag, "latency": {"device": "cpu", "p50_ms": 15.0, "p95_ms": 20.0, "fps": 60.0}}
+    models = [("YOLO26n\nCOCO", mock_m), ("YOLO26n v3\n(Mới)", mock_m)]
+    telemetry = [
+        {
+            "epoch": ep,
+            "timing": {"train_duration_s": 5.0, "val_duration_s": 1.0, "images_per_sec": 80.0},
+            "ultralytics": {"train/box_loss": 1.2, "val/box_loss": 1.3, "train/cls_loss": 1.1, "val/cls_loss": 1.2, "lr/pg0": 0.001},
+            "e2e_and_domain": {"o2m_cls_loss": 1.0, "o2o_cls_loss": 0.9, "o2m_box_loss": 1.1, "o2o_box_loss": 1.0, "domain_o2m_sim_bce": 0.4, "domain_o2m_pub_bce": 0.6, "domain_o2o_sim_bce": 0.35, "domain_o2o_pub_bce": 0.55},
+            "optimization": {"grad_norm_mean": 1.8, "grad_norm_p95": 2.4, "weight_delta_l2_norm": 0.2},
+            "memory": {"process_max_rss_mb": 450.0, "mps_allocated_mb": 200.0},
+            "val_summary": {
+                "composite_score": 60.0 + ep,
+                "val_real_mAP50": 70.0 + ep,
+                "val_sim_mAP50": 88.0,
+                "val_sim_mAP50_95": 65.0 + ep,
+                "val_real_patient_mAP50": 68.0,
+                "val_real_doctor_mAP50": 78.0,
+                "val_real_all17_op_f1": 75.0 + ep,
+                "val_real_equip_fp": 2,
+                "epochs_since_best": 0 if ep == 1 else 1,
+            },
+            "val_sim_per_class_mAP50": {c: 88.0 for c in CLASS_NAMES_17},
+            "early_stop": {"epochs_since_best": 0 if ep == 1 else 1, "patience": 15},
+        }
+        for ep in [1, 2]
+    ]
+    run_summary = {
+        "selected_epoch": 2, "selected_checkpoint_mb": 5.5, "train_minutes": 1.2, "early_stop_triggered": False,
+        "hyperparams": {"epochs_max": 100, "epochs_ran": 2, "patience": 15},
+        "semantic_init_report": {"mapped_targets": {"0:patient": "COCO 0:person"}},
+    }
+    audit = {
+        "splits": {"train": {"total_images": 100, "sim_images": 80, "real_images": 20}, "val": {"total_images": 20, "sim_images": 15, "real_images": 5}, "test": {"total_images": 50, "sim_images": 40, "real_images": 10}},
+        "cleaning_stats": {"polygons_converted": 95, "duplicate_boxes_removed": 2},
+    }
+    val_cal = {"recommended_equip_conf": 0.50}
+
+    viz = tmp_path / "viz"
+    plot_01_story_what_changed(models, run_summary, viz / "01_story_what_changed_infographic.png")
+    plot_02_data_recipe_and_quarantine(audit, viz / "02_data_recipe_and_quarantine.png")
+    plot_03_layperson_scorecard(mock_m, viz / "03_layperson_accuracy_scorecard.png")
+    plot_04_training_journey_plain_story(telemetry, run_summary, viz / "04_training_journey_plain_story.png")
+    plot_08_train_loss_and_e2e_dynamics(telemetry, viz / "08_train_loss_and_e2e_dynamics.png")
+    plot_09_val_trajectory_and_early_stop(telemetry, run_summary, viz / "09_val_trajectory_and_early_stop.png")
+    plot_10_sim_17cls_epoch_heatmap(telemetry, viz / "10_sim_17cls_epoch_heatmap.png")
+    plot_11_test_milestone_comparison(models, viz / "11_test_milestone_comparison.png")
+    plot_12_confusion_and_error_taxonomy(mock_m, viz / "12_confusion_matrices_and_error_taxonomy.png")
+    plot_13_pr_f1_iou_size_calibration(mock_m, val_cal, viz / "13_pr_f1_iou_size_calibration.png")
+    plot_14_system_latency_and_hardware(telemetry, mock_m, viz / "14_system_latency_and_hardware.png")
+    md_out = tmp_path / "report.md"
+    html_out = tmp_path / "report.html"
+    write_v3_markdown_and_html(models, run_summary, audit, val_cal, viz, md_out, html_out)
+
+    for png in viz.glob("*.png"):
+        assert png.stat().st_size > 1000
+    assert md_out.is_file() and html_out.is_file()
+    assert "hospital_merged_report_v3" in html_out.read_text(encoding="utf-8") or "YOLO26n" in html_out.read_text(encoding="utf-8")
+
+
+def test_colab_notebook_valid_json_and_detector_v3_resolution(tmp_path: Path):
+    import json
+    import sys
+
+    nb_path = REPO_ROOT / "notebooks" / "finetune_yolo26_v3_colab.ipynb"
+    nb = json.loads(nb_path.read_text(encoding="utf-8"))
+    assert nb["nbformat"] >= 4
+    first_src = "".join(nb["cells"][0]["source"])
+    assert nb["cells"][0]["cell_type"] == "markdown"
+    for req in ["Created", "Last Updated", "Author", "Objective", "References & Consumed Artifacts"]:
+        assert req in first_src
+    all_code = "\n".join("".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code")
+    assert "for epoch in range" not in all_code
+    assert "finetune_hospital_merged.py" in all_code
+
+    sim_py = str(REPO_ROOT / "sim_vision" / "python")
+    if sim_py not in sys.path:
+        sys.path.insert(0, sim_py)
+    import detector as det_mod
+
+    resolved = det_mod.resolve_model_path()
+    assert Path(resolved).is_file() or "yolo26n" in resolved
+
+    # Verify v3 checkpoint takes priority when present without mutating real repo
+    orig_repo, orig_this = det_mod._REPO_ROOT, det_mod._THIS_DIR
+    try:
+        fake_repo = tmp_path / "repo"
+        fake_this = fake_repo / "sim_vision" / "python"
+        v3_ckpt = fake_repo / "models" / "yolo26n_hospital_merged_v3" / "yolo26n_hospital_merged_v3_best.pt"
+        v6_ckpt = fake_repo / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n_hospital_robot_best_map92.6.pt"
+        v6_ckpt.parent.mkdir(parents=True, exist_ok=True)
+        v6_ckpt.write_bytes(b"v6")
+        det_mod._REPO_ROOT = fake_repo
+        det_mod._THIS_DIR = fake_this
+        assert det_mod.resolve_model_path() == str(v6_ckpt)
+        v3_ckpt.parent.mkdir(parents=True, exist_ok=True)
+        v3_ckpt.write_bytes(b"v3")
+        assert det_mod.resolve_model_path() == str(v3_ckpt)
+    finally:
+        det_mod._REPO_ROOT = orig_repo
+        det_mod._THIS_DIR = orig_this
+
+    # If real yolo26n.pt + v3 yaml are present locally, verify HospitalMergedTrainer.setup_model() + semantic init
+    base_pt = REPO_ROOT / "models" / "yolo26n" / "yolo26n.pt"
+    v3_yaml = REPO_ROOT / "configs" / "hospital_merged_v3_balanced_17class.yaml"
+    if base_pt.is_file() and v3_yaml.is_file():
+        from scripts.train.finetune_hospital_merged import HospitalMergedTrainer
+
+        HospitalMergedTrainer.semantic_coco_init = True
+        HospitalMergedTrainer.domain_masked_loss = True
+        HospitalMergedTrainer.semantic_init_report = {}
+        tr = HospitalMergedTrainer(
+            overrides={
+                "model": str(base_pt),
+                "data": str(v3_yaml),
+                "epochs": 1,
+                "device": "cpu",
+                "workers": 0,
+                "auto_augment": None,
+                "erasing": 0.0,
+                "patience": 0,
+                "mosaic": 0.0,
+                "project": str(tmp_path / "runs"),
+                "name": "smoke_setup",
+                "exist_ok": True,
+                "verbose": False,
+            }
+        )
+        tr.setup_model()
+        assert HospitalMergedTrainer.semantic_init_report.get("applied") is True
+        assert HospitalMergedTrainer.semantic_init_report.get("scale_shapes", {}).get("cv3", [[0]])[0][:2] == [17, 80]

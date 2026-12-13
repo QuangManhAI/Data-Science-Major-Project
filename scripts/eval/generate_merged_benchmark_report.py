@@ -1048,7 +1048,7 @@ def main() -> None:
     parser.add_argument("--new-ckpt", required=True, type=Path)
     parser.add_argument("--merged-dir", type=Path, default=MERGED_DIR)
     parser.add_argument("--val-summaries", nargs="+", required=True, help="Pairs of label=path_to_val_summary.json")
-    parser.add_argument("--embed-html-images", action="store_true", help="Embed base64 images directly into HTML")
+    parser.add_argument("--no-embed-html-images", action="store_true", help="Reference external files instead of embedding base64 images")
     parser.add_argument("--device", default="mps")
     parser.add_argument("--imgsz", type=int, default=640)
     args = parser.parse_args()
@@ -1118,7 +1118,7 @@ def main() -> None:
         VIZ_DIR,
         RESULTS_DIR / "hospital_merged_report.html",
         merged_dir=args.merged_dir,
-        embed_images=args.embed_html_images,
+        embed_images=not args.no_embed_html_images,
     )
     print(f"✅ Generated all charts, visual galleries & HTML report in {RESULTS_DIR}")
 

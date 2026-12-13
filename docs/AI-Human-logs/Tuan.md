@@ -105,3 +105,39 @@
 - **Rejected:** Option 1 (raycast spring arm pushing camera closer) — user explicitly selected Option 2B.
 - **Touches:** `sim_vision/godot/scripts/main.gd`, `sim_vision/godot/tests/test_main.gd`
 - **Evidence:** Unit test `test_wall_transparency_when_occluded` passes; 143/143 GUT tests pass (10,928 asserts).
+
+## D-075: Leak-Free Atomic-Cluster Dataset Merge & Test_V1_Frozen Anchor
+- **Date:** 2026-12-13 · **Status:** accepted · **Decided by:** Tuấn (via `/grill-me` #1 & #2)
+- **Trigger:** `"1. chia train/val/test cho public rồi merge với train/val/test của data hospital env ... -> 1 bộ train/val/test cuối"`
+- **Context:** Public datasets had Roboflow `.rf.*` duplicates and consecutive video/camera frames leaking across splits.
+- **Decision:** Group public samples via `Union-Find(base_stem, video/minute prefix, sha256, dHash<=8)`, isolate `doctor_v2` from `test`, split `hospital_person` (`v2`) by VLC minute+dHash, and keep `Test_V1_Frozen` (926 imgs) bit-identical across Phase 1 & 2.
+- **Alternatives considered:** Copying HF train/valid/test splits directly (rejected: severe cross-split visual leakage).
+- **Evidence:** `scripts/data_pipeline/build_merged_hospital_dataset.py`; `v1` & `v2` `dataset_audit_report.json` (`0` SHA-256 & `0` dHash leaks).
+
+## D-076: Baseline Suite & Val-Only Selection of v7-Boost Init Checkpoint
+- **Date:** 2026-12-13 · **Status:** accepted · **Decided by:** Tuấn (via `/grill-me` #1) + agent-verified on `val`
+- **Trigger:** `"3. dùng model finetuned yolov26 hospital hiện có, đánh giá trên test ... 4. finetune tiếp ... không tunning Hyperparamters bằng kết quả test"`
+- **Context:** Both `v6` and `v7-Boost` hospital checkpoints existed; pretrained baseline architecture had to match `yolo26n` (2.39M params).
+- **Decision:** Benchmark `yolo26n.pt`, `v6`, and `v7-Boost` at `imgsz=640`, and select Step 4 init checkpoint solely via `val` (`v7-Boost` `Composite=36.78` vs `v6=35.47`).
+- **Evidence:** `experiments/results/val_select_{v6,v7_boost}_640.json`; `experiments/results/baseline_{pretrained_yolo26n,hospital_v6,hospital_v7_boost}_640.json`.
+
+## D-077: Exclusion of `giam_sat_benh_vien` from Train/Val After Label Audit
+- **Date:** 2026-12-13 · **Status:** accepted · **Decided by:** Agent audit + Tuấn approved (`"commit và chốt hết đi nhé"`)
+- **Trigger:** `"tương tự phase 1 review đánh giá -> sửa đổi -> hoàn thiện r mới tổng kết report cho tôi"` / `"commit và chốt hết đi nhé"`
+- **Context:** Visual spot-check of `new_patient_datasets_label_spotcheck.jpg` proved 60–70% of `0: patient` boxes in `giam_sat_benh_vien_filtered_patient` (119 imgs) were white-coat doctors behind clinic desks, plus 4/4 camera cross-split leakage.
+- **Decision:** Exclude `giam_sat_benh_vien` from `train` & `val` completely to prevent corrupting `patient` vs `doctor` boundaries, isolating it solely into external 1-class `person` stress test (`test_cctv_person_external`).
+- **Evidence:** `experiments/results/visualizations/new_patient_datasets_label_spotcheck.jpg`; `data/hospital_merged_yolo26_v2/dataset_audit_report.json`.
+
+## D-078: 4-Tier Domain-Masked E2ELoss & Pickle-Safe Criterion Attachment
+- **Date:** 2026-12-13 · **Status:** accepted · **Decided by:** Tuấn (`/grill-me` + `"commit và chốt hết đi nhé"`) + Agent (`on_train_start`)
+- **Trigger:** `"chạy E1/E2 chống quên 15 thiết bị"` + `"nâng cấp 4-Tier Domain-Masked E2ELoss"` / `"commit và chốt hết đi nhé"`
+- **Context:** Partial-label public images (`pub_h2`/`pub_pd` 0..1, `pub_dv2` 1, `pub_hp` 0) lack equipment or opposing-role labels; closure-patching `init_criterion` broke `torch.load` pickling on checkpoints.
+- **Decision:** Attach `E2ELoss(loss_fn=DomainMaskedDetectionLoss)` cleanly in `on_train_start` with 4-tier prefix masks, `mosaic=0.0`, `pub2x` replay (`~318` batches), and `lr0=8e-4`.
+- **Evidence:** `scripts/train/finetune_hospital_merged.py`; `tests/test_merged_pipeline.py` (`7/7 PASSED`).
+
+## D-079: Selection of Phase 2 Champion (`E4`) Over Warm-Start (`E5`) & Phase 1 (`E3`)
+- **Date:** 2026-12-13 · **Status:** accepted · **Decided by:** Agent (selected on `val_v2`) + Tuấn approved (`"commit và chốt hết đi nhé"`)
+- **Trigger:** `"/goal ... hoàn thiện r mới tổng kết report cho tôi"` / `"commit và chốt hết đi nhé"`
+- **Context:** Phase 1 `E3` collapsed on strict `test_patient_cctv` (`14.76%`) despite seeing humans (`79.86%`) due to `patient`/`doctor` real-box imbalance. Joint training (`E4`, from `v7-Boost` on `v2`) beat warm-start (`E5`, from `E3`) on `val_v2` (`58.127` vs `57.578`).
+- **Decision:** Promote `E4_v2_pub2x_4tier_lr8e4` Epoch 16 as final Champion (`real_2cls=72.92%`, `test_patient_cctv=90.43%`, `sim_17cls=90.09% / 66.29%`, `128.7 FPS`), exported to `models/yolo26n_hospital_merged_v2/`.
+- **Evidence:** `experiments/results/phase2_champion_test_640.json`; `docs/experiments/EXP_01_YOLO26_SIM_REAL_MERGED.md`.

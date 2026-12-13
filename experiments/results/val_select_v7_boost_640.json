@@ -1,0 +1,500 @@
+{
+  "model_path": "models/yolo26n_hospital_robot_v7_boost/yolo26n_hospital_robot_v7_boost_best.pt",
+  "model_name": "yolo26n_hospital_robot_v7_boost_best",
+  "split": "val",
+  "imgsz": 640,
+  "device": "mps",
+  "coco_pretrained": false,
+  "op_conf": 0.25,
+  "iou_nms": 0.5,
+  "slices": {
+    "merged_person_unified": {
+      "num_images": 709,
+      "total_gt_boxes": 485,
+      "mAP50": 57.72,
+      "mAP50_95": 39.15,
+      "precision": 94.04,
+      "recall": 52.03,
+      "f1": 66.99,
+      "op_conf": 0.25,
+      "op_precision": 91.07,
+      "op_recall": 52.58,
+      "op_f1": 66.67,
+      "op_tp": 255,
+      "op_fp": 25,
+      "op_fn": 230,
+      "per_class": {
+        "person": {
+          "class_id": 0,
+          "gt_boxes": 485,
+          "precision": 94.04,
+          "recall": 52.03,
+          "f1": 67.0,
+          "mAP50": 57.72,
+          "mAP50_95": 39.15
+        }
+      }
+    },
+    "real_person_unified": {
+      "num_images": 54,
+      "total_gt_boxes": 127,
+      "mAP50": 8.59,
+      "mAP50_95": 2.73,
+      "precision": 30.39,
+      "recall": 13.39,
+      "f1": 18.59,
+      "op_conf": 0.25,
+      "op_precision": 41.67,
+      "op_recall": 3.94,
+      "op_f1": 7.19,
+      "op_tp": 5,
+      "op_fp": 7,
+      "op_fn": 122,
+      "per_class": {
+        "person": {
+          "class_id": 0,
+          "gt_boxes": 127,
+          "precision": 30.39,
+          "recall": 13.39,
+          "f1": 18.59,
+          "mAP50": 8.59,
+          "mAP50_95": 2.73
+        }
+      }
+    },
+    "sim_person_unified": {
+      "num_images": 655,
+      "total_gt_boxes": 358,
+      "mAP50": 72.22,
+      "mAP50_95": 50.97,
+      "precision": 95.38,
+      "recall": 69.22,
+      "f1": 80.22,
+      "op_conf": 0.25,
+      "op_precision": 93.28,
+      "op_recall": 69.83,
+      "op_f1": 79.87,
+      "op_tp": 250,
+      "op_fp": 18,
+      "op_fn": 108,
+      "per_class": {
+        "person": {
+          "class_id": 0,
+          "gt_boxes": 358,
+          "precision": 95.38,
+          "recall": 69.22,
+          "f1": 80.22,
+          "mAP50": 72.22,
+          "mAP50_95": 50.97
+        }
+      }
+    },
+    "merged_2class": {
+      "num_images": 709,
+      "total_gt_boxes": 485,
+      "mAP50": 72.44,
+      "mAP50_95": 50.32,
+      "precision": 89.92,
+      "recall": 67.55,
+      "f1": 77.14,
+      "op_conf": 0.25,
+      "op_precision": 89.38,
+      "op_recall": 71.13,
+      "op_f1": 79.22,
+      "op_tp": 345,
+      "op_fp": 41,
+      "op_fn": 140,
+      "per_class": {
+        "patient": {
+          "class_id": 0,
+          "gt_boxes": 302,
+          "precision": 88.34,
+          "recall": 82.12,
+          "f1": 85.12,
+          "mAP50": 84.63,
+          "mAP50_95": 59.74
+        },
+        "doctor": {
+          "class_id": 1,
+          "gt_boxes": 183,
+          "precision": 91.5,
+          "recall": 52.97,
+          "f1": 67.1,
+          "mAP50": 60.24,
+          "mAP50_95": 40.9
+        }
+      }
+    },
+    "real_2class": {
+      "num_images": 54,
+      "total_gt_boxes": 127,
+      "mAP50": 7.72,
+      "mAP50_95": 2.33,
+      "precision": 28.93,
+      "recall": 10.46,
+      "f1": 15.36,
+      "op_conf": 0.25,
+      "op_precision": 26.92,
+      "op_recall": 5.51,
+      "op_f1": 9.15,
+      "op_tp": 7,
+      "op_fp": 19,
+      "op_fn": 120,
+      "per_class": {
+        "patient": {
+          "class_id": 0,
+          "gt_boxes": 35,
+          "precision": 1.8,
+          "recall": 2.86,
+          "f1": 2.21,
+          "mAP50": 0.18,
+          "mAP50_95": 0.05
+        },
+        "doctor": {
+          "class_id": 1,
+          "gt_boxes": 92,
+          "precision": 56.07,
+          "recall": 18.05,
+          "f1": 27.31,
+          "mAP50": 15.26,
+          "mAP50_95": 4.61
+        }
+      }
+    },
+    "sim_2class": {
+      "num_images": 655,
+      "total_gt_boxes": 358,
+      "mAP50": 96.94,
+      "mAP50_95": 70.97,
+      "precision": 97.36,
+      "recall": 95.32,
+      "f1": 96.33,
+      "op_conf": 0.25,
+      "op_precision": 93.89,
+      "op_recall": 94.41,
+      "op_f1": 94.15,
+      "op_tp": 338,
+      "op_fp": 22,
+      "op_fn": 20,
+      "per_class": {
+        "patient": {
+          "class_id": 0,
+          "gt_boxes": 267,
+          "precision": 95.82,
+          "recall": 92.13,
+          "f1": 93.94,
+          "mAP50": 95.94,
+          "mAP50_95": 67.66
+        },
+        "doctor": {
+          "class_id": 1,
+          "gt_boxes": 91,
+          "precision": 98.9,
+          "recall": 98.51,
+          "f1": 98.71,
+          "mAP50": 97.94,
+          "mAP50_95": 74.27
+        }
+      }
+    },
+    "sim_17class_custom": {
+      "num_images": 655,
+      "total_gt_boxes": 1957,
+      "mAP50": 95.61,
+      "mAP50_95": 71.23,
+      "precision": 94.19,
+      "recall": 93.35,
+      "f1": 93.77,
+      "op_conf": 0.25,
+      "op_precision": 91.64,
+      "op_recall": 94.63,
+      "op_f1": 93.11,
+      "op_tp": 1852,
+      "op_fp": 169,
+      "op_fn": 105,
+      "per_class": {
+        "patient": {
+          "class_id": 0,
+          "gt_boxes": 267,
+          "precision": 96.03,
+          "recall": 92.13,
+          "f1": 94.04,
+          "mAP50": 95.94,
+          "mAP50_95": 67.66
+        },
+        "doctor": {
+          "class_id": 1,
+          "gt_boxes": 91,
+          "precision": 98.89,
+          "recall": 98.32,
+          "f1": 98.6,
+          "mAP50": 97.94,
+          "mAP50_95": 74.27
+        },
+        "wheelchair": {
+          "class_id": 2,
+          "gt_boxes": 131,
+          "precision": 89.2,
+          "recall": 88.23,
+          "f1": 88.71,
+          "mAP50": 93.89,
+          "mAP50_95": 64.02
+        },
+        "queue_kiosk": {
+          "class_id": 3,
+          "gt_boxes": 65,
+          "precision": 91.13,
+          "recall": 94.89,
+          "f1": 92.97,
+          "mAP50": 94.83,
+          "mAP50_95": 73.01
+        },
+        "reception_counter": {
+          "class_id": 4,
+          "gt_boxes": 81,
+          "precision": 96.26,
+          "recall": 95.37,
+          "f1": 95.81,
+          "mAP50": 96.39,
+          "mAP50_95": 75.51
+        },
+        "sanitizer_stand": {
+          "class_id": 5,
+          "gt_boxes": 251,
+          "precision": 96.07,
+          "recall": 98.8,
+          "f1": 97.42,
+          "mAP50": 98.81,
+          "mAP50_95": 79.54
+        },
+        "pccc_station": {
+          "class_id": 6,
+          "gt_boxes": 104,
+          "precision": 97.77,
+          "recall": 99.04,
+          "f1": 98.4,
+          "mAP50": 98.9,
+          "mAP50_95": 87.2
+        },
+        "medical_waste_bin": {
+          "class_id": 7,
+          "gt_boxes": 189,
+          "precision": 96.68,
+          "recall": 94.18,
+          "f1": 95.41,
+          "mAP50": 94.95,
+          "mAP50_95": 74.6
+        },
+        "water_dispenser": {
+          "class_id": 8,
+          "gt_boxes": 42,
+          "precision": 93.35,
+          "recall": 85.71,
+          "f1": 89.37,
+          "mAP50": 92.28,
+          "mAP50_95": 64.07
+        },
+        "wc_station": {
+          "class_id": 9,
+          "gt_boxes": 11,
+          "precision": 95.43,
+          "recall": 100.0,
+          "f1": 97.66,
+          "mAP50": 100.0,
+          "mAP50_95": 72.95
+        },
+        "elevator_doors": {
+          "class_id": 10,
+          "gt_boxes": 12,
+          "precision": 95.67,
+          "recall": 100.0,
+          "f1": 97.79,
+          "mAP50": 100.0,
+          "mAP50_95": 91.81
+        },
+        "hospital_bed": {
+          "class_id": 11,
+          "gt_boxes": 163,
+          "precision": 95.46,
+          "recall": 95.09,
+          "f1": 95.28,
+          "mAP50": 96.91,
+          "mAP50_95": 65.64
+        },
+        "stretcher_cart": {
+          "class_id": 12,
+          "gt_boxes": 18,
+          "precision": 96.17,
+          "recall": 88.89,
+          "f1": 92.38,
+          "mAP50": 96.01,
+          "mAP50_95": 66.77
+        },
+        "iv_stand": {
+          "class_id": 13,
+          "gt_boxes": 117,
+          "precision": 96.2,
+          "recall": 81.2,
+          "f1": 88.06,
+          "mAP50": 89.15,
+          "mAP50_95": 59.31
+        },
+        "medical_trolley": {
+          "class_id": 14,
+          "gt_boxes": 79,
+          "precision": 87.71,
+          "recall": 90.37,
+          "f1": 89.02,
+          "mAP50": 93.16,
+          "mAP50_95": 64.63
+        },
+        "vital_monitor": {
+          "class_id": 15,
+          "gt_boxes": 76,
+          "precision": 92.99,
+          "recall": 88.16,
+          "f1": 90.51,
+          "mAP50": 90.64,
+          "mAP50_95": 63.56
+        },
+        "hospital_chair": {
+          "class_id": 16,
+          "gt_boxes": 260,
+          "precision": 86.3,
+          "recall": 96.54,
+          "f1": 91.13,
+          "mAP50": 95.58,
+          "mAP50_95": 66.39
+        }
+      }
+    },
+    "sim_17class_official_val": {
+      "num_images": 655,
+      "mAP50": 95.58,
+      "mAP50_95": 71.48,
+      "precision": 94.88,
+      "recall": 92.29,
+      "per_class": {
+        "patient": {
+          "class_id": 0,
+          "precision": 95.79,
+          "recall": 91.01,
+          "mAP50": 95.49,
+          "mAP50_95": 69.09
+        },
+        "doctor": {
+          "class_id": 1,
+          "precision": 98.88,
+          "recall": 97.21,
+          "mAP50": 97.89,
+          "mAP50_95": 74.96
+        },
+        "wheelchair": {
+          "class_id": 2,
+          "precision": 91.2,
+          "recall": 87.05,
+          "mAP50": 93.26,
+          "mAP50_95": 62.58
+        },
+        "queue_kiosk": {
+          "class_id": 3,
+          "precision": 96.43,
+          "recall": 96.92,
+          "mAP50": 97.64,
+          "mAP50_95": 74.27
+        },
+        "reception_counter": {
+          "class_id": 4,
+          "precision": 96.81,
+          "recall": 95.06,
+          "mAP50": 96.12,
+          "mAP50_95": 77.29
+        },
+        "sanitizer_stand": {
+          "class_id": 5,
+          "precision": 96.54,
+          "recall": 98.01,
+          "mAP50": 98.74,
+          "mAP50_95": 80.83
+        },
+        "pccc_station": {
+          "class_id": 6,
+          "precision": 96.93,
+          "recall": 98.08,
+          "mAP50": 98.87,
+          "mAP50_95": 90.04
+        },
+        "medical_waste_bin": {
+          "class_id": 7,
+          "precision": 97.98,
+          "recall": 93.65,
+          "mAP50": 95.88,
+          "mAP50_95": 74.12
+        },
+        "water_dispenser": {
+          "class_id": 8,
+          "precision": 91.69,
+          "recall": 85.71,
+          "mAP50": 92.01,
+          "mAP50_95": 66.12
+        },
+        "wc_station": {
+          "class_id": 9,
+          "precision": 95.62,
+          "recall": 100.0,
+          "mAP50": 100.0,
+          "mAP50_95": 73.26
+        },
+        "elevator_doors": {
+          "class_id": 10,
+          "precision": 95.67,
+          "recall": 100.0,
+          "mAP50": 100.0,
+          "mAP50_95": 88.66
+        },
+        "hospital_bed": {
+          "class_id": 11,
+          "precision": 94.64,
+          "recall": 92.64,
+          "mAP50": 96.9,
+          "mAP50_95": 63.95
+        },
+        "stretcher_cart": {
+          "class_id": 12,
+          "precision": 89.44,
+          "recall": 88.89,
+          "mAP50": 94.41,
+          "mAP50_95": 66.53
+        },
+        "iv_stand": {
+          "class_id": 13,
+          "precision": 98.93,
+          "recall": 78.95,
+          "mAP50": 88.9,
+          "mAP50_95": 58.65
+        },
+        "medical_trolley": {
+          "class_id": 14,
+          "precision": 88.74,
+          "recall": 89.74,
+          "mAP50": 93.2,
+          "mAP50_95": 65.39
+        },
+        "vital_monitor": {
+          "class_id": 15,
+          "precision": 96.64,
+          "recall": 82.89,
+          "mAP50": 91.03,
+          "mAP50_95": 63.46
+        },
+        "hospital_chair": {
+          "class_id": 16,
+          "precision": 91.08,
+          "recall": 93.08,
+          "mAP50": 94.5,
+          "mAP50_95": 65.93
+        }
+      }
+    }
+  }
+}

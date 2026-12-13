@@ -7,7 +7,7 @@
 | **Owner** | AI Agent & Human Practitioner |
 | **Scope** | Experiments & Hypotheses |
 | **Created** | 2026-09-06T21:05:00+07:00 |
-| **Last Updated** | 2026-12-10T16:52:00+07:00 |
+| **Last Updated** | 2026-12-13T16:35:00+07:00 |
 | **Reference** | [docs/README.md](../README.md), [agents/templates/EXPERIMENT_TEMPLATE.md](../../agents/templates/EXPERIMENT_TEMPLATE.md) |
 
 ---
@@ -33,3 +33,4 @@ This directory contains human-readable experiment specifications, design rationa
 | Benchmark / Experiment | Target | Status | Report & Charts |
 | :--- | :--- | :--- | :--- |
 | Digital Twin Sim-to-Real (`Nhat_sgod`) | `human_m06` (`v48` in Godot) vs `Nhật_3a` | `[COMPLETED]` | [NHAT_SGOD_SIM2REAL_BENCHMARK.md](benchmarks/nhat_sgod/NHAT_SGOD_SIM2REAL_BENCHMARK.md) |
+| Merged Sim + Real YOLO26n (`Phase 1 & 2`) | `v7-Boost` + 4 Public sets (4-Tier Mask) | `[COMPLETED]` | [EXP_01_YOLO26_SIM_REAL_MERGED.md](EXP_01_YOLO26_SIM_REAL_MERGED.md) · [Visual Report](../../experiments/results/hospital_merged_benchmark.md) |

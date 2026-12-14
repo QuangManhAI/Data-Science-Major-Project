@@ -59,9 +59,17 @@ from scripts.train.semantic_init import (
 )
 
 
-def domain_tier_of_path(path_str: str | Path) -> str:
+def domain_tier_of_path(
+    path_str: str | Path,
+    image_masks: dict[str, list[int]] | None = None,
+) -> str:
     """Return canonical domain-mask tier for an image path so Mosaic only mixes identical tiers."""
     fname = Path(str(path_str)).name
+    if image_masks is not None and fname in image_masks:
+        sig = ",".join(str(int(c)) for c in sorted(set(image_masks[fname])))
+        return f"mask_{sig}"
+    if fname.startswith("real_"):
+        return "real_17cls"
     if not fname.startswith("pub_"):
         return "sim"
     if fname.startswith(("pub_hp_", "pub_gs_")):
@@ -75,16 +83,22 @@ class DomainPureMosaic(Mosaic):
     """Ultralytics Mosaic subclass that strictly composes 4 images from the exact same domain tier.
 
     Guarantees that `im_file` (quadrant 0) and all 3 sampled mosaic quadrants share an identical
-    class-annotation mask (`sim` 17-class OR `pub_2cls` 2-class), enabling full small-object
-    Mosaic augmentation with zero cross-domain label leakage under DomainMaskedDetectionLoss.
+    class-annotation mask (`sim` 17-class, `pub_2cls`, or exact `v4_image_masks.json` signature),
+    enabling full small-object Mosaic augmentation with zero cross-domain label leakage.
     """
 
-    def __init__(self, orig: Mosaic, tier_indices: dict[str, list[int]]):
+    def __init__(
+        self,
+        orig: Mosaic,
+        tier_indices: dict[str, list[int]],
+        image_masks: dict[str, list[int]] | None = None,
+    ):
         super().__init__(dataset=orig.dataset, imgsz=orig.imgsz, p=orig.p, n=orig.n)
         self.pre_transform = orig.pre_transform
         self.border = orig.border
         self.buffer_enabled = False
         self._tier_indices = {k: list(v) for k, v in tier_indices.items()}
+        self._image_masks = image_masks
         self._active_tier: str | None = None
 
     def get_indexes(self) -> list[int]:
@@ -96,7 +110,7 @@ class DomainPureMosaic(Mosaic):
 
     def get_params(self, labels: dict[str, Any]) -> dict[str, Any]:
         im_file = labels.get("im_file", "")
-        self._active_tier = domain_tier_of_path(im_file) if im_file else None
+        self._active_tier = domain_tier_of_path(im_file, self._image_masks) if im_file else None
         try:
             return super().get_params(labels)
         finally:
@@ -112,9 +126,15 @@ def _unwrap_student(model: torch.nn.Module) -> torch.nn.Module:
 class DomainPureMixUp(MixUp):
     """MixUp subclass strictly pairing 2 images from the exact same domain tier."""
 
-    def __init__(self, orig: MixUp, tier_indices: dict[str, list[int]]):
+    def __init__(
+        self,
+        orig: MixUp,
+        tier_indices: dict[str, list[int]],
+        image_masks: dict[str, list[int]] | None = None,
+    ):
         super().__init__(dataset=orig.dataset, pre_transform=orig.pre_transform, p=orig.p)
         self._tier_indices = {k: list(v) for k, v in tier_indices.items()}
+        self._image_masks = image_masks
         self._active_tier: str | None = None
 
     def get_indexes(self) -> int:
@@ -126,7 +146,7 @@ class DomainPureMixUp(MixUp):
 
     def get_params(self, labels: dict[str, Any]) -> dict[str, Any]:
         im_file = labels.get("im_file", "")
-        self._active_tier = domain_tier_of_path(im_file) if im_file else None
+        self._active_tier = domain_tier_of_path(im_file, self._image_masks) if im_file else None
         try:
             return super().get_params(labels)
         finally:
@@ -431,6 +451,7 @@ def patch_dataset_domain_pure_mosaic(
     rare_patch_bank: list[tuple[str, int, tuple[float, float, float, float]]] | None = None,
     rare_copy_paste_p: float = 0.0,
     real_degrade_p: float = 0.0,
+    image_masks: dict[str, list[int]] | None = None,
 ) -> int:
     """Recursively replace Mosaic/MixUp with domain-pure variants and inject Sim copy-paste & Real degrade augs."""
     im_files = getattr(dataset, "im_files", None)
@@ -438,7 +459,7 @@ def patch_dataset_domain_pure_mosaic(
         return 0
     tier_indices: dict[str, list[int]] = {}
     for idx, p in enumerate(im_files):
-        tier = domain_tier_of_path(p)
+        tier = domain_tier_of_path(p, image_masks=image_masks)
         tier_indices.setdefault(tier, []).append(idx)
 
     patched = 0
@@ -449,10 +470,10 @@ def patch_dataset_domain_pure_mosaic(
             return transform
         if isinstance(transform, Mosaic):
             patched += 1
-            return DomainPureMosaic(transform, tier_indices)
+            return DomainPureMosaic(transform, tier_indices, image_masks=image_masks)
         if isinstance(transform, MixUp):
             patched += 1
-            return DomainPureMixUp(transform, tier_indices)
+            return DomainPureMixUp(transform, tier_indices, image_masks=image_masks)
         if isinstance(transform, Compose) or hasattr(transform, "transforms"):
             t_list = getattr(transform, "transforms", None)
             if isinstance(t_list, list):
@@ -479,19 +500,28 @@ def build_domain_mask(
     device: torch.device,
     dtype: torch.dtype,
     person_class_count: int = 2,
+    image_masks: dict[str, list[int]] | None = None,
 ) -> torch.Tensor:
     """Build per-image class-loss mask of shape (batch_size, 1, nc).
 
-    Tiers by image filename prefix:
-      - `sim_*` (full 17-class Godot):          1.0 on all [0..nc-1]
-      - `pub_h2_*`, `pub_pd_*` (2-cls real):    1.0 on [0..person_class_count-1], 0.0 on [person_class_count..]
-      - Legacy `pub_hp_*` / `pub_gs_*`:         1.0 on [0], 0.0 on [1..nc-1]
-      - Legacy `pub_dv2_*`:                     1.0 on [1], 0.0 on [0, 2..nc-1]
+    Resolution order (100% backward-compatible with v1/v2/v3):
+      1. If `image_masks` (loaded from `v4_image_masks.json`) contains `fname`:
+         1.0 on annotated classes in `image_masks[fname]`, 0.0 elsewhere.
+      2. `sim_*` or `real_*` not in `image_masks`: 1.0 on all `[0..nc-1]`.
+      3. `pub_h2_*`, `pub_pd_*` (2-cls real): 1.0 on `[0..person_class_count-1]`, 0.0 on `[person_class_count..]`.
+      4. Legacy `pub_hp_*` / `pub_gs_*`: 1.0 on `[0]`; Legacy `pub_dv2_*`: 1.0 on `[1]`.
     """
     bs = len(im_files)
     mask = torch.ones((bs, 1, nc), device=device, dtype=dtype)
     for i, path_str in enumerate(im_files):
         fname = Path(str(path_str)).name
+        if image_masks is not None and fname in image_masks:
+            mask[i, 0, :] = 0.0
+            for cid in image_masks[fname]:
+                c_int = int(cid)
+                if 0 <= c_int < nc:
+                    mask[i, 0, c_int] = 1.0
+            continue
         if not fname.startswith("pub_"):
             continue
         mask[i, 0, :] = 0.0
@@ -505,7 +535,7 @@ def build_domain_mask(
 
 
 class DomainMaskedDetectionLoss(v8DetectionLoss):
-    """v8DetectionLoss variant that masks unannotated equipment classes on pub_* images."""
+    """v8DetectionLoss variant that masks unannotated classes on pub_* and partial v4 real_* images."""
 
     def __init__(
         self,
@@ -514,12 +544,14 @@ class DomainMaskedDetectionLoss(v8DetectionLoss):
         tal_topk2: int | None = None,
         pub_cls_weight: float = 1.0,
         class_weights: Sequence[float] | None = None,
+        image_masks: dict[str, list[int]] | None = None,
     ):
         super().__init__(model, tal_topk=tal_topk, tal_topk2=tal_topk2)
         self._raw_bce = self.bce
         self._active_mask: torch.Tensor | None = None
         self._active_is_pub: torch.Tensor | None = None
         self.pub_cls_weight = float(pub_cls_weight)
+        self._image_masks: dict[str, list[int]] | None = dict(image_masks) if image_masks else None
         self._class_weights = (
             torch.tensor([float(x) for x in class_weights], dtype=torch.float32).view(1, 1, -1)
             if class_weights is not None
@@ -586,8 +618,9 @@ class DomainMaskedDetectionLoss(v8DetectionLoss):
                 nc=self.nc,
                 device=preds["scores"].device,
                 dtype=preds["scores"].dtype,
+                image_masks=getattr(self, "_image_masks", None),
             )
-            is_pub = [Path(str(p)).name.startswith("pub_") for p in im_files]
+            is_pub = [Path(str(p)).name.startswith(("pub_", "real_")) for p in im_files]
             pub_cnt = sum(1 for x in is_pub if x)
             self._pub_imgs += pub_cnt
             self._sim_imgs += bs - pub_cnt
@@ -611,10 +644,13 @@ class InstrumentedDomainMaskedE2ELoss(E2ELoss):
         loss_fn=DomainMaskedDetectionLoss,
         pub_cls_weight: float = 1.0,
         class_weights: Sequence[float] | None = None,
+        image_masks: dict[str, list[int]] | None = None,
     ):
         super().__init__(model, loss_fn=loss_fn)
         self.one2many.pub_cls_weight = float(pub_cls_weight)
         self.one2one.pub_cls_weight = float(pub_cls_weight)
+        self.one2many._image_masks = dict(image_masks) if image_masks else None
+        self.one2one._image_masks = dict(image_masks) if image_masks else None
         if class_weights is not None:
             cw = torch.tensor([float(x) for x in class_weights], dtype=torch.float32).view(1, 1, -1)
             self.one2many._class_weights = cw
@@ -673,6 +709,7 @@ def attach_domain_masked_criterion(
     model: torch.nn.Module,
     pub_cls_weight: float = 1.0,
     class_weights: Sequence[float] | None = None,
+    image_masks: dict[str, list[int]] | None = None,
 ) -> None:
     """Attach DomainMaskedDetectionLoss directly as student model.criterion (pickle & distill safe)."""
     student = _unwrap_student(model)
@@ -683,12 +720,14 @@ def attach_domain_masked_criterion(
             loss_fn=DomainMaskedDetectionLoss,
             pub_cls_weight=pub_cls_weight,
             class_weights=class_weights,
+            image_masks=image_masks,
         )
     else:
         student.criterion = DomainMaskedDetectionLoss(
             student,
             pub_cls_weight=pub_cls_weight,
             class_weights=class_weights,
+            image_masks=image_masks,
         )
 
 
@@ -705,6 +744,7 @@ class HospitalMergedTrainer(DetectionTrainer):
     domain_pure_mosaic: bool = False
     pub_cls_weight: float = 1.0
     class_weights: list[float] | None = None
+    image_masks: dict[str, list[int]] | None = None
     rare_patch_bank: list[tuple[str, int, tuple[float, float, float, float]]] = []
     rare_copy_paste_p: float = 0.0
     real_degrade_p: float = 0.0
@@ -726,6 +766,7 @@ class HospitalMergedTrainer(DetectionTrainer):
                 rare_patch_bank=self.rare_patch_bank if self.rare_copy_paste_p > 0.0 else None,
                 rare_copy_paste_p=self.rare_copy_paste_p,
                 real_degrade_p=self.real_degrade_p,
+                image_masks=self.image_masks,
             )
             print(
                 f"🧩 Train augmentations patched: domain_pure_mix={n_patched} | "
@@ -1172,6 +1213,7 @@ def run_finetune(
     max_sim_drop: float = 100.0,
     seed: int = 42,
     merged_dir: Path | None = None,
+    image_masks_json: Path | None = None,
     backup_dir: Path | None = None,
     hf_backup_repo: str | None = None,
 ) -> dict[str, Any]:
@@ -1183,6 +1225,10 @@ def run_finetune(
     amp_flag = bool(is_cuda)
 
     resolved_merged_dir = merged_dir or (REPO_ROOT / "data" / "hospital_merged_yolo26_v3")
+    loaded_image_masks: dict[str, list[int]] | None = None
+    if image_masks_json is not None and Path(image_masks_json).is_file():
+        loaded_image_masks = json.loads(Path(image_masks_json).read_text(encoding="utf-8"))
+        print(f"🧩 Loaded per-image class masks ({len(loaded_image_masks)} entries) from {image_masks_json}", flush=True)
     if init_model.name in {"yolo26n.pt", "yolo26s.pt", "yolo26m.pt", "yolo26l.pt", "yolo26x.pt"} and not init_model.is_file():
         init_model = ensure_base_yolo26(init_model)
 
@@ -1336,7 +1382,12 @@ def run_finetune(
     def on_train_start(trainer) -> None:
         m = _unwrap_student(trainer.model)
         if domain_masked_loss:
-            attach_domain_masked_criterion(m, pub_cls_weight=pub_cls_weight, class_weights=cls_weights)
+            attach_domain_masked_criterion(
+                m,
+                pub_cls_weight=pub_cls_weight,
+                class_weights=cls_weights,
+                image_masks=loaded_image_masks,
+            )
         snap = {n: p.detach().float().cpu() for n, p in m.named_parameters()}
         state["prev_weights"] = snap
         state["init_backbone_weights"] = {
@@ -1726,6 +1777,7 @@ def run_finetune(
     HospitalMergedTrainer.domain_pure_mosaic = domain_pure_mosaic
     HospitalMergedTrainer.pub_cls_weight = pub_cls_weight
     HospitalMergedTrainer.class_weights = cls_weights
+    HospitalMergedTrainer.image_masks = loaded_image_masks
     HospitalMergedTrainer.rare_patch_bank = rare_bank
     HospitalMergedTrainer.rare_copy_paste_p = rare_copy_paste
     HospitalMergedTrainer.real_degrade_p = real_degrade_prob
@@ -1898,6 +1950,12 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--merged-dir", type=Path, default=REPO_ROOT / "data" / "hospital_merged_yolo26_v3")
     parser.add_argument(
+        "--image-masks-json",
+        type=Path,
+        default=None,
+        help="Optional v4_image_masks.json mapping real_* filenames to annotated class IDs for DomainMaskedDetectionLoss & DomainPureMosaic",
+    )
+    parser.add_argument(
         "--backup-dir",
         type=Path,
         default=None,
@@ -1955,6 +2013,7 @@ def main() -> None:
         max_sim_drop=args.max_sim_drop,
         seed=args.seed,
         merged_dir=Path(args.merged_dir),
+        image_masks_json=Path(args.image_masks_json) if args.image_masks_json else None,
         backup_dir=Path(args.backup_dir) if args.backup_dir else None,
         hf_backup_repo=(args.hf_backup_repo.strip() if args.hf_backup_repo else None),
     )

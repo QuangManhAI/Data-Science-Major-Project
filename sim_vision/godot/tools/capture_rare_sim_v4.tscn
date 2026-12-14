@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/capture_rare_sim_v4.gd" id="1_script"]
+
+[node name="CaptureRareSimV4" type="Node3D"]
+script = ExtResource("1_script")

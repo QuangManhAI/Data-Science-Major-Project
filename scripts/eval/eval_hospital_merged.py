@@ -918,7 +918,7 @@ def _predict_samples(
             samples.append(
                 {
                     "name": img_p.name,
-                    "domain": "real_public" if img_p.name.startswith("pub_") else "sim_hospital",
+                    "domain": "real_public" if img_p.name.startswith(("pub_", "real_")) else "sim_hospital",
                     "img_path": img_p,
                     "lbl_path": ldir / f"{img_p.stem}.txt",
                     "width": w_img,
@@ -956,6 +956,53 @@ def _measure_latency(model_or_path: YOLO | Path, imgs: list[dict[str, Any]], img
     }
 
 
+def evaluate_hard_negative_fp_rate(
+    samples: list[dict[str, Any]],
+    op_conf: float = 0.25,
+    equip_conf_override: float | dict[int, float] | None = None,
+) -> dict[str, Any]:
+    """Measure False-Positive rate specifically on 0-GT Hard Negative images."""
+    hn_total = 0
+    hn_with_fp = 0
+    total_fp_boxes = 0
+    per_cls_fp: dict[str, int] = {}
+
+    for s in samples:
+        _, gt_cls = load_gt_xyxy(s["lbl_path"], s["width"], s["height"])
+        if len(gt_cls) > 0:
+            continue
+        hn_total += 1
+        p_cls = s["pred_cls"]
+        p_conf = s["pred_confs"]
+        img_fps = 0
+        for c, cf in zip(p_cls, p_conf):
+            ci = int(c)
+            thr = op_conf
+            if ci >= 2 and equip_conf_override is not None:
+                if isinstance(equip_conf_override, dict):
+                    thr = float(equip_conf_override.get(ci, op_conf))
+                else:
+                    thr = float(equip_conf_override)
+            if float(cf) >= thr:
+                img_fps += 1
+                cname = CLASS_NAMES_17.get(ci, str(ci))
+                per_cls_fp[cname] = per_cls_fp.get(cname, 0) + 1
+        if img_fps > 0:
+            hn_with_fp += 1
+            total_fp_boxes += img_fps
+
+    fp_img_rate = (100.0 * hn_with_fp / hn_total) if hn_total > 0 else 0.0
+    avg_fp = (total_fp_boxes / hn_total) if hn_total > 0 else 0.0
+    return {
+        "hard_negative_images": hn_total,
+        "images_with_fp": hn_with_fp,
+        "fp_image_rate_pct": round(fp_img_rate, 2),
+        "total_fp_boxes": total_fp_boxes,
+        "avg_fp_per_hn_image": round(avg_fp, 4),
+        "per_class_fp_boxes": per_cls_fp,
+    }
+
+
 def run_evaluation(
     model_path: Path,
     split: str = "test",
@@ -973,6 +1020,7 @@ def run_evaluation(
     eval_patient_cctv: bool = False,
     eval_cctv_external: bool = False,
     eval_v3_external: bool = False,
+    eval_v4_gold_real: bool = False,
     require_train_finished: bool = False,
     train_summary_path: Path | None = None,
     onnx_model_path: Path | None = None,
@@ -1232,6 +1280,48 @@ def run_evaluation(
                 equip_conf_override=equip_conf_override,
             )
 
+    # 3e. v4_gold Exhaustive 17-Class Real Benchmark (`test_v4_gold_real`, 700 imgs)
+    if eval_v4_gold_real and (merged_dir / "test_v4_gold_real" / "images").is_dir():
+        v4_real_s = _predict_samples(
+            model,
+            merged_dir / "test_v4_gold_real" / "images",
+            merged_dir / "test_v4_gold_real" / "labels",
+            imgsz=imgsz,
+            iou_nms=iou_nms,
+            device=device,
+        )
+        metrics_out["slices"]["test_v4_gold_real_17class"] = evaluate_slice(
+            v4_real_s,
+            CLASS_NAMES_17,
+            set(range(17)),
+            set(range(17)),
+            pred_lut=coco_lut,
+            op_conf=op_conf,
+            equip_conf_override=equip_conf_override,
+        )
+        metrics_out["slices"]["test_v4_gold_real_2class"] = evaluate_slice(
+            v4_real_s,
+            two_cls_names,
+            {0, 1},
+            {0, 1},
+            pred_lut=coco_lut,
+            op_conf=op_conf,
+        )
+        metrics_out["slices"]["test_v4_gold_real_person_unified"] = evaluate_slice(
+            v4_real_s,
+            {0: "person"},
+            {0},
+            {0},
+            pred_lut=coco_lut,
+            collapse_to_zero={0, 1},
+            op_conf=op_conf,
+        )
+        metrics_out["v4_gold_hard_negative_fp"] = evaluate_hard_negative_fp_rate(
+            v4_real_s,
+            op_conf=op_conf,
+            equip_conf_override=equip_conf_override,
+        )
+
     # 4. Single-image latency benchmark (warmup 5 + up to 100 images stratified)
     if measure_latency:
         lat_imgs = (real_samples[:30] + sim_samples[:70])[:100]
@@ -1281,6 +1371,9 @@ def run_evaluation(
         "ext_hospital_person_all17_unfiltered",
         "ext_giam_sat_person_unified",
         "ext_giam_sat_all17_unfiltered",
+        "test_v4_gold_real_17class",
+        "test_v4_gold_real_2class",
+        "test_v4_gold_real_person_unified",
     ]
     for key in print_keys:
         if key not in metrics_out["slices"]:
@@ -1340,6 +1433,7 @@ def main() -> None:
     parser.add_argument("--eval-patient-cctv", action="store_true")
     parser.add_argument("--eval-cctv-external", action="store_true")
     parser.add_argument("--eval-v3-external", action="store_true")
+    parser.add_argument("--eval-v4-gold-real", action="store_true", help="Evaluate exhaustive 17-class test_v4_gold_real split + Hard-Negative FP rate")
     parser.add_argument("--calibrate-on-val", action="store_true", help="Run val-only equipment confidence sweep and exit")
     parser.add_argument("--require-train-finished", action="store_true", help="Refuse test eval unless training finished cleanly")
     parser.add_argument("--train-summary", type=Path, default=None, help="Path to val_selection_summary.json")
@@ -1386,6 +1480,7 @@ def main() -> None:
         eval_patient_cctv=args.eval_patient_cctv,
         eval_cctv_external=args.eval_cctv_external,
         eval_v3_external=args.eval_v3_external,
+        eval_v4_gold_real=args.eval_v4_gold_real,
         require_train_finished=args.require_train_finished,
         train_summary_path=args.train_summary,
         onnx_model_path=args.onnx_model,

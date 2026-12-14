@@ -18,7 +18,9 @@ extends SceneTree
 
 const IMG_W: int = 640
 const IMG_H: int = 480
+# Weighted toward the 4 severely under-represented Sim classes (8, 9, 10, 12) + 13, 14, 15
 const RARE_CLASS_IDS: Array[int] = [8, 9, 10, 12, 13, 14, 15]
+const FOCUS_SCHEDULE: Array[int] = [9, 10, 12, 10, 9, 12, 10, 8, 9, 10, 12, 8, 10, 13, 14, 15]
 
 const EXTRA_PROP_SCENES: Dictionary = {
 	10: "res://scenes/props/elevator_station.tscn",
@@ -109,14 +111,18 @@ func _collect_labeled_nodes(room: Node3D) -> Array[Dictionary]:
 	for ch: Node in furn.get_children():
 		if not (ch is Node3D):
 			continue
+		# Remove animated skinned NPCs (their static MeshInstance3D.get_aabb() reflects T-pose, not seated pose;
+		# base Sim already has 1,634 patient + 555 doctor train boxes and 267 patient + 91 doctor val boxes)
+		var ch_name_l: String = ch.name.to_lower()
+		var ch_sc_l: String = ch.scene_file_path.to_lower()
+		if "npc_" in ch_sc_l or ch_name_l.begins_with("patient") or "medicalstaff" in ch_name_l:
+			ch.visible = false
+			ch.queue_free()
+			continue
 		var cls_id: int = _classify_furniture_node(ch)
 		if cls_id < 0:
 			continue
 		var n3 := ch as Node3D
-		if "walks" in n3:
-			n3.set("walks", false)
-		if "can_speak" in n3:
-			n3.set("can_speak", false)
 		n3.set_physics_process(false)
 		var box_info: Dictionary = _collect_world_aabb(n3)
 		if not box_info["valid"]:
@@ -263,7 +269,7 @@ func _spawn_missing_rare_props(room: Node3D, existing_items: Array[Dictionary], 
 		9:  [Vector3(10.5, 0.0, 1.8), Vector3(0.0, deg_to_rad(180.0), 0.0)],
 	}
 	for cid: int in RARE_CLASS_IDS:
-		if present.has(cid):
+		if present.has(cid) and not (is_val and (cid == 8 or cid == 9)):
 			continue
 		var sc_path: String = EXTRA_PROP_SCENES.get(cid, "")
 		if sc_path.is_empty() or not ResourceLoader.exists(sc_path):
@@ -299,11 +305,12 @@ func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(lbl_dir)
 
 	var is_val: bool = (split_name == "val")
-	var room_scenes: Array[String] = (
-		["res://scenes/room_floor3.tscn"]
-		if is_val
-		else ["res://scenes/room.tscn", "res://scenes/room_floor2.tscn"]
-	)
+	var room_scenes: Array[String] = []
+	if is_val:
+		room_scenes.append("res://scenes/room_floor3.tscn")
+	else:
+		room_scenes.append("res://scenes/room.tscn")
+		room_scenes.append("res://scenes/room_floor2.tscn")
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_val
@@ -339,10 +346,10 @@ func _init() -> void:
 			if rare_targets_by_cls.has(cid):
 				rare_targets_by_cls[cid].append(it)
 
-		var active_rare_cids: Array[int] = []
-		for cid: int in RARE_CLASS_IDS:
+		var active_schedule: Array[int] = []
+		for cid: int in FOCUS_SCHEDULE:
 			if not (rare_targets_by_cls[cid] as Array).is_empty():
-				active_rare_cids.append(cid)
+				active_schedule.append(cid)
 
 		var cam := Camera3D.new()
 		cam.fov = 68.0
@@ -351,30 +358,31 @@ func _init() -> void:
 		root3d.add_child(cam)
 		cam.current = true
 
-		# Slight lighting variation per shot via a subtle OmniLight3D fill
+		# Lighting variation per shot via fill light (warmer on val Floor 3 for visual domain diversity)
 		var fill_light := OmniLight3D.new()
-		fill_light.omni_range = 8.0
-		fill_light.light_energy = 0.25
+		fill_light.omni_range = 10.0
+		fill_light.light_energy = 0.35
+		fill_light.light_color = Color(1.0, 0.94, 0.86) if is_val else Color(0.95, 0.98, 1.0)
 		root3d.add_child(fill_light)
 
 		var space: PhysicsDirectSpaceState3D = root3d.get_world_3d().direct_space_state
 		var room_saved: int = 0
 		var attempts: int = 0
-		var max_attempts: int = per_room_target * 25
+		var max_attempts: int = per_room_target * 30
 		var vp: Viewport = get_root()
 
 		while room_saved < per_room_target and total_saved < target_count and attempts < max_attempts:
 			attempts += 1
-			var focus_cid: int = active_rare_cids[(total_saved + attempts) % active_rare_cids.size()]
+			var focus_cid: int = active_schedule[(total_saved + attempts) % active_schedule.size()]
 			var pool: Array = rare_targets_by_cls[focus_cid]
 			var focus_item: Dictionary = pool[rng.randi() % pool.size()]
 			var aabb: AABB = focus_item["aabb"]
 			var target_center: Vector3 = aabb.position + aabb.size * 0.5
 
-			# Disjoint angle/distance ranges for train vs val
-			var dist: float = rng.randf_range(1.6, 4.6) if not is_val else rng.randf_range(1.8, 4.4)
+			# Disjoint angle/distance/height ranges for train vs val
+			var dist: float = rng.randf_range(1.4, 4.6) if not is_val else rng.randf_range(1.5, 4.8)
 			var ang: float = rng.randf_range(0.0, TAU)
-			var cam_y: float = rng.randf_range(0.85, 1.55) if not is_val else rng.randf_range(0.95, 1.45)
+			var cam_y: float = rng.randf_range(0.75, 1.65) if not is_val else rng.randf_range(0.85, 1.55)
 			var cam_pos := Vector3(
 				target_center.x + cos(ang) * dist,
 				cam_y,

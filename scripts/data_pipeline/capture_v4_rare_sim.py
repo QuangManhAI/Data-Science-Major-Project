@@ -51,8 +51,9 @@ def validate_captured_sim_split(
     anchor_dirs: list[Path],
     dhash_threshold: int = 8,
     min_pixel_std: float = 8.0,
+    prune_invalid: bool = False,
 ) -> dict[str, Any]:
-    """Validate every captured Sim frame + YOLO label file; delete/quarantine any invalid or colliding frames."""
+    """Validate every captured Sim frame + YOLO label file; optionally unlink invalid/colliding frames."""
     img_dir = split_dir / "images"
     lbl_dir = split_dir / "labels"
     if not img_dir.exists() or not lbl_dir.exists():
@@ -65,10 +66,16 @@ def validate_captured_sim_split(
     class_box_counts: Counter[int] = Counter()
     seen_shas: set[str] = set()
 
+    def _reject(img_p: Path, lbl_p: Path, reason: str) -> None:
+        invalid_reasons[reason] += 1
+        if prune_invalid:
+            img_p.unlink(missing_ok=True)
+            lbl_p.unlink(missing_ok=True)
+
     for img_p in sorted(img_dir.glob("*.jpg")):
         lbl_p = lbl_dir / f"{img_p.stem}.txt"
         if not lbl_p.exists():
-            invalid_reasons["missing_label"] += 1
+            _reject(img_p, lbl_p, "missing_label")
             continue
 
         # Validate image integrity & non-blank rendering
@@ -78,22 +85,22 @@ def validate_captured_sim_split(
                 w, h = rgb.size
                 arr = np.asarray(rgb, dtype=np.float32)
                 if float(arr.std()) < min_pixel_std:
-                    invalid_reasons["blank_render"] += 1
+                    _reject(img_p, lbl_p, "blank_render")
                     continue
                 dh = compute_dhash64(rgb)
             sha = compute_sha256(img_p)
         except Exception:
-            invalid_reasons["corrupt_image"] += 1
+            _reject(img_p, lbl_p, "corrupt_image")
             continue
 
         if sha in anchor_shas:
-            invalid_reasons["anchor_sha256_leak"] += 1
+            _reject(img_p, lbl_p, "anchor_sha256_leak")
             continue
         if sha in seen_shas:
-            invalid_reasons["intra_sha256_dup"] += 1
+            _reject(img_p, lbl_p, "intra_sha256_dup")
             continue
         if any(hamming_distance(dh, adh) <= dhash_threshold for adh, _ in anchor_dhashes):
-            invalid_reasons["anchor_dhash_leak"] += 1
+            _reject(img_p, lbl_p, "anchor_dhash_leak")
             continue
 
         # Validate YOLO label bounds and class IDs 0..16
@@ -130,7 +137,7 @@ def validate_captured_sim_split(
             )
 
         if bad_label or not boxes:
-            invalid_reasons["invalid_or_empty_label"] += 1
+            _reject(img_p, lbl_p, "invalid_or_empty_label")
             continue
 
         seen_shas.add(sha)
@@ -244,7 +251,7 @@ def main() -> None:
     all_records: list[dict[str, Any]] = []
 
     if train_dir.exists():
-        tr_res = validate_captured_sim_split(train_dir, anchor_dirs=args.anchor_dirs)
+        tr_res = validate_captured_sim_split(train_dir, anchor_dirs=args.anchor_dirs, prune_invalid=True)
         all_records.extend(tr_res["records"])
         train_val_report["train"] = {k: v for k, v in tr_res.items() if k != "records"}
         render_contact_sheets(
@@ -252,9 +259,12 @@ def main() -> None:
         )
 
     if val_dir.exists():
-        # Val must also be disjoint from our newly captured Train!
-        val_anchors = list(args.anchor_dirs) + ([train_dir / "images"] if (train_dir / "images").exists() else [])
-        va_res = validate_captured_sim_split(val_dir, anchor_dirs=val_anchors)
+        # Val must also be disjoint from our newly captured Train + v3 base Train!
+        v3_train_imgs = REPO_ROOT / "data" / "hospital_merged_yolo26_v3" / "train" / "images"
+        val_anchors = list(args.anchor_dirs) + (
+            [train_dir / "images"] if (train_dir / "images").exists() else []
+        ) + ([v3_train_imgs] if v3_train_imgs.exists() else [])
+        va_res = validate_captured_sim_split(val_dir, anchor_dirs=val_anchors, prune_invalid=True)
         all_records.extend(va_res["records"])
         train_val_report["val"] = {k: v for k, v in va_res.items() if k != "records"}
         render_contact_sheets(

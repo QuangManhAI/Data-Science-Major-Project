@@ -956,12 +956,13 @@ def fetch_wikimedia_v4(
                 if cand_id in seen_ids:
                     continue
 
-                # Polite download delay
+                # Polite CDN thumbnail download delay (upload.wikimedia.org is separate from API)
+                cdn_delay = min(0.15, min_delay_s)
                 now = time.monotonic()
-                elapsed = now - rate_state.get("last_ts", 0.0)
-                if elapsed < min_delay_s:
-                    time.sleep(min_delay_s - elapsed)
-                rate_state["last_ts"] = time.monotonic()
+                elapsed = now - rate_state.get("last_cdn_ts", 0.0)
+                if elapsed < cdn_delay:
+                    time.sleep(cdn_delay - elapsed)
+                rate_state["last_cdn_ts"] = time.monotonic()
 
                 try:
                     r = sess.get(dl_url, headers={"User-Agent": WIKIMEDIA_USER_AGENT}, timeout=30)
@@ -1246,6 +1247,7 @@ def main() -> None:
     parser.add_argument("--oi-splits", nargs="+", default=["validation", "test", "train"])
     parser.add_argument("--wm-per-class-cap", type=int, default=350)
     parser.add_argument("--wm-min-delay", type=float, default=0.6)
+    parser.add_argument("--wm-classes", nargs="+", type=int, default=None, help="Optional subset of class IDs for Wikimedia")
     parser.add_argument("--workers", type=int, default=16)
     parser.add_argument("--skip-openimages", action="store_true")
     parser.add_argument("--skip-wikimedia", action="store_true")
@@ -1272,6 +1274,7 @@ def main() -> None:
             out_dir=args.out_dir,
             per_class_cap=args.wm_per_class_cap,
             min_delay_s=args.wm_min_delay,
+            target_classes=args.wm_classes,
         )
 
     report_p = args.out_dir / "manifests" / "harvest_summary.json"

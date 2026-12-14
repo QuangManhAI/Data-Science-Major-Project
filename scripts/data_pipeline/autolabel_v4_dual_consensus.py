@@ -573,6 +573,7 @@ def _run_stage2b_dual_consensus(
     siglip_model_id: str,
     qwen_model_id: str,
     device: str = "cuda",
+    hf_checkpoint_repo: str | None = None,
 ) -> None:
     """Stage 2B: Independent SigLIP-SO400M crop scoring + Qwen2.5-VL-7B Set-of-Mark verification."""
     import torch
@@ -679,11 +680,12 @@ def _run_stage2b_dual_consensus(
             torch.cuda.empty_cache()
 
     # --- Substage 2B.2: Qwen2.5-VL-7B Set-of-Mark Global Verification ---
-    print(f"[Stage 2B.2] Loading {qwen_model_id} (bfloat16) on {device} ...", flush=True)
-    q_proc = AutoProcessor.from_pretrained(qwen_model_id, min_pixels=256 * 28 * 28, max_pixels=640 * 28 * 28)
+    print(f"[Stage 2B.2] Loading {qwen_model_id} (bfloat16, SDPA) on {device} ...", flush=True)
+    q_proc = AutoProcessor.from_pretrained(qwen_model_id, min_pixels=256 * 28 * 28, max_pixels=512 * 28 * 28)
     q_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
         qwen_model_id,
         torch_dtype=torch.bfloat16,
+        attn_implementation="sdpa",
         device_map="auto",
     ).eval()
 
@@ -731,7 +733,7 @@ def _run_stage2b_dual_consensus(
                 text_prompt = q_proc.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
                 inputs = q_proc(text=[text_prompt], images=[som_img], padding=True, return_tensors="pt").to(device)
                 with torch.no_grad():
-                    gen_ids = q_model.generate(**inputs, max_new_tokens=512, do_sample=False)
+                    gen_ids = q_model.generate(**inputs, max_new_tokens=320, do_sample=False)
                 trimmed = gen_ids[:, inputs.input_ids.shape[1] :]
                 raw_out = q_proc.batch_decode(trimmed, skip_special_tokens=True)[0]
                 parsed = _parse_qwen_json(raw_out)
@@ -803,6 +805,23 @@ def _run_stage2b_dual_consensus(
                     f"[Stage 2B.2:Qwen] {idx}/{len(todo)} ({rate:.2f} img/s) | counts={dict(decision_counts)}",
                     flush=True,
                 )
+            if hf_checkpoint_repo and (idx % 1000 == 0 or idx == len(todo)):
+                try:
+                    from huggingface_hub import HfApi
+                    tok = (os.environ.get("HF_TOKEN") or "").strip() or None
+                    if tok:
+                        api = HfApi(token=tok)
+                        api.create_repo(repo_id=hf_checkpoint_repo, repo_type="dataset", private=True, exist_ok=True)
+                        api.upload_file(
+                            path_or_fileobj=str(results_path),
+                            path_in_repo="staging_checkpoints/autolabel_results.jsonl",
+                            repo_id=hf_checkpoint_repo,
+                            repo_type="dataset",
+                            commit_message=f"Checkpoint autolabel_results.jsonl ({idx}/{len(todo)})",
+                        )
+                        print(f"  [HF Checkpoint] Mirrored autolabel_results.jsonl ({idx}/{len(todo)})", flush=True)
+                except Exception as exc:
+                    print(f"  [HF Checkpoint] Warning: {exc}", flush=True)
 
     del q_model, q_proc
     gc.collect()
@@ -830,6 +849,7 @@ def main() -> None:
     parser.add_argument("--yolo-imgsz", type=int, default=960)
     parser.add_argument("--limit", type=int, default=0, help="Optional cap on images processed (0 = all)")
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--hf-checkpoint-repo", default=None, help="Optional private HF dataset repo for periodic JSONL checkpoints")
     args = parser.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -860,6 +880,7 @@ def main() -> None:
             siglip_model_id=args.siglip_model,
             qwen_model_id=args.qwen_model,
             device=args.device,
+            hf_checkpoint_repo=args.hf_checkpoint_repo,
         )
 
 

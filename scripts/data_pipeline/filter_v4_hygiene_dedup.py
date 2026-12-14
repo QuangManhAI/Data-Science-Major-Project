@@ -160,13 +160,17 @@ def deduplicate_against_anchors(
     candidates: list[dict[str, Any]],
     anchor_dirs: list[Path],
     dhash_threshold: int = 8,
+    precomputed_anchor_hashes: tuple[set[str], list[tuple[int, str]]] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Remove any candidate matching an anchor or earlier candidate by SHA-256 or dHash <= threshold.
 
     Deterministic priority: candidates with human OpenImages prior boxes, then larger pixel area,
     then candidate_id lexicographically.
     """
-    anchor_shas, anchor_dhashes = index_anchor_directories(anchor_dirs)
+    if precomputed_anchor_hashes is not None:
+        anchor_shas, anchor_dhashes = precomputed_anchor_hashes
+    else:
+        anchor_shas, anchor_dhashes = index_anchor_directories(anchor_dirs)
 
     # Sort deterministically so higher-quality / prior-box items win intra-pool collisions
     ordered = sorted(
@@ -256,6 +260,7 @@ def run_hygiene_and_dedup(
     max_aspect: float = 3.0,
     max_black_border: float = 0.15,
     dhash_threshold: int = 8,
+    anchor_hashes_json: Path | None = None,
 ) -> dict[str, Any]:
     """Run full Stage-1 hygiene + zero-leak deduplication on a Tier-1 staging directory."""
     manifest_in = staging_dir / "manifests" / "candidates_manifest.jsonl"
@@ -295,10 +300,19 @@ def run_hygiene_and_dedup(
             rec_enriched["sha256"] = compute_sha256(img_p)
         hygiene_passed.append(rec_enriched)
 
+    precomp = None
+    if anchor_hashes_json is not None and anchor_hashes_json.is_file():
+        raw_ah = json.loads(anchor_hashes_json.read_text(encoding="utf-8"))
+        precomp = (
+            set(raw_ah.get("shas") or []),
+            [(hex_to_dhash(h), str(n)) for h, n in (raw_ah.get("dhashes") or [])],
+        )
+
     kept, dedup_rejected = deduplicate_against_anchors(
         hygiene_passed,
         anchor_dirs=anchor_dirs,
         dhash_threshold=dhash_threshold,
+        precomputed_anchor_hashes=precomp,
     )
 
     dedup_reject_counts: Counter[str] = Counter()
@@ -358,6 +372,7 @@ def main() -> None:
     parser.add_argument("--max-aspect", type=float, default=3.0)
     parser.add_argument("--max-black-border", type=float, default=0.15)
     parser.add_argument("--dhash-threshold", type=int, default=8)
+    parser.add_argument("--anchor-hashes-json", type=Path, default=None)
     args = parser.parse_args()
 
     report = run_hygiene_and_dedup(
@@ -368,6 +383,7 @@ def main() -> None:
         max_aspect=args.max_aspect,
         max_black_border=args.max_black_border,
         dhash_threshold=args.dhash_threshold,
+        anchor_hashes_json=args.anchor_hashes_json,
     )
     print(json.dumps(report, indent=2))
 

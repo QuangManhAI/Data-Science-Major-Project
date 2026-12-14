@@ -47,22 +47,28 @@ HOSPITAL_NAMES_17: dict[int, str] = {
 }
 
 
-def ensure_base_yolo26n(model_path: Path = DEFAULT_BASE_YOLO26N) -> Path:
-    """Ensure base pretrained `yolo26n.pt` exists locally (downloads automatically on Colab)."""
+def ensure_base_yolo26(model_path: Path = DEFAULT_BASE_YOLO26N) -> Path:
+    """Ensure base pretrained YOLO26 weights (e.g. `yolo26n.pt`, `yolo26s.pt`) exist locally."""
     if model_path.is_file() and model_path.stat().st_size > 1_000_000:
         return model_path
     model_path.parent.mkdir(parents=True, exist_ok=True)
-    print(f"📥 Base {model_path.name} not found locally; downloading via Ultralytics...")
-    y = YOLO("yolo26n.pt")
-    src = Path(getattr(y, "ckpt_path", "yolo26n.pt"))
+    weight_name = model_path.name
+    print(f"📥 Base {weight_name} not found locally; downloading via Ultralytics...")
+    y = YOLO(weight_name)
+    src = Path(getattr(y, "ckpt_path", weight_name))
     if src.is_file() and src.resolve() != model_path.resolve():
         shutil.copy2(src, model_path)
-    elif Path("yolo26n.pt").is_file():
-        shutil.move("yolo26n.pt", str(model_path))
+    elif Path(weight_name).is_file() and Path(weight_name).resolve() != model_path.resolve():
+        shutil.move(weight_name, str(model_path))
     if not model_path.is_file():
-        raise FileNotFoundError(f"Failed to acquire base yolo26n.pt at {model_path}")
-    print(f"✅ Base yolo26n.pt ready at {model_path} ({model_path.stat().st_size / 1e6:.2f} MB)")
+        raise FileNotFoundError(f"Failed to acquire base {weight_name} at {model_path}")
+    print(f"✅ Base {weight_name} ready at {model_path} ({model_path.stat().st_size / 1e6:.2f} MB)")
     return model_path
+
+
+def ensure_base_yolo26n(model_path: Path = DEFAULT_BASE_YOLO26N) -> Path:
+    """Backward-compatible alias for `ensure_base_yolo26`."""
+    return ensure_base_yolo26(model_path)
 
 
 def _extract_model_and_names(source: torch.nn.Module | Path | str) -> tuple[torch.nn.Module, dict[int, str]]:

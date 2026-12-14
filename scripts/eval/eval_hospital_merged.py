@@ -214,6 +214,30 @@ def load_gt_xyxy(
     return np.asarray(boxes, dtype=float), np.asarray(classes, dtype=int)
 
 
+def _build_op_conf_mask(
+    p_cls: np.ndarray,
+    p_confs: np.ndarray,
+    op_conf: float,
+    equip_conf_override: float | dict[int, float] | None,
+) -> np.ndarray:
+    """Build boolean operating-point mask supporting scalar or per-class equipment thresholds."""
+    if len(p_cls) == 0:
+        return np.zeros((0,), dtype=bool)
+    if equip_conf_override is None:
+        return p_confs >= op_conf
+    if isinstance(equip_conf_override, dict):
+        thrs = np.array(
+            [
+                op_conf if int(c) < 2 else max(op_conf, float(equip_conf_override.get(int(c), op_conf)))
+                for c in p_cls
+            ],
+            dtype=float,
+        )
+        return p_confs >= thrs
+    eff_eq_conf = max(op_conf, float(equip_conf_override))
+    return np.where(p_cls >= 2, p_confs >= eff_eq_conf, p_confs >= op_conf)
+
+
 def evaluate_slice(
     samples: list[dict[str, Any]],
     names: dict[int, str],
@@ -222,7 +246,7 @@ def evaluate_slice(
     pred_lut: dict[int, int] | None = None,
     collapse_to_zero: set[int] | None = None,
     op_conf: float = 0.25,
-    equip_conf_override: float | None = None,
+    equip_conf_override: float | dict[int, float] | None = None,
 ) -> dict[str, Any]:
     """Compute Ultralytics-exact PR-curve mAP and operating-point P/R/F1 on a slice."""
     tp_all = []
@@ -276,9 +300,8 @@ def evaluate_slice(
         conf_all.append(p_confs)
         pred_cls_all.append(p_cls)
 
-        # Operating point @ op_conf (with optional stricter threshold for equipment classes 2..16)
-        eff_eq_conf = max(op_conf, float(equip_conf_override)) if equip_conf_override is not None else op_conf
-        mask_op = np.where(p_cls >= 2, p_confs >= eff_eq_conf, p_confs >= op_conf) if len(p_cls) > 0 else np.zeros((0,), dtype=bool)
+        # Operating point @ op_conf (with optional stricter scalar or per-class threshold for equipment 2..16)
+        mask_op = _build_op_conf_mask(p_cls, p_confs, op_conf, equip_conf_override)
         p_op_b = p_boxes[mask_op]
         p_op_c = p_cls[mask_op]
         for pc in p_op_c:
@@ -419,7 +442,7 @@ def compute_extended_diagnostics(
     pred_lut: dict[int, int] | None = None,
     collapse_to_zero: set[int] | None = None,
     op_conf: float = 0.25,
-    equip_conf_override: float | None = None,
+    equip_conf_override: float | dict[int, float] | None = None,
     canonical_imgsz: int = 640,
 ) -> dict[str, Any]:
     """Compute size-bucket metrics, conf sweep, calibration (ECE), confusion matrix, and error taxonomy."""
@@ -486,8 +509,7 @@ def compute_extended_diagnostics(
             gt_buckets.append(bk)
             size_bins[bk]["gt"] += 1
 
-        eff_eq_conf = max(op_conf, float(equip_conf_override)) if equip_conf_override is not None else op_conf
-        mask_op = np.where(p_c >= 2, p_cf >= eff_eq_conf, p_cf >= op_conf) if len(p_c) > 0 else np.zeros((0,), dtype=bool)
+        mask_op = _build_op_conf_mask(p_c, p_cf, op_conf, equip_conf_override)
         op_b, op_cf_v, op_c = p_b[mask_op], p_cf[mask_op], p_c[mask_op]
 
         img_tp = 0
@@ -755,18 +777,104 @@ def calibrate_thresholds_on_val(
         )
     guarded = [r for r in sweep if r["recall_guard_ok"]] or sweep
     best = max(guarded, key=lambda r: (r["calibration_score"], -r["val_real_equip_fp"], -r["equip_conf"]))
+
+    # Per-class calibration strictly on val: keep op_conf (0.25) for equipment classes with 0 val_real FPs,
+    # and raise only classes that actually hallucinate on val_real (while respecting Sim recall guard).
+    base_real = evaluate_slice(
+        real_samples,
+        CLASS_NAMES_17,
+        allowed_gt_classes={0, 1},
+        allowed_pred_classes=set(range(17)),
+        op_conf=op_conf,
+        equip_conf_override=None,
+    )
+    fp_by_cls = base_real.get("equipment_fp_by_class", {})
+    per_class_map: dict[int, float] = {cid: float(op_conf) for cid in range(2, 17)}
+    for cid in range(2, 17):
+        cname = CLASS_NAMES_17[cid]
+        if fp_by_cls.get(cname, 0) <= 0:
+            continue
+        best_c_thr = float(op_conf)
+        best_c_key: tuple[float, int, float] | None = None
+        for eq_thr in candidates:
+            trial_map = dict(per_class_map)
+            trial_map[cid] = float(eq_thr)
+            r_eval = evaluate_slice(
+                real_samples,
+                CLASS_NAMES_17,
+                allowed_gt_classes={0, 1},
+                allowed_pred_classes=set(range(17)),
+                op_conf=op_conf,
+                equip_conf_override=trial_map,
+            )
+            s_eval = evaluate_slice(
+                sim_samples,
+                CLASS_NAMES_17,
+                allowed_gt_classes=set(range(17)),
+                allowed_pred_classes=set(range(17)),
+                op_conf=op_conf,
+                equip_conf_override=trial_map,
+            )
+            s_drop = round(max(0.0, (base_sim_recall or s_eval["op_recall"]) - s_eval["op_recall"]), 2)
+            if s_drop > 2.5:
+                continue
+            sc = round(0.5 * r_eval["op_f1"] + 0.5 * s_eval["op_f1"], 3)
+            key = (sc, -r_eval["equipment_fp_count"], -float(eq_thr))
+            if best_c_key is None or key > best_c_key:
+                best_c_key = key
+                best_c_thr = float(eq_thr)
+        per_class_map[cid] = best_c_thr
+
+    pc_real = evaluate_slice(
+        real_samples,
+        CLASS_NAMES_17,
+        allowed_gt_classes={0, 1},
+        allowed_pred_classes=set(range(17)),
+        op_conf=op_conf,
+        equip_conf_override=per_class_map,
+    )
+    pc_sim = evaluate_slice(
+        sim_samples,
+        CLASS_NAMES_17,
+        allowed_gt_classes=set(range(17)),
+        allowed_pred_classes=set(range(17)),
+        op_conf=op_conf,
+        equip_conf_override=per_class_map,
+    )
+    pc_recall_drop = round(max(0.0, (base_sim_recall or pc_sim["op_recall"]) - pc_sim["op_recall"]), 2)
+    pc_summary = {
+        "val_real_all17_op_f1": pc_real["op_f1"],
+        "val_real_all17_op_precision": pc_real["op_precision"],
+        "val_real_equip_fp": pc_real["equipment_fp_count"],
+        "val_sim_17_op_f1": pc_sim["op_f1"],
+        "val_sim_17_op_precision": pc_sim["op_precision"],
+        "val_sim_17_op_recall": pc_sim["op_recall"],
+        "val_sim_17_mAP50": pc_sim["mAP50"],
+        "sim_recall_drop_vs_025": pc_recall_drop,
+        "calibration_score": round(0.5 * pc_real["op_f1"] + 0.5 * pc_sim["op_f1"], 3),
+        "elevated_classes": {
+            CLASS_NAMES_17[cid]: thr for cid, thr in per_class_map.items() if thr > float(op_conf) + 1e-6
+        },
+    }
+
     result = {
         "model_path": str(model_path),
         "split": "val",
         "person_conf": op_conf,
         "recommended_equip_conf": best["equip_conf"],
+        "recommended_per_class_equip_conf": {str(cid): thr for cid, thr in per_class_map.items()},
+        "recommended_per_class_equip_conf_named": {CLASS_NAMES_17[cid]: thr for cid, thr in per_class_map.items()},
+        "per_class_summary": pc_summary,
         "best_row": best,
         "sweep": sweep,
     }
     if output_json is not None:
         output_json.parent.mkdir(parents=True, exist_ok=True)
         output_json.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"🎯 Calibrated on VAL -> person_conf={op_conf}, equip_conf={best['equip_conf']} ({output_json})")
+        print(
+            f"🎯 Calibrated on VAL -> scalar equip_conf={best['equip_conf']} (score={best['calibration_score']}) | "
+            f"per-class score={pc_summary['calibration_score']} (elevated={pc_summary['elevated_classes']}) ({output_json})"
+        )
     return result
 
 
@@ -855,7 +963,7 @@ def run_evaluation(
     device: str = "auto",
     coco_pretrained: bool = False,
     op_conf: float = 0.25,
-    equip_conf_override: float | None = None,
+    equip_conf_override: float | dict[int, float] | None = None,
     iou_nms: float = 0.50,
     run_official_sim_val: bool = True,
     measure_latency: bool = True,
@@ -880,11 +988,16 @@ def run_evaluation(
             raise RuntimeError("Single-shot test guard: train_finished is False! Complete finetuning first.")
         verify_frozen_test_checksums(merged_dir)
 
+    eq_disp = (
+        f"per_class({sum(1 for v in equip_conf_override.values() if v > op_conf)} elevated)"
+        if isinstance(equip_conf_override, dict)
+        else str(equip_conf_override or op_conf)
+    )
     print("==================================================================")
     print(f"🔬 EVALUATING MODEL: {model_path.name}")
     print(
         f"   Dataset: {merged_dir.name} | Split: {split} | imgsz={imgsz} | "
-        f"device={device} | op_conf={op_conf} | equip_conf={equip_conf_override or op_conf}"
+        f"device={device} | op_conf={op_conf} | equip_conf={eq_disp}"
     )
     print("==================================================================")
 
@@ -913,7 +1026,14 @@ def run_evaluation(
         "device": device,
         "coco_pretrained": coco_pretrained,
         "op_conf": op_conf,
-        "equip_conf_override": equip_conf_override,
+        "equip_conf_override": (
+            "per_class" if isinstance(equip_conf_override, dict) else equip_conf_override
+        ),
+        "equip_conf_per_class": (
+            {str(k): float(v) for k, v in equip_conf_override.items()}
+            if isinstance(equip_conf_override, dict)
+            else None
+        ),
         "iou_nms": iou_nms,
         "slices": {},
         "diagnostics": {},
@@ -1206,7 +1326,13 @@ def main() -> None:
     parser.add_argument("--device", default="auto")
     parser.add_argument("--coco-pretrained", action="store_true")
     parser.add_argument("--op-conf", type=float, default=0.25)
-    parser.add_argument("--equip-conf", type=float, default=None, help="Optional calibrated threshold for classes 2..16")
+    parser.add_argument("--equip-conf", type=float, default=None, help="Optional scalar calibrated threshold for classes 2..16")
+    parser.add_argument(
+        "--equip-conf-json",
+        type=Path,
+        default=None,
+        help="Optional val_threshold_calibration.json to apply per-class equipment thresholds (classes 2..16)",
+    )
     parser.add_argument("--iou-nms", type=float, default=0.50)
     parser.add_argument("--no-official-val", action="store_true")
     parser.add_argument("--no-latency", action="store_true")
@@ -1234,6 +1360,15 @@ def main() -> None:
         )
         return
 
+    eq_override: float | dict[int, float] | None = args.equip_conf
+    if args.equip_conf_json is not None and args.equip_conf_json.is_file():
+        cal_payload = json.loads(args.equip_conf_json.read_text(encoding="utf-8"))
+        pc_raw = cal_payload.get("recommended_per_class_equip_conf")
+        if isinstance(pc_raw, dict) and pc_raw:
+            eq_override = {int(k): float(v) for k, v in pc_raw.items()}
+        elif "recommended_equip_conf" in cal_payload:
+            eq_override = float(cal_payload["recommended_equip_conf"])
+
     run_evaluation(
         model_path=Path(args.model),
         split=args.split,
@@ -1241,7 +1376,7 @@ def main() -> None:
         device=args.device,
         coco_pretrained=args.coco_pretrained,
         op_conf=args.op_conf,
-        equip_conf_override=args.equip_conf,
+        equip_conf_override=eq_override,
         iou_nms=args.iou_nms,
         run_official_sim_val=not args.no_official_val,
         measure_latency=not args.no_latency,

@@ -21,6 +21,7 @@ import csv
 import json
 import os
 import platform
+import random
 import shutil
 import subprocess
 import sys
@@ -33,6 +34,7 @@ from typing import Any, Sequence
 import numpy as np
 import torch
 from ultralytics import YOLO
+from ultralytics.data.augment import Compose, Mosaic
 from ultralytics.models.yolo.detect.train import DetectionTrainer
 from ultralytics.utils.loss import E2ELoss, v8DetectionLoss
 from ultralytics.utils.torch_utils import strip_optimizer, unwrap_model
@@ -49,8 +51,87 @@ from scripts.eval.eval_hospital_merged import (
 )
 from scripts.train.semantic_init import (
     apply_semantic_coco_head_init,
+    ensure_base_yolo26,
     ensure_base_yolo26n,
 )
+
+
+def domain_tier_of_path(path_str: str | Path) -> str:
+    """Return canonical domain-mask tier for an image path so Mosaic only mixes identical tiers."""
+    fname = Path(str(path_str)).name
+    if not fname.startswith("pub_"):
+        return "sim"
+    if fname.startswith(("pub_hp_", "pub_gs_")):
+        return "pub_pat"
+    if fname.startswith("pub_dv2_"):
+        return "pub_doc"
+    return "pub_2cls"
+
+
+class DomainPureMosaic(Mosaic):
+    """Ultralytics Mosaic subclass that strictly composes 4 images from the exact same domain tier.
+
+    Guarantees that `im_file` (quadrant 0) and all 3 sampled mosaic quadrants share an identical
+    class-annotation mask (`sim` 17-class OR `pub_2cls` 2-class), enabling full small-object
+    Mosaic augmentation with zero cross-domain label leakage under DomainMaskedDetectionLoss.
+    """
+
+    def __init__(self, orig: Mosaic, tier_indices: dict[str, list[int]]):
+        super().__init__(dataset=orig.dataset, imgsz=orig.imgsz, p=orig.p, n=orig.n)
+        self.pre_transform = orig.pre_transform
+        self.border = orig.border
+        self.buffer_enabled = False
+        self._tier_indices = {k: list(v) for k, v in tier_indices.items()}
+        self._active_tier: str | None = None
+
+    def get_indexes(self) -> list[int]:
+        if self._active_tier is not None:
+            pool = self._tier_indices.get(self._active_tier)
+            if pool:
+                return random.choices(pool, k=self.n - 1)
+        return super().get_indexes()
+
+    def get_params(self, labels: dict[str, Any]) -> dict[str, Any]:
+        im_file = labels.get("im_file", "")
+        self._active_tier = domain_tier_of_path(im_file) if im_file else None
+        try:
+            return super().get_params(labels)
+        finally:
+            self._active_tier = None
+
+
+def patch_dataset_domain_pure_mosaic(dataset: Any) -> int:
+    """Recursively replace Mosaic transforms in a YOLODataset with DomainPureMosaic.
+
+    Returns the number of Mosaic transforms patched.
+    """
+    im_files = getattr(dataset, "im_files", None)
+    if not im_files:
+        return 0
+    tier_indices: dict[str, list[int]] = {}
+    for idx, p in enumerate(im_files):
+        tier = domain_tier_of_path(p)
+        tier_indices.setdefault(tier, []).append(idx)
+
+    patched = 0
+
+    def _walk(transform: Any) -> Any:
+        nonlocal patched
+        if isinstance(transform, DomainPureMosaic):
+            return transform
+        if isinstance(transform, Mosaic):
+            patched += 1
+            return DomainPureMosaic(transform, tier_indices)
+        if isinstance(transform, Compose) or hasattr(transform, "transforms"):
+            t_list = getattr(transform, "transforms", None)
+            if isinstance(t_list, list):
+                for i, child in enumerate(t_list):
+                    t_list[i] = _walk(child)
+        return transform
+
+    if hasattr(dataset, "transforms") and dataset.transforms is not None:
+        dataset.transforms = _walk(dataset.transforms)
+    return patched
 
 
 def build_domain_mask(
@@ -87,11 +168,18 @@ def build_domain_mask(
 class DomainMaskedDetectionLoss(v8DetectionLoss):
     """v8DetectionLoss variant that masks unannotated equipment classes on pub_* images."""
 
-    def __init__(self, model: torch.nn.Module, tal_topk: int = 10, tal_topk2: int | None = None):
+    def __init__(
+        self,
+        model: torch.nn.Module,
+        tal_topk: int = 10,
+        tal_topk2: int | None = None,
+        pub_cls_weight: float = 1.0,
+    ):
         super().__init__(model, tal_topk=tal_topk, tal_topk2=tal_topk2)
         self._raw_bce = self.bce
         self._active_mask: torch.Tensor | None = None
         self._active_is_pub: torch.Tensor | None = None
+        self.pub_cls_weight = float(pub_cls_weight)
         self.bce = self._masked_bce
         # GPU/device scalar accumulators (flushed once per epoch to avoid per-batch syncs)
         self._sim_bce_sum: torch.Tensor | None = None
@@ -120,9 +208,9 @@ class DomainMaskedDetectionLoss(v8DetectionLoss):
         if self._active_mask is not None:
             loss = loss * self._active_mask.to(device=loss.device, dtype=loss.dtype)
         if self._active_is_pub is not None:
+            pub_m = self._active_is_pub.to(device=loss.device)
             with torch.no_grad():
                 per_img = loss.sum(dim=(1, 2))
-                pub_m = self._active_is_pub.to(device=loss.device)
                 sim_m = ~pub_m
                 if sim_m.any():
                     val = per_img[sim_m].sum().detach()
@@ -130,6 +218,13 @@ class DomainMaskedDetectionLoss(v8DetectionLoss):
                 if pub_m.any():
                     val = per_img[pub_m].sum().detach()
                     self._pub_bce_sum = val if self._pub_bce_sum is None else (self._pub_bce_sum + val)
+            if self.pub_cls_weight != 1.0 and pub_m.any():
+                w = torch.where(
+                    pub_m,
+                    torch.tensor(self.pub_cls_weight, device=loss.device, dtype=loss.dtype),
+                    torch.tensor(1.0, device=loss.device, dtype=loss.dtype),
+                ).view(-1, 1, 1)
+                loss = loss * w
         return loss
 
     def get_assigned_targets_and_loss(
@@ -162,8 +257,10 @@ class DomainMaskedDetectionLoss(v8DetectionLoss):
 class InstrumentedDomainMaskedE2ELoss(E2ELoss):
     """E2ELoss subclass recording o2m vs o2o loss components and domain stats per epoch."""
 
-    def __init__(self, model: torch.nn.Module, loss_fn=DomainMaskedDetectionLoss):
+    def __init__(self, model: torch.nn.Module, loss_fn=DomainMaskedDetectionLoss, pub_cls_weight: float = 1.0):
         super().__init__(model, loss_fn=loss_fn)
+        self.one2many.pub_cls_weight = float(pub_cls_weight)
+        self.one2one.pub_cls_weight = float(pub_cls_weight)
         self._o2m_accum: torch.Tensor | None = None
         self._o2o_accum: torch.Tensor | None = None
         self._batch_count: int = 0
@@ -214,7 +311,7 @@ class InstrumentedDomainMaskedE2ELoss(E2ELoss):
         return loss_one2many[0] * self.o2m + loss_one2one[0] * self.o2o, loss_one2one[1]
 
 
-def attach_domain_masked_criterion(model: torch.nn.Module) -> None:
+def attach_domain_masked_criterion(model: torch.nn.Module, pub_cls_weight: float = 1.0) -> None:
     """Attach DomainMaskedDetectionLoss directly as model.criterion without mutating model class/methods.
 
     Setting `model.criterion` (rather than monkey-patching `model.init_criterion` with a closure)
@@ -222,19 +319,24 @@ def attach_domain_masked_criterion(model: torch.nn.Module) -> None:
     """
     is_e2e = getattr(model.model[-1], "one2one_cv2", None) is not None
     if is_e2e:
-        model.criterion = InstrumentedDomainMaskedE2ELoss(model, loss_fn=DomainMaskedDetectionLoss)
+        model.criterion = InstrumentedDomainMaskedE2ELoss(
+            model, loss_fn=DomainMaskedDetectionLoss, pub_cls_weight=pub_cls_weight
+        )
     else:
-        model.criterion = DomainMaskedDetectionLoss(model)
+        model.criterion = DomainMaskedDetectionLoss(model, pub_cls_weight=pub_cls_weight)
 
 
 class HospitalMergedTrainer(DetectionTrainer):
     """DetectionTrainer subclass enabling:
       - 2-stage COCO backbone protection (Stage-1 freeze warmup + Stage-2 differential LR)
-      - Domain-masked E2ELoss & Semantic COCO head init (person -> patient/doctor)
+      - Domain-masked E2ELoss (+ optional pub_cls_weight & Domain-Pure Mosaic)
+      - Semantic COCO head init (person -> patient/doctor)
       - Separate Backbone vs Head pre-clip gradient L2 norm telemetry
     """
 
     domain_masked_loss: bool = False
+    domain_pure_mosaic: bool = False
+    pub_cls_weight: float = 1.0
     semantic_coco_init: bool = False
     semantic_include_furniture: bool = False
     semantic_init_report: dict[str, Any] = {}
@@ -244,6 +346,13 @@ class HospitalMergedTrainer(DetectionTrainer):
     epoch_grad_norms: list[float] = []
     epoch_backbone_grad_norms: list[float] = []
     epoch_head_grad_norms: list[float] = []
+
+    def build_dataset(self, img_path: str, mode: str = "train", batch: int | None = None):
+        ds = super().build_dataset(img_path, mode=mode, batch=batch)
+        if mode == "train" and self.domain_masked_loss and self.domain_pure_mosaic and getattr(self.args, "mosaic", 0.0) > 0:
+            n_patched = patch_dataset_domain_pure_mosaic(ds)
+            print(f"🧩 Domain-Pure Mosaic enabled on train dataset ({n_patched} Mosaic transform(s) patched)", flush=True)
+        return ds
 
     @classmethod
     def is_backbone_param(cls, fullname: str) -> bool:
@@ -639,6 +748,8 @@ def run_finetune(
     device: str = "auto",
     workers: int | None = None,
     domain_masked_loss: bool = True,
+    domain_pure_mosaic: bool = False,
+    pub_cls_weight: float = 1.0,
     semantic_coco_init: bool = False,
     semantic_include_furniture: bool = False,
     backbone_layers: int = 11,
@@ -650,11 +761,14 @@ def run_finetune(
     erasing: float = 0.25,
     scale: float = 0.6,
     degrees: float = 8.0,
+    hsv_s: float = 0.4,
+    hsv_v: float = 0.4,
     mosaic: float = 0.0,
     close_mosaic: int = 0,
     eval_interval: int = 1,
     patience: int = 15,
     warmup_min_epoch: int = 20,
+    val_ema_alpha: float = 1.0,
     min_delta: float = 0.05,
     max_sim_drop: float = 100.0,
     seed: int = 42,
@@ -662,7 +776,7 @@ def run_finetune(
     backup_dir: Path | None = None,
     hf_backup_repo: str | None = None,
 ) -> dict[str, Any]:
-    """Run controlled 2-stage COCO-protected finetuning with val-only early stopping and exhaustive telemetry."""
+    """Run controlled 2/3-stage COCO-protected finetuning with val-only early stopping and exhaustive telemetry."""
     resolved_dev = resolve_device(device)
     is_cuda = resolved_dev not in {"cpu", "mps"}
     if workers is None:
@@ -670,10 +784,10 @@ def run_finetune(
     amp_flag = bool(is_cuda)
 
     resolved_merged_dir = merged_dir or (REPO_ROOT / "data" / "hospital_merged_yolo26_v3")
-    if init_model.name == "yolo26n.pt" and not init_model.is_file():
-        init_model = ensure_base_yolo26n(init_model)
+    if init_model.name in {"yolo26n.pt", "yolo26s.pt", "yolo26m.pt", "yolo26l.pt", "yolo26x.pt"} and not init_model.is_file():
+        init_model = ensure_base_yolo26(init_model)
 
-    if domain_masked_loss:
+    if domain_masked_loss and not domain_pure_mosaic:
         mosaic = 0.0
         close_mosaic = 0
 
@@ -697,11 +811,12 @@ def run_finetune(
         f"Stage-2 diff LR={backbone_lr_mult}x (head={lr0}, backbone={lr0 * backbone_lr_mult:.1e})"
     )
     print(
-        f"   Loss & Reg:         domain_mask={domain_masked_loss} | box={box_gain}, cls={cls_gain}, dfl={dfl_gain} | "
-        f"warmup_bias_lr=0.0 | erasing={erasing}, scale={scale}, degrees={degrees}, mosaic={mosaic}"
+        f"   Loss & Reg:         domain_mask={domain_masked_loss} (pub_w={pub_cls_weight}, pure_mosaic={domain_pure_mosaic}) | "
+        f"box={box_gain}, cls={cls_gain}, dfl={dfl_gain} | warmup_bias_lr=0.0 | "
+        f"erasing={erasing}, scale={scale}, degrees={degrees}, mosaic={mosaic} (close={close_mosaic})"
     )
     print(
-        f"   Schedule:           MaxEpochs={epochs} | EarlyStop patience={patience} (after ep {warmup_min_epoch}) | "
+        f"   Schedule:           MaxEpochs={epochs} | EarlyStop patience={patience} (after ep {warmup_min_epoch}, ema={val_ema_alpha}) | "
         f"Batch={batch} | Imgsz={imgsz} | Device={resolved_dev} | amp={amp_flag} | workers={workers}"
     )
     print("==================================================================")
@@ -725,6 +840,8 @@ def run_finetune(
     state: dict[str, Any] = {
         "best_composite": -1.0,
         "best_epoch": -1,
+        "best_ema_composite": -1.0,
+        "ema_composite": None,
         "best_unconstrained": -1.0,
         "best_unconstrained_epoch": -1,
         "guardrail_satisfied": False,
@@ -798,7 +915,7 @@ def run_finetune(
     def on_train_start(trainer) -> None:
         m = unwrap_model(trainer.model)
         if domain_masked_loss:
-            attach_domain_masked_criterion(m)
+            attach_domain_masked_criterion(m, pub_cls_weight=pub_cls_weight)
         snap = {n: p.detach().float().cpu() for n, p in m.named_parameters()}
         state["prev_weights"] = snap
         state["init_backbone_weights"] = {
@@ -950,14 +1067,27 @@ def run_finetune(
             state["best_unconstrained_epoch"] = ep
             strip_optimizer(last_ckpt, s=str(wdir / "best_unconstrained.pt"))
 
+        alpha = max(0.05, min(1.0, float(val_ema_alpha)))
+        if state["ema_composite"] is None:
+            ema_comp = comp
+        else:
+            ema_comp = round(alpha * comp + (1.0 - alpha) * float(state["ema_composite"]), 3)
+        state["ema_composite"] = ema_comp
+
         improved = False
+        ema_improved = False
         if guard_ok and comp > (state["best_composite"] + min_delta):
             state["best_composite"] = comp
             state["best_epoch"] = ep
             state["guardrail_satisfied"] = True
-            state["epochs_since_best"] = 0
             improved = True
             strip_optimizer(last_ckpt, s=str(wdir / "best_composite.pt"))
+        if guard_ok and ema_comp > (state["best_ema_composite"] + min_delta):
+            state["best_ema_composite"] = ema_comp
+            ema_improved = True
+
+        if improved or (alpha < 0.999 and ema_improved):
+            state["epochs_since_best"] = 0
         else:
             state["epochs_since_best"] += eval_interval
 
@@ -988,6 +1118,7 @@ def run_finetune(
             "stage": "stage1_frozen_backbone" if state["backbone_frozen"] else "stage2_unfrozen_diff_lr",
             "backbone_frozen": bool(state["backbone_frozen"]),
             "composite_score": comp,
+            "ema_composite_score": ema_comp,
             "real_score": val_res.get("real_score", 0.0),
             "sim_score": val_res.get("sim_score", 0.0),
             "improved": improved,
@@ -1147,8 +1278,8 @@ def run_finetune(
         "translate": 0.1,
         "fliplr": 0.5,
         "hsv_h": 0.015,
-        "hsv_s": 0.4,
-        "hsv_v": 0.4,
+        "hsv_s": hsv_s,
+        "hsv_v": hsv_v,
         "patience": 0,  # Disable Ultralytics' unmasked val stopper; Composite Val Score controls early stop
         "save": True,
         "save_period": -1,
@@ -1157,6 +1288,8 @@ def run_finetune(
     }
 
     HospitalMergedTrainer.domain_masked_loss = domain_masked_loss
+    HospitalMergedTrainer.domain_pure_mosaic = domain_pure_mosaic
+    HospitalMergedTrainer.pub_cls_weight = pub_cls_weight
     HospitalMergedTrainer.semantic_coco_init = semantic_coco_init
     HospitalMergedTrainer.semantic_include_furniture = semantic_include_furniture
     HospitalMergedTrainer.semantic_init_report = {}
@@ -1217,7 +1350,13 @@ def run_finetune(
             "erasing": erasing,
             "scale": scale,
             "degrees": degrees,
+            "hsv_s": hsv_s,
+            "hsv_v": hsv_v,
             "mosaic": mosaic,
+            "close_mosaic": close_mosaic,
+            "domain_pure_mosaic": domain_pure_mosaic,
+            "pub_cls_weight": pub_cls_weight,
+            "val_ema_alpha": val_ema_alpha,
             "amp": amp_flag,
             "workers": workers,
             "seed": seed,
@@ -1260,6 +1399,17 @@ def main() -> None:
     parser.add_argument("--device", default="auto")
     parser.add_argument("--workers", type=int, default=None)
     parser.add_argument("--domain-masked-loss", action="store_true")
+    parser.add_argument(
+        "--domain-pure-mosaic",
+        action="store_true",
+        help="Allow Mosaic augmentation under domain-masked loss by restricting each 2x2 mosaic strictly to same-domain images",
+    )
+    parser.add_argument(
+        "--pub-cls-weight",
+        type=float,
+        default=1.0,
+        help="Classification BCE loss multiplier for real/public (pub_*) images under domain-masked loss",
+    )
     parser.add_argument("--semantic-coco-init", action="store_true")
     parser.add_argument("--semantic-include-furniture", action="store_true")
     parser.add_argument("--backbone-layers", type=int, default=11)
@@ -1271,11 +1421,19 @@ def main() -> None:
     parser.add_argument("--erasing", type=float, default=0.25)
     parser.add_argument("--scale", type=float, default=0.6)
     parser.add_argument("--degrees", type=float, default=8.0)
+    parser.add_argument("--hsv-s", type=float, default=0.4)
+    parser.add_argument("--hsv-v", type=float, default=0.4)
     parser.add_argument("--mosaic", type=float, default=0.0)
     parser.add_argument("--close-mosaic", type=int, default=0)
     parser.add_argument("--eval-interval", type=int, default=1)
     parser.add_argument("--patience", type=int, default=15)
     parser.add_argument("--warmup-min-epoch", type=int, default=20)
+    parser.add_argument(
+        "--val-ema-alpha",
+        type=float,
+        default=1.0,
+        help="EMA smoothing alpha (0<alpha<=1) for early-stop patience on Composite Val Score (1.0=raw)",
+    )
     parser.add_argument("--min-delta", type=float, default=0.05)
     parser.add_argument("--max-sim-drop", type=float, default=100.0)
     parser.add_argument("--seed", type=int, default=42)
@@ -1305,6 +1463,8 @@ def main() -> None:
         device=args.device,
         workers=args.workers,
         domain_masked_loss=args.domain_masked_loss,
+        domain_pure_mosaic=args.domain_pure_mosaic,
+        pub_cls_weight=args.pub_cls_weight,
         semantic_coco_init=args.semantic_coco_init,
         semantic_include_furniture=args.semantic_include_furniture,
         backbone_layers=args.backbone_layers,
@@ -1316,11 +1476,14 @@ def main() -> None:
         erasing=args.erasing,
         scale=args.scale,
         degrees=args.degrees,
+        hsv_s=args.hsv_s,
+        hsv_v=args.hsv_v,
         mosaic=args.mosaic,
         close_mosaic=args.close_mosaic,
         eval_interval=args.eval_interval,
         patience=args.patience,
         warmup_min_epoch=args.warmup_min_epoch,
+        val_ema_alpha=args.val_ema_alpha,
         min_delta=args.min_delta,
         max_sim_drop=args.max_sim_drop,
         seed=args.seed,

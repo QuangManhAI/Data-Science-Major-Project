@@ -884,3 +884,123 @@ def test_colab_notebook_valid_json_and_detector_v3_resolution(tmp_path: Path):
         tr.apply_backbone_freeze_state(frozen=False)
         assert all(p.requires_grad for p in tr.model.parameters())
         assert tr.freeze_layer_names == []
+
+
+# ---------------------------------------------------------------------------
+# E7 (v3.2): Domain-Pure Mosaic, pub_cls_weight, Per-Class Equip Calibration
+# ---------------------------------------------------------------------------
+
+
+class TestE7DomainPureMosaicAndCalibration:
+    def test_domain_pure_mosaic_never_mixes_domains(self):
+        import pickle
+        from ultralytics.data.augment import Compose, Mosaic
+        from scripts.train.finetune_hospital_merged import (
+            DomainPureMosaic,
+            domain_tier_of_path,
+            patch_dataset_domain_pure_mosaic,
+        )
+
+        class _DummyDS:
+            def __init__(self, files):
+                self.im_files = files
+                self.cache = False
+                self.buffer = list(range(len(files)))
+                self.transforms = Compose([Mosaic(self, imgsz=640, p=1.0, n=4)])
+
+            def __len__(self):
+                return len(self.im_files)
+
+        files = [
+            "/tmp/sim_001.jpg",
+            "/tmp/sim_002.jpg",
+            "/tmp/sim_003.jpg",
+            "/tmp/sim_004.jpg",
+            "/tmp/pub_h2_001.jpg",
+            "/tmp/pub_pd_002.jpg",
+            "/tmp/pub_h2_003.jpg",
+            "/tmp/pub_dv2_001.jpg",
+        ]
+        ds = _DummyDS(files)
+        patched = patch_dataset_domain_pure_mosaic(ds)
+        assert patched == 1
+        dpm = ds.transforms.transforms[0]
+        assert isinstance(dpm, DomainPureMosaic)
+        assert dpm.buffer_enabled is False
+
+        # Verify pickleability for multiprocessing DataLoader workers
+        dpm._tier_indices_copy = pickle.loads(pickle.dumps(dpm._tier_indices))
+        assert dpm._tier_indices_copy == dpm._tier_indices
+
+        # Check 50 draws per tier: strictly same-tier indices!
+        for path, expected_tier in [
+            ("/tmp/sim_001.jpg", "sim"),
+            ("/tmp/pub_h2_001.jpg", "pub_2cls"),
+            ("/tmp/pub_dv2_001.jpg", "pub_doc"),
+        ]:
+            dpm._active_tier = domain_tier_of_path(path)
+            for _ in range(50):
+                idxs = dpm.get_indexes()
+                assert len(idxs) == 3
+                for idx in idxs:
+                    assert domain_tier_of_path(files[idx]) == expected_tier
+            dpm._active_tier = None
+
+    def test_pub_cls_weight_scales_pub_loss_without_corrupting_telemetry(self):
+        from scripts.train.finetune_hospital_merged import DomainMaskedDetectionLoss, build_domain_mask
+
+        loss_obj = DomainMaskedDetectionLoss.__new__(DomainMaskedDetectionLoss)
+        loss_obj._raw_bce = torch.nn.BCEWithLogitsLoss(reduction="none")
+        loss_obj.pub_cls_weight = 2.5
+        loss_obj.reset_epoch_stats()
+
+        im_files = ["sim_01.jpg", "pub_h2_01.jpg"]
+        loss_obj._active_mask = build_domain_mask(im_files, nc=17, device=torch.device("cpu"), dtype=torch.float32)
+        loss_obj._active_is_pub = torch.tensor([False, True])
+        loss_obj._sim_imgs = 1
+        loss_obj._pub_imgs = 1
+
+        logits = torch.zeros((2, 4, 17), dtype=torch.float32)
+        targets = torch.zeros((2, 4, 17), dtype=torch.float32)
+        out = loss_obj._masked_bce(logits, targets)
+
+        # Equipment classes 2..16 still zero on pub image
+        assert out[1, :, 2:].abs().sum().item() == 0.0
+        # Pub person classes (0..1) scaled by 2.5x relative to identical sim logits/targets
+        ratio = out[1, :, :2].sum().item() / out[0, :, :2].sum().item()
+        assert ratio == pytest.approx(2.5, rel=1e-4)
+        # Telemetry records unweighted per-img BCE
+        stats = loss_obj.get_epoch_domain_stats()
+        expected_unweighted_pub = float(loss_obj._raw_bce(logits[1:2, :, :2], targets[1:2, :, :2]).sum().item())
+        assert stats["pub_bce_per_img"] == pytest.approx(expected_unweighted_pub, abs=1e-3)
+
+    def test_per_class_equip_conf_preserves_clean_class_recall_and_pr_curve(self, tmp_path):
+        from scripts.eval.eval_hospital_merged import CLASS_NAMES_17, _build_op_conf_mask, evaluate_slice
+
+        # Verify mask logic
+        cls_arr = np.array([0, 1, 11, 15, 11])
+        conf_arr = np.array([0.30, 0.30, 0.40, 0.30, 0.60])
+        pc_map = {cid: 0.25 for cid in range(2, 17)}
+        pc_map[11] = 0.55  # elevate only hospital_bed
+        mask = _build_op_conf_mask(cls_arr, conf_arr, op_conf=0.25, equip_conf_override=pc_map)
+        assert mask.tolist() == [True, True, False, True, True]
+
+        # Verify evaluate_slice keeps vital_monitor (15) at 0.30 while suppressing bed (11) FP at 0.40
+        lbl = tmp_path / "sim_01.txt"
+        lbl.write_text("15 0.5 0.5 0.2 0.2\n", encoding="utf-8")
+        sample = {
+            "name": "sim_01.jpg",
+            "domain": "sim_hospital",
+            "img_path": tmp_path / "sim_01.jpg",
+            "lbl_path": lbl,
+            "width": 100,
+            "height": 100,
+            "pred_boxes": np.array([[40.0, 40.0, 60.0, 60.0], [5.0, 5.0, 25.0, 25.0]]),
+            "pred_confs": np.array([0.30, 0.40]),
+            "pred_cls": np.array([15, 11]),
+        }
+        res_scalar = evaluate_slice([sample], CLASS_NAMES_17, set(range(17)), set(range(17)), op_conf=0.25, equip_conf_override=0.45)
+        res_pc = evaluate_slice([sample], CLASS_NAMES_17, set(range(17)), set(range(17)), op_conf=0.25, equip_conf_override=pc_map)
+        assert res_scalar["op_tp"] == 0 and res_scalar["op_fn"] == 1  # scalar 0.45 killed vital_monitor TP!
+        assert res_pc["op_tp"] == 1 and res_pc["op_fp"] == 0 and res_pc["op_fn"] == 0  # per-class kept vital_monitor & killed bed FP!
+        assert res_pc["mAP50"] == pytest.approx(res_scalar["mAP50"], abs=1e-4)  # PR-curve untouched!

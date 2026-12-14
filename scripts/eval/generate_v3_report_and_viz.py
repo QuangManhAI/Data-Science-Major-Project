@@ -500,7 +500,7 @@ def build_multi_model_gallery(
     imgsz: int = 640,
     device: str = "cpu",
     n_samples: int = 4,
-    equip_conf: float = 0.25,
+    equip_conf: float | dict[int, float] = 0.25,
 ) -> None:
     """Build multi-column side-by-side comparison gallery across available checkpoints."""
     imgs = sorted(img_dir.glob(f"{prefix}*.jpg")) if prefix else sorted(img_dir.glob("*.jpg"))
@@ -525,9 +525,16 @@ def build_multi_model_gallery(
                 b = res.boxes.xyxy.cpu().numpy()
                 cf = res.boxes.conf.cpu().numpy()
                 cl = res.boxes.cls.cpu().numpy().astype(int)
-                if not is_coco and lbl.startswith("V3") and equip_conf > 0.25:
-                    keep = np.asarray([i for i, k in enumerate(cl) if k < 2 or cf[i] >= equip_conf], dtype=int)
-                    b, cf, cl = b[keep], cf[keep], cl[keep]
+                if not is_coco and lbl.startswith("V3"):
+                    if isinstance(equip_conf, dict):
+                        keep = np.asarray(
+                            [i for i, k in enumerate(cl) if k < 2 or cf[i] >= float(equip_conf.get(int(k), 0.25))],
+                            dtype=int,
+                        )
+                        b, cf, cl = b[keep], cf[keep], cl[keep]
+                    elif float(equip_conf) > 0.25:
+                        keep = np.asarray([i for i, k in enumerate(cl) if k < 2 or cf[i] >= float(equip_conf)], dtype=int)
+                        b, cf, cl = b[keep], cf[keep], cl[keep]
             else:
                 b, cf, cl = np.zeros((0, 4)), np.zeros((0,)), np.zeros((0,), dtype=int)
             vis = _draw_boxes(bgr, b, cf, cl, f"{lbl} | {img_p.name[:20]}", coco_mode=is_coco)
@@ -1511,7 +1518,13 @@ def write_v3_markdown_and_html(
     ext_hp = sl.get("ext_hospital_person_person_unified", {})
     ext_gs = sl.get("ext_giam_sat_person_unified", {})
     hp = run_summary.get("hyperparams", {})
-    eq_thr = val_cal.get("recommended_equip_conf", 0.25) if val_cal else 0.25
+    eq_thr: float | dict[int, float] = 0.25
+    if val_cal:
+        pc_map = val_cal.get("recommended_per_class_equip_conf")
+        if isinstance(pc_map, dict) and pc_map:
+            eq_thr = {int(k): float(v) for k, v in pc_map.items()}
+        else:
+            eq_thr = float(val_cal.get("recommended_equip_conf", 0.25))
 
     md_lines = [
         "# Báo Cáo Kết Quả Toàn Diện YOLO26n v3 (2-Stage Protected COCO · 20 Biểu Đồ)",
@@ -1660,7 +1673,13 @@ def main() -> None:
         ("E4 cũ", REPO_ROOT / "models" / "yolo26n_hospital_merged_v2" / "yolo26n_hospital_merged_v2_best.pt", False),
         ("V3 Mới", args.new_ckpt, False),
     ]
-    eq_thr = val_cal.get("recommended_equip_conf", 0.25) if val_cal else 0.25
+    eq_thr: float | dict[int, float] = 0.25
+    if val_cal:
+        pc_map = val_cal.get("recommended_per_class_equip_conf")
+        if isinstance(pc_map, dict) and pc_map:
+            eq_thr = {int(k): float(v) for k, v in pc_map.items()}
+        else:
+            eq_thr = float(val_cal.get("recommended_equip_conf", 0.25))
     build_multi_model_gallery(gal_specs, args.merged_dir / "test" / "images", "pub_", viz / "06_gallery_real_before_after.jpg", args.imgsz, dev, 4, eq_thr)
     build_multi_model_gallery(gal_specs, args.merged_dir / "test_hospital_person_cctv_external" / "images", "", viz / "07_gallery_cctv_before_after.jpg", args.imgsz, dev, 4, eq_thr)
     build_multi_model_gallery(gal_specs, args.merged_dir / "test" / "images", "sim_", viz / "08_gallery_sim_before_after.jpg", args.imgsz, dev, 4, eq_thr)

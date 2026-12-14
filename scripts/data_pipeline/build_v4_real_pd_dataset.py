@@ -105,7 +105,13 @@ def allocate_pd_splits(
     test_hn_target: int = 100,
     max_train_hn: int = 550,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Balanced stratified split allocator ensuring 100% exhaustive scenes in Val & Test and balanced patient/doctor."""
+    """Group-aware balanced stratified split allocator.
+
+    Guarantees:
+      1. 100% exhaustive scenes in Val & Test with balanced `patient`, `doctor`, and `patient+doctor`.
+      2. ZERO video/group leakage across splits: all records sharing the same `group_id`
+         (e.g., frames from the same hospital video `yt_<id>`) are strictly assigned to ONE split!
+    """
     exhaustive_by_cat: dict[str, list[dict[str, Any]]] = {
         "00_patient_only": [],
         "01_doctor_only": [],
@@ -127,56 +133,96 @@ def allocate_pd_splits(
         elif dec == "AUTO_ACCEPT_PARTIAL" and boxes:
             partial.append(rec)
 
+    # Track which split owns each group_id to forbid cross-split video/source leakage
+    group_owner: dict[str, str] = {}
+
+    def _gid(rec: dict[str, Any]) -> str:
+        return str(rec.get("group_id") or rec.get("candidate_id") or "")
+
+    # Pre-pin groups that contain any partial record to train (or avoid putting partial into val/test)
+    # Note: we allow exhaustive-only groups into test/val; if a group is picked for test/val, any
+    # partial frame from that same group is simply skipped rather than leaking into train!
     test_list: list[dict[str, Any]] = []
     val_list: list[dict[str, Any]] = []
     train_list: list[dict[str, Any]] = []
 
-    # Round-robin balanced pull from [02_patient_and_doctor, 00_patient_only, 01_doctor_only] for Test & Val
     cat_order = ["02_patient_and_doctor", "00_patient_only", "01_doctor_only"]
     ptrs = {c: 0 for c in cat_order}
 
-    def _pull_balanced(target_n: int, dest: list[dict[str, Any]]) -> None:
-        while len(dest) < target_n:
-            progressed = False
-            for c in cat_order:
-                if len(dest) >= target_n:
-                    break
-                if ptrs[c] < len(exhaustive_by_cat[c]):
-                    dest.append(exhaustive_by_cat[c][ptrs[c]])
-                    ptrs[c] += 1
-                    progressed = True
-            if not progressed:
-                break
+    def _try_pull_one(c: str, split_name: str, dest: list[dict[str, Any]]) -> bool:
+        lst = exhaustive_by_cat[c]
+        while ptrs[c] < len(lst):
+            rec = lst[ptrs[c]]
+            ptrs[c] += 1
+            g = _gid(rec)
+            owner = group_owner.get(g)
+            if owner is None or owner == split_name:
+                group_owner[g] = split_name
+                dest.append(rec)
+                return True
+            # Already owned by the other eval split -> route to its owner if still under target, else keep in skipped pool
+            if owner == "test":
+                test_list.append(rec)
+            elif owner == "val":
+                val_list.append(rec)
+            else:
+                train_list.append(rec)
+        return False
 
-    # Interleave Test and Val pulls so both receive identical top-confidence quality!
     test_non_hn = max(0, test_target - test_hn_target)
     val_non_hn = max(0, val_target - val_hn_target)
     while len(test_list) < test_non_hn or len(val_list) < val_non_hn:
         progressed = False
         for c in cat_order:
-            if len(test_list) < test_non_hn and ptrs[c] < len(exhaustive_by_cat[c]):
-                test_list.append(exhaustive_by_cat[c][ptrs[c]])
-                ptrs[c] += 1
+            if len(test_list) < test_non_hn and _try_pull_one(c, "test", test_list):
                 progressed = True
-            if len(val_list) < val_non_hn and ptrs[c] < len(exhaustive_by_cat[c]):
-                val_list.append(exhaustive_by_cat[c][ptrs[c]])
-                ptrs[c] += 1
+            if len(val_list) < val_non_hn and _try_pull_one(c, "val", val_list):
                 progressed = True
         if not progressed:
             break
 
-    # Hard negatives across Test, Val, Train
-    hn_i = 0
-    while len(test_list) < test_target and hn_i < len(hard_negs) and sum(1 for x in test_list if not x.get("boxes")) < test_hn_target:
-        test_list.append(hard_negs[hn_i]); hn_i += 1
-    while len(val_list) < val_target and hn_i < len(hard_negs) and sum(1 for x in val_list if not x.get("boxes")) < val_hn_target:
-        val_list.append(hard_negs[hn_i]); hn_i += 1
+    # Hard negatives across Test, Val, Train (respecting group ownership!)
+    train_hn_pool: list[dict[str, Any]] = []
+    for rec in hard_negs:
+        g = _gid(rec)
+        owner = group_owner.get(g)
+        if owner == "test":
+            if sum(1 for x in test_list if not x.get("boxes")) < test_hn_target and len(test_list) < test_target:
+                test_list.append(rec)
+            continue
+        if owner == "val":
+            if sum(1 for x in val_list if not x.get("boxes")) < val_hn_target and len(val_list) < val_target:
+                val_list.append(rec)
+            continue
+        if owner is None and sum(1 for x in test_list if not x.get("boxes")) < test_hn_target and len(test_list) < test_target:
+            group_owner[g] = "test"
+            test_list.append(rec)
+        elif owner is None and sum(1 for x in val_list if not x.get("boxes")) < val_hn_target and len(val_list) < val_target:
+            group_owner[g] = "val"
+            val_list.append(rec)
+        else:
+            group_owner[g] = "train"
+            train_hn_pool.append(rec)
 
-    # Remaining exhaustive + all partial + capped hard negatives -> Train
+    # Remaining exhaustive + non-leaking partial + capped hard negatives -> Train
     for c in cat_order:
-        train_list.extend(exhaustive_by_cat[c][ptrs[c] :])
-    train_list.extend(partial)
-    train_list.extend(hard_negs[hn_i : hn_i + max_train_hn])
+        for rec in exhaustive_by_cat[c][ptrs[c] :]:
+            g = _gid(rec)
+            owner = group_owner.get(g)
+            if owner in ("test", "val"):
+                # Keep same-video frames strictly out of train to guarantee zero video leakage!
+                continue
+            group_owner[g] = "train"
+            train_list.append(rec)
+
+    for rec in partial:
+        g = _gid(rec)
+        if group_owner.get(g) in ("test", "val"):
+            continue
+        group_owner[g] = "train"
+        train_list.append(rec)
+
+    train_list.extend(train_hn_pool[:max_train_hn])
 
     return {"train": train_list, "val": val_list, "test": test_list}
 

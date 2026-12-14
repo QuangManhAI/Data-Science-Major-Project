@@ -38,6 +38,12 @@ from scripts.data_pipeline.autolabel_v4_dual_consensus import (
     _extract_feature_tensor,
     render_set_of_mark_image,
 )
+from scripts.data_pipeline.robot_pd_gates import (
+    check_frame_aspect_for_robot,
+    check_modern_color_gate,
+    class_agnostic_nms_boxes,
+    filter_robot_geometry_boxes,
+)
 from scripts.data_pipeline.v4_schema import xyxy_to_yolo, yolo_to_xyxy
 
 PD_CLASS_NAMES = {0: "patient", 1: "doctor"}
@@ -45,43 +51,63 @@ PD_NAME_TO_ID = {"patient": 0, "doctor": 1}
 
 # Multi-prompt SigLIP role ensemble -> relative softmax eliminates SigLIP logit_bias underflow!
 SIGLIP_PATIENT_PROMPTS: list[str] = [
-    "a hospital patient wearing civilian clothes or a hospital gown",
-    "a patient lying in a hospital bed or sitting in a wheelchair",
-    "a clinic patient or visitor sitting in a medical waiting room or being examined by a doctor",
+    "a hospital patient or visitor wearing everyday civilian clothes walking or sitting in a hospital corridor or waiting room",
+    "a patient sitting in a wheelchair or lying in a hospital bed wearing civilian clothes or a hospital gown",
+    "a clinic patient wearing casual clothes being examined or consulting with a doctor",
 ]
 SIGLIP_DOCTOR_PROMPTS: list[str] = [
-    "a medical doctor or physician wearing a white lab coat and stethoscope",
-    "a hospital nurse or surgeon wearing medical scrubs, surgical cap, or medical uniform",
-    "healthcare medical staff examining or treating a patient in a hospital or clinic",
+    "a medical doctor or physician visibly wearing a white lab coat and stethoscope inside a hospital",
+    "a hospital nurse or surgeon visibly wearing medical scrubs, surgical cap, or nurse uniform",
+    "healthcare staff in medical uniform standing or walking in a hospital corridor or clinic room",
 ]
 SIGLIP_BAD_PROMPTS: list[str] = [
     "a cartoon drawing, illustration, medical x-ray scan, diagram, or computer screenshot",
+    "a close-up surgical wound with blood, open surgery close-up, or medical doll mannequin",
+    "a formal studio portrait headshot of a person in a business suit and tie against a plain or bookshelf background",
 ]
 
-QWEN_PD_SYSTEM_PROMPT = """Strict clinical vision auditor for 2 human classes in real hospital/clinic photos:
-- "doctor": medical doctor, nurse, surgeon, dentist, paramedic, or clinician wearing a white lab coat, medical scrubs, surgical gown/cap/mask, stethoscope, or hospital ID badge, or actively examining/treating someone.
-- "patient": hospital/clinic patient, civilian visitor, person wearing everyday clothes or patient gown, lying in a hospital bed/stretcher, sitting in a wheelchair, receiving examination/therapy, or waiting in a clinic.
-- "reject": non-clinical street/sports/unrelated person, heavily obscured/tiny/blurry back-turned person whose role cannot be told, or non-photo (cartoon/drawing/X-ray/screenshot).
+QWEN_PD_SYSTEM_PROMPT = """Strict robot-vision clinical auditor for 2 human classes in MODERN COLOR INDOOR hospital/clinic photos:
+- "doctor": REAL human inside a hospital/clinic VISIBLY wearing medical attire (white lab coat, medical scrubs, nurse uniform, surgical gown/cap, or stethoscope). NEVER label a person in a business suit/tie, military uniform, or plain civilian clothes as doctor.
+- "patient": REAL human inside a hospital/clinic/corridor/waiting room NOT wearing medical attire (civilian walking in hospital hallway, sitting in waiting room/clinic chair, sitting in wheelchair, lying in hospital bed, or consulting with a doctor).
+- "reject": non-clinical outdoor/park/office/studio scene, person in business suit portrait, doll/mannequin/poster/TV face, heavily obscured sliver, or non-photo.
 
 Given numbered person boxes [0],[1],... drawn on the photo, reply ONLY valid JSON (no markdown):
-{"real_photo":true,"clinical":true,"exhaustive":true,"b":[[0,"doctor",0.95],[1,"patient",0.92]]}
+{"real_photo":true,"indoor_clinical":true,"no_gore_or_closeup":true,"scene_type":"corridor_waiting","exhaustive":true,"b":[[0,"doctor",0.95,1,1],[1,"patient",0.92,0,1]]}
 Rules:
-- real_photo: true for any real camera photo (false ONLY for drawings/cartoons/X-rays/screenshots).
-- clinical: true if hospital/clinic/medical/therapy/healthcare setting (or empty hospital corridor for 0-box hard negatives).
-- exhaustive: true if ALL clearly visible people in the image are boxed and unambiguously classified (false if obvious unboxed people or ambiguous crowd).
-- b: list of [box_id, "patient"|"doctor", conf]; omit rejected boxes."""
+- real_photo: true ONLY for modern real camera photos (false for drawings/cartoons/vintage B&W/sepia/X-rays/screenshots/graphic overlays).
+- indoor_clinical: true ONLY if clearly INSIDE a hospital/clinic/corridor/waiting room/exam room/ward/OR (false for outdoor street/park/military/plain studio/bookshelf office).
+- no_gore_or_closeup: false if open bloody surgical wound, extreme close-up of hands/syringe/face-only headshot, or graphic icons drawn over the photo.
+- scene_type: one of "corridor_waiting", "clinic_exam", "ward_bed", "operating_room", "empty_hospital", "other".
+- exhaustive: true if ALL clearly visible real people in the scene are boxed and unambiguously classified.
+- b: list of [box_id, "patient"|"doctor", conf, has_medical_attire(1 or 0), is_real_human(1 or 0)]; omit rejected boxes."""
 
 
 def parse_qwen_pd_json(raw_text: str) -> dict[str, Any]:
-    """Parse Qwen2.5-VL 2-class Set-of-Mark JSON output cleanly."""
+    """Parse Qwen2.5-VL 2-class Set-of-Mark JSON output cleanly (supports v1 3-tuple and v2 5-tuple)."""
     text = raw_text.strip()
     m = re.search(r"\{.*\}", text, flags=re.DOTALL)
     if not m:
-        return {"real_photo": True, "clinical": False, "exhaustive": False, "boxes": []}
+        return {
+            "real_photo": True,
+            "clinical": False,
+            "indoor_clinical": False,
+            "no_gore_or_closeup": False,
+            "scene_type": "other",
+            "exhaustive": False,
+            "boxes": [],
+        }
     try:
         raw = json.loads(m.group(0))
     except json.JSONDecodeError:
-        return {"real_photo": True, "clinical": False, "exhaustive": False, "boxes": []}
+        return {
+            "real_photo": True,
+            "clinical": False,
+            "indoor_clinical": False,
+            "no_gore_or_closeup": False,
+            "scene_type": "other",
+            "exhaustive": False,
+            "boxes": [],
+        }
 
     boxes_norm: list[dict[str, Any]] = []
     raw_b = raw.get("b", raw.get("boxes", []))
@@ -92,20 +118,37 @@ def parse_qwen_pd_json(raw_text: str) -> dict[str, Any]:
                     bid = int(item[0])
                     lbl = str(item[1]).strip().lower()
                     cf = float(item[2]) if len(item) >= 3 else 0.85
-                    boxes_norm.append({"id": bid, "label": lbl, "conf": cf})
+                    has_attire = bool(int(item[3])) if len(item) >= 4 else (lbl == "doctor")
+                    is_human = bool(int(item[4])) if len(item) >= 5 else True
+                    boxes_norm.append(
+                        {
+                            "id": bid,
+                            "label": lbl,
+                            "conf": cf,
+                            "has_medical_attire": has_attire,
+                            "is_real_human": is_human,
+                        }
+                    )
                 except (ValueError, TypeError):
                     continue
             elif isinstance(item, dict) and "id" in item:
+                lbl = str(item.get("label", "reject")).strip().lower()
                 boxes_norm.append(
                     {
                         "id": int(item["id"]),
-                        "label": str(item.get("label", "reject")).strip().lower(),
+                        "label": lbl,
                         "conf": float(item.get("conf", 0.0) or 0.0),
+                        "has_medical_attire": bool(item.get("has_medical_attire", lbl == "doctor")),
+                        "is_real_human": bool(item.get("is_real_human", True)),
                     }
                 )
+    indoor_clin = bool(raw.get("indoor_clinical", raw.get("clinical", True)))
     return {
         "real_photo": bool(raw.get("real_photo", True)),
-        "clinical": bool(raw.get("clinical", True)),
+        "clinical": indoor_clin,
+        "indoor_clinical": indoor_clin,
+        "no_gore_or_closeup": bool(raw.get("no_gore_or_closeup", True)),
+        "scene_type": str(raw.get("scene_type", "other")).strip().lower(),
         "exhaustive": bool(raw.get("exhaustive", False)),
         "boxes": boxes_norm,
     }
@@ -140,10 +183,10 @@ def classify_pd_consensus(
     scene_info: dict[str, Any],
     verified_boxes: list[dict[str, Any]],
     is_hard_neg_candidate: bool = False,
-    min_accept_conf: float = 0.58,
-    min_quarantine_conf: float = 0.42,
+    min_accept_conf: float = 0.60,
+    min_quarantine_conf: float = 0.44,
 ) -> dict[str, Any]:
-    """Deterministic Dual-Consensus router for 2-class Real `patient (0)` + `doctor (1)`."""
+    """Deterministic Robot-Aligned 7-Gate Dual-Consensus router for 2-class Real `patient (0)` + `doctor (1)`."""
     if not scene_info.get("real_photo", True):
         return {
             "decision": "AUTO_REJECT",
@@ -151,6 +194,23 @@ def classify_pd_consensus(
             "boxes": [],
             "min_box_conf": 0.0,
             "reason": "non_photo_rejected",
+        }
+    if not scene_info.get("no_gore_or_closeup", True):
+        return {
+            "decision": "AUTO_REJECT",
+            "category": "rejected",
+            "boxes": [],
+            "min_box_conf": 0.0,
+            "reason": "gore_or_closeup_rejected",
+        }
+    indoor_clinical = bool(scene_info.get("indoor_clinical", scene_info.get("clinical", True)))
+    if not indoor_clinical:
+        return {
+            "decision": "AUTO_REJECT",
+            "category": "rejected",
+            "boxes": [],
+            "min_box_conf": 0.0,
+            "reason": "non_indoor_clinical_scene",
         }
 
     accepted: list[dict[str, Any]] = []
@@ -162,6 +222,15 @@ def classify_pd_consensus(
         if q_lbl not in PD_NAME_TO_ID:
             rejected_count += 1
             continue
+        # Gate 3: Reject dolls, mannequins, TV/poster faces
+        if not bool(b.get("is_real_human", True)):
+            rejected_count += 1
+            continue
+        # Gate 4: Uniform-Verified doctor gate — NEVER label suit/civilian/military as doctor!
+        if q_lbl == "doctor" and not bool(b.get("has_medical_attire", True)):
+            rejected_count += 1
+            continue
+
         cls_id = PD_NAME_TO_ID[q_lbl]
         q_conf = float(b.get("qwen_conf", 0.0))
         sig_role_prob = float(b.get("siglip_role_prob", 0.5))
@@ -181,6 +250,7 @@ def classify_pd_consensus(
             "qwen_conf": round(q_conf, 4),
             "siglip_role_prob": round(sig_role_prob, 4),
             "consensus_conf": round(consensus_conf, 4),
+            "has_medical_attire": bool(b.get("has_medical_attire", cls_id == 1)),
         }
 
         if consensus_conf >= min_accept_conf and bad_prob < 0.45:
@@ -190,7 +260,19 @@ def classify_pd_consensus(
         else:
             rejected_count += 1
 
-    # Hard negative: valid real photo with 0 detected/accepted people
+    # Gate 5: Anti-double-box class-agnostic NMS + robot geometry / anti-headshot filter
+    if accepted:
+        geom_ok, geom_reason, accepted = filter_robot_geometry_boxes(accepted)
+        if not geom_ok:
+            return {
+                "decision": "AUTO_REJECT",
+                "category": "rejected",
+                "boxes": [],
+                "min_box_conf": 0.0,
+                "reason": geom_reason,
+            }
+
+    # Hard negative: valid indoor clinical photo with 0 detected/accepted people
     if not accepted and not quarantined:
         if (is_hard_neg_candidate or scene_info.get("exhaustive", False)) and rejected_count == 0:
             return {
@@ -208,18 +290,8 @@ def classify_pd_consensus(
             "reason": "no_verified_people",
         }
 
-    # Drop non-clinical scenes (e.g. random outdoor street) unless explicitly accepted with high confidence
-    if not scene_info.get("clinical", True) and not any(b["class_id"] == 1 for b in accepted):
-        return {
-            "decision": "AUTO_REJECT",
-            "category": "rejected",
-            "boxes": [],
-            "min_box_conf": 0.0,
-            "reason": "non_clinical_scene",
-        }
-
     if quarantined:
-        combined = accepted + quarantined
+        combined = class_agnostic_nms_boxes(accepted + quarantined, iou_thresh=0.65)
         return {
             "decision": "QUARANTINE_REVIEW",
             "category": "quarantine",
@@ -228,7 +300,7 @@ def classify_pd_consensus(
             "reason": f"borderline_boxes={len(quarantined)}",
         }
 
-    # If >1 person was rejected as ambiguous inside the same scene, mark as partial/quarantine so Val/Test stay 100% spotless!
+    # If >0 person was rejected as ambiguous/unverified inside the same scene, mark partial so Val/Test stay 100% spotless!
     has_ambiguous_person = rejected_count > 0 or not scene_info.get("exhaustive", True)
     cls_set = {b["class_id"] for b in accepted}
     if cls_set == {0}:
@@ -278,6 +350,7 @@ def run_stage_a_yolo_persons(
     model = YOLO(yolo_weights)
     t0 = time.time()
     dropped_crowds = 0
+    dropped_color_or_geom = 0
     written = 0
 
     with proposals_path.open("a", encoding="utf-8") as fout:
@@ -291,7 +364,13 @@ def run_stage_a_yolo_persons(
             for r in batch_recs:
                 try:
                     with Image.open(r["path"]) as im:
-                        imgs.append(ImageOps.exif_transpose(im).convert("RGB"))
+                        rgb = ImageOps.exif_transpose(im).convert("RGB")
+                    ar_ok, _ = check_frame_aspect_for_robot(rgb.width, rgb.height)
+                    col_ok, _, _ = check_modern_color_gate(rgb)
+                    if not ar_ok or not col_ok:
+                        dropped_color_or_geom += 1
+                        continue
+                    imgs.append(rgb)
                     valid_recs.append(r)
                 except Exception:
                     continue
@@ -305,8 +384,7 @@ def run_stage_a_yolo_persons(
                     confs = yres.boxes.conf.cpu().numpy()
                     for bb, cf in zip(xyxyn, confs):
                         xc, yc, bw, bh = xyxy_to_yolo(bb[0], bb[1], bb[2], bb[3])
-                        # Skip tiny background slivers (< 3.5% height or < 1.5% width)
-                        if bw < 0.015 or bh < 0.035:
+                        if bw < 0.02 or bh < 0.055:
                             continue
                         props.append(
                             {
@@ -316,6 +394,11 @@ def run_stage_a_yolo_persons(
                                 "proposal_conf": round(float(cf), 4),
                             }
                         )
+                # Gate 5: Anti-double-box NMS + anti-closeup/headshot before burning VLM GPU!
+                geom_ok, _, props = filter_robot_geometry_boxes(props)
+                if not geom_ok:
+                    dropped_color_or_geom += 1
+                    continue
                 if len(props) > max_persons:
                     dropped_crowds += 1
                     continue
@@ -326,7 +409,7 @@ def run_stage_a_yolo_persons(
                 fout.flush()
                 rate = written / max(time.time() - t0, 1e-3)
                 print(
-                    f"[PD Stage A:YOLO26x] {min(start + 16, len(todo))}/{len(todo)} ({rate:.1f} img/s) | kept={written} crowds_skipped={dropped_crowds}",
+                    f"[PD Stage A:YOLO26x] {min(start + 16, len(todo))}/{len(todo)} ({rate:.1f} img/s) | kept={written} color_geom_dropped={dropped_color_or_geom} crowds_skipped={dropped_crowds}",
                     flush=True,
                 )
 
@@ -516,7 +599,7 @@ def run_stage_bc_dual_consensus_pd(
                 continue
 
             max_p = max(len(r.get("proposals") or []) for r in valid_recs)
-            max_toks = 40 if max_p == 0 else min(160, 42 + max_p * 10)
+            max_toks = 56 if max_p == 0 else min(210, 64 + max_p * 14)
             parsed_list = _infer_batch(prompts, imgs, max_toks=max_toks)
 
             for rec, parsed in zip(valid_recs, parsed_list):
@@ -537,6 +620,8 @@ def run_stage_bc_dual_consensus_pd(
                             **prop,
                             "qwen_label": ql,
                             "qwen_conf": qc,
+                            "has_medical_attire": bool(qb.get("has_medical_attire", ql == "doctor")),
+                            "is_real_human": bool(qb.get("is_real_human", True)),
                             "siglip_role_prob": sig_role,
                             "siglip_bad_prob": r_sc.get("bad_prob", 0.0),
                         }
@@ -553,6 +638,7 @@ def run_stage_bc_dual_consensus_pd(
                 out_row = {
                     "candidate_id": cid,
                     "source": rec.get("source", "unknown"),
+                    "group_id": rec.get("group_id", cid),
                     "path": rec["path"],
                     "width": rec.get("width", 0),
                     "height": rec.get("height", 0),
@@ -566,7 +652,9 @@ def run_stage_bc_dual_consensus_pd(
                     "reason": routing["reason"],
                     "scene_info": {
                         "real_photo": bool(parsed.get("real_photo", True)),
-                        "clinical": bool(parsed.get("clinical", True)),
+                        "indoor_clinical": bool(parsed.get("indoor_clinical", parsed.get("clinical", True))),
+                        "no_gore_or_closeup": bool(parsed.get("no_gore_or_closeup", True)),
+                        "scene_type": str(parsed.get("scene_type", "other")),
                         "exhaustive": bool(parsed.get("exhaustive", False)),
                     },
                 }

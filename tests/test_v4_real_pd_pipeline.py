@@ -147,3 +147,77 @@ def test_build_v4_real_pd_dataset_creates_clear_4_folders_and_audits(tmp_path: P
     assert (out_root / "03_curated_by_category" / "99_hard_negatives" / "images").is_dir()
     assert (out_root / "04_yolo_dataset_ready" / "data_real_2class.yaml").is_file()
     assert (rel_dir / "hospital_real_patient_doctor_v4.tar.gz").is_file()
+
+
+def test_robot_7_gates_reject_bw_sepia_doublebox_headshot_unattired_doctor_and_group_leak() -> None:
+    from scripts.data_pipeline import robot_pd_gates as gates
+
+    # 1. Modern color gate rejects grayscale & sepia, accepts rich color photo
+    bw = Image.fromarray(np.full((200, 200, 3), 120, dtype=np.uint8), mode="RGB")
+    ok_bw, r_bw, _ = gates.check_modern_color_gate(bw)
+    assert not ok_bw and r_bw == "grayscale_bw"
+
+    rng = np.random.default_rng(7)
+    base = rng.integers(30, 210, size=(200, 200)).astype(np.float32)
+    sepia = np.stack([np.clip(base * 1.1, 0, 255), np.clip(base * 0.92, 0, 255), np.clip(base * 0.70, 0, 255)], axis=-1).astype(np.uint8)
+    ok_sep, r_sep, _ = gates.check_modern_color_gate(Image.fromarray(sepia, mode="RGB"))
+    assert not ok_sep and r_sep == "sepia_or_tinted_mono"
+
+    color = np.zeros((200, 200, 3), dtype=np.uint8)
+    color[:, :100] = (40, 140, 220)   # scrubs blue
+    color[:, 100:] = (220, 160, 120)  # skin/warm indoor
+    ok_col, r_col, _ = gates.check_modern_color_gate(Image.fromarray(color, mode="RGB"))
+    assert ok_col and r_col == "modern_color"
+
+    # 2. Anti-double-box class-agnostic NMS + headshot rejection
+    boxes = [
+        {"class_id": 0, "bbox_yolo": [0.5, 0.5, 0.3, 0.6], "consensus_conf": 0.92},
+        {"class_id": 1, "bbox_yolo": [0.51, 0.5, 0.29, 0.59], "consensus_conf": 0.80},  # duplicate!
+    ]
+    g_ok, _, cleaned = gates.filter_robot_geometry_boxes(boxes)
+    assert g_ok and len(cleaned) == 1 and cleaned[0]["class_id"] == 0
+
+    hs_ok, hs_r, _ = gates.filter_robot_geometry_boxes([{"class_id": 1, "bbox_yolo": [0.5, 0.5, 0.96, 0.96], "consensus_conf": 0.95}])
+    assert not hs_ok and hs_r == "extreme_closeup_headshot"
+
+    # 3. Uniform-verified doctor gate & non-human/gore/outdoor rejection
+    res_suit_doc = pd_label.classify_pd_consensus(
+        scene_info={"real_photo": True, "indoor_clinical": True, "no_gore_or_closeup": True, "exhaustive": True},
+        verified_boxes=[
+            {"bbox_yolo": [0.5, 0.5, 0.3, 0.6], "qwen_label": "doctor", "qwen_conf": 0.95, "has_medical_attire": False, "is_real_human": True, "siglip_role_prob": 0.9},
+        ],
+    )
+    assert res_suit_doc["decision"] == "AUTO_REJECT"
+
+    res_doll = pd_label.classify_pd_consensus(
+        scene_info={"real_photo": True, "indoor_clinical": True, "no_gore_or_closeup": True, "exhaustive": True},
+        verified_boxes=[
+            {"bbox_yolo": [0.5, 0.5, 0.3, 0.6], "qwen_label": "patient", "qwen_conf": 0.95, "has_medical_attire": False, "is_real_human": False, "siglip_role_prob": 0.9},
+        ],
+    )
+    assert res_doll["decision"] == "AUTO_REJECT"
+
+    res_gore = pd_label.classify_pd_consensus(
+        scene_info={"real_photo": True, "indoor_clinical": True, "no_gore_or_closeup": False, "exhaustive": True},
+        verified_boxes=[
+            {"bbox_yolo": [0.5, 0.5, 0.3, 0.6], "qwen_label": "doctor", "qwen_conf": 0.95, "has_medical_attire": True, "is_real_human": True, "siglip_role_prob": 0.9},
+        ],
+    )
+    assert res_gore["decision"] == "AUTO_REJECT" and res_gore["reason"] == "gore_or_closeup_rejected"
+
+    # 4. Group-aware split prevents same-video leakage across train/val/test
+    vid_recs = [
+        {"candidate_id": f"yt_v1_f{i}", "group_id": "yt_v1", "decision": "AUTO_ACCEPT_EXHAUSTIVE", "min_box_conf": 0.95, "boxes": [{"class_id": 0, "bbox_yolo": [0.5, 0.5, 0.2, 0.5]}]}
+        for i in range(6)
+    ] + [
+        {"candidate_id": f"yt_v2_f{i}", "group_id": "yt_v2", "decision": "AUTO_ACCEPT_EXHAUSTIVE", "min_box_conf": 0.94, "boxes": [{"class_id": 1, "bbox_yolo": [0.5, 0.5, 0.2, 0.5]}]}
+        for i in range(6)
+    ] + [
+        {"candidate_id": f"yt_v3_f{i}", "group_id": "yt_v3", "decision": "AUTO_ACCEPT_EXHAUSTIVE", "min_box_conf": 0.93, "boxes": [{"class_id": 0, "bbox_yolo": [0.5, 0.5, 0.2, 0.5]}]}
+        for i in range(6)
+    ]
+    sp = pd_build.allocate_pd_splits(vid_recs, val_target=3, test_target=3, val_hn_target=0, test_hn_target=0)
+    g_train = {r["group_id"] for r in sp["train"]}
+    g_val = {r["group_id"] for r in sp["val"]}
+    g_test = {r["group_id"] for r in sp["test"]}
+    assert g_train.isdisjoint(g_val) and g_train.isdisjoint(g_test) and g_val.isdisjoint(g_test)

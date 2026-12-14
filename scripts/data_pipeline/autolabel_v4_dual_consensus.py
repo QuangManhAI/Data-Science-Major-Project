@@ -455,7 +455,8 @@ def _run_stage2a_proposals(
     yolo_imgsz: int = 960,
     gdino_box_thresh: float = 0.28,
     device: str = "cuda",
-) -> None:
+    max_new: int = 0,
+) -> int:
     """Stage 2A: Extract 3-priority box proposals (OpenImages GT > YOLO26x > GroundingDINO) with JSONL resume."""
     import torch
     from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor
@@ -472,9 +473,12 @@ def _run_stage2a_proposals(
                         pass
 
     todo = [r for r in records if r["candidate_id"] not in done_ids]
-    print(f"[Stage 2A] Total={len(records)}, already_done={len(done_ids)}, remaining={len(todo)}")
+    remaining_before = len(todo)
+    if max_new > 0:
+        todo = todo[:max_new]
+    print(f"[Stage 2A] Total={len(records)}, already_done={len(done_ids)}, remaining={remaining_before}, chunk={len(todo)}", flush=True)
     if not todo:
-        return
+        return 0
 
     print(f"[Stage 2A] Loading YOLO26x ({yolo_weights}) & GroundingDINO ({gdino_model_id}) on {device} (FP16 autocast) ...")
     yolo_model = YOLO(yolo_weights)
@@ -594,6 +598,7 @@ def _run_stage2a_proposals(
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
+    return max(0, remaining_before - len(todo))
 
 
 def _run_stage2b_dual_consensus(
@@ -603,7 +608,8 @@ def _run_stage2b_dual_consensus(
     qwen_model_id: str,
     device: str = "cuda",
     hf_checkpoint_repo: str | None = None,
-) -> None:
+    max_new: int = 0,
+) -> int:
     """Stage 2B: Independent SigLIP-SO400M crop scoring + Qwen2.5-VL-7B Set-of-Mark verification."""
     import torch
     from transformers import AutoModel, AutoProcessor, Qwen2_5_VLForConditionalGeneration
@@ -626,9 +632,12 @@ def _run_stage2b_dual_consensus(
                         pass
 
     todo = [r for r in all_props if r["candidate_id"] not in done_ids]
-    print(f"[Stage 2B] Total={len(all_props)}, already_done={len(done_ids)}, remaining={len(todo)}")
+    remaining_before = len(todo)
+    if max_new > 0:
+        todo = todo[:max_new]
+    print(f"[Stage 2B] Total={len(all_props)}, already_done={len(done_ids)}, remaining={remaining_before}, chunk={len(todo)}", flush=True)
     if not todo:
-        return
+        return 0
 
     # --- Substage 2B.1: SigLIP-SO400M batched independent crop scoring ---
     siglip_cache_path = proposals_path.with_name("stage2b_siglip_scores.jsonl")
@@ -867,6 +876,7 @@ def _run_stage2b_dual_consensus(
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
+    return max(0, remaining_before - len(todo))
 
 
 def main() -> None:
@@ -888,6 +898,7 @@ def main() -> None:
     parser.add_argument("--qwen-model", default="Qwen/Qwen2.5-VL-7B-Instruct")
     parser.add_argument("--yolo-imgsz", type=int, default=960)
     parser.add_argument("--limit", type=int, default=0, help="Optional cap on images processed (0 = all)")
+    parser.add_argument("--max-new", type=int, default=0, help="Process at most N new unprocessed images per call (for chunked Colab resume)")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--hf-checkpoint-repo", default=None, help="Optional private HF dataset repo for periodic JSONL checkpoints")
     args = parser.parse_args()
@@ -912,6 +923,7 @@ def main() -> None:
             gdino_model_id=args.gdino_model,
             yolo_imgsz=args.yolo_imgsz,
             device=args.device,
+            max_new=args.max_new,
         )
     if args.stage in {"verify", "all"}:
         _run_stage2b_dual_consensus(
@@ -921,6 +933,7 @@ def main() -> None:
             qwen_model_id=args.qwen_model,
             device=args.device,
             hf_checkpoint_repo=args.hf_checkpoint_repo,
+            max_new=args.max_new,
         )
 
 

@@ -1004,3 +1004,69 @@ class TestE7DomainPureMosaicAndCalibration:
         assert res_scalar["op_tp"] == 0 and res_scalar["op_fn"] == 1  # scalar 0.45 killed vital_monitor TP!
         assert res_pc["op_tp"] == 1 and res_pc["op_fp"] == 0 and res_pc["op_fn"] == 0  # per-class kept vital_monitor & killed bed FP!
         assert res_pc["mAP50"] == pytest.approx(res_scalar["mAP50"], abs=1e-4)  # PR-curve untouched!
+
+
+# ---------------------------------------------------------------------------
+# Phase 1: Layer-wise WiSE-FT + Frozen Foundation Person-Role Reranker
+# ---------------------------------------------------------------------------
+
+
+class _ToyWiseNet(torch.nn.Module):
+    def __init__(self, val: float):
+        super().__init__()
+        self.model = torch.nn.ModuleList(
+            [torch.nn.Linear(4, 4, bias=False) for _ in range(13)]
+        )
+        with torch.no_grad():
+            for layer in self.model:
+                layer.weight.fill_(val)
+
+
+class TestPhase1WiseFTAndReranker:
+    def test_wise_ft_blends_only_backbone_layers(self, tmp_path):
+        from scripts.eval.wise_ft_and_reranker import build_wise_ft_checkpoint
+
+        ft_p = tmp_path / "ft.pt"
+        coco_p = tmp_path / "coco.pt"
+        out_p = tmp_path / "wise.pt"
+        torch.save({"model": _ToyWiseNet(1.0), "ema": None}, ft_p)
+        torch.save({"model": _ToyWiseNet(3.0), "ema": None}, coco_p)
+
+        _, n_blended = build_wise_ft_checkpoint(ft_p, coco_p, alpha=0.25, out_path=out_p, backbone_layers=11)
+        assert n_blended == 11
+        loaded = torch.load(out_p, map_location="cpu", weights_only=False)["model"]
+        # Backbone layers 0..10: 0.75 * 1.0 + 0.25 * 3.0 = 1.5
+        for i in range(11):
+            assert loaded.model[i].weight.mean().item() == pytest.approx(1.5, abs=1e-5)
+        # Neck/head layers 11..12: untouched at 1.0
+        for i in range(11, 13):
+            assert loaded.model[i].weight.mean().item() == pytest.approx(1.0, abs=1e-5)
+
+    def test_logistic_probe_and_person_role_rerank_untouched_equipment(self):
+        from scripts.eval.wise_ft_and_reranker import (
+            apply_person_role_rerank,
+            fit_l2_logistic_probe,
+            predict_probe_proba,
+        )
+
+        rng = np.random.default_rng(0)
+        x0 = rng.normal(-2.0, 0.5, size=(40, 8)).astype(np.float32)
+        x1 = rng.normal(+2.0, 0.5, size=(40, 8)).astype(np.float32)
+        X = np.vstack([x0, x1])
+        y = np.array([0] * 40 + [1] * 40, dtype=np.int64)
+        coef, bias = fit_l2_logistic_probe(X, y, l2_reg=0.1)
+        probs = predict_probe_proba(X, coef, bias)
+        acc = float(((probs >= 0.5) == y).mean())
+        assert acc >= 0.98
+
+        # Verify rerank flips misclassified patient->doctor but NEVER touches equipment class 11
+        sample = {
+            "domain": "real_public",
+            "pred_boxes": np.array([[0, 0, 10, 10], [20, 20, 40, 40], [50, 50, 80, 80]], dtype=float),
+            "pred_confs": np.array([0.40, 0.80, 0.75], dtype=float),
+            "pred_cls": np.array([0, 1, 11], dtype=int),
+        }
+        # Reranker strongly says box 0 is doctor (0.95) and box 1 is patient (0.05)
+        out = apply_person_role_rerank([sample], [{0: 0.95, 1: 0.05, 2: 0.99}], lam=0.8, tau=0.5, gamma=0.0)
+        assert out[0]["pred_cls"].tolist() == [1, 0, 11]
+        assert out[0]["pred_confs"].tolist() == pytest.approx([0.40, 0.80, 0.75])

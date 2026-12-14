@@ -104,6 +104,7 @@ def allocate_pd_splits(
     val_hn_target: int = 50,
     test_hn_target: int = 100,
     max_train_hn: int = 550,
+    include_partial: bool = False,
 ) -> dict[str, list[dict[str, Any]]]:
     """Group-aware balanced stratified split allocator.
 
@@ -215,12 +216,13 @@ def allocate_pd_splits(
             group_owner[g] = "train"
             train_list.append(rec)
 
-    for rec in partial:
-        g = _gid(rec)
-        if group_owner.get(g) in ("test", "val"):
-            continue
-        group_owner[g] = "train"
-        train_list.append(rec)
+    if include_partial:
+        for rec in partial:
+            g = _gid(rec)
+            if group_owner.get(g) in ("test", "val"):
+                continue
+            group_owner[g] = "train"
+            train_list.append(rec)
 
     train_list.extend(train_hn_pool[:max_train_hn])
 

@@ -27,6 +27,7 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
+import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
@@ -99,6 +100,57 @@ YT_SEARCH_QUERIES: list[str] = [
     "điều dưỡng chăm sóc bệnh nhân tại bệnh viện",
     "tham quan bệnh viện phòng khám hiện đại",
     "vật lý trị liệu phục hồi chức năng bệnh viện",
+    # 5. Extra wide clinical diversity for 6,000+ scale (outpatient, pharmacy, dental, radiology, rehab, wards)
+    "hospital emergency department triage nurse patient",
+    "clinic receptionist checking in patient hospital desk",
+    "doctor nurse hospital corridor walking clinical",
+    "hospital patient room nurse bed checkup",
+    "outpatient surgery center waiting room tour",
+    "medical clinic examination room doctor stethoscope",
+    "nurse administering medication hospital room patient",
+    "hospital physical therapy gym patient walking parallel bars",
+    "occupational therapy hospital patient wheelchair rehab",
+    "hospital pharmacy counter pharmacist patient consultation",
+    "pediatric ward hospital nurse child patient parent",
+    "geriatric care hospital nurse elderly patient walking",
+    "dialysis clinic nurse patient chair hospital",
+    "chemotherapy infusion clinic nurse patient chair",
+    "urgent care clinic doctor examining patient room",
+    "family medicine doctor patient consultation room",
+    "internal medicine clinic doctor examining patient",
+    "cardiology clinic doctor patient ecg examination",
+    "ophthalmology clinic doctor examining patient eye",
+    "ent clinic doctor examining patient throat ear",
+    "dermatology clinic doctor examining patient room",
+    "sports medicine clinic doctor physical exam patient",
+    "hospital xray room radiographer patient positioning",
+    "hospital mri scan room technologist patient",
+    "hospital ultrasound room doctor scanning patient",
+    "maternity ward hospital nurse mother patient room",
+    "post op recovery room nurse patient hospital bed",
+    "hospital hallway wheelchair transport orderly patient",
+    "hospital elevator lobby nurses doctors walking",
+    "new hospital wing tour empty corridors rooms",
+    "modern clinic interior walkthrough waiting area",
+    "hospital cafeteria lobby patients doctors walking",
+    "nursing school clinical simulation lab hospital bed",
+    "medical school OSCE station doctor patient exam",
+    "plab 2 OSCE doctor patient consultation room",
+    "usmle step 2 cs doctor patient physical exam",
+    "nurse handoff bedside shift report hospital patient",
+    "hospital rapid response team clinical simulation",
+    "code blue hospital simulation doctors nurses",
+    "hospital discharge planning nurse patient family",
+    "bệnh viện đa khoa phòng khám bệnh nhân chờ khám",
+    "bác sĩ khám bệnh cho bệnh nhân tại bệnh viện",
+    "khoa cấp cứu bệnh viện bác sĩ điều dưỡng chăm sóc",
+    "phòng nội trú bệnh viện điều dưỡng chăm sóc bệnh nhân",
+    "bệnh viện quốc tế tham quan cơ sở vật chất hành lang",
+    "trung tâm y tế phòng khám bác sĩ y tá bệnh nhân",
+    "phục hồi chức năng tập đi cho bệnh nhân bệnh viện",
+    "hospital japan clinic waiting room tour corridor",
+    "korea hospital interior clinic tour waiting room",
+    "singapore hospital clinic walkthrough corridor",
 ]
 
 OPENVERSE_QUERIES: list[tuple[str, bool]] = [
@@ -110,9 +162,17 @@ OPENVERSE_QUERIES: list[tuple[str, bool]] = [
     ("medical staff hospital clinic", False),
     ("doctor stethoscope patient consultation", False),
     ("physical therapist patient hospital", False),
+    ("hospital doctor rounds patient bed", False),
+    ("emergency room doctor nurse patient", False),
+    ("clinic reception nurse patient desk", False),
+    ("hospital ward patient nurse care", False),
+    ("surgeon doctor scrubs hospital corridor", False),
+    ("elderly patient wheelchair nurse hospital", False),
+    ("outpatient clinic doctor patient exam", False),
     ("empty hospital hallway corridor", True),
     ("empty hospital waiting room chairs", True),
     ("empty clinic examination room", True),
+    ("empty hospital patient ward bed room", True),
 ]
 
 
@@ -138,6 +198,7 @@ class CleanPoolWriter:
         anchor_shas: set[str],
         anchor_dhashes: list[int],
         dhash_thresh: int = 8,
+        resume_manifest: Path | None = None,
     ) -> None:
         self.out_root = out_root
         self.staging_dir = out_root / "01_staging_by_source"
@@ -145,8 +206,10 @@ class CleanPoolWriter:
         self.anchor_shas = anchor_shas
         self.anchor_dhashes = anchor_dhashes
         self.dhash_thresh = dhash_thresh
+        self._lock = threading.Lock()
         self.seen_shas: set[str] = set()
         self.seen_dhashes: list[int] = []
+        self.seen_groups: set[str] = set()
         self.records: list[dict[str, Any]] = []
         self.stats: dict[str, int] = {
             "saved": 0,
@@ -156,6 +219,37 @@ class CleanPoolWriter:
             "drop_anchor_leak": 0,
             "drop_dup": 0,
         }
+        if resume_manifest and resume_manifest.is_file():
+            for ln in resume_manifest.read_text(encoding="utf-8").splitlines():
+                if not ln.strip():
+                    continue
+                try:
+                    rec = json.loads(ln)
+                except Exception:
+                    continue
+                if not Path(rec.get("path", "")).is_file():
+                    continue
+                self.records.append(rec)
+                if rec.get("sha256"):
+                    self.seen_shas.add(rec["sha256"])
+                if rec.get("dhash64"):
+                    self.seen_dhashes.append(int(rec["dhash64"], 16))
+                if rec.get("group_id"):
+                    self.seen_groups.add(str(rec["group_id"]))
+            self.stats["saved"] = len(self.records)
+            print(f"[Resume] Loaded {len(self.records)} existing clean candidates ({len(self.seen_groups)} groups).", flush=True)
+
+    def count_source(self, source: str) -> int:
+        with self._lock:
+            return sum(1 for r in self.records if r.get("source") == source)
+
+    def flush_manifest(self, man_path: Path) -> None:
+        man_path.parent.mkdir(parents=True, exist_ok=True)
+        with self._lock:
+            lines = [json.dumps(r, ensure_ascii=False) for r in self.records]
+        tmp = man_path.with_suffix(".jsonl.tmp")
+        tmp.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+        tmp.replace(man_path)
 
     def try_add_image(
         self,
@@ -196,96 +290,117 @@ class CleanPoolWriter:
         sha = _sha256_bytes(jpg_bytes)
         dh = compute_dhash64(rgb)
 
-        if sha in self.anchor_shas or any(hamming_distance(dh, ah) <= self.dhash_thresh for ah in self.anchor_dhashes):
-            self.stats["drop_anchor_leak"] += 1
-            return None
-        if sha in self.seen_shas or any(hamming_distance(dh, sh) <= self.dhash_thresh for sh in self.seen_dhashes):
-            self.stats["drop_dup"] += 1
-            return None
-        if extra_dhash_list is not None and any(hamming_distance(dh, eh) <= extra_dhash_thresh for eh in extra_dhash_list):
-            self.stats["drop_dup"] += 1
-            return None
+        with self._lock:
+            if sha in self.anchor_shas or any(hamming_distance(dh, ah) <= self.dhash_thresh for ah in self.anchor_dhashes):
+                self.stats["drop_anchor_leak"] += 1
+                return None
+            if sha in self.seen_shas or any(hamming_distance(dh, sh) <= self.dhash_thresh for sh in self.seen_dhashes):
+                self.stats["drop_dup"] += 1
+                return None
+            if extra_dhash_list is not None and any(hamming_distance(dh, eh) <= extra_dhash_thresh for eh in extra_dhash_list):
+                self.stats["drop_dup"] += 1
+                return None
 
-        src_dir = self.staging_dir / source
-        src_dir.mkdir(parents=True, exist_ok=True)
-        safe_cid = re.sub(r"[^a-zA-Z0-9_\-]", "_", candidate_id)
-        dst = src_dir / f"{safe_cid}.jpg"
-        dst.write_bytes(jpg_bytes)
+            src_dir = self.staging_dir / source
+            src_dir.mkdir(parents=True, exist_ok=True)
+            safe_cid = re.sub(r"[^a-zA-Z0-9_\-]", "_", candidate_id)
+            dst = src_dir / f"{safe_cid}.jpg"
+            dst.write_bytes(jpg_bytes)
 
-        self.seen_shas.add(sha)
-        self.seen_dhashes.append(dh)
-        if extra_dhash_list is not None:
-            extra_dhash_list.append(dh)
+            self.seen_shas.add(sha)
+            self.seen_dhashes.append(dh)
+            self.seen_groups.add(str(group_id))
+            if extra_dhash_list is not None:
+                extra_dhash_list.append(dh)
 
-        rec = {
-            "candidate_id": safe_cid,
-            "source": source,
-            "group_id": group_id,
-            "path": str(dst.resolve()),
-            "width": rgb.width,
-            "height": rgb.height,
-            "sha256": sha,
-            "dhash64": f"{dh:016x}",
-            "is_hard_neg_candidate": bool(is_hard_neg_candidate),
-        }
-        self.records.append(rec)
-        self.stats["saved"] += 1
-        return rec
+            rec = {
+                "candidate_id": safe_cid,
+                "source": source,
+                "group_id": group_id,
+                "path": str(dst.resolve()),
+                "width": rgb.width,
+                "height": rgb.height,
+                "sha256": sha,
+                "dhash64": f"{dh:016x}",
+                "is_hard_neg_candidate": bool(is_hard_neg_candidate),
+            }
+            self.records.append(rec)
+            self.stats["saved"] += 1
+            return rec
 
 
 def harvest_youtube_hospital_frames(
     writer: CleanPoolWriter,
     target_frames: int = 50,
     max_frames_per_video: int = 12,
-    frame_interval_sec: int = 6,
+    frame_interval_sec: int = 5,
     queries: list[str] | None = None,
     per_query_videos: int = 6,
+    workers: int = 4,
+    manifest_path: Path | None = None,
 ) -> int:
-    """Harvest wide landscape indoor hospital frames from public videos using yt-dlp + ffmpeg."""
+    """Harvest wide landscape indoor hospital frames from public videos using parallel yt-dlp + ffmpeg."""
     if not shutil.which("yt-dlp") or not shutil.which("ffmpeg"):
         print("[yt_hospital_frames] yt-dlp or ffmpeg missing — skipping.", flush=True)
         return 0
 
+    existing_yt = writer.count_source("yt_hospital_frames")
+    if existing_yt >= target_frames:
+        print(f"[yt_hospital_frames] Already have {existing_yt}/{target_frames} frames — skipping.", flush=True)
+        return existing_yt
+
     q_list = queries or YT_SEARCH_QUERIES
-    seen_vids: set[str] = set()
+    seen_vids: set[str] = {g[3:] for g in writer.seen_groups if g.startswith("yt_")}
     candidates: list[tuple[str, str, int]] = []
 
-    for q in q_list:
+    def _search_q(q: str) -> list[tuple[str, str, int]]:
+        found_q: list[tuple[str, str, int]] = []
         try:
             out = subprocess.check_output(
                 ["yt-dlp", "--flat-playlist", "--dump-single-json", f"ytsearch{per_query_videos}:{q}"],
                 text=True,
-                timeout=30,
+                timeout=35,
                 stderr=subprocess.DEVNULL,
             )
             info = json.loads(out)
-        except Exception as exc:
-            print(f"[yt_hospital_frames] search error for '{q}': {exc}", flush=True)
-            continue
+        except Exception:
+            return found_q
         for e in info.get("entries", []) or []:
             vid = str(e.get("id") or "").strip()
             title = str(e.get("title") or "").strip()
             dur = int(e.get("duration") or 0)
-            if not vid or vid in seen_vids:
-                continue
-            if dur < 20 or dur > 1200:
+            if not vid or dur < 20 or dur > 1500:
                 continue
             t_low = title.lower()
             if any(bw in t_low for bw in YT_BANNED_TITLE_WORDS):
                 continue
-            seen_vids.add(vid)
-            candidates.append((vid, title, dur))
+            found_q.append((vid, title, dur))
+        return found_q
 
-    print(f"[yt_hospital_frames] Found {len(candidates)} candidate public videos; target_frames={target_frames}", flush=True)
-    added_total = 0
+    with ThreadPoolExecutor(max_workers=min(6, max(1, workers))) as sex:
+        for res_q in sex.map(_search_q, q_list):
+            for vid, title, dur in res_q:
+                if vid not in seen_vids:
+                    seen_vids.add(vid)
+                    candidates.append((vid, title, dur))
 
-    with tempfile.TemporaryDirectory(prefix="yt_hosp_") as tmpdir:
-        tmp_p = Path(tmpdir)
-        for vid, title, dur in candidates:
-            if added_total >= target_frames:
-                break
+    print(
+        f"[yt_hospital_frames] Found {len(candidates)} new public videos (existing={existing_yt}, target={target_frames}, workers={workers})",
+        flush=True,
+    )
+    stop_flag = threading.Event()
+    vids_done = 0
+    vids_lock = threading.Lock()
+
+    def _process_video(item: tuple[str, str, int]) -> int:
+        nonlocal vids_done
+        if stop_flag.is_set():
+            return 0
+        vid, title, dur = item
+        with tempfile.TemporaryDirectory(prefix=f"yt_{vid}_") as tmpdir:
+            tmp_p = Path(tmpdir)
             vfile = tmp_p / f"{vid}.mp4"
-            fdir = tmp_p / f"frames_{vid}"
+            fdir = tmp_p / "frames"
             fdir.mkdir(exist_ok=True)
             url = f"https://www.youtube.com/watch?v={vid}"
             try:
@@ -294,27 +409,25 @@ def harvest_youtube_hospital_frames(
                         "yt-dlp",
                         "--no-playlist",
                         "-f", "bestvideo[height<=720][ext=mp4]/best[height<=720][ext=mp4]/worst[height>=360]",
-                        "--max-filesize", "45M",
+                        "--max-filesize", "55M",
                         "--socket-timeout", "15",
                         "-o", str(vfile),
                         url,
                     ],
                     check=True,
-                    timeout=60,
+                    timeout=75,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                 )
             except Exception:
-                continue
+                return 0
 
             if not vfile.is_file():
-                # Handle alternate extension fallback if yt-dlp saved webm/mkv
                 matches = list(tmp_p.glob(f"{vid}.*"))
                 if not matches:
-                    continue
+                    return 0
                 vfile = matches[0]
 
-            # Skip first 4s (intro titles) and extract 1 frame every `frame_interval_sec`
             start_s = 4 if dur > 25 else 1
             try:
                 subprocess.run(
@@ -329,16 +442,15 @@ def harvest_youtube_hospital_frames(
                         str(fdir / "f_%04d.jpg"),
                     ],
                     check=True,
-                    timeout=45,
+                    timeout=50,
                 )
             except Exception:
-                vfile.unlink(missing_ok=True)
-                continue
+                return 0
 
             vid_dhashes: list[int] = []
             vid_added = 0
             for idx, fp in enumerate(sorted(fdir.glob("f_*.jpg")), start=1):
-                if vid_added >= max_frames_per_video or added_total >= target_frames:
+                if vid_added >= max_frames_per_video or writer.count_source("yt_hospital_frames") >= target_frames:
                     break
                 rec = writer.try_add_image(
                     raw_bytes=fp.read_bytes(),
@@ -347,18 +459,39 @@ def harvest_youtube_hospital_frames(
                     group_id=f"yt_{vid}",
                     is_hard_neg_candidate=("empty" in title.lower()),
                     extra_dhash_list=vid_dhashes,
-                    extra_dhash_thresh=14,  # Strong intra-video diversity!
-                    landscape_only=True,    # Strictly block 9:16 YouTube Shorts with giant subtitles!
+                    extra_dhash_thresh=14,
+                    landscape_only=True,
                 )
                 if rec is not None:
                     vid_added += 1
-                    added_total += 1
 
-            print(f"  [yt] {vid} ({dur}s) -> +{vid_added} frames (total={added_total}/{target_frames}) | {title[:55]}", flush=True)
-            vfile.unlink(missing_ok=True)
-            shutil.rmtree(fdir, ignore_errors=True)
+        cur_tot = writer.count_source("yt_hospital_frames")
+        if cur_tot >= target_frames:
+            stop_flag.set()
+        with vids_lock:
+            vids_done += 1
+            if vid_added > 0 or vids_done % 10 == 0:
+                print(
+                    f"  [yt #{vids_done}] {vid} ({dur}s) -> +{vid_added} frames (yt_total={cur_tot}/{target_frames}) | {title[:52]}",
+                    flush=True,
+                )
+            if manifest_path and vids_done % 15 == 0:
+                writer.flush_manifest(manifest_path)
+        return vid_added
 
-    return added_total
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        futs = [ex.submit(_process_video, c) for c in candidates]
+        for fut in as_completed(futs):
+            try:
+                fut.result()
+            except Exception:
+                pass
+            if stop_flag.is_set():
+                break
+
+    if manifest_path:
+        writer.flush_manifest(manifest_path)
+    return writer.count_source("yt_hospital_frames")
 
 
 def harvest_openverse_flickr(
@@ -508,20 +641,32 @@ def main() -> None:
     parser.add_argument("--yt-target", type=int, default=60)
     parser.add_argument("--openverse-target", type=int, default=50)
     parser.add_argument("--openimages-target", type=int, default=50)
-    parser.add_argument("--max-frames-per-video", type=int, default=10)
-    parser.add_argument("--per-query-videos", type=int, default=5)
-    parser.add_argument("--openverse-pages", type=int, default=3)
+    parser.add_argument("--max-frames-per-video", type=int, default=16)
+    parser.add_argument("--frame-interval-sec", type=int, default=5)
+    parser.add_argument("--per-query-videos", type=int, default=12)
+    parser.add_argument("--yt-workers", type=int, default=4)
+    parser.add_argument("--openverse-pages", type=int, default=8)
+    parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
 
+    man_path = args.out_root / "manifests" / "pd_modern_candidates.jsonl"
     anchor_shas, anchor_dhashes = _load_anchor_hashes(args.anchor_hashes)
-    writer = CleanPoolWriter(args.out_root, anchor_shas=anchor_shas, anchor_dhashes=anchor_dhashes)
+    writer = CleanPoolWriter(
+        args.out_root,
+        anchor_shas=anchor_shas,
+        anchor_dhashes=anchor_dhashes,
+        resume_manifest=man_path if args.resume else None,
+    )
 
     if args.yt_target > 0:
         harvest_youtube_hospital_frames(
             writer,
             target_frames=args.yt_target,
             max_frames_per_video=args.max_frames_per_video,
+            frame_interval_sec=args.frame_interval_sec,
             per_query_videos=args.per_query_videos,
+            workers=args.yt_workers,
+            manifest_path=man_path,
         )
     if args.openverse_target > 0:
         harvest_openverse_flickr(
@@ -529,16 +674,12 @@ def main() -> None:
             target_images=args.openverse_target,
             per_query_pages=args.openverse_pages,
         )
+        writer.flush_manifest(man_path)
     if args.openimages_target > 0:
         harvest_openimages_from_hf_checkpoint(writer, target_images=args.openimages_target)
+        writer.flush_manifest(man_path)
 
-    man_dir = args.out_root / "manifests"
-    man_dir.mkdir(parents=True, exist_ok=True)
-    man_path = man_dir / "pd_modern_candidates.jsonl"
-    with man_path.open("w", encoding="utf-8") as f:
-        for r in writer.records:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
-
+    writer.flush_manifest(man_path)
     print(f"\n[DONE] Saved {len(writer.records)} modern candidates -> {man_path}")
     print(f"[STATS] {writer.stats}")
 

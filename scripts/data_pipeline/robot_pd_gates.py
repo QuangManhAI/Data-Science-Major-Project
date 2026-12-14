@@ -54,10 +54,11 @@ def compute_box_iomin_yolo(b1: list[float], b2: list[float]) -> float:
 def class_agnostic_nms_boxes(
     boxes: list[dict[str, Any]],
     iou_thresh: float = 0.65,
-    same_class_iomin_thresh: float = 0.78,
+    same_class_iomin_thresh: float | None = 0.78,
+    same_class_min_area_ratio: float = 0.10,
     score_key: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Eliminate duplicate/double boxes AND nested partial-body boxes on the same person."""
+    """Eliminate duplicate/double boxes AND (optionally) nested partial-body boxes of the same class."""
     if len(boxes) <= 1:
         return list(boxes)
 
@@ -80,13 +81,13 @@ def class_agnostic_nms_boxes(
             if compute_box_iou_yolo(bb, k["bbox_yolo"]) >= iou_thresh:
                 is_dup = True
                 break
-            # Suppress nested partial-body box (e.g., upper torso inside full body) of the same class
-            if cand.get("class_id") == k.get("class_id"):
+            # Suppress nested partial-body/head box inside full body of the SAME class (post-classification only!)
+            if same_class_iomin_thresh is not None and cand.get("class_id") == k.get("class_id"):
                 iomin = compute_box_iomin_yolo(bb, k["bbox_yolo"])
                 a_c = bb[2] * bb[3]
                 a_k = k["bbox_yolo"][2] * k["bbox_yolo"][3]
                 ratio = min(a_c, a_k) / max(a_c, a_k, 1e-9)
-                if iomin >= same_class_iomin_thresh and ratio >= 0.25:
+                if iomin >= same_class_iomin_thresh and ratio >= same_class_min_area_ratio:
                     is_dup = True
                     break
         if not is_dup:
@@ -143,6 +144,27 @@ def _has_blurred_pillarbox(arr_rgb: np.ndarray) -> bool:
     return False
 
 
+def _has_solid_title_bar(arr_rgb: np.ndarray) -> bool:
+    """Detect YouTube video frames with a solid colored bottom/top title banner (e.g., blue caption bar)."""
+    h, w, _ = arr_rgb.shape
+    band_h = max(6, int(h * 0.085))
+    mid = arr_rgb[band_h:-band_h, :, :]
+    mid_std = float(mid.std())
+    if mid_std < 18.0:
+        return False
+    for strip in (arr_rgb[-band_h:, :, :], arr_rgb[:band_h, :, :]):
+        # Check outer 20% left + 20% right of the strip (pure banner wings outside centered title text)
+        q = max(4, w // 5)
+        edges = np.concatenate([strip[:, :q, :], strip[:, -q:, :]], axis=1)
+        e_std = float(edges.std(axis=(0, 1)).max())
+        e_mean = edges.mean(axis=(0, 1))
+        e_chroma = float(e_mean.max() - e_mean.min())
+        # Solid colored banner (high chroma + super flat uniform color per RGB channel on left & right wings)
+        if e_std < 8.5 and e_chroma > 35.0:
+            return True
+    return False
+
+
 def check_modern_color_gate(img: Image.Image) -> tuple[bool, str, dict[str, float]]:
     """Gate 1: Reject grayscale/B&W, sepia/monochrome vintage tints, and archival framed photos."""
     small = img.convert("RGB").resize((160, 160), Image.Resampling.BILINEAR)
@@ -184,11 +206,13 @@ def check_modern_color_gate(img: Image.Image) -> tuple[bool, str, dict[str, floa
     if frac_colorful < 0.08 and min_corr > 0.94:
         return False, "washed_vintage", {"frac_colorful": round(frac_colorful, 3), "min_corr": round(min_corr, 3)}
 
-    # 3. Scanned archival white/black border frame or blurred 16:9 pillarbox
+    # 3. Scanned archival white/black border frame, blurred 16:9 pillarbox, or solid video title banner
     if _has_vintage_border(arr):
         return False, "archival_border_frame", {"mean_chroma": round(mean_chroma, 2)}
     if img.width > img.height * 1.25 and _has_blurred_pillarbox(arr):
         return False, "blurred_pillarbox_video", {"mean_chroma": round(mean_chroma, 2)}
+    if _has_solid_title_bar(arr):
+        return False, "solid_video_title_bar", {"mean_chroma": round(mean_chroma, 2)}
 
     return True, "modern_color", {"mean_chroma": round(mean_chroma, 2), "r_bar": round(r_bar, 3), "min_corr": round(min_corr, 3)}
 
@@ -199,15 +223,22 @@ def filter_robot_geometry_boxes(
     min_box_h: float = 0.055,
     min_aspect_hw: float = 0.42,
     max_single_area: float = 0.72,
+    apply_same_class_nested_nms: bool = True,
 ) -> tuple[bool, str, list[dict[str, Any]]]:
     """Gate 5: Robot-aligned geometry & anti-close-up filter.
 
-    - Removes tiny slivers or flat horizontal hand/arm-only boxes (`h/w < 0.42`)
+    - Removes tiny slivers or small horizontal hand/arm-only boxes (`bw < 0.22 and h/w < 0.42`)
+      while PRESERVING horizontal patients lying on hospital/exam beds (`bw >= 0.22`)!
     - Runs class-agnostic NMS (`IoU >= 0.65`) to eliminate double-boxes
-    - Rejects extreme close-up/selfie/talking-head frames where a single person fills >72% of the frame
-      or touches all 4 borders simultaneously.
+    - Optionally suppresses nested same-class head/torso boxes (post-classification Stage C only!)
+    - Rejects extreme close-up/selfie/talking-head frames where a single person fills >72% of the frame.
     """
-    deduped = class_agnostic_nms_boxes(boxes, iou_thresh=0.65)
+    deduped = class_agnostic_nms_boxes(
+        boxes,
+        iou_thresh=0.65,
+        same_class_iomin_thresh=0.78 if apply_same_class_nested_nms else None,
+        same_class_min_area_ratio=0.10,
+    )
     cleaned: list[dict[str, Any]] = []
     for b in deduped:
         bb = b.get("bbox_yolo")
@@ -216,7 +247,8 @@ def filter_robot_geometry_boxes(
         xc, yc, bw, bh = [float(v) for v in bb]
         if bw < min_box_w or bh < min_box_h:
             continue
-        if (bh / max(bw, 1e-6)) < min_aspect_hw:
+        # Only drop flat horizontal slivers if small (hands/arms); keep lying bed patients (bw >= 0.22)!
+        if bw < 0.22 and (bh / max(bw, 1e-6)) < min_aspect_hw:
             continue
         cleaned.append(b)
 

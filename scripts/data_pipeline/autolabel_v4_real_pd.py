@@ -67,6 +67,15 @@ SIGLIP_BAD_PROMPTS: list[str] = [
     "an outdoor street sidewalk park road, a car seat interior, an arcade game machine, or a television monitor screen",
 ]
 
+SIGLIP_SCENE_GOOD_PROMPTS: list[str] = [
+    "an indoor hospital corridor, clinic waiting room, hospital ward, examination room, or operating room",
+    "a doctor, nurse, or medical staff with a patient inside a modern hospital or medical clinic",
+]
+SIGLIP_SCENE_BAD_PROMPTS: list[str] = [
+    "an outdoor street, park, sidewalk, car interior, sports stadium, museum, or restaurant",
+    "a presentation slide, text screen, YouTube thumbnail with big text, television screen, or arcade machine",
+    "a close-up talking-head studio interview of a single person facing the camera against a logo backdrop",
+]
 VALID_CLINICAL_SCENES = frozenset({"corridor_waiting", "clinic_exam", "ward_bed", "operating_room", "empty_hospital"})
 VALID_HN_SCENES = frozenset({"corridor_waiting", "clinic_exam", "ward_bed", "empty_hospital"})
 
@@ -529,8 +538,8 @@ def run_stage_a_yolo_persons(
                                 "proposal_conf": round(float(cf), 4),
                             }
                         )
-                # Gate 5: Anti-double-box NMS + anti-closeup/headshot before burning VLM GPU!
-                geom_ok, _, props = filter_robot_geometry_boxes(props)
+                # Gate 5 (Stage A): IoU NMS + anti-closeup ONLY (do NOT run same-class nested NMS before roles are known!)
+                geom_ok, _, props = filter_robot_geometry_boxes(props, apply_same_class_nested_nms=False)
                 if not geom_ok:
                     dropped_color_or_geom += 1
                     continue
@@ -563,6 +572,9 @@ def run_stage_bc_dual_consensus_pd(
     max_new: int = 0,
     qwen_batch_size: int = 12,
     hf_checkpoint_repo: str | None = None,
+    hf_checkpoint_prefix: str = "modern_v23_checkpoints",
+    siglip_scene_prefilter: bool = True,
+    siglip_scene_bad_thresh: float = 0.80,
 ) -> int:
     """Stage B (Calibrated SigLIP Role Softmax) + Stage C (Batched Qwen2.5-VL-7B 2-class Set-of-Mark)."""
     import torch
@@ -586,18 +598,20 @@ def run_stage_bc_dual_consensus_pd(
     if not todo:
         return 0
 
-    # --- Stage B: Calibrated SigLIP-SO400M Role Ensemble ---
+    # --- Stage B: Calibrated SigLIP-SO400M Role Ensemble + Fast Whole-Image Scene Pre-Filter ---
     sig_cache_p = proposals_path.with_name("pd_siglip_roles.jsonl")
     sig_by_cid: dict[str, list[dict[str, float]]] = {}
+    scene_bad_by_cid: dict[str, float] = {}
     if sig_cache_p.exists():
         for ln in sig_cache_p.read_text(encoding="utf-8").splitlines():
             if ln.strip():
                 row = json.loads(ln)
                 sig_by_cid[row["candidate_id"]] = row["roles"]
+                scene_bad_by_cid[row["candidate_id"]] = float(row.get("scene_bad_prob", 0.0))
 
     sig_todo = [r for r in todo if r["candidate_id"] not in sig_by_cid]
     if sig_todo:
-        print(f"[PD Stage B:SigLIP] Scoring {len(sig_todo)} images ...", flush=True)
+        print(f"[PD Stage B:SigLIP] Scoring {len(sig_todo)} images (role crops + fast scene pre-filter)...", flush=True)
         s_proc = AutoProcessor.from_pretrained(siglip_model_id)
         try:
             s_model = AutoModel.from_pretrained(siglip_model_id, dtype=torch.float16).to(device).eval()
@@ -606,7 +620,15 @@ def run_stage_bc_dual_consensus_pd(
 
         n_pat = len(SIGLIP_PATIENT_PROMPTS)
         n_doc = len(SIGLIP_DOCTOR_PROMPTS)
-        all_texts = SIGLIP_PATIENT_PROMPTS + SIGLIP_DOCTOR_PROMPTS + SIGLIP_BAD_PROMPTS
+        n_bad = len(SIGLIP_BAD_PROMPTS)
+        n_sg = len(SIGLIP_SCENE_GOOD_PROMPTS)
+        all_texts = (
+            SIGLIP_PATIENT_PROMPTS
+            + SIGLIP_DOCTOR_PROMPTS
+            + SIGLIP_BAD_PROMPTS
+            + SIGLIP_SCENE_GOOD_PROMPTS
+            + SIGLIP_SCENE_BAD_PROMPTS
+        )
         t_in = s_proc(text=all_texts, padding="max_length", truncation=True, return_tensors="pt").to(device)
         with torch.no_grad():
             t_feats = _extract_feature_tensor(s_model.get_text_features(**t_in)).float()
@@ -619,11 +641,13 @@ def run_stage_bc_dual_consensus_pd(
             for idx, rec in enumerate(sig_todo, start=1):
                 props = rec.get("proposals") or []
                 roles_out: list[dict[str, float]] = []
-                if props and Path(rec["path"]).is_file():
+                s_bad_prob = 0.0
+                if Path(rec["path"]).is_file():
                     with Image.open(rec["path"]) as im:
                         rgb = ImageOps.exif_transpose(im).convert("RGB")
                     w, h = rgb.size
-                    crops = []
+                    # Element 0 = whole image for fast scene pre-filter; elements 1..N = person crops
+                    crops = [rgb]
                     for p in props:
                         x1, y1, x2, y2 = yolo_to_xyxy(*p["bbox_yolo"])
                         px1 = max(0, int((x1 - (x2 - x1) * 0.06) * w))
@@ -638,16 +662,26 @@ def run_stage_bc_dual_consensus_pd(
                         im_feats = _extract_feature_tensor(s_model.get_image_features(**im_in)).float()
                         im_feats = im_feats / im_feats.norm(dim=-1, keepdim=True).clamp(min=1e-6)
                         logits = ((im_feats @ t_feats.T) * l_scale + l_bias).cpu().numpy()
-                    for row_l in logits:
+                    # Whole-image scene pre-filter softmax (good vs bad clinical scene)
+                    off_s = n_pat + n_doc + n_bad
+                    sg_max = float(np.max(logits[0, off_s : off_s + n_sg]))
+                    sb_max = float(np.max(logits[0, off_s + n_sg :]))
+                    # Relative 2-way softmax at T=0.8 (conservative: only drops clearly non-clinical/slide scenes)
+                    m_s = max(sg_max * 1.25, sb_max * 1.25)
+                    eg = float(np.exp(sg_max * 1.25 - m_s))
+                    eb = float(np.exp(sb_max * 1.25 - m_s))
+                    s_bad_prob = round(eb / (eg + eb), 4)
+                    for row_l in logits[1:]:
                         roles_out.append(
                             compute_calibrated_siglip_role_probs(
                                 patient_logits=row_l[:n_pat].tolist(),
                                 doctor_logits=row_l[n_pat : n_pat + n_doc].tolist(),
-                                bad_logits=row_l[n_pat + n_doc :].tolist(),
+                                bad_logits=row_l[n_pat + n_doc : off_s].tolist(),
                             )
                         )
                 sig_by_cid[rec["candidate_id"]] = roles_out
-                sf.write(json.dumps({"candidate_id": rec["candidate_id"], "roles": roles_out}) + "\n")
+                scene_bad_by_cid[rec["candidate_id"]] = s_bad_prob
+                sf.write(json.dumps({"candidate_id": rec["candidate_id"], "scene_bad_prob": s_bad_prob, "roles": roles_out}) + "\n")
                 if idx % 400 == 0 or idx == len(sig_todo):
                     sf.flush()
                     print(f"[PD Stage B:SigLIP] {idx}/{len(sig_todo)} ({idx/max(time.time()-t0,1e-3):.1f} img/s)", flush=True)
@@ -656,6 +690,47 @@ def run_stage_bc_dual_consensus_pd(
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+
+    # Fast-reject blatantly non-clinical/slide/outdoor images BEFORE loading/running Qwen2.5-VL-7B!
+    qwen_todo: list[dict[str, Any]] = []
+    prefilter_dropped = 0
+    if siglip_scene_prefilter:
+        with results_path.open("a", encoding="utf-8") as fout_pre:
+            for rec in todo:
+                cid = rec["candidate_id"]
+                s_bp = scene_bad_by_cid.get(cid, 0.0)
+                if s_bp >= siglip_scene_bad_thresh:
+                    prefilter_dropped += 1
+                    fout_pre.write(
+                        json.dumps(
+                            {
+                                "candidate_id": cid,
+                                "source": rec.get("source", "unknown"),
+                                "group_id": rec.get("group_id", cid),
+                                "path": rec["path"],
+                                "width": rec.get("width", 0),
+                                "height": rec.get("height", 0),
+                                "sha256": rec.get("sha256", ""),
+                                "dhash64": rec.get("dhash64", ""),
+                                "decision": "AUTO_REJECT",
+                                "category": "rejected",
+                                "annotated_classes": [0, 1],
+                                "boxes": [],
+                                "min_box_conf": 0.0,
+                                "reason": f"siglip_scene_prefilter_bad={s_bp:.2f}",
+                                "scene_info": {"parse_ok": True, "real_photo": True, "indoor_clinical": False, "scene_type": "other", "exhaustive": False},
+                            },
+                            ensure_ascii=False,
+                        )
+                        + "\n"
+                    )
+                else:
+                    qwen_todo.append(rec)
+        print(f"[PD Stage B->C Pre-Filter] Fast-dropped {prefilter_dropped}/{len(todo)} obvious non-hospital/slide images; sending {len(qwen_todo)} to Qwen2.5-VL!", flush=True)
+    else:
+        qwen_todo = list(todo)
+    if not qwen_todo:
+        return max(0, rem_before - len(todo))
 
     # --- Stage C: Batched Qwen2.5-VL-7B 2-Class Set-of-Mark Verification ---
     vram_gb = (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)) if torch.cuda.is_available() else 24.0
@@ -704,8 +779,8 @@ def run_stage_bc_dual_consensus_pd(
     bs = max(1, int(qwen_batch_size))
 
     with results_path.open("a", encoding="utf-8") as fout:
-        for b_start in range(0, len(todo), bs):
-            chunk = todo[b_start : b_start + bs]
+        for b_start in range(0, len(qwen_todo), bs):
+            chunk = qwen_todo[b_start : b_start + bs]
             valid_recs, prompts, imgs = [], [], []
             for rec in chunk:
                 if not Path(rec["path"]).is_file():
@@ -798,14 +873,14 @@ def run_stage_bc_dual_consensus_pd(
                 }
                 fout.write(json.dumps(out_row, ensure_ascii=False) + "\n")
                 processed += 1
-                if processed % 120 == 0 or processed == len(todo):
+                if processed % 120 == 0 or processed == len(qwen_todo):
                     fout.flush()
                     rate = processed / max(time.time() - t0, 1e-3)
                     print(
-                        f"[PD Stage C:Qwen] {processed}/{len(todo)} ({rate:.2f} img/s) | dec={dict(dec_counts)} | cat={dict(cat_counts)}",
+                        f"[PD Stage C:Qwen] {processed}/{len(qwen_todo)} ({rate:.2f} img/s) | dec={dict(dec_counts)} | cat={dict(cat_counts)}",
                         flush=True,
                     )
-                if hf_checkpoint_repo and (processed % 600 == 0 or processed == len(todo)):
+                if hf_checkpoint_repo and (processed % 600 == 0 or processed == len(qwen_todo)):
                     try:
                         from huggingface_hub import HfApi
                         tok = (os.environ.get("HF_TOKEN") or "").strip() or None
@@ -814,12 +889,12 @@ def run_stage_bc_dual_consensus_pd(
                             api.create_repo(repo_id=hf_checkpoint_repo, repo_type="dataset", private=True, exist_ok=True)
                             api.upload_file(
                                 path_or_fileobj=str(results_path),
-                                path_in_repo="staging_checkpoints/pd_autolabel_results.jsonl",
+                                path_in_repo=f"{hf_checkpoint_prefix}/pd_autolabel_results.jsonl",
                                 repo_id=hf_checkpoint_repo,
                                 repo_type="dataset",
-                                commit_message=f"Checkpoint pd_autolabel_results ({processed}/{len(todo)})",
+                                commit_message=f"Checkpoint {hf_checkpoint_prefix}/pd_autolabel_results ({processed}/{len(qwen_todo)})",
                             )
-                            print(f"  [HF Checkpoint] Mirrored pd_autolabel_results.jsonl ({processed}/{len(todo)})", flush=True)
+                            print(f"  [HF Checkpoint] Mirrored {hf_checkpoint_prefix}/pd_autolabel_results.jsonl ({processed}/{len(qwen_todo)})", flush=True)
                     except Exception as exc:
                         print(f"  [HF Checkpoint] Warning: {exc}", flush=True)
 
@@ -841,6 +916,8 @@ def main() -> None:
     parser.add_argument("--qwen-batch-size", type=int, default=12)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--hf-checkpoint-repo", default=None)
+    parser.add_argument("--hf-checkpoint-prefix", default="modern_v23_checkpoints")
+    parser.add_argument("--no-siglip-scene-prefilter", action="store_true")
     args = parser.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -858,6 +935,8 @@ def main() -> None:
             max_new=args.max_new,
             qwen_batch_size=args.qwen_batch_size,
             hf_checkpoint_repo=args.hf_checkpoint_repo,
+            hf_checkpoint_prefix=args.hf_checkpoint_prefix,
+            siglip_scene_prefilter=not args.no_siglip_scene_prefilter,
         )
 
 

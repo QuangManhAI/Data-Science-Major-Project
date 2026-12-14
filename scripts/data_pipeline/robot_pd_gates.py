@@ -34,12 +34,30 @@ def compute_box_iou_yolo(b1: list[float], b2: list[float]) -> float:
     return float(inter / max(union, 1e-9))
 
 
+def compute_box_iomin_yolo(b1: list[float], b2: list[float]) -> float:
+    """Compute intersection / min(area1, area2) to detect nested double-boxes on the same person."""
+    x1a, y1a = b1[0] - b1[2] / 2.0, b1[1] - b1[3] / 2.0
+    x2a, y2a = b1[0] + b1[2] / 2.0, b1[1] + b1[3] / 2.0
+    x1b, y1b = b2[0] - b2[2] / 2.0, b2[1] - b2[3] / 2.0
+    x2b, y2b = b2[0] + b2[2] / 2.0, b2[1] + b2[3] / 2.0
+
+    ix1, iy1 = max(x1a, x1b), max(y1a, y1b)
+    ix2, iy2 = min(x2a, x2b), min(y2a, y2b)
+    inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
+    if inter <= 0.0:
+        return 0.0
+    area_a = max(0.0, x2a - x1a) * max(0.0, y2a - y1a)
+    area_b = max(0.0, x2b - x1b) * max(0.0, y2b - y1b)
+    return float(inter / max(min(area_a, area_b), 1e-9))
+
+
 def class_agnostic_nms_boxes(
     boxes: list[dict[str, Any]],
     iou_thresh: float = 0.65,
+    same_class_iomin_thresh: float = 0.78,
     score_key: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Eliminate duplicate/double boxes on the same person regardless of predicted class."""
+    """Eliminate duplicate/double boxes AND nested partial-body boxes on the same person."""
     if len(boxes) <= 1:
         return list(boxes)
 
@@ -57,9 +75,22 @@ def class_agnostic_nms_boxes(
         bb = cand.get("bbox_yolo")
         if not bb or len(bb) != 4:
             continue
-        if any(compute_box_iou_yolo(bb, k["bbox_yolo"]) >= iou_thresh for k in kept):
-            continue
-        kept.append(cand)
+        is_dup = False
+        for k in kept:
+            if compute_box_iou_yolo(bb, k["bbox_yolo"]) >= iou_thresh:
+                is_dup = True
+                break
+            # Suppress nested partial-body box (e.g., upper torso inside full body) of the same class
+            if cand.get("class_id") == k.get("class_id"):
+                iomin = compute_box_iomin_yolo(bb, k["bbox_yolo"])
+                a_c = bb[2] * bb[3]
+                a_k = k["bbox_yolo"][2] * k["bbox_yolo"][3]
+                ratio = min(a_c, a_k) / max(a_c, a_k, 1e-9)
+                if iomin >= same_class_iomin_thresh and ratio >= 0.25:
+                    is_dup = True
+                    break
+        if not is_dup:
+            kept.append(cand)
     return kept
 
 
@@ -89,6 +120,26 @@ def _has_vintage_border(arr_rgb: np.ndarray) -> bool:
             # Allow letterboxed 16:9 CCTV ONLY if top/bot black bars, NOT left+right mat with cream border
             if float(left.mean()) > 220.0 and float(right.mean()) > 220.0:
                 return True
+    return False
+
+
+def _has_blurred_pillarbox(arr_rgb: np.ndarray) -> bool:
+    """Detect vertical phone videos re-encoded as 16:9 with blurred/black sidebars."""
+    h, w, _ = arr_rgb.shape
+    if w < h:
+        return False
+    gray = 0.299 * arr_rgb[:, :, 0] + 0.587 * arr_rgb[:, :, 1] + 0.114 * arr_rgb[:, :, 2]
+    # Simple high-frequency edge energy via finite differences
+    gx = np.abs(np.diff(gray, axis=1))
+    gy = np.abs(np.diff(gray, axis=0))
+    energy = gx[:-1, :] + gy[:, :-1]
+    side_w = max(8, int(w * 0.18))
+    left_e = float(energy[:, :side_w].mean())
+    right_e = float(energy[:, -side_w:].mean())
+    mid_e = float(energy[:, side_w:-side_w].mean())
+    # Both side bars dramatically smoother/blurrier than center -> classic blurred/black pillarbox!
+    if mid_e > 6.5 and left_e < mid_e * 0.28 and right_e < mid_e * 0.28:
+        return True
     return False
 
 
@@ -133,9 +184,11 @@ def check_modern_color_gate(img: Image.Image) -> tuple[bool, str, dict[str, floa
     if frac_colorful < 0.08 and min_corr > 0.94:
         return False, "washed_vintage", {"frac_colorful": round(frac_colorful, 3), "min_corr": round(min_corr, 3)}
 
-    # 3. Scanned archival white/black border frame
+    # 3. Scanned archival white/black border frame or blurred 16:9 pillarbox
     if _has_vintage_border(arr):
         return False, "archival_border_frame", {"mean_chroma": round(mean_chroma, 2)}
+    if img.width > img.height * 1.25 and _has_blurred_pillarbox(arr):
+        return False, "blurred_pillarbox_video", {"mean_chroma": round(mean_chroma, 2)}
 
     return True, "modern_color", {"mean_chroma": round(mean_chroma, 2), "r_bar": round(r_bar, 3), "min_corr": round(min_corr, 3)}
 

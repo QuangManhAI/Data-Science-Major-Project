@@ -52,7 +52,7 @@ def test_calibrated_siglip_role_probs_and_consensus_routing() -> None:
     assert probs["patient_prob"] < 0.10
     assert probs["bad_prob"] < 0.01
 
-    parsed = pd_label.parse_qwen_pd_json('{"real_photo":true,"clinical":true,"exhaustive":true,"b":[[0,"doctor",0.95],[1,"patient",0.90]]}')
+    parsed = pd_label.parse_qwen_pd_json('{"real_photo":true,"indoor_clinical":true,"scene_type":"clinic_exam","exhaustive":true,"b":[[0,"doctor",0.95,1,1],[1,"patient",0.90,0,1]]}')
     assert parsed["real_photo"] is True and len(parsed["boxes"]) == 2
 
     res = pd_label.classify_pd_consensus(
@@ -118,9 +118,31 @@ def test_calibrated_siglip_role_probs_and_consensus_routing() -> None:
 
     # Parser MUST handle "#0" and "[1]" formatted box IDs cleanly
     hash_parsed = pd_label.parse_qwen_pd_json(
-        '{"real_photo":true,"indoor_clinical":true,"no_gore_or_closeup":true,"no_text_overlay":true,"scene_type":"clinic_exam","exhaustive":true,"b":[["#0","doctor",0.95,1,1],["[1]","patient",0.92,0,1]]}'
+        '{"real_photo":true,"indoor_clinical":true,"no_gore_or_closeup":true,"no_text_overlay":true,"talking_head_interview":false,"scene_type":"clinic_exam","exhaustive":true,"b":[["#0","doctor",0.95,1,1],["[1]","patient",0.92,0,1]]}'
     )
     assert hash_parsed["parse_ok"] is True and [b["id"] for b in hash_parsed["boxes"]] == [0, 1]
+
+    # v2.3: Talking-head interview AND scene_type="other" MUST be rejected!
+    res_th = pd_label.classify_pd_consensus(
+        scene_info={"parse_ok": True, "real_photo": True, "indoor_clinical": True, "talking_head_interview": True, "scene_type": "clinic_exam", "exhaustive": True},
+        verified_boxes=[{"bbox_yolo": [0.5, 0.5, 0.4, 0.7], "qwen_label": "doctor", "qwen_conf": 0.95, "has_medical_attire": True, "is_real_human": True, "siglip_role_prob": 0.98}],
+    )
+    assert res_th["decision"] == "AUTO_REJECT" and res_th["reason"] == "talking_head_interview_rejected"
+
+    res_other = pd_label.classify_pd_consensus(
+        scene_info={"parse_ok": True, "real_photo": True, "indoor_clinical": True, "talking_head_interview": False, "scene_type": "other", "exhaustive": True},
+        verified_boxes=[{"bbox_yolo": [0.5, 0.5, 0.4, 0.7], "qwen_label": "doctor", "qwen_conf": 0.95, "has_medical_attire": True, "is_real_human": True, "siglip_role_prob": 0.98}],
+    )
+    assert res_other["decision"] == "AUTO_REJECT" and "non_hospital_scene_type" in res_other["reason"]
+
+    # v2.3: Nested same-class partial-body double-box MUST be suppressed!
+    from scripts.data_pipeline import robot_pd_gates as gates
+    nested = [
+        {"class_id": 0, "bbox_yolo": [0.5, 0.55, 0.30, 0.70], "consensus_conf": 0.94},
+        {"class_id": 0, "bbox_yolo": [0.5, 0.42, 0.26, 0.36], "consensus_conf": 0.78},  # nested torso inside full body!
+    ]
+    g_ok, _, cleaned = gates.filter_robot_geometry_boxes(nested)
+    assert g_ok and len(cleaned) == 1 and cleaned[0]["consensus_conf"] == 0.94
 
 
 def test_build_v4_real_pd_dataset_creates_clear_4_folders_and_audits(tmp_path: Path) -> None:

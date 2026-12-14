@@ -62,29 +62,31 @@ SIGLIP_DOCTOR_PROMPTS: list[str] = [
 ]
 SIGLIP_BAD_PROMPTS: list[str] = [
     "a cartoon drawing, illustration, medical x-ray scan, diagram, or computer screenshot",
-    "a close-up surgical wound with blood, childbirth blood gore, open surgery close-up, or medical doll mannequin",
-    "a formal studio portrait headshot of a person in a business suit and tie against a plain or bookshelf background",
+    "a close-up surgical wound with blood, childbirth blood gore, open surgery close-up, or plastic baby doll CPR mannequin",
+    "a formal studio portrait headshot or talking-head interview of a person speaking directly into the camera",
     "an outdoor street sidewalk park road, a car seat interior, an arcade game machine, or a television monitor screen",
 ]
 
+VALID_CLINICAL_SCENES = frozenset({"corridor_waiting", "clinic_exam", "ward_bed", "operating_room", "empty_hospital"})
 VALID_HN_SCENES = frozenset({"corridor_waiting", "clinic_exam", "ward_bed", "empty_hospital"})
 
 QWEN_PD_SYSTEM_PROMPT = """Strict robot-vision clinical auditor for 2 human classes in MODERN COLOR INDOOR hospital/clinic photos:
 - "doctor": REAL human inside a hospital/clinic VISIBLY wearing medical attire (white lab coat, medical scrubs, nurse uniform, surgical gown/cap, or stethoscope). NEVER label a person in a business suit/tie, military uniform, or plain civilian clothes as doctor.
-- "patient": REAL human inside a hospital/clinic/corridor/waiting room NOT wearing medical attire (civilian walking in hospital hallway, sitting in waiting room/clinic chair, sitting in wheelchair, lying in hospital bed, or consulting with a doctor).
-- "reject": outdoor street/park/car/museum/office/studio scene, person in business suit portrait, doll/mannequin/poster/TV screen, heavily obscured sliver, or non-photo.
+- "patient": REAL living human inside a hospital/clinic/corridor/waiting room NOT wearing medical attire (civilian walking in hospital hallway, sitting in waiting room/clinic chair, sitting in wheelchair, lying in hospital bed, or consulting with a doctor). NEVER label a plastic doll, toy baby, or CPR mannequin as patient!
+- "reject": outdoor street/park/car/museum/office/studio scene, talking-head interview facing camera, plastic doll/mannequin/poster/TV screen, heavily obscured sliver, or non-photo.
 
 Given LARGE numbered boxes [0], [1], ... drawn in DISTINCT colors on the photo, read EACH integer box ID carefully!
 Reply ONLY compact valid JSON (no markdown, no explanation):
-{"real_photo":true,"indoor_clinical":true,"no_gore_or_closeup":true,"no_text_overlay":true,"scene_type":"clinic_exam","exhaustive":true,"b":[[0,"doctor",0.95,1,1],[1,"patient",0.92,0,1]]}
+{"real_photo":true,"indoor_clinical":true,"no_gore_or_closeup":true,"no_text_overlay":true,"talking_head_interview":false,"scene_type":"clinic_exam","exhaustive":true,"b":[[0,"doctor",0.95,1,1],[1,"patient",0.92,0,1]]}
 Rules:
 - real_photo: true ONLY for modern real camera photos (false for drawings/cartoons/vintage B&W/sepia/X-rays/screenshots).
-- indoor_clinical: true ONLY if clearly INSIDE a real hospital/clinic/corridor/waiting room/exam room/ward/OR (false for outdoor street/park/car interior/museum/TV screen/arcade/office/studio).
+- indoor_clinical: true ONLY if clearly INSIDE a real hospital/clinic/corridor/waiting room/exam room/ward/OR (false for outdoor street/park/car interior/museum/TV screen/arcade/office/studio/logo backdrop).
 - no_gore_or_closeup: false if bloody surgery/childbirth gore, extreme close-up of face/hands/IV needle/syringe, or graphic icons drawn over the photo.
-- no_text_overlay: false if presentation slide, big title banner, large YouTube subtitles covering people, or interview logo backdrop.
-- scene_type: MUST be one of "corridor_waiting", "clinic_exam", "ward_bed", "operating_room", "empty_hospital", "other".
+- no_text_overlay: false if ANY burned-in captions, floating quote text, lower-third speaker name bar (e.g. "Dr. Name, MD"), colored bottom title bar, watermark/slide text covering the image, or logo backdrop.
+- talking_head_interview: true if a doctor/nurse/host is facing directly into the camera in a close-up talking-head interview, vlog, or promotional introduction (false for natural hospital work, examination, corridor walking, or ward scenes).
+- scene_type: MUST be one of "corridor_waiting", "clinic_exam", "ward_bed", "operating_room", "empty_hospital", "other" (for empty hospital rooms, MUST show wide open corridor/chairs/equipment, NOT a blank close-up wall!).
 - exhaustive: true if ALL clearly visible real people in the scene are boxed and unambiguously classified.
-- b: list of [box_id, "patient"|"doctor", conf, has_medical_attire(1 or 0), is_real_human(1 or 0)]; omit rejected boxes."""
+- b: list of [box_id, "patient"|"doctor", conf, has_medical_attire(1 or 0), is_real_human(1 or 0)]; set is_real_human=0 for ANY plastic doll, toy, or mannequin! Omit rejected boxes."""
 
 _SOM_PALETTE = [
     (255, 45, 45),    # #0 Bright Red
@@ -155,6 +157,7 @@ def parse_qwen_pd_json(raw_text: str) -> dict[str, Any]:
         "indoor_clinical": False,
         "no_gore_or_closeup": False,
         "no_text_overlay": False,
+        "talking_head_interview": True,
         "scene_type": "other",
         "exhaustive": False,
         "boxes": [],
@@ -226,6 +229,7 @@ def parse_qwen_pd_json(raw_text: str) -> dict[str, Any]:
         "indoor_clinical": indoor_clin,
         "no_gore_or_closeup": bool(raw.get("no_gore_or_closeup", True)),
         "no_text_overlay": bool(raw.get("no_text_overlay", True)),
+        "talking_head_interview": bool(raw.get("talking_head_interview", False)),
         "scene_type": str(raw.get("scene_type", "other")).strip().lower(),
         "exhaustive": bool(raw.get("exhaustive", False)),
         "boxes": boxes_norm,
@@ -300,6 +304,14 @@ def classify_pd_consensus(
             "min_box_conf": 0.0,
             "reason": "text_overlay_or_slide_rejected",
         }
+    if bool(scene_info.get("talking_head_interview", False)):
+        return {
+            "decision": "AUTO_REJECT",
+            "category": "rejected",
+            "boxes": [],
+            "min_box_conf": 0.0,
+            "reason": "talking_head_interview_rejected",
+        }
     indoor_clinical = bool(scene_info.get("indoor_clinical", scene_info.get("clinical", False)))
     if not indoor_clinical:
         return {
@@ -308,6 +320,15 @@ def classify_pd_consensus(
             "boxes": [],
             "min_box_conf": 0.0,
             "reason": "non_indoor_clinical_scene",
+        }
+    scene_t_raw = scene_info.get("scene_type")
+    if scene_t_raw is not None and str(scene_t_raw).strip().lower() not in VALID_CLINICAL_SCENES:
+        return {
+            "decision": "AUTO_REJECT",
+            "category": "rejected",
+            "boxes": [],
+            "min_box_conf": 0.0,
+            "reason": f"non_hospital_scene_type={scene_t_raw}",
         }
 
     accepted: list[dict[str, Any]] = []
@@ -438,7 +459,7 @@ def run_stage_a_yolo_persons(
     proposals_path: Path,
     yolo_weights: str = "yolo26x.pt",
     imgsz: int = 960,
-    conf: float = 0.25,
+    conf: float = 0.32,
     max_persons: int = 12,
     device: str = "cuda",
 ) -> None:
@@ -697,9 +718,9 @@ def run_stage_bc_dual_consensus_pd(
                         rgb = rgb.resize((max(32, int(rgb.width * sc)), max(32, int(rgb.height * sc))), Image.Resampling.LANCZOS)
                 som = render_high_contrast_som_pd(rgb, props) if props else rgb
                 up = (
-                    f"Classify {len(props)} color-coded numbered box(es) [0..{len(props)-1}] as patient, doctor, or reject using INTEGER box_id (0, 1, ...). Include ALL JSON keys: real_photo, indoor_clinical, no_gore_or_closeup, no_text_overlay, scene_type, exhaustive, b."
+                    f"Classify {len(props)} color-coded numbered box(es) [0..{len(props)-1}] as patient, doctor, or reject using INTEGER box_id (0, 1, ...). Include ALL JSON keys: real_photo, indoor_clinical, no_gore_or_closeup, no_text_overlay, talking_head_interview, scene_type, exhaustive, b."
                     if props
-                    else "No people boxed. Is this a real EMPTY INDOOR hospital/clinic corridor, waiting room, exam room, or ward (hard negative)? Reply full JSON with scene_type and b:[]."
+                    else "No people boxed. Is this a wide, clear EMPTY INDOOR hospital/clinic corridor, waiting room, exam room, or ward (NOT a blank close-up wall or TV)? Reply full JSON with scene_type and b:[]."
                 )
                 msgs = [
                     {"role": "system", "content": [{"type": "text", "text": QWEN_PD_SYSTEM_PROMPT}]},
@@ -770,6 +791,7 @@ def run_stage_bc_dual_consensus_pd(
                         "indoor_clinical": bool(parsed.get("indoor_clinical", False)),
                         "no_gore_or_closeup": bool(parsed.get("no_gore_or_closeup", True)),
                         "no_text_overlay": bool(parsed.get("no_text_overlay", True)),
+                        "talking_head_interview": bool(parsed.get("talking_head_interview", False)),
                         "scene_type": str(parsed.get("scene_type", "other")),
                         "exhaustive": bool(parsed.get("exhaustive", False)),
                     },

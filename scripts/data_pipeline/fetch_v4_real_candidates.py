@@ -328,29 +328,30 @@ WIKIMEDIA_CLASS_SOURCES: dict[int, dict[str, list[str]]] = {
     },
     14: {
         "categories": [
-            "Category:Crash_carts",
-            "Category:Medical_carts",
-            "Category:Hospital_trolleys",
+            "Category:Medical_equipment",
+            "Category:Operating_theaters",
+            "Category:Intensive_care_units",
         ],
         "queries": [
-            "medical crash cart trolley hospital",
-            "stainless steel medical trolley instrument cart",
-            "hospital dressing trolley rolling drawers",
-            "emergency resuscitation cart hospital",
+            "medical trolley hospital",
+            "crash cart hospital",
+            "hospital instrument cart",
+            "surgical trolley operating room",
+            "emergency cart medical",
         ],
     },
     15: {
         "categories": [
             "Category:Patient_monitors",
             "Category:Medical_monitors",
-            "Category:Vital_signs_monitors",
             "Category:Intensive_care_units",
         ],
         "queries": [
-            "patient vital signs monitor ecg screen hospital",
-            "icu bedside monitor waveform display",
-            "cardiac monitor medical equipment screen",
-            "multiparameter patient monitor hospital",
+            "vital signs monitor hospital",
+            "patient monitor ecg",
+            "icu monitor bedside",
+            "cardiac monitor hospital",
+            "anesthesia monitor screen",
         ],
     },
     16: {
@@ -519,29 +520,24 @@ def filter_openimages_records(
                 buckets[HARD_NEGATIVE_CLASS_ID].append((rank, 0, img_id, sorted(pos_mids), []))
             continue
 
-        # Assign to best matching target class (prefer specialized classes with fewer photos over generic chair/person)
-        # Priority order: rare equipment first -> wheelchair/bed/stretcher -> doctor -> patient -> chair
-        class_priority = [12, 13, 14, 15, 3, 5, 6, 7, 8, 9, 10, 4, 2, 11, 1, 0, 16]
-        chosen_cls: int | None = None
-        for cid in class_priority:
-            if cid not in matched_classes:
-                continue
-            if cid in CONTEXT_PREFERRED_CLASSES and not has_hosp_ctx and cid not in {3, 5, 6, 7, 9, 10}:
-                # Require hospital context for generic bed/chair/cart/countertop/water/monitor
-                continue
-            chosen_cls = cid
-            break
-
-        if chosen_cls is None:
-            continue
-
+        # Add image to ALL eligible matched_classes buckets so high-volume hospital scenes
+        # can fill every deficit class (patient, doctor, bed, trolley, monitor, chair, etc.)
+        # instead of being starved by a single higher-priority class cap!
+        tags_sorted = sorted(pos_mids)
         ctx_rank = 0 if has_hosp_ctx else 1
-        box_rank = 0 if (chosen_cls in bbox_classes) else 1
-        buckets[chosen_cls].append((ctx_rank, box_rank, img_id, sorted(pos_mids), prior_boxes))
+        for cid in matched_classes:
+            if cid in CONTEXT_PREFERRED_CLASSES and not has_hosp_ctx and cid not in {3, 5, 6, 7, 9, 10}:
+                continue
+            box_rank = 0 if (cid in bbox_classes) else 1
+            buckets[cid].append((ctx_rank, box_rank, img_id, tags_sorted, prior_boxes))
 
+    # Select in rarest-bucket-first order, skipping already-selected image IDs globally
+    selection_order = [12, 14, 15, 13, 3, 5, 6, 8, 4, 2, 11, 7, 9, 10, 16, 1, 0, HARD_NEGATIVE_CLASS_ID]
     selected: list[dict[str, Any]] = []
     seen_img_ids: set[str] = set()
-    for cid in sorted(buckets.keys()):
+    for cid in selection_order:
+        if cid not in buckets:
+            continue
         cap = hard_neg_cap if cid == HARD_NEGATIVE_CLASS_ID else per_class_cap
         entries = sorted(buckets[cid], key=lambda x: (x[0], x[1], x[2]))
         taken = 0

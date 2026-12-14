@@ -612,3 +612,18 @@ def test_eval_hard_negative_fp_rate(tmp_path: Path) -> None:
     assert res["total_fp_boxes"] == 2
     assert res["per_class_fp_boxes"]["vital_monitor"] == 1
     assert res["per_class_fp_boxes"]["patient"] == 1
+
+
+def test_transformers_v5_feature_tensor_extraction_and_gdino_kiosk_mapping() -> None:
+    class _FakePoolOut:
+        def __init__(self, t: torch.Tensor):
+            self.pooler_output = t
+
+    raw = torch.randn(3, 16)
+    assert torch.equal(autolabel._extract_feature_tensor(raw), raw)
+    assert torch.equal(autolabel._extract_feature_tensor(_FakePoolOut(raw)), raw)
+    assert autolabel._map_gdino_label_to_class("kiosk") == 3
+    assert autolabel._map_gdino_label_to_class("water dispenser") == 8
+    assert autolabel._map_gdino_label_to_class("sanitizer dispenser") == 5
+    assert autolabel._map_gdino_label_to_class("medical trolley") == 14
+    assert autolabel._map_gdino_label_to_class("patient monitor") == 15

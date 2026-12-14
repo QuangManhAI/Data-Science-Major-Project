@@ -78,34 +78,48 @@ GDINO_PHRASE_TO_CLASS: dict[str, int] = {
     "wheelchair": 2,
     "check-in kiosk": 3,
     "ticket kiosk": 3,
+    "kiosk": 3,
+    "touchscreen": 3,
     "reception counter": 4,
     "reception desk": 4,
+    "counter": 4,
     "hand sanitizer dispenser": 5,
     "sanitizer stand": 5,
+    "sanitizer": 5,
+    "dispenser": 5,
     "fire extinguisher": 6,
     "fire hose cabinet": 6,
+    "extinguisher": 6,
     "medical waste bin": 7,
     "biohazard bin": 7,
+    "waste bin": 7,
+    "trash bin": 7,
     "water dispenser": 8,
     "water cooler": 8,
     "toilet": 9,
     "elevator doors": 10,
+    "elevator": 10,
     "hospital bed": 11,
     "stretcher": 12,
     "gurney": 12,
     "iv stand": 13,
     "iv drip pole": 13,
+    "drip pole": 13,
+    "iv pole": 13,
     "medical trolley": 14,
     "crash cart": 14,
+    "trolley": 14,
+    "cart": 14,
     "vital signs monitor": 15,
     "patient monitor": 15,
+    "monitor": 15,
     "waiting chair": 16,
 }
 
-# Batched GroundingDINO prompt groups (splitting into 2 concise prompts maximizes GroundingDINO recall!)
+# Batched GroundingDINO prompt groups (concise phrases that match BERT tokenization cleanly!)
 GDINO_PROMPT_GROUPS: list[str] = [
-    "wheelchair . hospital bed . stretcher . gurney . iv drip pole . medical trolley . crash cart . vital signs monitor .",
-    "check-in kiosk . reception counter . hand sanitizer dispenser . fire extinguisher . medical waste bin . water cooler . elevator doors .",
+    "wheelchair . hospital bed . stretcher . gurney . iv pole . medical trolley . crash cart . patient monitor .",
+    "kiosk . reception desk . sanitizer dispenser . fire extinguisher . waste bin . water cooler . elevator doors .",
 ]
 
 # SigLIP-SO400M descriptive prompts for all 17 classes + explicit negative/distractor prompts
@@ -411,11 +425,25 @@ def _parse_qwen_json(raw_text: str) -> dict[str, Any]:
         return {"is_real_photo": True, "exhaustive_17cls": False, "boxes": []}
 
 
+def _extract_feature_tensor(out: Any):
+    """Extract raw feature tensor across transformers 4.x (Tensor) and 5.x (BaseModelOutputWithPooling)."""
+    if hasattr(out, "pooler_output") and out.pooler_output is not None:
+        return out.pooler_output
+    if hasattr(out, "image_embeds") and out.image_embeds is not None:
+        return out.image_embeds
+    if hasattr(out, "text_embeds") and out.text_embeds is not None:
+        return out.text_embeds
+    if hasattr(out, "last_hidden_state") and out.last_hidden_state is not None:
+        return out.last_hidden_state[:, 0]
+    return out
+
+
 def _map_gdino_label_to_class(label_str: str) -> int | None:
     low = label_str.strip().lower()
-    for phrase, cid in GDINO_PHRASE_TO_CLASS.items():
+    # Check longer phrases first so "water dispenser" matches 8 before "dispenser" matches 5!
+    for phrase in sorted(GDINO_PHRASE_TO_CLASS.keys(), key=len, reverse=True):
         if phrase in low:
-            return cid
+            return GDINO_PHRASE_TO_CLASS[phrase]
     return None
 
 
@@ -448,12 +476,13 @@ def _run_stage2a_proposals(
     if not todo:
         return
 
-    print(f"[Stage 2A] Loading YOLO26x ({yolo_weights}) & GroundingDINO ({gdino_model_id}) on {device} ...")
+    print(f"[Stage 2A] Loading YOLO26x ({yolo_weights}) & GroundingDINO ({gdino_model_id}) on {device} (FP16 autocast) ...")
     yolo_model = YOLO(yolo_weights)
     gdino_proc = AutoProcessor.from_pretrained(gdino_model_id)
     gdino_model = AutoModelForZeroShotObjectDetection.from_pretrained(gdino_model_id).to(device).eval()
 
     coco_classes = sorted(COCO_TO_HOSPITAL_PROPOSAL.keys())
+    use_amp = device.startswith("cuda") and torch.cuda.is_available()
     t0 = time.time()
 
     with proposals_path.open("a", encoding="utf-8") as fout:
@@ -502,12 +531,12 @@ def _run_stage2a_proposals(
             except Exception:
                 pass
 
-            # Priority 3: GroundingDINO non-COCO hospital equipment
+            # Priority 3: GroundingDINO non-COCO hospital equipment (FP16 autocast for 2.5x speedup on L4!)
             p3_boxes: list[dict[str, Any]] = []
             for prompt_txt in GDINO_PROMPT_GROUPS:
                 try:
                     inputs = gdino_proc(images=img_rgb, text=prompt_txt, return_tensors="pt").to(device)
-                    with torch.no_grad():
+                    with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
                         outputs = gdino_model(**inputs)
                     # Handle transformers API version differences cleanly
                     try:
@@ -615,15 +644,18 @@ def _run_stage2b_dual_consensus(
     if siglip_todo:
         print(f"[Stage 2B.1] Scoring crops with {siglip_model_id} for {len(siglip_todo)} images ...", flush=True)
         s_proc = AutoProcessor.from_pretrained(siglip_model_id)
-        s_model = AutoModel.from_pretrained(siglip_model_id, torch_dtype=torch.float16).to(device).eval()
+        try:
+            s_model = AutoModel.from_pretrained(siglip_model_id, dtype=torch.float16).to(device).eval()
+        except TypeError:
+            s_model = AutoModel.from_pretrained(siglip_model_id, torch_dtype=torch.float16).to(device).eval()
 
         all_texts = [SIGLIP_CLASS_PROMPTS[c] for c in range(NUM_CLASSES)] + SIGLIP_DISTRACTOR_PROMPTS
         text_inputs = s_proc(text=all_texts, padding="max_length", truncation=True, return_tensors="pt").to(device)
         with torch.no_grad():
-            text_feats = s_model.get_text_features(**text_inputs)
-            text_feats = text_feats / text_feats.norm(dim=-1, keepdim=True)
-            logit_scale = s_model.logit_scale.exp()
-            logit_bias = s_model.logit_bias
+            text_feats = _extract_feature_tensor(s_model.get_text_features(**text_inputs)).float()
+            text_feats = text_feats / text_feats.norm(dim=-1, keepdim=True).clamp(min=1e-6)
+            logit_scale = s_model.logit_scale.exp().float()
+            logit_bias = s_model.logit_bias.float()
 
         t0 = time.time()
         with siglip_cache_path.open("a", encoding="utf-8") as sf:
@@ -649,10 +681,10 @@ def _run_stage2b_dual_consensus(
                     if "pixel_values" in img_in:
                         img_in["pixel_values"] = img_in["pixel_values"].to(torch.float16)
                     with torch.no_grad():
-                        img_feats = s_model.get_image_features(**img_in)
-                        img_feats = img_feats / img_feats.norm(dim=-1, keepdim=True)
+                        img_feats = _extract_feature_tensor(s_model.get_image_features(**img_in)).float()
+                        img_feats = img_feats / img_feats.norm(dim=-1, keepdim=True).clamp(min=1e-6)
                         logits = (img_feats @ text_feats.T) * logit_scale + logit_bias
-                        probs = torch.sigmoid(logits).float().cpu().numpy()
+                        probs = torch.sigmoid(logits).cpu().numpy()
 
                     for row_p in probs:
                         cls_probs = row_p[:NUM_CLASSES]
@@ -682,12 +714,20 @@ def _run_stage2b_dual_consensus(
     # --- Substage 2B.2: Qwen2.5-VL-7B Set-of-Mark Global Verification ---
     print(f"[Stage 2B.2] Loading {qwen_model_id} (bfloat16, SDPA) on {device} ...", flush=True)
     q_proc = AutoProcessor.from_pretrained(qwen_model_id, min_pixels=256 * 28 * 28, max_pixels=512 * 28 * 28)
-    q_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
-        qwen_model_id,
-        torch_dtype=torch.bfloat16,
-        attn_implementation="sdpa",
-        device_map="auto",
-    ).eval()
+    try:
+        q_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+            qwen_model_id,
+            dtype=torch.bfloat16,
+            attn_implementation="sdpa",
+            device_map="auto",
+        ).eval()
+    except TypeError:
+        q_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+            qwen_model_id,
+            torch_dtype=torch.bfloat16,
+            attn_implementation="sdpa",
+            device_map="auto",
+        ).eval()
 
     t0 = time.time()
     decision_counts: Counter[str] = Counter()

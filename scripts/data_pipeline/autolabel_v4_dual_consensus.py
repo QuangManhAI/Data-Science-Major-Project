@@ -891,7 +891,7 @@ def _run_stage2b_dual_consensus(
                         f"[Stage 2B.2:Qwen] {processed_count}/{len(todo)} ({rate:.2f} img/s) | counts={dict(decision_counts)}",
                         flush=True,
                     )
-                if hf_checkpoint_repo and (processed_count % 1000 == 0 or processed_count == len(todo)):
+                if hf_checkpoint_repo and (processed_count % 500 == 0 or processed_count == len(todo)):
                     try:
                         from huggingface_hub import HfApi
                         tok = (os.environ.get("HF_TOKEN") or "").strip() or None

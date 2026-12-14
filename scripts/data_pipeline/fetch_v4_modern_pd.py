@@ -184,8 +184,10 @@ def _load_anchor_hashes(anchor_json: Path | None) -> tuple[set[str], list[int]]:
     if not anchor_json or not anchor_json.is_file():
         return set(), []
     data = json.loads(anchor_json.read_text(encoding="utf-8"))
-    shas = set(data.get("sha256", []))
-    dhashes = [int(h, 16) if isinstance(h, str) else int(h) for h in data.get("dhash64", [])]
+    raw_shas = data.get("shas") or data.get("sha256") or []
+    raw_dhs = data.get("dhashes") or data.get("dhash64") or []
+    shas = set(raw_shas)
+    dhashes = [int(h, 16) if isinstance(h, str) else int(h) for h in raw_dhs]
     return shas, dhashes
 
 

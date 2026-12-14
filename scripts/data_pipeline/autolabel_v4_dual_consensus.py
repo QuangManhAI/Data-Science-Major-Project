@@ -742,24 +742,45 @@ def _run_stage2b_dual_consensus(
             torch.cuda.empty_cache()
 
     # --- Substage 2B.2: Batched Left-Padded Qwen2.5-VL-7B Set-of-Mark Global Verification ---
-    print(f"[Stage 2B.2] Loading {qwen_model_id} (bfloat16, SDPA, batch={qwen_batch_size}) on {device} ...", flush=True)
+    vram_gb = (
+        torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
+        if torch.cuda.is_available()
+        else 24.0
+    )
+    use_4bit = torch.cuda.is_available() and vram_gb < 20.0
+    print(
+        f"[Stage 2B.2] Loading {qwen_model_id} "
+        f"({'4-bit NF4 + fp16 (T4/16GB mode)' if use_4bit else 'bfloat16'}, SDPA, batch={qwen_batch_size}) "
+        f"on {device} (VRAM={vram_gb:.1f} GB) ...",
+        flush=True,
+    )
     q_proc = AutoProcessor.from_pretrained(qwen_model_id, min_pixels=192 * 28 * 28, max_pixels=320 * 28 * 28)
     if hasattr(q_proc, "tokenizer"):
         q_proc.tokenizer.padding_side = "left"
+
+    load_kwargs: dict[str, Any] = {
+        "attn_implementation": "sdpa",
+        "device_map": "auto",
+    }
+    if use_4bit:
+        from transformers import BitsAndBytesConfig
+
+        load_kwargs["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_use_double_quant=True,
+            bnb_4bit_compute_dtype=torch.float16,
+        )
+        load_kwargs["dtype"] = torch.float16
+    else:
+        load_kwargs["dtype"] = torch.bfloat16
+
     try:
-        q_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
-            qwen_model_id,
-            dtype=torch.bfloat16,
-            attn_implementation="sdpa",
-            device_map="auto",
-        ).eval()
+        q_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(qwen_model_id, **load_kwargs).eval()
     except TypeError:
-        q_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
-            qwen_model_id,
-            torch_dtype=torch.bfloat16,
-            attn_implementation="sdpa",
-            device_map="auto",
-        ).eval()
+        dtype_v = load_kwargs.pop("dtype", torch.bfloat16)
+        load_kwargs["torch_dtype"] = dtype_v
+        q_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(qwen_model_id, **load_kwargs).eval()
 
     def _infer_qwen_batch(batch_prompts: list[str], batch_imgs: list[Image.Image], max_toks: int = 180) -> list[dict[str, Any]]:
         try:

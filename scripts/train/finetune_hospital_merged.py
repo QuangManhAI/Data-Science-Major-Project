@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import os
 import platform
 import random
@@ -31,11 +32,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
 
+import cv2
 import numpy as np
 import torch
 from ultralytics import YOLO
-from ultralytics.data.augment import Compose, Mosaic
+from ultralytics.data.augment import Compose, MixUp, Mosaic
 from ultralytics.models.yolo.detect.train import DetectionTrainer
+from ultralytics.utils.instance import Instances
 from ultralytics.utils.loss import E2ELoss, v8DetectionLoss
 from ultralytics.utils.torch_utils import strip_optimizer, unwrap_model
 
@@ -100,11 +103,336 @@ class DomainPureMosaic(Mosaic):
             self._active_tier = None
 
 
-def patch_dataset_domain_pure_mosaic(dataset: Any) -> int:
-    """Recursively replace Mosaic transforms in a YOLODataset with DomainPureMosaic.
+def _unwrap_student(model: torch.nn.Module) -> torch.nn.Module:
+    """Unwrap DDP and Ultralytics DistillationModel to access the underlying student DetectionModel."""
+    m = unwrap_model(model)
+    return m.student_model if hasattr(m, "student_model") else m
 
-    Returns the number of Mosaic transforms patched.
-    """
+
+class DomainPureMixUp(MixUp):
+    """MixUp subclass strictly pairing 2 images from the exact same domain tier."""
+
+    def __init__(self, orig: MixUp, tier_indices: dict[str, list[int]]):
+        super().__init__(dataset=orig.dataset, pre_transform=orig.pre_transform, p=orig.p)
+        self._tier_indices = {k: list(v) for k, v in tier_indices.items()}
+        self._active_tier: str | None = None
+
+    def get_indexes(self) -> int:
+        if self._active_tier is not None:
+            pool = self._tier_indices.get(self._active_tier)
+            if pool:
+                return random.choice(pool)
+        return super().get_indexes()
+
+    def get_params(self, labels: dict[str, Any]) -> dict[str, Any]:
+        im_file = labels.get("im_file", "")
+        self._active_tier = domain_tier_of_path(im_file) if im_file else None
+        try:
+            return super().get_params(labels)
+        finally:
+            self._active_tier = None
+
+
+RARE_SIM_CLASSES_DEFAULT: tuple[int, ...] = (8, 10, 12, 13, 14, 15)
+
+
+class RareClassSimCopyPaste:
+    """Top-level pickleable transform pasting 1-2 rare Sim equipment patches strictly onto `sim_*` images."""
+
+    def __init__(
+        self,
+        patch_bank: list[tuple[str, int, tuple[float, float, float, float]]],
+        p: float = 0.4,
+        max_pastes: int = 2,
+    ):
+        self.patch_bank = list(patch_bank)
+        self.p = float(p)
+        self.max_pastes = int(max_pastes)
+
+    @staticmethod
+    def _box_iou_max(box: np.ndarray, others: np.ndarray) -> float:
+        if len(others) == 0:
+            return 0.0
+        xx1 = np.maximum(box[0], others[:, 0])
+        yy1 = np.maximum(box[1], others[:, 1])
+        xx2 = np.minimum(box[2], others[:, 2])
+        yy2 = np.minimum(box[3], others[:, 3])
+        inter = np.maximum(0.0, xx2 - xx1) * np.maximum(0.0, yy2 - yy1)
+        a1 = max(1.0, (box[2] - box[0]) * (box[3] - box[1]))
+        a2 = np.maximum(1.0, (others[:, 2] - others[:, 0]) * (others[:, 3] - others[:, 1]))
+        return float(np.max(inter / np.maximum(1.0, a1 + a2 - inter)))
+
+    def __call__(self, labels: dict[str, Any]) -> dict[str, Any]:
+        if not self.patch_bank or self.p <= 0.0 or random.random() > self.p:
+            return labels
+        im_file = labels.get("im_file", "")
+        if not im_file or Path(str(im_file)).name.startswith("pub_"):
+            return labels
+        img = labels.get("img")
+        inst: Instances | None = labels.get("instances")
+        cls = labels.get("cls")
+        if img is None or inst is None or cls is None:
+            return labels
+
+        h, w = img.shape[:2]
+        was_norm = bool(inst.normalized)
+        orig_fmt = inst._bboxes.format
+        inst.convert_bbox("xyxy")
+        if was_norm:
+            inst.denormalize(w, h)
+        existing = inst.bboxes.copy() if len(inst) > 0 else np.zeros((0, 4), dtype=np.float32)
+
+        added_boxes: list[list[float]] = []
+        added_cls: list[int] = []
+        n_try = random.randint(1, self.max_pastes)
+        for _ in range(n_try):
+            src_path, cid, (cx, cy, bw, bh) = random.choice(self.patch_bank)
+            src_img = cv2.imread(src_path)
+            if src_img is None:
+                continue
+            sh, sw = src_img.shape[:2]
+            sx1 = max(0, int(round((cx - bw / 2.0) * sw)))
+            sy1 = max(0, int(round((cy - bh / 2.0) * sh)))
+            sx2 = min(sw, int(round((cx + bw / 2.0) * sw)))
+            sy2 = min(sh, int(round((cy + bh / 2.0) * sh)))
+            pw, ph = sx2 - sx1, sy2 - sy1
+            if pw < 10 or ph < 10:
+                continue
+            patch = src_img[sy1:sy2, sx1:sx2]
+            if random.random() < 0.5:
+                patch = cv2.flip(patch, 1)
+            sc = random.uniform(0.75, 1.15) * (w / max(1.0, float(sw)))
+            nw = max(12, min(int(round(pw * sc)), w // 2))
+            nh = max(12, min(int(round(ph * sc)), h // 2))
+            patch_rs = cv2.resize(patch, (nw, nh), interpolation=cv2.INTER_LINEAR)
+
+            placed = False
+            for _attempt in range(10):
+                tx1 = random.randint(0, max(0, w - nw))
+                ty1 = random.randint(max(0, int(h * 0.2)), max(0, h - nh))
+                cand = np.array([tx1, ty1, tx1 + nw, ty1 + nh], dtype=np.float32)
+                all_cur = np.vstack([existing, np.array(added_boxes, dtype=np.float32)]) if added_boxes else existing
+                if self._box_iou_max(cand, all_cur) < 0.05:
+                    # 2-pixel feathered border blend
+                    alpha = np.ones((nh, nw, 1), dtype=np.float32)
+                    if nh > 6 and nw > 6:
+                        alpha[0, :, 0] = 0.35
+                        alpha[-1, :, 0] = 0.35
+                        alpha[:, 0, 0] = 0.35
+                        alpha[:, -1, 0] = 0.35
+                        alpha[1, 1:-1, 0] = 0.70
+                        alpha[-2, 1:-1, 0] = 0.70
+                        alpha[1:-1, 1, 0] = 0.70
+                        alpha[1:-1, -2, 0] = 0.70
+                    roi = img[ty1 : ty1 + nh, tx1 : tx1 + nw].astype(np.float32)
+                    blended = alpha * patch_rs.astype(np.float32) + (1.0 - alpha) * roi
+                    img[ty1 : ty1 + nh, tx1 : tx1 + nw] = np.clip(blended, 0, 255).astype(np.uint8)
+                    added_boxes.append([float(tx1), float(ty1), float(tx1 + nw), float(ty1 + nh)])
+                    added_cls.append(int(cid))
+                    placed = True
+                    break
+            if not placed:
+                continue
+
+        if added_boxes:
+            new_inst = Instances(
+                bboxes=np.array(added_boxes, dtype=np.float32),
+                segments=np.zeros((len(added_boxes), 0, 2), dtype=np.float32),
+                bbox_format="xyxy",
+                normalized=False,
+            )
+            merged_inst = Instances.concatenate([inst, new_inst], axis=0) if len(inst) > 0 else new_inst
+            new_cls = np.array(added_cls, dtype=cls.dtype).reshape(-1, 1)
+            labels["cls"] = np.concatenate([cls, new_cls], axis=0) if len(cls) > 0 else new_cls
+            inst = merged_inst
+
+        if was_norm:
+            inst.normalize(w, h)
+        if orig_fmt != "xyxy":
+            inst.convert_bbox(orig_fmt)
+        labels["instances"] = inst
+        labels["img"] = img
+        return labels
+
+
+class RealDomainDegradeAug:
+    """Top-level pickleable photometric/compression degradation applied STRICTLY to `pub_*` images."""
+
+    def __init__(self, p: float = 0.35):
+        self.p = float(p)
+
+    def __call__(self, labels: dict[str, Any]) -> dict[str, Any]:
+        if self.p <= 0.0 or random.random() > self.p:
+            return labels
+        im_file = labels.get("im_file", "")
+        if not im_file or not Path(str(im_file)).name.startswith("pub_"):
+            return labels
+        img = labels.get("img")
+        if img is None:
+            return labels
+        h, w = img.shape[:2]
+        ops = random.sample(["blur", "jpeg", "downscale", "gamma"], k=random.randint(1, 2))
+        out = img
+        for op in ops:
+            if op == "blur":
+                k = random.choice([3, 5])
+                out = cv2.GaussianBlur(out, (k, k), 0)
+            elif op == "jpeg":
+                q = random.randint(35, 80)
+                ok, enc = cv2.imencode(".jpg", out, [int(cv2.IMWRITE_JPEG_QUALITY), q])
+                if ok:
+                    dec = cv2.imdecode(enc, cv2.IMREAD_COLOR)
+                    if dec is not None:
+                        out = dec
+            elif op == "downscale":
+                sc = random.uniform(0.45, 0.75)
+                sw, sh = max(32, int(w * sc)), max(32, int(h * sc))
+                small = cv2.resize(out, (sw, sh), interpolation=cv2.INTER_AREA)
+                out = cv2.resize(small, (w, h), interpolation=cv2.INTER_LINEAR)
+            elif op == "gamma":
+                g = random.uniform(0.75, 1.35)
+                lut = np.array([min(255, int(((i / 255.0) ** g) * 255.0)) for i in range(256)], dtype=np.uint8)
+                out = cv2.LUT(out, lut)
+        labels["img"] = out
+        return labels
+
+
+def build_rare_sim_patch_bank(
+    merged_dir: Path,
+    rare_classes: Sequence[int] = RARE_SIM_CLASSES_DEFAULT,
+) -> list[tuple[str, int, tuple[float, float, float, float]]]:
+    """Scan strictly `train` `sim_*` labels to collect rare equipment crop coordinates."""
+    rare_set = set(int(c) for c in rare_classes)
+    idir = merged_dir / "train" / "images"
+    ldir = merged_dir / "train" / "labels"
+    bank: list[tuple[str, int, tuple[float, float, float, float]]] = []
+    if not idir.is_dir():
+        return bank
+    for img_p in sorted(idir.glob("*.jpg")):
+        if img_p.name.startswith("pub_"):
+            continue
+        lbl_p = ldir / f"{img_p.stem}.txt"
+        if not lbl_p.is_file():
+            continue
+        for ln in lbl_p.read_text(encoding="utf-8").splitlines():
+            parts = ln.strip().split()
+            if len(parts) < 5:
+                continue
+            cid = int(float(parts[0]))
+            if cid in rare_set:
+                cx, cy, bw, bh = [float(x) for x in parts[1:5]]
+                if bw > 0.015 and bh > 0.015:
+                    bank.append((str(img_p), cid, (cx, cy, bw, bh)))
+    return bank
+
+
+def build_rfs_train_yaml(
+    merged_dir: Path,
+    base_yaml: Path,
+    run_dir: Path,
+    rfs_threshold: float = 0.06,
+    max_repeat: int = 3,
+) -> tuple[Path, dict[str, Any]]:
+    """Build LVIS Repeat-Factor-Sampled train list strictly from `train` labels (0% val/test touch)."""
+    idir = merged_dir / "train" / "images"
+    ldir = merged_dir / "train" / "labels"
+    sim_imgs: list[tuple[Path, set[int]]] = []
+    pub_imgs: list[tuple[Path, set[int]]] = []
+    cls_img_cnt: Counter[int] = Counter()
+
+    for img_p in sorted(idir.glob("*.jpg")):
+        lbl_p = ldir / f"{img_p.stem}.txt"
+        cset: set[int] = set()
+        if lbl_p.is_file():
+            for ln in lbl_p.read_text(encoding="utf-8").splitlines():
+                parts = ln.strip().split()
+                if len(parts) >= 5:
+                    cset.add(int(float(parts[0])))
+        if img_p.name.startswith("pub_"):
+            pub_imgs.append((img_p, cset))
+        else:
+            sim_imgs.append((img_p, cset))
+            for c in cset:
+                cls_img_cnt[c] += 1
+
+    n_sim = max(1, len(sim_imgs))
+    cls_rf: dict[int, float] = {}
+    for c, cnt in cls_img_cnt.items():
+        freq = cnt / n_sim
+        cls_rf[c] = min(float(max_repeat), max(1.0, math.sqrt(float(rfs_threshold) / max(1e-6, freq))))
+
+    entries: list[str] = []
+    sim_total = 0
+    for img_p, cset in sim_imgs:
+        rf = max((cls_rf.get(c, 1.0) for c in cset), default=1.0)
+        rep = max(1, min(int(max_repeat), int(round(rf))))
+        rel = f"train/images/{img_p.name}"
+        entries.extend([rel] * rep)
+        sim_total += rep
+
+    pub_total = 0
+    for img_p, cset in pub_imgs:
+        # Keep 2x on patient-containing real images, 1x on doctor-only (same clean ratio as v3)
+        rep = 2 if 0 in cset else 1
+        rel = f"train/images/{img_p.name}"
+        entries.extend([rel] * rep)
+        pub_total += rep
+
+    list_path = merged_dir / "lists" / f"train_rfs_{run_dir.name}.txt"
+    list_path.parent.mkdir(parents=True, exist_ok=True)
+    list_path.write_text("\n".join(entries) + "\n", encoding="utf-8")
+
+    raw_yaml = base_yaml.read_text(encoding="utf-8")
+    out_lines = []
+    for ln in raw_yaml.splitlines():
+        if ln.strip().startswith("train:"):
+            out_lines.append(f"train: lists/{list_path.name}")
+        else:
+            out_lines.append(ln)
+    out_yaml = run_dir / "data_rfs.yaml"
+    out_yaml.write_text("\n".join(out_lines) + "\n", encoding="utf-8")
+    stats = {
+        "rfs_threshold": rfs_threshold,
+        "max_repeat": max_repeat,
+        "sim_entries": sim_total,
+        "pub_entries": pub_total,
+        "total_entries": len(entries),
+        "class_repeat_factors": {CLASS_NAMES_17.get(c, str(c)): round(v, 2) for c, v in sorted(cls_rf.items())},
+    }
+    return out_yaml, stats
+
+
+def compute_train_class_weights(merged_dir: Path, nc: int = 17) -> list[float]:
+    """Compute gentle inverse-frequency BCE weights capped in [1.0, 2.0] strictly from `train`."""
+    ldir = merged_dir / "train" / "labels"
+    sim_cnt: Counter[int] = Counter()
+    if ldir.is_dir():
+        for lp in ldir.glob("*.txt"):
+            if lp.name.startswith("pub_"):
+                continue
+            for ln in lp.read_text(encoding="utf-8").splitlines():
+                parts = ln.strip().split()
+                if len(parts) >= 5:
+                    sim_cnt[int(float(parts[0]))] += 1
+    eq_counts = [sim_cnt[c] for c in range(2, nc) if sim_cnt[c] > 0]
+    med = float(np.median(eq_counts)) if eq_counts else 100.0
+    weights = [1.0] * nc
+    weights[0] = 1.25  # Gentle boost for minority `patient` in Real & Sim
+    weights[1] = 1.00
+    for c in range(2, nc):
+        cnt = max(1, sim_cnt[c])
+        w = (med / float(cnt)) ** 0.35
+        weights[c] = round(float(np.clip(w, 1.0, 2.0)), 4)
+    return weights
+
+
+def patch_dataset_domain_pure_mosaic(
+    dataset: Any,
+    rare_patch_bank: list[tuple[str, int, tuple[float, float, float, float]]] | None = None,
+    rare_copy_paste_p: float = 0.0,
+    real_degrade_p: float = 0.0,
+) -> int:
+    """Recursively replace Mosaic/MixUp with domain-pure variants and inject Sim copy-paste & Real degrade augs."""
     im_files = getattr(dataset, "im_files", None)
     if not im_files:
         return 0
@@ -117,11 +445,14 @@ def patch_dataset_domain_pure_mosaic(dataset: Any) -> int:
 
     def _walk(transform: Any) -> Any:
         nonlocal patched
-        if isinstance(transform, DomainPureMosaic):
+        if isinstance(transform, (DomainPureMosaic, DomainPureMixUp)):
             return transform
         if isinstance(transform, Mosaic):
             patched += 1
             return DomainPureMosaic(transform, tier_indices)
+        if isinstance(transform, MixUp):
+            patched += 1
+            return DomainPureMixUp(transform, tier_indices)
         if isinstance(transform, Compose) or hasattr(transform, "transforms"):
             t_list = getattr(transform, "transforms", None)
             if isinstance(t_list, list):
@@ -131,6 +462,14 @@ def patch_dataset_domain_pure_mosaic(dataset: Any) -> int:
 
     if hasattr(dataset, "transforms") and dataset.transforms is not None:
         dataset.transforms = _walk(dataset.transforms)
+        t_list = getattr(dataset.transforms, "transforms", None)
+        if isinstance(t_list, list):
+            # Insert before Format (last transform) & RandomHSV so color jitter blends pasted patches naturally
+            insert_pos = max(1, len(t_list) - 4)
+            if real_degrade_p > 0.0:
+                t_list.insert(insert_pos, RealDomainDegradeAug(p=real_degrade_p))
+            if rare_copy_paste_p > 0.0 and rare_patch_bank:
+                t_list.insert(insert_pos, RareClassSimCopyPaste(patch_bank=rare_patch_bank, p=rare_copy_paste_p))
     return patched
 
 
@@ -174,12 +513,18 @@ class DomainMaskedDetectionLoss(v8DetectionLoss):
         tal_topk: int = 10,
         tal_topk2: int | None = None,
         pub_cls_weight: float = 1.0,
+        class_weights: Sequence[float] | None = None,
     ):
         super().__init__(model, tal_topk=tal_topk, tal_topk2=tal_topk2)
         self._raw_bce = self.bce
         self._active_mask: torch.Tensor | None = None
         self._active_is_pub: torch.Tensor | None = None
         self.pub_cls_weight = float(pub_cls_weight)
+        self._class_weights = (
+            torch.tensor([float(x) for x in class_weights], dtype=torch.float32).view(1, 1, -1)
+            if class_weights is not None
+            else None
+        )
         self.bce = self._masked_bce
         # GPU/device scalar accumulators (flushed once per epoch to avoid per-batch syncs)
         self._sim_bce_sum: torch.Tensor | None = None
@@ -225,6 +570,9 @@ class DomainMaskedDetectionLoss(v8DetectionLoss):
                     torch.tensor(1.0, device=loss.device, dtype=loss.dtype),
                 ).view(-1, 1, 1)
                 loss = loss * w
+        cw = getattr(self, "_class_weights", None)
+        if cw is not None and cw.shape[-1] == loss.shape[-1]:
+            loss = loss * cw.to(device=loss.device, dtype=loss.dtype)
         return loss
 
     def get_assigned_targets_and_loss(
@@ -257,10 +605,20 @@ class DomainMaskedDetectionLoss(v8DetectionLoss):
 class InstrumentedDomainMaskedE2ELoss(E2ELoss):
     """E2ELoss subclass recording o2m vs o2o loss components and domain stats per epoch."""
 
-    def __init__(self, model: torch.nn.Module, loss_fn=DomainMaskedDetectionLoss, pub_cls_weight: float = 1.0):
+    def __init__(
+        self,
+        model: torch.nn.Module,
+        loss_fn=DomainMaskedDetectionLoss,
+        pub_cls_weight: float = 1.0,
+        class_weights: Sequence[float] | None = None,
+    ):
         super().__init__(model, loss_fn=loss_fn)
         self.one2many.pub_cls_weight = float(pub_cls_weight)
         self.one2one.pub_cls_weight = float(pub_cls_weight)
+        if class_weights is not None:
+            cw = torch.tensor([float(x) for x in class_weights], dtype=torch.float32).view(1, 1, -1)
+            self.one2many._class_weights = cw
+            self.one2one._class_weights = cw
         self._o2m_accum: torch.Tensor | None = None
         self._o2o_accum: torch.Tensor | None = None
         self._batch_count: int = 0
@@ -311,32 +669,45 @@ class InstrumentedDomainMaskedE2ELoss(E2ELoss):
         return loss_one2many[0] * self.o2m + loss_one2one[0] * self.o2o, loss_one2one[1]
 
 
-def attach_domain_masked_criterion(model: torch.nn.Module, pub_cls_weight: float = 1.0) -> None:
-    """Attach DomainMaskedDetectionLoss directly as model.criterion without mutating model class/methods.
-
-    Setting `model.criterion` (rather than monkey-patching `model.init_criterion` with a closure)
-    keeps the model and its EMA copy 100% pickle-safe for Ultralytics checkpoint serialization.
-    """
-    is_e2e = getattr(model.model[-1], "one2one_cv2", None) is not None
+def attach_domain_masked_criterion(
+    model: torch.nn.Module,
+    pub_cls_weight: float = 1.0,
+    class_weights: Sequence[float] | None = None,
+) -> None:
+    """Attach DomainMaskedDetectionLoss directly as student model.criterion (pickle & distill safe)."""
+    student = _unwrap_student(model)
+    is_e2e = getattr(student.model[-1], "one2one_cv2", None) is not None
     if is_e2e:
-        model.criterion = InstrumentedDomainMaskedE2ELoss(
-            model, loss_fn=DomainMaskedDetectionLoss, pub_cls_weight=pub_cls_weight
+        student.criterion = InstrumentedDomainMaskedE2ELoss(
+            student,
+            loss_fn=DomainMaskedDetectionLoss,
+            pub_cls_weight=pub_cls_weight,
+            class_weights=class_weights,
         )
     else:
-        model.criterion = DomainMaskedDetectionLoss(model, pub_cls_weight=pub_cls_weight)
+        student.criterion = DomainMaskedDetectionLoss(
+            student,
+            pub_cls_weight=pub_cls_weight,
+            class_weights=class_weights,
+        )
 
 
 class HospitalMergedTrainer(DetectionTrainer):
     """DetectionTrainer subclass enabling:
-      - 2-stage COCO backbone protection (Stage-1 freeze warmup + Stage-2 differential LR)
-      - Domain-masked E2ELoss (+ optional pub_cls_weight & Domain-Pure Mosaic)
-      - Semantic COCO head init (person -> patient/doctor)
+      - 2/3-stage COCO backbone protection (Stage-1 freeze warmup + Stage-2 differential LR)
+      - Domain-masked E2ELoss (+ pub_cls_weight, per-class weights, Domain-Pure Mosaic/MixUp)
+      - Rare-Class Sim Copy-Paste & Real-Only Degradation Augmentation
+      - Native YOLO26 DistillationModel compatibility (unwraps student cleanly)
       - Separate Backbone vs Head pre-clip gradient L2 norm telemetry
     """
 
     domain_masked_loss: bool = False
     domain_pure_mosaic: bool = False
     pub_cls_weight: float = 1.0
+    class_weights: list[float] | None = None
+    rare_patch_bank: list[tuple[str, int, tuple[float, float, float, float]]] = []
+    rare_copy_paste_p: float = 0.0
+    real_degrade_p: float = 0.0
     semantic_coco_init: bool = False
     semantic_include_furniture: bool = False
     semantic_init_report: dict[str, Any] = {}
@@ -349,14 +720,25 @@ class HospitalMergedTrainer(DetectionTrainer):
 
     def build_dataset(self, img_path: str, mode: str = "train", batch: int | None = None):
         ds = super().build_dataset(img_path, mode=mode, batch=batch)
-        if mode == "train" and self.domain_masked_loss and self.domain_pure_mosaic and getattr(self.args, "mosaic", 0.0) > 0:
-            n_patched = patch_dataset_domain_pure_mosaic(ds)
-            print(f"🧩 Domain-Pure Mosaic enabled on train dataset ({n_patched} Mosaic transform(s) patched)", flush=True)
+        if mode == "train" and (self.domain_pure_mosaic or self.rare_copy_paste_p > 0.0 or self.real_degrade_p > 0.0):
+            n_patched = patch_dataset_domain_pure_mosaic(
+                ds,
+                rare_patch_bank=self.rare_patch_bank if self.rare_copy_paste_p > 0.0 else None,
+                rare_copy_paste_p=self.rare_copy_paste_p,
+                real_degrade_p=self.real_degrade_p,
+            )
+            print(
+                f"🧩 Train augmentations patched: domain_pure_mix={n_patched} | "
+                f"rare_copy_paste={self.rare_copy_paste_p} (bank={len(self.rare_patch_bank)}) | "
+                f"real_degrade={self.real_degrade_p}",
+                flush=True,
+            )
         return ds
 
     @classmethod
     def is_backbone_param(cls, fullname: str) -> bool:
-        parts = fullname.split(".")
+        clean = fullname[len("student_model.") :] if fullname.startswith("student_model.") else fullname
+        parts = clean.split(".")
         if len(parts) >= 2 and parts[0] == "model" and parts[1].isdigit():
             return int(parts[1]) < cls.backbone_layers
         return False
@@ -388,8 +770,12 @@ class HospitalMergedTrainer(DetectionTrainer):
             "backbone_bias": [],
         }
         for module_name, module in unwrap_model(model).named_modules():
+            if module_name == "teacher_model" or module_name.startswith("teacher_model."):
+                continue
             for param_name, param in module.named_parameters(recurse=False):
                 fullname = f"{module_name}.{param_name}" if module_name else param_name
+                if fullname.startswith("teacher_model."):
+                    continue
                 prefix = "backbone" if self.is_backbone_param(fullname) else "head"
                 if "bias" in fullname:
                     groups[f"{prefix}_bias"].append(param)
@@ -417,10 +803,15 @@ class HospitalMergedTrainer(DetectionTrainer):
         return getattr(torch.optim, opt_name)(params=param_groups, **fused)
 
     def apply_backbone_freeze_state(self, frozen: bool) -> None:
-        """Freeze or unfreeze backbone layers (model.0..model.{backbone_layers-1}) + BN stats cleanly."""
-        m = unwrap_model(self.model)
-        self.freeze_layer_names = [f"model.{i}." for i in range(self.backbone_layers)] if frozen else []
-        for fullname, p in m.named_parameters():
+        """Freeze or unfreeze student backbone layers (model.0..model.{backbone_layers-1}) cleanly."""
+        raw = unwrap_model(self.model)
+        is_distill = hasattr(raw, "student_model")
+        prefix_s = "student_model." if is_distill else ""
+        self.freeze_layer_names = [f"{prefix_s}model.{i}." for i in range(self.backbone_layers)] if frozen else []
+        for fullname, p in raw.named_parameters():
+            if fullname.startswith("teacher_model."):
+                p.requires_grad = False
+                continue
             if self.is_backbone_param(fullname):
                 p.requires_grad = not frozen
             else:
@@ -429,7 +820,7 @@ class HospitalMergedTrainer(DetectionTrainer):
     def optimizer_step(self):
         """Perform optimizer step while recording pre-clip total, backbone, and head gradient L2 norms."""
         self.scaler.unscale_(self.optimizer)
-        m = unwrap_model(self.model)
+        m = _unwrap_student(self.model)
         bb_sq = 0.0
         hd_sq = 0.0
         with torch.no_grad():
@@ -750,6 +1141,14 @@ def run_finetune(
     domain_masked_loss: bool = True,
     domain_pure_mosaic: bool = False,
     pub_cls_weight: float = 1.0,
+    auto_class_weights: bool = False,
+    rfs_threshold: float = 0.0,
+    rare_copy_paste: float = 0.0,
+    real_degrade_prob: float = 0.0,
+    mixup: float = 0.0,
+    multi_scale: float = 0.0,
+    save_top_k: int = 0,
+    distill_model: Path | None = None,
     semantic_coco_init: bool = False,
     semantic_include_furniture: bool = False,
     backbone_layers: int = 11,
@@ -790,6 +1189,7 @@ def run_finetune(
     if domain_masked_loss and not domain_pure_mosaic:
         mosaic = 0.0
         close_mosaic = 0
+        mixup = 0.0
 
     project_dir = REPO_ROOT / "experiments" / "runs" / "train_hospital_merged"
     run_dir = project_dir / run_name
@@ -799,25 +1199,45 @@ def run_finetune(
     if telemetry_jsonl.exists():
         telemetry_jsonl.unlink()
 
+    effective_data_yaml = data_yaml
+    rfs_stats: dict[str, Any] = {}
+    if rfs_threshold > 0.0:
+        effective_data_yaml, rfs_stats = build_rfs_train_yaml(
+            resolved_merged_dir, data_yaml, run_dir, rfs_threshold=rfs_threshold
+        )
+        print(
+            f"⚖️ RFS enabled (t={rfs_threshold}): sim={rfs_stats['sim_entries']}, pub={rfs_stats['pub_entries']} "
+            f"-> {effective_data_yaml}",
+            flush=True,
+        )
+
+    cls_weights: list[float] | None = compute_train_class_weights(resolved_merged_dir) if auto_class_weights else None
+    if cls_weights is not None:
+        print(f"⚖️ Auto per-class BCE weights: {cls_weights}", flush=True)
+
+    rare_bank = build_rare_sim_patch_bank(resolved_merged_dir) if rare_copy_paste > 0.0 else []
+    if rare_copy_paste > 0.0:
+        print(f"✂️ Rare-Class Sim Copy-Paste bank ready: {len(rare_bank)} patches (p={rare_copy_paste})", flush=True)
+
     print("==================================================================")
     print(f"🚀 FINETUNE RUN: {run_name}")
     print(
         f"   Init model:         {init_model} "
-        f"(semantic_coco_init={semantic_coco_init}, include_furniture={semantic_include_furniture})"
+        f"(semantic_coco_init={semantic_coco_init}, distill_model={distill_model})"
     )
-    print(f"   Data YAML:          {data_yaml}")
+    print(f"   Data YAML:          {effective_data_yaml} (rfs_t={rfs_threshold})")
     print(
         f"   Backbone Guard:     Stage-1 freeze={backbone_freeze_epochs}ep (layers 0..{backbone_layers - 1}) | "
         f"Stage-2 diff LR={backbone_lr_mult}x (head={lr0}, backbone={lr0 * backbone_lr_mult:.1e})"
     )
     print(
-        f"   Loss & Reg:         domain_mask={domain_masked_loss} (pub_w={pub_cls_weight}, pure_mosaic={domain_pure_mosaic}) | "
-        f"box={box_gain}, cls={cls_gain}, dfl={dfl_gain} | warmup_bias_lr=0.0 | "
-        f"erasing={erasing}, scale={scale}, degrees={degrees}, mosaic={mosaic} (close={close_mosaic})"
+        f"   Loss & Reg:         domain_mask={domain_masked_loss} (pub_w={pub_cls_weight}, auto_cw={auto_class_weights}, pure_mosaic={domain_pure_mosaic}) | "
+        f"box={box_gain}, cls={cls_gain}, dfl={dfl_gain} | rare_cp={rare_copy_paste}, real_deg={real_degrade_prob}, "
+        f"mixup={mixup}, ms={multi_scale}, erasing={erasing}, scale={scale}, mosaic={mosaic} (close={close_mosaic})"
     )
     print(
         f"   Schedule:           MaxEpochs={epochs} | EarlyStop patience={patience} (after ep {warmup_min_epoch}, ema={val_ema_alpha}) | "
-        f"Batch={batch} | Imgsz={imgsz} | Device={resolved_dev} | amp={amp_flag} | workers={workers}"
+        f"TopK={save_top_k} | Batch={batch} | Imgsz={imgsz} | Device={resolved_dev} | amp={amp_flag} | workers={workers}"
     )
     print("==================================================================")
 
@@ -855,6 +1275,7 @@ def run_finetune(
         "train_t0": time.time(),
         "last_train_duration_s": 0.0,
         "backbone_frozen": False,
+        "topk": [],
     }
 
     def _mirror_to_backup(include_summary: bool = False, upload_hf: bool = False) -> None:
@@ -913,9 +1334,9 @@ def run_finetune(
                 print(f"⚠️ HF live backup warning ({hf_backup_repo}): {exc}", flush=True)
 
     def on_train_start(trainer) -> None:
-        m = unwrap_model(trainer.model)
+        m = _unwrap_student(trainer.model)
         if domain_masked_loss:
-            attach_domain_masked_criterion(m, pub_cls_weight=pub_cls_weight)
+            attach_domain_masked_criterion(m, pub_cls_weight=pub_cls_weight, class_weights=cls_weights)
         snap = {n: p.detach().float().cpu() for n, p in m.named_parameters()}
         state["prev_weights"] = snap
         state["init_backbone_weights"] = {
@@ -925,7 +1346,7 @@ def run_finetune(
         _collect_run_environment(
             run_dir,
             init_model,
-            data_yaml,
+            effective_data_yaml,
             resolved_merged_dir,
             resolved_dev,
             overrides,
@@ -949,7 +1370,7 @@ def run_finetune(
             )
             print(f"🔄 [Epoch {trainer.epoch + 1:03d}] {stage_label}", flush=True)
 
-        m = unwrap_model(trainer.model)
+        m = _unwrap_student(trainer.model)
         crit = getattr(m, "criterion", None)
         if crit is not None and hasattr(crit, "reset_epoch_stats"):
             crit.reset_epoch_stats()
@@ -988,7 +1409,7 @@ def run_finetune(
         guard_ok = sim_m50 >= (base_sim_map50 - max_sim_drop)
 
         # Optimization, gradient (total / backbone / head), E2E branch & weight telemetry
-        m = unwrap_model(trainer.model)
+        m = _unwrap_student(trainer.model)
         crit = getattr(m, "criterion", None)
         e2e_tel = crit.get_epoch_telemetry() if (crit is not None and hasattr(crit, "get_epoch_telemetry")) else {}
         if e2e_tel:
@@ -1082,6 +1503,17 @@ def run_finetune(
             state["guardrail_satisfied"] = True
             improved = True
             strip_optimizer(last_ckpt, s=str(wdir / "best_composite.pt"))
+
+        if save_top_k > 0 and guard_ok:
+            topk_list: list[tuple[float, int, str]] = state["topk"]
+            if len(topk_list) < save_top_k or comp > topk_list[-1][0]:
+                tk_path = wdir / f"topk_ep{ep:03d}.pt"
+                strip_optimizer(last_ckpt, s=str(tk_path))
+                topk_list.append((comp, ep, str(tk_path)))
+                topk_list.sort(key=lambda x: (-x[0], -x[1]))
+                while len(topk_list) > save_top_k:
+                    _, _, drop_p = topk_list.pop()
+                    Path(drop_p).unlink(missing_ok=True)
         if guard_ok and ema_comp > (state["best_ema_composite"] + min_delta):
             state["best_ema_composite"] = ema_comp
             ema_improved = True
@@ -1246,7 +1678,7 @@ def run_finetune(
 
     overrides = {
         "model": str(init_model),
-        "data": str(data_yaml),
+        "data": str(effective_data_yaml),
         "epochs": epochs,
         "batch": batch,
         "imgsz": imgsz,
@@ -1269,7 +1701,8 @@ def run_finetune(
         "dfl": dfl_gain,
         "mosaic": mosaic,
         "close_mosaic": close_mosaic,
-        "mixup": 0.0,
+        "mixup": mixup,
+        "multi_scale": multi_scale,
         "copy_paste": 0.0,
         "auto_augment": None,
         "erasing": erasing,
@@ -1286,10 +1719,16 @@ def run_finetune(
         "plots": True,
         "verbose": True,
     }
+    if distill_model is not None:
+        overrides["distill_model"] = str(distill_model)
 
     HospitalMergedTrainer.domain_masked_loss = domain_masked_loss
     HospitalMergedTrainer.domain_pure_mosaic = domain_pure_mosaic
     HospitalMergedTrainer.pub_cls_weight = pub_cls_weight
+    HospitalMergedTrainer.class_weights = cls_weights
+    HospitalMergedTrainer.rare_patch_bank = rare_bank
+    HospitalMergedTrainer.rare_copy_paste_p = rare_copy_paste
+    HospitalMergedTrainer.real_degrade_p = real_degrade_prob
     HospitalMergedTrainer.semantic_coco_init = semantic_coco_init
     HospitalMergedTrainer.semantic_include_furniture = semantic_include_furniture
     HospitalMergedTrainer.semantic_init_report = {}
@@ -1356,6 +1795,14 @@ def run_finetune(
             "close_mosaic": close_mosaic,
             "domain_pure_mosaic": domain_pure_mosaic,
             "pub_cls_weight": pub_cls_weight,
+            "auto_class_weights": auto_class_weights,
+            "rfs_threshold": rfs_threshold,
+            "rare_copy_paste": rare_copy_paste,
+            "real_degrade_prob": real_degrade_prob,
+            "mixup": mixup,
+            "multi_scale": multi_scale,
+            "save_top_k": save_top_k,
+            "distill_model": str(distill_model) if distill_model is not None else None,
             "val_ema_alpha": val_ema_alpha,
             "amp": amp_flag,
             "workers": workers,
@@ -1370,6 +1817,10 @@ def run_finetune(
         "selected_checkpoint": str(best_comp_path),
         "selected_checkpoint_mb": round(best_comp_path.stat().st_size / 1e6, 2) if best_comp_path.exists() else 0.0,
         "selected_epoch": state["best_epoch"] if state["guardrail_satisfied"] else state["best_unconstrained_epoch"],
+        "topk_checkpoints": [
+            {"composite": round(c, 3), "epoch": ep_k, "path": p_k} for c, ep_k, p_k in state["topk"]
+        ],
+        "rfs_stats": rfs_stats,
         "guardrail_satisfied": state["guardrail_satisfied"],
         "selected_val": final_val,
         "epoch_history": history,
@@ -1410,6 +1861,14 @@ def main() -> None:
         default=1.0,
         help="Classification BCE loss multiplier for real/public (pub_*) images under domain-masked loss",
     )
+    parser.add_argument("--auto-class-weights", action="store_true", help="Enable capped inverse-freq per-class BCE weights from train")
+    parser.add_argument("--rfs-threshold", type=float, default=0.0, help="LVIS Repeat Factor Sampling threshold on Sim train (e.g. 0.06)")
+    parser.add_argument("--rare-copy-paste", type=float, default=0.0, help="Probability of pasting 1-2 rare Sim equipment boxes onto Sim images")
+    parser.add_argument("--real-degrade-prob", type=float, default=0.0, help="Probability of realistic blur/JPEG/downscale degradation on pub_* images")
+    parser.add_argument("--mixup", type=float, default=0.0, help="Domain-pure MixUp probability (requires --domain-pure-mosaic)")
+    parser.add_argument("--multi-scale", type=float, default=0.0, help="Ultralytics multi_scale jitter range (e.g. 0.2)")
+    parser.add_argument("--save-top-k", type=int, default=0, help="Save top-K stripped val checkpoints for Model Soup")
+    parser.add_argument("--distill-model", type=Path, default=None, help="Optional YOLO26 teacher .pt checkpoint for built-in distillation")
     parser.add_argument("--semantic-coco-init", action="store_true")
     parser.add_argument("--semantic-include-furniture", action="store_true")
     parser.add_argument("--backbone-layers", type=int, default=11)
@@ -1465,6 +1924,14 @@ def main() -> None:
         domain_masked_loss=args.domain_masked_loss,
         domain_pure_mosaic=args.domain_pure_mosaic,
         pub_cls_weight=args.pub_cls_weight,
+        auto_class_weights=args.auto_class_weights,
+        rfs_threshold=args.rfs_threshold,
+        rare_copy_paste=args.rare_copy_paste,
+        real_degrade_prob=args.real_degrade_prob,
+        mixup=args.mixup,
+        multi_scale=args.multi_scale,
+        save_top_k=args.save_top_k,
+        distill_model=Path(args.distill_model) if args.distill_model else None,
         semantic_coco_init=args.semantic_coco_init,
         semantic_include_furniture=args.semantic_include_furniture,
         backbone_layers=args.backbone_layers,

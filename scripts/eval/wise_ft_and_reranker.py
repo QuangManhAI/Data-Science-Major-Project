@@ -111,6 +111,105 @@ def build_wise_ft_checkpoint(
     return out_path, blended
 
 
+def build_model_soup_checkpoint(
+    ckpt_paths: list[Path],
+    out_path: Path,
+    weights: list[float] | None = None,
+) -> Path:
+    """Average floating-point parameters across K fine-tuned checkpoints (Uniform/Weighted Model Soup)."""
+    assert ckpt_paths, "ckpt_paths must be non-empty"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if len(ckpt_paths) == 1:
+        import shutil
+
+        if ckpt_paths[0].resolve() != out_path.resolve():
+            shutil.copy2(ckpt_paths[0], out_path)
+        return out_path
+
+    w_arr = [1.0 / len(ckpt_paths)] * len(ckpt_paths) if weights is None else [float(x) for x in weights]
+    w_sum = sum(w_arr)
+    w_arr = [x / max(1e-8, w_sum) for x in w_arr]
+
+    base_raw = torch.load(ckpt_paths[0], map_location="cpu", weights_only=False)
+    base_mod = base_raw.get("ema") or base_raw["model"]
+    base_sd = base_mod.state_dict()
+    accum: dict[str, torch.Tensor] = {
+        k: (v.float() * w_arr[0] if v.is_floating_point() else v) for k, v in base_sd.items()
+    }
+
+    for p, w_i in zip(ckpt_paths[1:], w_arr[1:]):
+        raw_i = torch.load(p, map_location="cpu", weights_only=False)
+        mod_i = raw_i.get("ema") or raw_i["model"]
+        sd_i = mod_i.state_dict()
+        for k, v in sd_i.items():
+            if k in accum and v.is_floating_point() and accum[k].shape == v.shape:
+                accum[k] = accum[k] + v.float() * w_i
+
+    final_sd = {
+        k: (accum[k].to(base_sd[k].dtype) if base_sd[k].is_floating_point() else base_sd[k])
+        for k in base_sd
+    }
+    base_mod.load_state_dict(final_sd, strict=True)
+    if base_raw.get("ema") is not None:
+        base_raw["ema"] = base_mod
+    if base_raw.get("model") is not None and base_raw.get("ema") is None:
+        base_raw["model"] = base_mod
+    torch.save(base_raw, out_path)
+    return out_path
+
+
+@torch.no_grad()
+def recalibrate_bn_stats(
+    ckpt_path: Path,
+    merged_dir: Path,
+    imgsz: int = 800,
+    device: str = "cuda",
+    max_images: int = 256,
+    batch_size: int = 16,
+) -> Path:
+    """Refresh BatchNorm running_mean/var on a Model Soup checkpoint using train images (0 grad updates)."""
+    dev = torch.device(device if (device != "cpu" and torch.cuda.is_available()) else "cpu")
+    raw = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    mod = (raw.get("ema") or raw["model"]).float().to(dev)
+    has_bn = False
+    for m in mod.modules():
+        if isinstance(m, (torch.nn.BatchNorm2d, torch.nn.SyncBatchNorm)):
+            m.reset_running_stats()
+            m.momentum = None  # exact cumulative moving average
+            has_bn = True
+    if not has_bn:
+        return ckpt_path
+
+    mod.train()
+    idir = merged_dir / "train" / "images"
+    imgs = sorted(idir.glob("*.jpg"))
+    if len(imgs) > max_images:
+        step = max(1, len(imgs) // max_images)
+        imgs = imgs[::step][:max_images]
+
+    for start in range(0, len(imgs), batch_size):
+        chunk = imgs[start : start + batch_size]
+        tensors = []
+        for p in chunk:
+            bgr = cv2.imread(str(p))
+            if bgr is None:
+                continue
+            rgb = cv2.cvtColor(cv2.resize(bgr, (imgsz, imgsz)), cv2.COLOR_BGR2RGB)
+            tensors.append(torch.from_numpy(rgb).permute(2, 0, 1).float() / 255.0)
+        if not tensors:
+            continue
+        batch_t = torch.stack(tensors, dim=0).to(dev)
+        _ = mod(batch_t)
+
+    mod.eval().cpu().half()
+    if raw.get("ema") is not None:
+        raw["ema"] = mod
+    if raw.get("model") is not None and raw.get("ema") is None:
+        raw["model"] = mod
+    torch.save(raw, ckpt_path)
+    return ckpt_path
+
+
 # ---------------------------------------------------------------------------
 # 2. Pure-NumPy/PyTorch L2-Regularized Logistic Probe (no sklearn dependency required)
 # ---------------------------------------------------------------------------

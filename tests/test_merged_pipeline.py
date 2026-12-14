@@ -1070,3 +1070,89 @@ class TestPhase1WiseFTAndReranker:
         out = apply_person_role_rerank([sample], [{0: 0.95, 1: 0.05, 2: 0.99}], lam=0.8, tau=0.5, gamma=0.0)
         assert out[0]["pred_cls"].tolist() == [1, 0, 11]
         assert out[0]["pred_confs"].tolist() == pytest.approx([0.40, 0.80, 0.75])
+
+    def test_model_soup_averages_checkpoints_cleanly(self, tmp_path):
+        from scripts.eval.wise_ft_and_reranker import build_model_soup_checkpoint
+
+        p1, p2, p3, out = tmp_path / "c1.pt", tmp_path / "c2.pt", tmp_path / "c3.pt", tmp_path / "soup.pt"
+        torch.save({"model": _ToyWiseNet(1.0), "ema": None}, p1)
+        torch.save({"model": _ToyWiseNet(2.0), "ema": None}, p2)
+        torch.save({"model": _ToyWiseNet(6.0), "ema": None}, p3)
+        build_model_soup_checkpoint([p1, p2, p3], out)
+        loaded = torch.load(out, map_location="cpu", weights_only=False)["model"]
+        assert loaded.model[0].weight.mean().item() == pytest.approx(3.0, abs=1e-5)
+        assert loaded.model[12].weight.mean().item() == pytest.approx(3.0, abs=1e-5)
+
+
+class TestE8TeacherPrimitives:
+    def test_rfs_and_auto_class_weights_boost_rare_sim_classes(self, tmp_path):
+        from scripts.train.finetune_hospital_merged import build_rfs_train_yaml, compute_train_class_weights
+
+        idir = tmp_path / "train" / "images"
+        ldir = tmp_path / "train" / "labels"
+        idir.mkdir(parents=True)
+        ldir.mkdir(parents=True)
+        # 20 common sim images (class 16), 1 rare sim image (class 12), 2 pub images
+        for i in range(20):
+            (idir / f"sim_c_{i:02d}.jpg").write_bytes(b"jpg")
+            (ldir / f"sim_c_{i:02d}.txt").write_text("16 0.5 0.5 0.2 0.2\n", encoding="utf-8")
+        (idir / "sim_rare_00.jpg").write_bytes(b"jpg")
+        (ldir / "sim_rare_00.txt").write_text("12 0.5 0.5 0.2 0.2\n", encoding="utf-8")
+        (idir / "pub_h2_00.jpg").write_bytes(b"jpg")
+        (ldir / "pub_h2_00.txt").write_text("0 0.5 0.5 0.2 0.2\n", encoding="utf-8")
+        (idir / "pub_pd_01.jpg").write_bytes(b"jpg")
+        (ldir / "pub_pd_01.txt").write_text("1 0.5 0.5 0.2 0.2\n", encoding="utf-8")
+
+        base_yaml = tmp_path / "base.yaml"
+        base_yaml.write_text("path: .\ntrain: train/images\nval: val/images\nnc: 17\n", encoding="utf-8")
+        run_dir = tmp_path / "run"
+        run_dir.mkdir()
+        out_yaml, stats = build_rfs_train_yaml(tmp_path, base_yaml, run_dir, rfs_threshold=0.25, max_repeat=3)
+        assert out_yaml.is_file()
+        assert stats["class_repeat_factors"]["stretcher_cart"] > stats["class_repeat_factors"]["hospital_chair"]
+        assert stats["pub_entries"] == 3  # 2x patient + 1x doctor
+
+        cw = compute_train_class_weights(tmp_path, nc=17)
+        assert len(cw) == 17
+        assert 1.0 <= cw[12] <= 2.0
+        assert cw[12] > cw[16]
+
+    def test_rare_sim_copy_paste_and_real_degrade_respect_domain_boundaries(self, tmp_path):
+        import cv2
+        from ultralytics.utils.instance import Instances
+        from scripts.train.finetune_hospital_merged import RareClassSimCopyPaste, RealDomainDegradeAug
+
+        src_img_p = tmp_path / "sim_src.jpg"
+        cv2.imwrite(str(src_img_p), np.full((128, 128, 3), 200, dtype=np.uint8))
+        bank = [(str(src_img_p), 12, (0.5, 0.5, 0.2, 0.2))]
+        cp = RareClassSimCopyPaste(patch_bank=bank, p=1.0, max_pastes=1)
+        deg = RealDomainDegradeAug(p=1.0)
+
+        def _make_lbl(im_file: str):
+            return {
+                "im_file": im_file,
+                "img": np.full((256, 256, 3), 40, dtype=np.uint8),
+                "instances": Instances(
+                    bboxes=np.array([[10.0, 10.0, 40.0, 40.0]], dtype=np.float32),
+                    segments=np.zeros((1, 0, 2), dtype=np.float32),
+                    bbox_format="xyxy",
+                    normalized=False,
+                ),
+                "cls": np.array([[0]], dtype=np.float32),
+            }
+
+        # CopyPaste touches sim_* ONLY, never pub_*
+        out_pub = cp(_make_lbl("/tmp/pub_h2_01.jpg"))
+        assert len(out_pub["cls"]) == 1
+        out_sim = cp(_make_lbl("/tmp/sim_01.jpg"))
+        assert len(out_sim["cls"]) == 2
+        assert int(out_sim["cls"][-1, 0]) == 12
+
+        # RealDomainDegradeAug touches pub_* ONLY, never sim_*
+        sim_lbl = _make_lbl("/tmp/sim_01.jpg")
+        orig_sim_img = sim_lbl["img"].copy()
+        assert np.array_equal(deg(sim_lbl)["img"], orig_sim_img)
+        pub_lbl = _make_lbl("/tmp/pub_h2_01.jpg")
+        pub_lbl["img"] = np.random.default_rng(42).integers(0, 255, size=(256, 256, 3), dtype=np.uint8)
+        orig_pub_img = pub_lbl["img"].copy()
+        assert not np.array_equal(deg(pub_lbl)["img"], orig_pub_img)

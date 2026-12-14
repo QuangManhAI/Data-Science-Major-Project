@@ -70,14 +70,51 @@ def test_calibrated_siglip_role_probs_and_consensus_routing() -> None:
     res_rej = pd_label.classify_pd_consensus(scene_info={"real_photo": False}, verified_boxes=[])
     assert res_rej["decision"] == "AUTO_REJECT"
 
-    # Hard negative accepted
+    # Hard negative accepted ONLY for verified indoor hospital/corridor scenes
     res_hn = pd_label.classify_pd_consensus(
-        scene_info={"real_photo": True, "clinical": True, "exhaustive": True},
+        scene_info={
+            "parse_ok": True,
+            "real_photo": True,
+            "indoor_clinical": True,
+            "no_gore_or_closeup": True,
+            "no_text_overlay": True,
+            "scene_type": "corridor_waiting",
+            "exhaustive": True,
+        },
         verified_boxes=[],
         is_hard_neg_candidate=True,
     )
     assert res_hn["decision"] == "HARD_NEGATIVE"
     assert res_hn["category"] == "99_hard_negatives"
+
+    # Non-hospital empty scene (TV / arcade / airport screen -> scene_type="other") MUST be rejected!
+    res_tv = pd_label.classify_pd_consensus(
+        scene_info={
+            "parse_ok": True,
+            "real_photo": True,
+            "indoor_clinical": True,
+            "scene_type": "other",
+            "exhaustive": False,
+        },
+        verified_boxes=[],
+        is_hard_neg_candidate=True,
+    )
+    assert res_tv["decision"] == "AUTO_REJECT"
+
+    # SigLIP Hard Veto MUST reject Qwen box-ID swap errors (`siglip_role_prob ~= 0.0`)!
+    res_swap = pd_label.classify_pd_consensus(
+        scene_info={"parse_ok": True, "real_photo": True, "indoor_clinical": True, "exhaustive": True},
+        verified_boxes=[
+            {"bbox_yolo": [0.3, 0.5, 0.2, 0.5], "qwen_label": "doctor", "qwen_conf": 0.95, "has_medical_attire": True, "is_real_human": True, "siglip_role_prob": 0.0, "siglip_bad_prob": 0.01},
+            {"bbox_yolo": [0.7, 0.5, 0.2, 0.5], "qwen_label": "patient", "qwen_conf": 0.92, "has_medical_attire": False, "is_real_human": True, "siglip_role_prob": 0.004, "siglip_bad_prob": 0.01},
+        ],
+    )
+    assert res_swap["decision"] == "AUTO_REJECT"
+    assert "siglip_role_veto_conflict" in res_swap["reason"]
+
+    # Truncated / invalid JSON MUST fail-closed (never default indoor_clinical=True!)
+    bad_parsed = pd_label.parse_qwen_pd_json('{"real_photo": true, "b": [[0, "doctor"')
+    assert bad_parsed["parse_ok"] is False and bad_parsed["indoor_clinical"] is False
 
 
 def test_build_v4_real_pd_dataset_creates_clear_4_folders_and_audits(tmp_path: Path) -> None:

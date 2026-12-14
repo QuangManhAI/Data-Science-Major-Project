@@ -145,13 +145,13 @@ def filter_robot_geometry_boxes(
     min_box_w: float = 0.02,
     min_box_h: float = 0.055,
     min_aspect_hw: float = 0.42,
-    max_single_area: float = 0.80,
+    max_single_area: float = 0.72,
 ) -> tuple[bool, str, list[dict[str, Any]]]:
     """Gate 5: Robot-aligned geometry & anti-close-up filter.
 
     - Removes tiny slivers or flat horizontal hand/arm-only boxes (`h/w < 0.42`)
     - Runs class-agnostic NMS (`IoU >= 0.65`) to eliminate double-boxes
-    - Rejects extreme close-up/selfie/headshot frames where a single person fills >80% of the frame
+    - Rejects extreme close-up/selfie/talking-head frames where a single person fills >72% of the frame
       or touches all 4 borders simultaneously.
     """
     deduped = class_agnostic_nms_boxes(boxes, iou_thresh=0.65)
@@ -170,23 +170,25 @@ def filter_robot_geometry_boxes(
     if not cleaned:
         return True, "zero_boxes", []
 
-    # Reject extreme close-up/headshot frames (single giant person filling frame)
+    # Reject extreme close-up/talking-head/headshot frames (single giant person filling frame)
     if len(cleaned) == 1:
         xc, yc, bw, bh = [float(v) for v in cleaned[0]["bbox_yolo"]]
         area = bw * bh
         x1, y1, x2, y2 = xc - bw / 2.0, yc - bh / 2.0, xc + bw / 2.0, yc + bh / 2.0
         touches_all_4 = (x1 <= 0.03 and y1 <= 0.03 and x2 >= 0.97 and y2 >= 0.97)
-        if area > max_single_area or (touches_all_4 and area > 0.72):
+        if area > max_single_area or (touches_all_4 and area > 0.65):
             return False, "extreme_closeup_headshot", []
 
     return True, "geometry_ok", cleaned
 
 
-def check_frame_aspect_for_robot(width: int, height: int) -> tuple[bool, str]:
-    """Reject pathological banners/strips; prefer landscape/square/mild portrait."""
+def check_frame_aspect_for_robot(width: int, height: int, landscape_only: bool = False) -> tuple[bool, str]:
+    """Reject pathological banners/strips; optionally enforce landscape (16:9/4:3) for video frames."""
     if width < 320 or height < 240:
         return False, "too_small_resolution"
     ar = float(width) / max(float(height), 1.0)
-    if ar < 0.55 or ar > 2.50:
+    if landscape_only and ar < 1.20:
+        return False, f"non_landscape_video_{ar:.2f}"
+    if ar < 0.60 or ar > 2.40:
         return False, f"extreme_aspect_ratio_{ar:.2f}"
     return True, "aspect_ok"

@@ -44,22 +44,61 @@ YT_BANNED_TITLE_WORDS = (
     "ambient", "white noise", "asmr", "sound effect", "sleep", "relaxing", "music",
     "minecraft", "roblox", "gta", "sims", "animation", "cartoon", "anime", "blender",
     "surgery live", "open heart", "autopsy", "graphic", "horror", "trailer", "movie",
-    "lyric", "podcast", "lecture slides", "powerpoint",
+    "lyric", "podcast", "lecture slides", "powerpoint", "#shorts", "shorts", "childbirth",
+    "birth vlog", "c-section", "interview", "webinar", "zoom",
 )
 
 YT_SEARCH_QUERIES: list[str] = [
+    # 1. Hospital corridors, waiting rooms, reception, tours (ambulatory patients + empty HN!)
     "hospital corridor waiting room walking tour",
-    "doctor patient consultation clinic room roleplay OSCE",
-    "nurse walking with patient hospital hallway",
     "hospital outpatient clinic waiting area tour",
+    "modern hospital interior corridor lobby tour",
+    "hospital reception desk lobby patients walking",
+    "clinic waiting room patients chairs walkthrough",
+    "emergency department hospital tour interior",
+    "hospital hallway walking nurse doctor patient",
+    "empty hospital corridor waiting room tour",
+    "medical center clinic facility tour interior",
+    "outpatient department hospital lobby tour",
+    # 2. Doctor-patient clinic consultations & OSCE examinations (clean co-occurrence!)
+    "doctor patient consultation clinic room OSCE",
+    "physical examination doctor patient OSCE stethoscope",
+    "general practice doctor examining patient clinic",
+    "nurse taking vital signs blood pressure patient clinic",
+    "doctor talking to patient examination room",
+    "clinical skills examination doctor patient roleplay",
+    "medical student doctor patient history taking OSCE",
+    "respiratory examination doctor patient OSCE",
+    "cardiovascular examination doctor patient OSCE",
+    "neurological examination doctor patient clinic",
+    "abdominal examination doctor patient OSCE",
+    "pediatric clinic doctor examining child patient",
+    "orthopedic doctor examining patient clinic",
+    "clinic nurse checking patient vitals hospital",
+    "outpatient clinic doctor patient visit",
+    # 3. Hospital ward rounds, patient care, wheelchair, physical therapy
+    "nurse walking with patient hospital hallway",
     "physical therapy patient wheelchair hospital hallway",
-    "emergency room doctor nurse patient clinical simulation",
-    "hospital reception lobby patients doctors walking",
-    "clinic doctor examining patient stethoscope consultation",
     "hospital ward rounds doctors nurses patient room",
-    "modern hospital interior corridor tour empty",
+    "nurse caring for patient hospital bed room",
+    "patient transfer wheelchair hospital physical therapy",
+    "gait training physical therapist patient hospital",
+    "rehabilitation hospital therapist patient walking",
+    "emergency room doctor nurse patient clinical simulation",
+    "ICU nurse doctor bedside patient rounds",
+    "hospital discharge nurse patient wheelchair",
+    "day in the life hospital nurse ward",
+    "day in the life doctor hospital rounds",
+    "medical team hospital rounds corridor",
+    "nursing clinical simulation hospital room",
+    "radiology technologist patient hospital room",
+    # 4. Vietnamese & Asian hospital real scenes (matches CCTV_HospPerson & CCTV_GiamSat!)
     "bệnh viện hành lang phòng khám bác sĩ bệnh nhân",
     "khám bệnh bác sĩ tư vấn bệnh nhân tại phòng khám",
+    "quy trình khám bệnh tại bệnh viện phòng chờ",
+    "điều dưỡng chăm sóc bệnh nhân tại bệnh viện",
+    "tham quan bệnh viện phòng khám hiện đại",
+    "vật lý trị liệu phục hồi chức năng bệnh viện",
 ]
 
 OPENVERSE_QUERIES: list[tuple[str, bool]] = [
@@ -127,6 +166,7 @@ class CleanPoolWriter:
         is_hard_neg_candidate: bool = False,
         extra_dhash_list: list[int] | None = None,
         extra_dhash_thresh: int = 12,
+        landscape_only: bool = False,
     ) -> dict[str, Any] | None:
         try:
             with Image.open(io.BytesIO(raw_bytes)) as im:
@@ -135,7 +175,7 @@ class CleanPoolWriter:
             self.stats["drop_decode"] += 1
             return None
 
-        ar_ok, _ = check_frame_aspect_for_robot(rgb.width, rgb.height)
+        ar_ok, _ = check_frame_aspect_for_robot(rgb.width, rgb.height, landscape_only=landscape_only)
         if not ar_ok:
             self.stats["drop_aspect"] += 1
             return None
@@ -308,6 +348,7 @@ def harvest_youtube_hospital_frames(
                     is_hard_neg_candidate=("empty" in title.lower()),
                     extra_dhash_list=vid_dhashes,
                     extra_dhash_thresh=14,  # Strong intra-video diversity!
+                    landscape_only=True,    # Strictly block 9:16 YouTube Shorts with giant subtitles!
                 )
                 if rec is not None:
                     vid_added += 1
@@ -369,6 +410,7 @@ def harvest_openverse_flickr(
 
     def _dl(item: tuple[str, str, bool]) -> tuple[str, bytes | None, bool]:
         iid, u, is_hn = item
+        time.sleep(0.25)
         try:
             req = urllib.request.Request(u, headers={"User-Agent": "HospitalRobotVisionResearch/1.0"})
             with urllib.request.urlopen(req, timeout=15) as r:
@@ -377,7 +419,7 @@ def harvest_openverse_flickr(
             return iid, None, is_hn
 
     added = 0
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=3) as ex:
         futs = [ex.submit(_dl, it) for it in urls]
         for fut in as_completed(futs):
             if added >= target_images:
@@ -417,7 +459,8 @@ def harvest_openimages_from_hf_checkpoint(
         return 0
 
     added = 0
-    allowed_dirs = ("openimages_human", "openimages_9m", "hf_simuletic", "hf_malenurse", "hard_negatives")
+    # Strictly exclude Wikimedia AND old OpenImages hard_negatives (which contained TVs/arcades/airport screens!)
+    allowed_dirs = ("openimages_human", "openimages_9m", "hf_simuletic", "hf_malenurse")
     for tar_name in ("staging_checkpoints/pd_clean_stage_a.tar.gz", "staging_checkpoints/pd_clean_stage_a_part2.tar.gz"):
         if added >= target_images:
             break

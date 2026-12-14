@@ -116,6 +116,12 @@ def test_calibrated_siglip_role_probs_and_consensus_routing() -> None:
     bad_parsed = pd_label.parse_qwen_pd_json('{"real_photo": true, "b": [[0, "doctor"')
     assert bad_parsed["parse_ok"] is False and bad_parsed["indoor_clinical"] is False
 
+    # Parser MUST handle "#0" and "[1]" formatted box IDs cleanly
+    hash_parsed = pd_label.parse_qwen_pd_json(
+        '{"real_photo":true,"indoor_clinical":true,"no_gore_or_closeup":true,"no_text_overlay":true,"scene_type":"clinic_exam","exhaustive":true,"b":[["#0","doctor",0.95,1,1],["[1]","patient",0.92,0,1]]}'
+    )
+    assert hash_parsed["parse_ok"] is True and [b["id"] for b in hash_parsed["boxes"]] == [0, 1]
+
 
 def test_build_v4_real_pd_dataset_creates_clear_4_folders_and_audits(tmp_path: Path) -> None:
     raw_dir = tmp_path / "raw"

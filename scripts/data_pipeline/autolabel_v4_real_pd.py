@@ -74,7 +74,7 @@ QWEN_PD_SYSTEM_PROMPT = """Strict robot-vision clinical auditor for 2 human clas
 - "patient": REAL human inside a hospital/clinic/corridor/waiting room NOT wearing medical attire (civilian walking in hospital hallway, sitting in waiting room/clinic chair, sitting in wheelchair, lying in hospital bed, or consulting with a doctor).
 - "reject": outdoor street/park/car/museum/office/studio scene, person in business suit portrait, doll/mannequin/poster/TV screen, heavily obscured sliver, or non-photo.
 
-Given LARGE numbered boxes [#0], [#1], ... drawn in DISTINCT colors on the photo, read EACH box ID carefully!
+Given LARGE numbered boxes [0], [1], ... drawn in DISTINCT colors on the photo, read EACH integer box ID carefully!
 Reply ONLY compact valid JSON (no markdown, no explanation):
 {"real_photo":true,"indoor_clinical":true,"no_gore_or_closeup":true,"no_text_overlay":true,"scene_type":"clinic_exam","exhaustive":true,"b":[[0,"doctor",0.95,1,1],[1,"patient",0.92,0,1]]}
 Rules:
@@ -128,7 +128,7 @@ def render_high_contrast_som_pd(image: Image.Image, proposals: list[dict[str, An
         col = _SOM_PALETTE[idx % len(_SOM_PALETTE)]
         draw.rectangle([px1, py1, px2, py2], outline=col, width=lw)
 
-        label = f"#{idx}"
+        label = f"{idx}"
         try:
             bbox_t = draw.textbbox((0, 0), label, font=font)
             tw, th = bbox_t[2] - bbox_t[0], bbox_t[3] - bbox_t[1]
@@ -171,13 +171,23 @@ def parse_qwen_pd_json(raw_text: str) -> dict[str, Any]:
     if not isinstance(raw, dict):
         return fail_closed
 
+    def _parse_bid(val: Any) -> int | None:
+        if isinstance(val, bool):
+            return None
+        if isinstance(val, (int, float)):
+            return int(val)
+        m_num = re.search(r"\d+", str(val))
+        return int(m_num.group(0)) if m_num else None
+
     boxes_norm: list[dict[str, Any]] = []
     raw_b = raw.get("b", raw.get("boxes", []))
     if isinstance(raw_b, list):
         for item in raw_b:
             if isinstance(item, (list, tuple)) and len(item) >= 2:
                 try:
-                    bid = int(item[0])
+                    bid = _parse_bid(item[0])
+                    if bid is None:
+                        continue
                     lbl = str(item[1]).strip().lower()
                     cf = float(item[2]) if len(item) >= 3 else 0.85
                     has_attire = bool(int(item[3])) if len(item) >= 4 else (lbl == "doctor")
@@ -194,10 +204,13 @@ def parse_qwen_pd_json(raw_text: str) -> dict[str, Any]:
                 except (ValueError, TypeError):
                     continue
             elif isinstance(item, dict) and "id" in item:
+                bid = _parse_bid(item["id"])
+                if bid is None:
+                    continue
                 lbl = str(item.get("label", "reject")).strip().lower()
                 boxes_norm.append(
                     {
-                        "id": int(item["id"]),
+                        "id": bid,
                         "label": lbl,
                         "conf": float(item.get("conf", 0.0) or 0.0),
                         "has_medical_attire": bool(item.get("has_medical_attire", lbl == "doctor")),
@@ -376,7 +389,7 @@ def classify_pd_consensus(
     if not accepted and not quarantined:
         scene_t = str(scene_info.get("scene_type", "other")).strip().lower()
         is_valid_hn_scene = scene_t in VALID_HN_SCENES
-        if scene_info.get("exhaustive", False) and rejected_count == 0 and (is_valid_hn_scene or (is_hard_neg_candidate and scene_t != "other")):
+        if len(verified_boxes) == 0 and rejected_count == 0 and is_valid_hn_scene:
             return {
                 "decision": "HARD_NEGATIVE",
                 "category": "99_hard_negatives",
@@ -684,7 +697,7 @@ def run_stage_bc_dual_consensus_pd(
                         rgb = rgb.resize((max(32, int(rgb.width * sc)), max(32, int(rgb.height * sc))), Image.Resampling.LANCZOS)
                 som = render_high_contrast_som_pd(rgb, props) if props else rgb
                 up = (
-                    f"Classify {len(props)} color-coded numbered box(es) [#0..#{len(props)-1}] as patient, doctor, or reject. Include ALL JSON keys: real_photo, indoor_clinical, no_gore_or_closeup, no_text_overlay, scene_type, exhaustive, b."
+                    f"Classify {len(props)} color-coded numbered box(es) [0..{len(props)-1}] as patient, doctor, or reject using INTEGER box_id (0, 1, ...). Include ALL JSON keys: real_photo, indoor_clinical, no_gore_or_closeup, no_text_overlay, scene_type, exhaustive, b."
                     if props
                     else "No people boxed. Is this a real EMPTY INDOOR hospital/clinic corridor, waiting room, exam room, or ward (hard negative)? Reply full JSON with scene_type and b:[]."
                 )

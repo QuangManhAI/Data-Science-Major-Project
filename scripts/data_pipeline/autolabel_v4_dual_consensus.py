@@ -150,32 +150,19 @@ SIGLIP_DISTRACTOR_PROMPTS: list[str] = [
     "an empty blank wall, floor, ceiling, or random background object",
 ]
 
-QWEN_SOM_SYSTEM_PROMPT = """You are a strict clinical computer-vision dataset auditor for a 17-class hospital robot vision benchmark.
-You are given an image with numbered bounding boxes [0], [1], [2], ... drawn on it.
-Classify each numbered box into ONE exact class name from this 17-class list, or "reject" if it is wrong/ambiguous/non-hospital:
-0: patient, 1: doctor, 2: wheelchair, 3: queue_kiosk, 4: reception_counter, 5: sanitizer_stand,
-6: pccc_station, 7: medical_waste_bin, 8: water_dispenser, 9: wc_station, 10: elevator_doors,
-11: hospital_bed, 12: stretcher_cart, 13: iv_stand, 14: medical_trolley, 15: vital_monitor, 16: hospital_chair.
-
-STRICT 6-PAIR DISAMBIGUATION RUBRIC:
-1. patient vs doctor: white lab coat / medical scrubs / stethoscope / clinical badge / actively examining = "doctor"; civilian clothes / patient gown / lying in bed / sitting in wheelchair = "patient"; unclear/back-turned/blurry face+clothing = "reject".
-2. hospital_bed vs stretcher_cart: ward bed with headboard & side rails = "hospital_bed"; narrow wheeled transport gurney = "stretcher_cart".
-3. wheelchair vs hospital_chair: large rear propulsion wheels + footrests = "wheelchair"; standard waiting chair / bench / stool = "hospital_chair".
-4. medical_trolley vs vital_monitor: rolling drawer/crash/instrument cart = "medical_trolley"; clinical ECG/SpO2 waveform screen = "vital_monitor" (both can exist if stacked).
-5. queue_kiosk vs reception_counter: freestanding touchscreen ticket/check-in kiosk = "queue_kiosk"; staffed desk/nurses counter = "reception_counter".
-6. pccc_station: indoor red fire extinguisher / fire hose cabinet / alarm box ONLY — strictly "reject" outdoor street fire hydrants!
-Also strictly "reject" home TVs mistaken for vital_monitor, home fridges mistaken for water_dispenser, or home beds/chairs outside clinical/public facilities.
-
-Respond with ONLY valid JSON (no markdown fences):
-{
-  "is_real_photo": true,
-  "is_clinical_or_facility": true,
-  "unlabeled_person_present": false,
-  "exhaustive_17cls": true,
-  "boxes": [
-    {"id": 0, "label": "doctor", "conf": 0.95}
-  ]
-}"""
+QWEN_SOM_SYSTEM_PROMPT = """Strict clinical CV auditor for 17 hospital classes:
+0:patient 1:doctor 2:wheelchair 3:queue_kiosk 4:reception_counter 5:sanitizer_stand 6:pccc_station 7:medical_waste_bin 8:water_dispenser 9:wc_station 10:elevator_doors 11:hospital_bed 12:stretcher_cart 13:iv_stand 14:medical_trolley 15:vital_monitor 16:hospital_chair.
+Classify each numbered box [0],[1],... to ONE exact class name or "reject".
+6-PAIR RUBRIC:
+1) patient vs doctor: white coat/scrubs/stethoscope/clinical badge="doctor"; civilian/gown/in bed/wheelchair="patient"; unclear/back="reject".
+2) hospital_bed vs stretcher_cart: ward bed+headboard/rails="hospital_bed"; narrow wheeled transport gurney="stretcher_cart".
+3) wheelchair vs hospital_chair: rear propulsion wheels+footrests="wheelchair"; waiting chair/bench="hospital_chair".
+4) medical_trolley vs vital_monitor: rolling drawer/crash cart="medical_trolley"; ECG/SpO2 clinical screen="vital_monitor" (both ok if stacked).
+5) queue_kiosk vs reception_counter: standing touchscreen kiosk="queue_kiosk"; staffed desk="reception_counter".
+6) pccc_station: indoor red fire extinguisher/hose cabinet ONLY (reject outdoor street hydrants, home TVs, home fridges, non-photos).
+Reply ONLY compact JSON (no markdown):
+{"p":1,"e":1,"u":0,"b":[[0,"doctor",0.95],[1,"wheelchair",0.9]]}
+Keys: p=is_real_photo(0/1), e=exhaustive_17cls(0/1), u=unlabeled_person_present(0/1), b=list of [id,label,conf] (omit rejected boxes)."""
 
 
 def _same_exclusive_group(cls_a: int, cls_b: int) -> bool:
@@ -414,15 +401,48 @@ def render_set_of_mark_image(img_pil: Image.Image, proposals: list[dict[str, Any
 
 
 def _parse_qwen_json(raw_text: str) -> dict[str, Any]:
-    """Robustly extract JSON payload from Qwen2.5-VL output text."""
+    """Robustly extract & normalize compact (`p/e/u/b`) or verbose JSON payload from Qwen2.5-VL output."""
     text = raw_text.strip()
     m = re.search(r"\{.*\}", text, flags=re.DOTALL)
     if not m:
-        return {"is_real_photo": True, "exhaustive_17cls": False, "boxes": []}
+        return {"is_real_photo": True, "exhaustive_17cls": False, "unlabeled_person_present": False, "boxes": []}
     try:
-        return json.loads(m.group(0))
+        raw = json.loads(m.group(0))
     except json.JSONDecodeError:
-        return {"is_real_photo": True, "exhaustive_17cls": False, "boxes": []}
+        return {"is_real_photo": True, "exhaustive_17cls": False, "unlabeled_person_present": False, "boxes": []}
+
+    is_photo = bool(raw.get("is_real_photo", raw.get("p", 1)))
+    is_exh = bool(raw.get("exhaustive_17cls", raw.get("e", 0)))
+    unlbl_p = bool(raw.get("unlabeled_person_present", raw.get("u", 0)))
+    is_clin = bool(raw.get("is_clinical_or_facility", True))
+
+    boxes_norm: list[dict[str, Any]] = []
+    raw_boxes = raw.get("boxes") if "boxes" in raw else raw.get("b", [])
+    if isinstance(raw_boxes, list):
+        for item in raw_boxes:
+            if isinstance(item, dict) and "id" in item:
+                boxes_norm.append(
+                    {
+                        "id": int(item["id"]),
+                        "label": str(item.get("label", "reject")),
+                        "conf": float(item.get("conf", 0.0) or 0.0),
+                    }
+                )
+            elif isinstance(item, (list, tuple)) and len(item) >= 2:
+                try:
+                    bid = int(item[0])
+                    blbl = str(item[1])
+                    bconf = float(item[2]) if len(item) >= 3 else 0.85
+                    boxes_norm.append({"id": bid, "label": blbl, "conf": bconf})
+                except (ValueError, TypeError):
+                    continue
+    return {
+        "is_real_photo": is_photo,
+        "is_clinical_or_facility": is_clin,
+        "exhaustive_17cls": is_exh,
+        "unlabeled_person_present": unlbl_p,
+        "boxes": boxes_norm,
+    }
 
 
 def _extract_feature_tensor(out: Any):
@@ -609,6 +629,7 @@ def _run_stage2b_dual_consensus(
     device: str = "cuda",
     hf_checkpoint_repo: str | None = None,
     max_new: int = 0,
+    qwen_batch_size: int = 8,
 ) -> int:
     """Stage 2B: Independent SigLIP-SO400M crop scoring + Qwen2.5-VL-7B Set-of-Mark verification."""
     import torch
@@ -720,9 +741,11 @@ def _run_stage2b_dual_consensus(
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
-    # --- Substage 2B.2: Qwen2.5-VL-7B Set-of-Mark Global Verification ---
-    print(f"[Stage 2B.2] Loading {qwen_model_id} (bfloat16, SDPA) on {device} ...", flush=True)
-    q_proc = AutoProcessor.from_pretrained(qwen_model_id, min_pixels=256 * 28 * 28, max_pixels=512 * 28 * 28)
+    # --- Substage 2B.2: Batched Left-Padded Qwen2.5-VL-7B Set-of-Mark Global Verification ---
+    print(f"[Stage 2B.2] Loading {qwen_model_id} (bfloat16, SDPA, batch={qwen_batch_size}) on {device} ...", flush=True)
+    q_proc = AutoProcessor.from_pretrained(qwen_model_id, min_pixels=192 * 28 * 28, max_pixels=320 * 28 * 28)
+    if hasattr(q_proc, "tokenizer"):
+        q_proc.tokenizer.padding_side = "left"
     try:
         q_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
             qwen_model_id,
@@ -738,139 +761,149 @@ def _run_stage2b_dual_consensus(
             device_map="auto",
         ).eval()
 
+    def _infer_qwen_batch(batch_prompts: list[str], batch_imgs: list[Image.Image], max_toks: int = 180) -> list[dict[str, Any]]:
+        try:
+            inputs = q_proc(text=batch_prompts, images=batch_imgs, padding=True, return_tensors="pt").to(device)
+            with torch.no_grad():
+                gen_ids = q_model.generate(**inputs, max_new_tokens=max_toks, do_sample=False)
+            in_len = inputs.input_ids.shape[1]
+            decoded = q_proc.batch_decode(gen_ids[:, in_len:], skip_special_tokens=True)
+            return [_parse_qwen_json(raw_o) for raw_o in decoded]
+        except RuntimeError as exc:
+            if "out of memory" in str(exc).lower() and len(batch_prompts) > 1:
+                torch.cuda.empty_cache()
+                out_list: list[dict[str, Any]] = []
+                for tp, im in zip(batch_prompts, batch_imgs):
+                    out_list.extend(_infer_qwen_batch([tp], [im], max_toks=max_toks))
+                return out_list
+            return [{"is_real_photo": True, "exhaustive_17cls": False, "boxes": [], "error": str(exc)} for _ in batch_prompts]
+
     t0 = time.time()
     decision_counts: Counter[str] = Counter()
+    processed_count = 0
+    bs = max(1, int(qwen_batch_size))
 
     with results_path.open("a", encoding="utf-8") as fout:
-        for idx, rec in enumerate(todo, start=1):
-            cid = rec["candidate_id"]
-            props = rec.get("proposals") or []
-            s_scores = siglip_by_cid.get(cid, [])
+        for b_start in range(0, len(todo), bs):
+            chunk_recs = todo[b_start : b_start + bs]
+            valid_recs: list[dict[str, Any]] = []
+            batch_prompts: list[str] = []
+            batch_imgs: list[Image.Image] = []
 
-            if not Path(rec["path"]).exists():
+            for rec in chunk_recs:
+                if not Path(rec["path"]).exists():
+                    continue
+                props = rec.get("proposals") or []
+                with Image.open(rec["path"]) as im:
+                    rgb = ImageOps.exif_transpose(im).convert("RGB")
+                    if max(rgb.size) > 560:
+                        scale = 560.0 / float(max(rgb.size))
+                        rgb = rgb.resize((max(32, int(rgb.width * scale)), max(32, int(rgb.height * scale))), Image.Resampling.LANCZOS)
+                som_img = render_set_of_mark_image(rgb, props) if props else rgb
+                hint = ", ".join(f"[{j}]:{CLASS_NAMES[p['class_id']]}" for j, p in enumerate(props))
+                user_prompt = f"Boxes: {hint}" if hint else "No boxes proposed. Check if clean zero-object photo (p,e,u)."
+                messages = [
+                    {"role": "system", "content": [{"type": "text", "text": QWEN_SOM_SYSTEM_PROMPT}]},
+                    {"role": "user", "content": [{"type": "image", "image": som_img}, {"type": "text", "text": user_prompt}]},
+                ]
+                text_prompt = q_proc.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+                valid_recs.append(rec)
+                batch_prompts.append(text_prompt)
+                batch_imgs.append(som_img)
+
+            if not valid_recs:
                 continue
 
-            with Image.open(rec["path"]) as im:
-                rgb = ImageOps.exif_transpose(im).convert("RGB")
-                # Resize large images for fast Qwen2.5-VL token budget
-                if max(rgb.size) > 960:
-                    scale = 960.0 / float(max(rgb.size))
-                    rgb = rgb.resize((int(rgb.width * scale), int(rgb.height * scale)), Image.Resampling.LANCZOS)
+            max_props_in_batch = max(len(r.get("proposals") or []) for r in valid_recs)
+            max_toks = 48 if max_props_in_batch == 0 else min(220, 48 + max_props_in_batch * 11)
+            parsed_batch = _infer_qwen_batch(batch_prompts, batch_imgs, max_toks=max_toks)
 
-            som_img = render_set_of_mark_image(rgb, props) if props else rgb
-            hint_lines = [
-                f"Box [{j}]: tentative={CLASS_NAMES[p['class_id']]} (src={p['source']})"
-                for j, p in enumerate(props)
-            ]
-            user_prompt = (
-                "Inspect this image and classify every numbered box strictly per the rubric.\n"
-                + ("\n".join(hint_lines) if hint_lines else "No boxes were proposed. Verify if this is a clean zero-object hard negative photo or has unlabeled hospital objects.")
-            )
+            for rec, parsed in zip(valid_recs, parsed_batch):
+                cid = rec["candidate_id"]
+                props = rec.get("proposals") or []
+                s_scores = siglip_by_cid.get(cid, [])
 
-            messages = [
-                {"role": "system", "content": [{"type": "text", "text": QWEN_SOM_SYSTEM_PROMPT}]},
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "image", "image": som_img},
-                        {"type": "text", "text": user_prompt},
-                    ],
-                },
-            ]
+                q_by_id = {int(b["id"]): b for b in parsed.get("boxes", []) if isinstance(b, dict) and "id" in b}
+                verified_boxes: list[dict[str, Any]] = []
+                for j, prop in enumerate(props):
+                    qb = q_by_id.get(j, {})
+                    q_lbl = str(qb.get("label", "reject")).strip().lower()
+                    q_conf = float(qb.get("conf", 0.0) or 0.0)
+                    if q_lbl not in CLASS_TO_ID:
+                        verified_boxes.append({**prop, "qwen_label": "reject", "qwen_conf": 0.0})
+                        continue
+                    assigned_cls = CLASS_TO_ID[q_lbl]
+                    sc = s_scores[j] if j < len(s_scores) else {}
+                    cls_probs = sc.get("cls_probs") or [0.0] * NUM_CLASSES
+                    sig_conf = float(cls_probs[assigned_cls]) if assigned_cls < len(cls_probs) else 0.0
+                    max_p = max(cls_probs) if cls_probs else 1e-6
+                    rel_conf = (sig_conf / max(max_p, 1e-6)) if max_p > 0.05 else sig_conf
+                    blended_siglip = min(1.0, 0.5 * sig_conf + 0.5 * rel_conf)
+                    verified_boxes.append(
+                        {
+                            **prop,
+                            "class_id": assigned_cls,
+                            "qwen_label": q_lbl,
+                            "qwen_conf": q_conf,
+                            "siglip_conf": blended_siglip,
+                            "siglip_distractor_prob": float(sc.get("distractor_prob", 0.0)),
+                        }
+                    )
 
-            try:
-                text_prompt = q_proc.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-                inputs = q_proc(text=[text_prompt], images=[som_img], padding=True, return_tensors="pt").to(device)
-                with torch.no_grad():
-                    gen_ids = q_model.generate(**inputs, max_new_tokens=320, do_sample=False)
-                trimmed = gen_ids[:, inputs.input_ids.shape[1] :]
-                raw_out = q_proc.batch_decode(trimmed, skip_special_tokens=True)[0]
-                parsed = _parse_qwen_json(raw_out)
-            except Exception as exc:
-                parsed = {"is_real_photo": True, "exhaustive_17cls": False, "boxes": [], "error": str(exc)}
-
-            q_by_id = {int(b["id"]): b for b in parsed.get("boxes", []) if isinstance(b, dict) and "id" in b}
-            verified_boxes: list[dict[str, Any]] = []
-            for j, prop in enumerate(props):
-                qb = q_by_id.get(j, {})
-                q_lbl = str(qb.get("label", "reject")).strip().lower()
-                q_conf = float(qb.get("conf", 0.0) or 0.0)
-                if q_lbl not in CLASS_TO_ID:
-                    verified_boxes.append({**prop, "qwen_label": "reject", "qwen_conf": 0.0})
-                    continue
-                assigned_cls = CLASS_TO_ID[q_lbl]
-                sc = s_scores[j] if j < len(s_scores) else {}
-                cls_probs = sc.get("cls_probs") or [0.0] * NUM_CLASSES
-                sig_conf = float(cls_probs[assigned_cls]) if assigned_cls < len(cls_probs) else 0.0
-                # Soft calibration: SigLIP sigmoid probabilities are typically centered lower than softmax;
-                # normalize relative rank + absolute prob for clean [0, 1] consensus confidence
-                max_p = max(cls_probs) if cls_probs else 1e-6
-                rel_conf = (sig_conf / max(max_p, 1e-6)) if max_p > 0.05 else sig_conf
-                blended_siglip = min(1.0, 0.5 * sig_conf + 0.5 * rel_conf)
-                verified_boxes.append(
-                    {
-                        **prop,
-                        "class_id": assigned_cls,
-                        "qwen_label": q_lbl,
-                        "qwen_conf": q_conf,
-                        "siglip_conf": blended_siglip,
-                        "siglip_distractor_prob": float(sc.get("distractor_prob", 0.0)),
-                    }
+                routing = classify_consensus_decision_17cls(
+                    scene_info=parsed,
+                    verified_boxes=verified_boxes,
+                    target_class_id=int(rec.get("target_class_id", -1)),
                 )
+                decision_counts[routing["decision"]] += 1
 
-            routing = classify_consensus_decision_17cls(
-                scene_info=parsed,
-                verified_boxes=verified_boxes,
-                target_class_id=int(rec.get("target_class_id", -1)),
-            )
-            decision_counts[routing["decision"]] += 1
-
-            out_record = {
-                "candidate_id": cid,
-                "source": rec.get("source", "unknown"),
-                "target_class_id": int(rec.get("target_class_id", -1)),
-                "path": rec["path"],
-                "width": rec.get("width", 0),
-                "height": rec.get("height", 0),
-                "sha256": rec.get("sha256", ""),
-                "dhash64": rec.get("dhash64", ""),
-                "decision": routing["decision"],
-                "annotated_classes": routing["annotated_classes"],
-                "boxes": routing["accepted_boxes"],
-                "min_box_conf": routing["min_box_conf"],
-                "reason": routing["reason"],
-                "scene_info": {
-                    "is_real_photo": bool(parsed.get("is_real_photo", True)),
-                    "is_clinical_or_facility": bool(parsed.get("is_clinical_or_facility", True)),
-                    "exhaustive_17cls": bool(parsed.get("exhaustive_17cls", False)),
-                    "unlabeled_person_present": bool(parsed.get("unlabeled_person_present", False)),
-                },
-            }
-            fout.write(json.dumps(out_record, ensure_ascii=False) + "\n")
-            if idx % 50 == 0 or idx == len(todo):
-                fout.flush()
-                rate = idx / max(time.time() - t0, 1e-3)
-                print(
-                    f"[Stage 2B.2:Qwen] {idx}/{len(todo)} ({rate:.2f} img/s) | counts={dict(decision_counts)}",
-                    flush=True,
-                )
-            if hf_checkpoint_repo and (idx % 1000 == 0 or idx == len(todo)):
-                try:
-                    from huggingface_hub import HfApi
-                    tok = (os.environ.get("HF_TOKEN") or "").strip() or None
-                    if tok:
-                        api = HfApi(token=tok)
-                        api.create_repo(repo_id=hf_checkpoint_repo, repo_type="dataset", private=True, exist_ok=True)
-                        api.upload_file(
-                            path_or_fileobj=str(results_path),
-                            path_in_repo="staging_checkpoints/autolabel_results.jsonl",
-                            repo_id=hf_checkpoint_repo,
-                            repo_type="dataset",
-                            commit_message=f"Checkpoint autolabel_results.jsonl ({idx}/{len(todo)})",
-                        )
-                        print(f"  [HF Checkpoint] Mirrored autolabel_results.jsonl ({idx}/{len(todo)})", flush=True)
-                except Exception as exc:
-                    print(f"  [HF Checkpoint] Warning: {exc}", flush=True)
+                out_record = {
+                    "candidate_id": cid,
+                    "source": rec.get("source", "unknown"),
+                    "target_class_id": int(rec.get("target_class_id", -1)),
+                    "path": rec["path"],
+                    "width": rec.get("width", 0),
+                    "height": rec.get("height", 0),
+                    "sha256": rec.get("sha256", ""),
+                    "dhash64": rec.get("dhash64", ""),
+                    "decision": routing["decision"],
+                    "annotated_classes": routing["annotated_classes"],
+                    "boxes": routing["accepted_boxes"],
+                    "min_box_conf": routing["min_box_conf"],
+                    "reason": routing["reason"],
+                    "scene_info": {
+                        "is_real_photo": bool(parsed.get("is_real_photo", True)),
+                        "is_clinical_or_facility": bool(parsed.get("is_clinical_or_facility", True)),
+                        "exhaustive_17cls": bool(parsed.get("exhaustive_17cls", False)),
+                        "unlabeled_person_present": bool(parsed.get("unlabeled_person_present", False)),
+                    },
+                }
+                fout.write(json.dumps(out_record, ensure_ascii=False) + "\n")
+                processed_count += 1
+                if processed_count % 80 == 0 or processed_count == len(todo):
+                    fout.flush()
+                    rate = processed_count / max(time.time() - t0, 1e-3)
+                    print(
+                        f"[Stage 2B.2:Qwen] {processed_count}/{len(todo)} ({rate:.2f} img/s) | counts={dict(decision_counts)}",
+                        flush=True,
+                    )
+                if hf_checkpoint_repo and (processed_count % 1000 == 0 or processed_count == len(todo)):
+                    try:
+                        from huggingface_hub import HfApi
+                        tok = (os.environ.get("HF_TOKEN") or "").strip() or None
+                        if tok:
+                            api = HfApi(token=tok)
+                            api.create_repo(repo_id=hf_checkpoint_repo, repo_type="dataset", private=True, exist_ok=True)
+                            api.upload_file(
+                                path_or_fileobj=str(results_path),
+                                path_in_repo="staging_checkpoints/autolabel_results.jsonl",
+                                repo_id=hf_checkpoint_repo,
+                                repo_type="dataset",
+                                commit_message=f"Checkpoint autolabel_results.jsonl ({processed_count}/{len(todo)})",
+                            )
+                            print(f"  [HF Checkpoint] Mirrored autolabel_results.jsonl ({processed_count}/{len(todo)})", flush=True)
+                    except Exception as exc:
+                        print(f"  [HF Checkpoint] Warning: {exc}", flush=True)
 
     del q_model, q_proc
     gc.collect()
@@ -899,6 +932,7 @@ def main() -> None:
     parser.add_argument("--yolo-imgsz", type=int, default=960)
     parser.add_argument("--limit", type=int, default=0, help="Optional cap on images processed (0 = all)")
     parser.add_argument("--max-new", type=int, default=0, help="Process at most N new unprocessed images per call (for chunked Colab resume)")
+    parser.add_argument("--qwen-batch-size", type=int, default=8, help="Batch size for left-padded Qwen2.5-VL inference on GPU")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--hf-checkpoint-repo", default=None, help="Optional private HF dataset repo for periodic JSONL checkpoints")
     args = parser.parse_args()
@@ -934,6 +968,7 @@ def main() -> None:
             device=args.device,
             hf_checkpoint_repo=args.hf_checkpoint_repo,
             max_new=args.max_new,
+            qwen_batch_size=args.qwen_batch_size,
         )
 
 

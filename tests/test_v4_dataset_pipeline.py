@@ -627,3 +627,19 @@ def test_transformers_v5_feature_tensor_extraction_and_gdino_kiosk_mapping() -> 
     assert autolabel._map_gdino_label_to_class("sanitizer dispenser") == 5
     assert autolabel._map_gdino_label_to_class("medical trolley") == 14
     assert autolabel._map_gdino_label_to_class("patient monitor") == 15
+
+
+def test_parse_qwen_json_compact_and_verbose() -> None:
+    compact = '```json\n{"p":1,"e":1,"u":0,"b":[[0,"doctor",0.95],[2,"wheelchair",0.88]]}\n```'
+    res_c = autolabel._parse_qwen_json(compact)
+    assert res_c["is_real_photo"] is True
+    assert res_c["exhaustive_17cls"] is True
+    assert res_c["unlabeled_person_present"] is False
+    assert len(res_c["boxes"]) == 2
+    assert res_c["boxes"][0] == {"id": 0, "label": "doctor", "conf": 0.95}
+    assert res_c["boxes"][1] == {"id": 2, "label": "wheelchair", "conf": 0.88}
+
+    verbose = '{"is_real_photo": false, "exhaustive_17cls": false, "boxes": [{"id": 1, "label": "patient", "conf": 0.9}]}'
+    res_v = autolabel._parse_qwen_json(verbose)
+    assert res_v["is_real_photo"] is False
+    assert res_v["boxes"][0]["label"] == "patient"

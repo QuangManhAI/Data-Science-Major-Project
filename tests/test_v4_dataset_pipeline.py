@@ -630,7 +630,7 @@ def test_transformers_v5_feature_tensor_extraction_and_gdino_kiosk_mapping() -> 
 
 
 def test_parse_qwen_json_compact_and_verbose() -> None:
-    compact = '```json\n{"p":1,"e":1,"u":0,"b":[[0,"doctor",0.95],[2,"wheelchair",0.88]]}\n```'
+    compact = '```json\n{"real_photo":true,"exhaustive":true,"missing_person":false,"b":[[0,"doctor",0.95],[2,"wheelchair",0.88]]}\n```'
     res_c = autolabel._parse_qwen_json(compact)
     assert res_c["is_real_photo"] is True
     assert res_c["exhaustive_17cls"] is True

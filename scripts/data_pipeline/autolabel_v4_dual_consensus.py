@@ -160,9 +160,9 @@ Classify each numbered box [0],[1],... to ONE exact class name or "reject".
 4) medical_trolley vs vital_monitor: rolling drawer/crash cart="medical_trolley"; ECG/SpO2 clinical screen="vital_monitor" (both ok if stacked).
 5) queue_kiosk vs reception_counter: standing touchscreen kiosk="queue_kiosk"; staffed desk="reception_counter".
 6) pccc_station: indoor red fire extinguisher/hose cabinet ONLY (reject outdoor street hydrants, home TVs, home fridges, non-photos).
-Reply ONLY compact JSON (no markdown):
-{"p":1,"e":1,"u":0,"b":[[0,"doctor",0.95],[1,"wheelchair",0.9]]}
-Keys: p=is_real_photo(0/1), e=exhaustive_17cls(0/1), u=unlabeled_person_present(0/1), b=list of [id,label,conf] (omit rejected boxes)."""
+Reply ONLY valid JSON (no markdown):
+{"real_photo":true,"exhaustive":true,"missing_person":false,"b":[[0,"doctor",0.95],[1,"wheelchair",0.9]]}
+Rules: real_photo=true for any real camera photograph (false ONLY for cartoons/diagrams/X-rays/screenshots); exhaustive=true if all obvious hospital objects/people are boxed; missing_person=true if an unboxed person is clearly visible; b=list of [box_id,class_name,conf] (omit rejected boxes)."""
 
 
 def _same_exclusive_group(cls_a: int, cls_b: int) -> bool:
@@ -411,9 +411,9 @@ def _parse_qwen_json(raw_text: str) -> dict[str, Any]:
     except json.JSONDecodeError:
         return {"is_real_photo": True, "exhaustive_17cls": False, "unlabeled_person_present": False, "boxes": []}
 
-    is_photo = bool(raw.get("is_real_photo", raw.get("p", 1)))
-    is_exh = bool(raw.get("exhaustive_17cls", raw.get("e", 0)))
-    unlbl_p = bool(raw.get("unlabeled_person_present", raw.get("u", 0)))
+    is_photo = bool(raw.get("real_photo", raw.get("is_real_photo", raw.get("p", True))))
+    is_exh = bool(raw.get("exhaustive", raw.get("exhaustive_17cls", raw.get("e", False))))
+    unlbl_p = bool(raw.get("missing_person", raw.get("unlabeled_person_present", raw.get("u", False))))
     is_clin = bool(raw.get("is_clinical_or_facility", True))
 
     boxes_norm: list[dict[str, Any]] = []
@@ -801,7 +801,11 @@ def _run_stage2b_dual_consensus(
                         rgb = rgb.resize((max(32, int(rgb.width * scale)), max(32, int(rgb.height * scale))), Image.Resampling.LANCZOS)
                 som_img = render_set_of_mark_image(rgb, props) if props else rgb
                 hint = ", ".join(f"[{j}]:{CLASS_NAMES[p['class_id']]}" for j, p in enumerate(props))
-                user_prompt = f"Boxes: {hint}" if hint else "No boxes proposed. Check if clean zero-object photo (p,e,u)."
+                user_prompt = (
+                    f"Classify numbered boxes: {hint}"
+                    if hint
+                    else "No boxes proposed. Is this a real camera photograph with zero hospital objects? Reply JSON with real_photo, exhaustive, missing_person, b:[]."
+                )
                 messages = [
                     {"role": "system", "content": [{"type": "text", "text": QWEN_SOM_SYSTEM_PROMPT}]},
                     {"role": "user", "content": [{"type": "image", "image": som_img}, {"type": "text", "text": user_prompt}]},

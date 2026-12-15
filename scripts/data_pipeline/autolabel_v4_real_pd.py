@@ -76,8 +76,42 @@ SIGLIP_SCENE_BAD_PROMPTS: list[str] = [
     "a presentation slide, text screen, YouTube thumbnail with big text, television screen, or arcade machine",
     "a close-up talking-head studio interview of a single person facing the camera against a logo backdrop",
 ]
-VALID_CLINICAL_SCENES = frozenset({"corridor_waiting", "clinic_exam", "ward_bed", "operating_room", "empty_hospital"})
-VALID_HN_SCENES = frozenset({"corridor_waiting", "clinic_exam", "ward_bed", "empty_hospital"})
+VALID_CLINICAL_SCENES = frozenset(
+    {
+        "corridor_waiting",
+        "clinic_exam",
+        "ward_bed",
+        "operating_room",
+        "empty_hospital",
+        "waiting_room",
+        "exam_room",
+        "nurse_station",
+        "emergency_room",
+        "resuscitation_room",
+        "icu",
+        "intensive_care",
+        "reception",
+        "hospital_corridor",
+        "hospital_lobby",
+        "rehab_gym",
+        "physical_therapy",
+        "dental_clinic",
+        "pharmacy",
+    }
+)
+VALID_HN_SCENES = frozenset(
+    {
+        "corridor_waiting",
+        "clinic_exam",
+        "ward_bed",
+        "empty_hospital",
+        "waiting_room",
+        "exam_room",
+        "hospital_corridor",
+        "hospital_lobby",
+        "reception",
+    }
+)
 
 QWEN_PD_SYSTEM_PROMPT = """Strict robot-vision clinical auditor for 2 human classes in MODERN COLOR INDOOR hospital/clinic photos:
 - "doctor": REAL human inside a hospital/clinic VISIBLY wearing medical attire (white lab coat, medical scrubs, nurse uniform, surgical gown/cap, or stethoscope). NEVER label a person in a business suit/tie, military uniform, or plain civilian clothes as doctor.

@@ -843,7 +843,7 @@ def run_stage_bc_dual_consensus_pd(
                 continue
 
             max_p = max(len(r.get("proposals") or []) for r in valid_recs)
-            max_toks = 128 if max_p == 0 else min(380, 140 + max_p * 26)
+            max_toks = 96 if max_p == 0 else min(240, 104 + max_p * 18)
             parsed_list = _infer_batch(prompts, imgs, max_toks=max_toks)
 
             for rec, parsed in zip(valid_recs, parsed_list):

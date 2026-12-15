@@ -106,125 +106,140 @@ def allocate_pd_splits(
     max_train_hn: int = 550,
     include_partial: bool = False,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Group-aware balanced stratified split allocator.
+    """Group-First balanced stratified split allocator.
 
     Guarantees:
-      1. 100% exhaustive scenes in Val & Test with balanced `patient`, `doctor`, and `patient+doctor`.
-      2. ZERO video/group leakage across splits: all records sharing the same `group_id`
-         (e.g., frames from the same hospital video `yt_<id>`) are strictly assigned to ONE split!
+      1. ZERO video/group leakage across splits: all images sharing the same `group_id`
+         (e.g., frames from the same hospital video `yt_<id>`) are atomically placed into ONE split.
+      2. ZERO wasted positive EXHAUSTIVE images: entire groups are assigned to test -> val -> train
+         without dropping leftover frames from eval groups!
+      3. Balanced distribution across `02_patient_and_doctor`, `00_patient_only`, `01_doctor_only`,
+         and capped `99_hard_negatives`.
     """
-    exhaustive_by_cat: dict[str, list[dict[str, Any]]] = {
-        "00_patient_only": [],
-        "01_doctor_only": [],
-        "02_patient_and_doctor": [],
-    }
-    partial: list[dict[str, Any]] = []
-    hard_negs: list[dict[str, Any]] = []
+    from collections import defaultdict
+
+    def _gid(rec: dict[str, Any]) -> str:
+        return str(rec.get("group_id") or rec.get("candidate_id") or "")
+
+    pos_groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    hn_groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    partial_groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
 
     ordered = sorted(records, key=lambda r: (-float(r.get("min_box_conf", 0.0)), str(r.get("candidate_id", ""))))
     for rec in ordered:
         dec = str(rec.get("decision", ""))
         boxes = rec.get("boxes") or []
+        g = _gid(rec)
         if dec == "HARD_NEGATIVE" and not boxes:
-            hard_negs.append(rec)
+            hn_groups[g].append(rec)
         elif dec == "AUTO_ACCEPT_EXHAUSTIVE" and boxes:
-            cat = _category_of_record(rec)
-            if cat in exhaustive_by_cat:
-                exhaustive_by_cat[cat].append(rec)
+            pos_groups[g].append(rec)
         elif dec == "AUTO_ACCEPT_PARTIAL" and boxes:
-            partial.append(rec)
+            partial_groups[g].append(rec)
 
-    # Track which split owns each group_id to forbid cross-split video/source leakage
+    # Bucket positive groups by their dominant clinical category for balanced round-robin allocation
+    cat_order = ["02_patient_and_doctor", "00_patient_only", "01_doctor_only"]
+    groups_by_cat: dict[str, list[tuple[str, list[dict[str, Any]]]]] = {c: [] for c in cat_order}
+    for g, recs in pos_groups.items():
+        c_cnt = Counter(_category_of_record(r) for r in recs)
+        # Prefer 02_patient_and_doctor if present in group, else majority category
+        if c_cnt.get("02_patient_and_doctor", 0) > 0:
+            dom = "02_patient_and_doctor"
+        else:
+            dom = max(cat_order, key=lambda c: c_cnt.get(c, 0))
+        groups_by_cat[dom].append((g, recs))
+
+    # Sort each bucket by (mean conf desc, smaller/medium groups first for smooth eval sizing, deterministic id)
+    for c in cat_order:
+        groups_by_cat[c].sort(
+            key=lambda item: (
+                -sum(float(r.get("min_box_conf", 0.0)) for r in item[1]) / max(len(item[1]), 1),
+                len(item[1]),
+                item[0],
+            )
+        )
+
     group_owner: dict[str, str] = {}
-
-    def _gid(rec: dict[str, Any]) -> str:
-        return str(rec.get("group_id") or rec.get("candidate_id") or "")
-
-    # Pre-pin groups that contain any partial record to train (or avoid putting partial into val/test)
-    # Note: we allow exhaustive-only groups into test/val; if a group is picked for test/val, any
-    # partial frame from that same group is simply skipped rather than leaking into train!
     test_list: list[dict[str, Any]] = []
     val_list: list[dict[str, Any]] = []
     train_list: list[dict[str, Any]] = []
 
-    cat_order = ["02_patient_and_doctor", "00_patient_only", "01_doctor_only"]
-    ptrs = {c: 0 for c in cat_order}
-
-    def _try_pull_one(c: str, split_name: str, dest: list[dict[str, Any]]) -> bool:
-        lst = exhaustive_by_cat[c]
-        while ptrs[c] < len(lst):
-            rec = lst[ptrs[c]]
-            ptrs[c] += 1
-            g = _gid(rec)
-            owner = group_owner.get(g)
-            if owner is None or owner == split_name:
-                group_owner[g] = split_name
-                dest.append(rec)
-                return True
-            # Already owned by the other eval split -> route to its owner if still under target, else keep in skipped pool
-            if owner == "test":
-                test_list.append(rec)
-            elif owner == "val":
-                val_list.append(rec)
-            else:
-                train_list.append(rec)
-        return False
-
     test_non_hn = max(0, test_target - test_hn_target)
     val_non_hn = max(0, val_target - val_hn_target)
+    ptrs = {c: 0 for c in cat_order}
+
+    # Interleave atomic whole-group pulls into Test and Val so both get identical top quality & category balance
     while len(test_list) < test_non_hn or len(val_list) < val_non_hn:
         progressed = False
         for c in cat_order:
-            if len(test_list) < test_non_hn and _try_pull_one(c, "test", test_list):
+            lst = groups_by_cat[c]
+            if len(test_list) < test_non_hn and ptrs[c] < len(lst):
+                g, recs = lst[ptrs[c]]
+                ptrs[c] += 1
+                group_owner[g] = "test"
+                test_list.extend(recs)
                 progressed = True
-            if len(val_list) < val_non_hn and _try_pull_one(c, "val", val_list):
+            if len(val_list) < val_non_hn and ptrs[c] < len(lst):
+                g, recs = lst[ptrs[c]]
+                ptrs[c] += 1
+                group_owner[g] = "val"
+                val_list.extend(recs)
                 progressed = True
         if not progressed:
             break
 
-    # Hard negatives across Test, Val, Train (respecting group ownership!)
-    train_hn_pool: list[dict[str, Any]] = []
-    for rec in hard_negs:
-        g = _gid(rec)
+    # ALL remaining positive groups go atomically into Train (0 wasted positive images!)
+    for c in cat_order:
+        for g, recs in groups_by_cat[c][ptrs[c] :]:
+            group_owner[g] = "train"
+            train_list.extend(recs)
+
+    # Allocate Hard Negative groups atomically without leaking across splits
+    test_hn_cnt = 0
+    val_hn_cnt = 0
+    train_hn_cnt = 0
+    sorted_hn = sorted(hn_groups.items(), key=lambda it: (len(it[1]), it[0]))
+    for g, recs in sorted_hn:
         owner = group_owner.get(g)
         if owner == "test":
-            if sum(1 for x in test_list if not x.get("boxes")) < test_hn_target and len(test_list) < test_target:
-                test_list.append(rec)
+            if test_hn_cnt < test_hn_target:
+                test_list.extend(recs[: max(1, test_hn_target - test_hn_cnt)])
+                test_hn_cnt = sum(1 for x in test_list if not x.get("boxes"))
             continue
         if owner == "val":
-            if sum(1 for x in val_list if not x.get("boxes")) < val_hn_target and len(val_list) < val_target:
-                val_list.append(rec)
+            if val_hn_cnt < val_hn_target:
+                val_list.extend(recs[: max(1, val_hn_target - val_hn_cnt)])
+                val_hn_cnt = sum(1 for x in val_list if not x.get("boxes"))
             continue
-        if owner is None and sum(1 for x in test_list if not x.get("boxes")) < test_hn_target and len(test_list) < test_target:
+        if owner == "train":
+            if train_hn_cnt < max_train_hn:
+                take = recs[: max(0, max_train_hn - train_hn_cnt)]
+                train_list.extend(take)
+                train_hn_cnt += len(take)
+            continue
+        # Unowned pure-HN group: assign atomically to test -> val -> train
+        if test_hn_cnt < test_hn_target:
             group_owner[g] = "test"
-            test_list.append(rec)
-        elif owner is None and sum(1 for x in val_list if not x.get("boxes")) < val_hn_target and len(val_list) < val_target:
+            take = recs[: max(1, test_hn_target - test_hn_cnt)]
+            test_list.extend(take)
+            test_hn_cnt += len(take)
+        elif val_hn_cnt < val_hn_target:
             group_owner[g] = "val"
-            val_list.append(rec)
-        else:
+            take = recs[: max(1, val_hn_target - val_hn_cnt)]
+            val_list.extend(take)
+            val_hn_cnt += len(take)
+        elif train_hn_cnt < max_train_hn:
             group_owner[g] = "train"
-            train_hn_pool.append(rec)
-
-    # Remaining exhaustive + non-leaking partial + capped hard negatives -> Train
-    for c in cat_order:
-        for rec in exhaustive_by_cat[c][ptrs[c] :]:
-            g = _gid(rec)
-            owner = group_owner.get(g)
-            if owner in ("test", "val"):
-                # Keep same-video frames strictly out of train to guarantee zero video leakage!
-                continue
-            group_owner[g] = "train"
-            train_list.append(rec)
+            take = recs[: max(0, max_train_hn - train_hn_cnt)]
+            train_list.extend(take)
+            train_hn_cnt += len(take)
 
     if include_partial:
-        for rec in partial:
-            g = _gid(rec)
+        for g, recs in partial_groups.items():
             if group_owner.get(g) in ("test", "val"):
                 continue
             group_owner[g] = "train"
-            train_list.append(rec)
-
-    train_list.extend(train_hn_pool[:max_train_hn])
+            train_list.extend(recs)
 
     return {"train": train_list, "val": val_list, "test": test_list}
 

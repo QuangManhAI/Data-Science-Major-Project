@@ -187,7 +187,10 @@ def _load_anchor_hashes(anchor_json: Path | None) -> tuple[set[str], list[int]]:
     raw_shas = data.get("shas") or data.get("sha256") or []
     raw_dhs = data.get("dhashes") or data.get("dhash64") or []
     shas = set(raw_shas)
-    dhashes = [int(h, 16) if isinstance(h, str) else int(h) for h in raw_dhs]
+    dhashes: list[int] = []
+    for item in raw_dhs:
+        h = item[0] if isinstance(item, (list, tuple)) and item else item
+        dhashes.append(int(h, 16) if isinstance(h, str) else int(h))
     return shas, dhashes
 
 

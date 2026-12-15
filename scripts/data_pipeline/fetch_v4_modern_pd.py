@@ -47,6 +47,8 @@ YT_BANNED_TITLE_WORDS = (
     "surgery live", "open heart", "autopsy", "graphic", "horror", "trailer", "movie",
     "lyric", "podcast", "lecture slides", "powerpoint", "#shorts", "shorts", "childbirth",
     "birth vlog", "c-section", "interview", "webinar", "zoom",
+    "tv show", "comedy", "sitcom", "1970s", "1980s", "1960s", "1950s", "vintage",
+    "secretly films", "prank", "funny moments", "bloopers", "stereotype",
 )
 
 YT_SEARCH_QUERIES: list[str] = [

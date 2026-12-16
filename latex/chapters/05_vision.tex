@@ -96,7 +96,7 @@ Recall & 87,57\% & 85,89\% \\
 \end{tabular}
 \end{table}
 
-Phân tích theo từng lớp ở 640$\times$640 (\path{v6_final_benchmark_884_metrics.json}) cho thấy các lớp chủ chốt đạt rất cao: \code{doctor} 96,8\%, \code{patient} 92,4\%, \code{wheelchair} 96,5\%, \code{queue\_kiosk} 97,6\%, \code{pccc\_station} 98,0\% và \code{wc\_station} 98,5\%. Các lớp có hình dạng mảnh hoặc ít xuất hiện hơn đạt thấp hơn, đáng chú ý là \code{stretcher\_cart} (65,4\% ở 640), \code{water\_dispenser} (70,5\%) và \code{elevator\_doors} (83,6\%). Nhóm cũng thử biến thể bổ sung dữ liệu \code{v7-Boost} (đạt 91,74\% mAP@50 ở 800$\times$800 và 89,94\% ở 640$\times$640; trên hai lớp người đạt 93,7\% so với 93,9\% của \code{v6}), nhưng giữ \code{v6} làm chuẩn mô phỏng vì điểm tổng thể cao hơn.
+Phân tích theo từng lớp ở 640$\times$640 (\path{v6_final_benchmark_884_metrics.json}) cho thấy các lớp chủ chốt đạt rất cao: \code{doctor} 96,8\%, \code{patient} 92,4\%, \code{wheelchair} 96,5\%, \code{queue\_kiosk} 97,6\%, \code{pccc\_station} 98,0\% và \code{wc\_station} 98,4\%. Các lớp có hình dạng mảnh hoặc ít xuất hiện hơn đạt thấp hơn, đáng chú ý là \code{stretcher\_cart} (69,2\% ở 640), \code{water\_dispenser} (70,9\%) và \code{elevator\_doors} (84,1\%). Nhóm cũng thử biến thể bổ sung dữ liệu \code{v7-Boost} (đạt 91,74\% mAP@50 ở 800$\times$800 và 89,94\% ở 640$\times$640; trên hai lớp người đạt 93,7\% so với 93,9\% của \code{v6}), nhưng giữ \code{v6} làm chuẩn mô phỏng vì điểm tổng thể cao hơn.
 
 Để phòng trường hợp vô tình nạp trọng số COCO gốc khi triển khai, \path{sim_vision/python/detector.py} cài sẵn bảng ánh xạ an toàn \code{COCO\_TO\_HOSPITAL}: ánh xạ \code{person} thành bệnh nhân (lớp 0), \code{bed} thành giường bệnh (lớp 11), \code{chair}, \code{bench} và \code{couch} thành ghế bệnh viện (lớp 16), còn mọi lớp COCO khác bị dịch class ID thêm 100 (\code{COCO\_OFFSET = 100}) để không bao giờ bị hiểu nhầm là bác sĩ hay thiết bị chuyên dụng.
 
@@ -112,7 +112,7 @@ Phân tích theo từng lớp ở 640$\times$640 (\path{v6_final_benchmark_884_m
 \toprule
 Vai trò & Mô hình & Thông số và vai trò trong hệ thống \\
 \midrule
-Body Re-ID & OSNet x0.25 & Khoảng 0,2 triệu tham số (9,3 MB), đầu vào crop 128$\times$256, embedding 512 chiều chuẩn hóa L2, khoảng 9 ms trên Apple MPS (30--70 ms trên CPU). Bản x1.0 nặng gấp 4 lần mà không chính xác hơn đáng kể \\
+Body Re-ID & OSNet x0.25 & Khoảng 0,20 triệu tham số (9,3 MB), đầu vào crop 128$\times$256, embedding 512 chiều chuẩn hóa L2, khoảng 9 ms trên Apple MPS (30--70 ms trên CPU). Bản x1.0 rộng gấp 4 lần (2,17 triệu tham số, gấp hơn 10 lần bản x0.25) mà không chính xác hơn đáng kể \\
 Face detection & YuNet & 0,23 MB ONNX, khoảng 4 ms, ngưỡng \code{score >= 0,6}. Đảm nhiệm hai vai trò: (i) cổng xác nhận bệnh nhân nhìn thẳng lúc đăng ký Re-ID, và (ii) cung cấp face box cùng cờ người đã gặp cho RL policy Engage V3 (Bảng~\ref{tab:obs}, Chương~\ref{ch:rl}) \\
 Face recognition & SFace & 38,7 MB ONNX, embedding 128 chiều (ngưỡng 0,363). Không dùng khi vận hành thật; chỉ dùng ngoại tuyến để đo độ giống khuôn mặt của Digital Twin \\
 \bottomrule
@@ -171,7 +171,7 @@ Chương~\ref{ch:twin} đã benchmark các mô hình của robot trên bộ ản
 
 \hinh{vision/ha_v2_sim2real_heatmaps.png}{0.95}{Bản đồ nhiệt chẩn đoán độ tin cậy phát hiện và cosine similarity giữa ảnh thật và ảnh mô phỏng của Hà (\code{ha\_v2}) theo khoảng cách và góc nhìn.}{fig:ha-heat}
 
-Để kiểm chứng giới hạn của Re-ID xuyên miền trên tập nhiều người, nhóm đánh giá kịch bản đăng ký mỗi người bằng đúng 3 khung hình Digital Twin trong Godot rồi nhận lại trên 257 ảnh chụp thật ở cự ly 1--6 m (5 thành viên, thêm 8 nhân vật Godot làm nhiễu nền, \path{eval/twin_identity.json}). Rank-1 đạt 86,4\% ở bài toán 5 người (so với 20\% đoán ngẫu nhiên và 97,7\% nếu đăng ký bằng ảnh thật), và gần như giữ nguyên ở mức 86,0\% khi thêm 8 nhân vật nhiễu. Tuy nhiên, phân tích sâu (\path{eval/twin_identity_improve.json}) chỉ ra ba giới hạn thực tế: (i) cự ly 1 m bị cắt chân chỉ đạt 62,0\%; (ii) ảnh chụp buổi tối ngược sáng của Nhật chỉ đạt 57,5\%; và (iii) khả năng từ chối người lạ còn yếu, với tỉ lệ chấp nhận đúng ở FAR 5\% mới đạt 61,5\% (so với 88,7\% khi đăng ký bằng ảnh thật). Nhóm đã thử bốn kỹ thuật hậu xử lý gồm đăng ký khớp cự ly (79,8\%), chuẩn hóa S-norm (80,2\%), probe z-norm (86,4\%), tăng cường dữ liệu (87,9\%) và hợp nhất mặt--thân (87,9\%), nhưng không có cách nào cải thiện đột phá; điểm nghẽn chủ yếu nằm ở độ chân thực ánh sáng của Digital Twin.
+Để kiểm chứng giới hạn của Re-ID xuyên miền trên tập nhiều người, nhóm đánh giá kịch bản đăng ký mỗi người bằng đúng 3 khung hình Digital Twin trong Godot rồi nhận lại trên 257 ảnh chụp thật ở cự ly 1--6 m (5 thành viên, thêm 8 nhân vật Godot làm nhiễu nền, \path{eval/twin_identity.json}). Rank-1 đạt 86,4\% ở bài toán 5 người (so với 20\% đoán ngẫu nhiên và 97,7\% nếu đăng ký bằng ảnh thật), và gần như giữ nguyên ở mức 86,0\% khi thêm 8 nhân vật nhiễu. Tuy nhiên, phân tích sâu (\path{eval/twin_identity_improve.json}) chỉ ra ba giới hạn thực tế: (i) cự ly 1 m bị cắt chân chỉ đạt 62,0\%; (ii) ảnh chụp buổi tối ngược sáng của Nhật chỉ đạt 57,5\%; và (iii) khả năng từ chối người lạ còn yếu, với tỉ lệ chấp nhận đúng ở FAR 5\% mới đạt 61,5\% (so với 88,7\% khi đăng ký bằng ảnh thật). Nhóm đã thử năm phương án cải thiện gồm đăng ký khớp cự ly (79,8\%), chuẩn hóa S-norm (80,2\%), probe z-norm (86,4\%), tăng cường dữ liệu (87,9\%) và hợp nhất mặt--thân (87,9\%), nhưng không có cách nào cải thiện đột phá; điểm nghẽn chủ yếu nằm ở độ chân thực ánh sáng của Digital Twin.
 
 Nguyên nhân chênh lệch lớn giữa Re-ID và Detector là \code{OSNet} vốn đã được pretrain trên ảnh người thật (MSMT17) và Digital Twin chỉ làm mẫu so khớp, còn \code{YOLO26n v6} được fine-tune trực tiếp trên pixel của Godot nên overfit mạnh vào nền tường và ánh sáng mô phỏng. Phần còn lại của chương tập trung giải quyết bài toán Sim-to-Real cho bộ phát hiện đối tượng.
 
@@ -191,7 +191,7 @@ Mục tiêu là huấn luyện duy nhất một mô hình nhận diện đồng 
 
 \begin{table}[H]
 \centering\small
-\caption{Kết quả chuỗi mô hình hợp nhất 17 lớp sạch v3 trên nhánh \code{feat/yolo26-sim-real-merged} (chấm trên \code{Test\_V1\_Frozen} và hai tập CCTV ngoại vi zero-shot).}
+\caption{Kết quả chuỗi mô hình hợp nhất 17 lớp sạch v3 trên nhánh \code{feat/yolo26-sim-real-merged} (chấm trên \code{Test\_V1\_Frozen} và hai tập CCTV ngoại vi zero-shot; HP: \code{hospital\_person}, GS: \code{giam\_sat}).}
 \label{tab:merged-v3}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{l c r r r r r}
@@ -206,7 +206,7 @@ E7 + WiSE-FT + Reranker & 800 & 68,34\% & 82,16\% & 90,03\% & 0 & 93,28\% / 52,3
 \end{tabular}
 \end{table}
 
-Chuỗi \code{v3} chứng minh có thể khử hoàn toàn ảo giác thiết bị trên ảnh thật (\code{Equip FP = 0}) trong khi vẫn giữ Sim 17 lớp trên 90\% và CCTV zero-shot vượt 93\%, đồng thời \code{WiSE-FT + SigLIP/DINOv2 hybrid reranker} nâng F1 tại điểm vận hành từ 76,23\% lên 77,87\% (đổi lại thêm 30,3 ms/ảnh). Tuy nhiên, lớp \code{patient} ngoài đời vẫn dừng quanh 53,5--54,2\% do dữ liệu ảnh thật trong \code{v3} quá ít (chỉ hơn 400 ảnh gốc) và bị lấn át bởi hơn 3.700 ảnh mô phỏng.
+Chuỗi \code{v3} chứng minh có thể khử hoàn toàn ảo giác thiết bị trên ảnh thật (\code{Equip FP = 0}) trong khi vẫn giữ Sim 17 lớp trên 90\% và CCTV zero-shot vượt 93\%, đồng thời \code{WiSE-FT + SigLIP/DINOv2 hybrid reranker} nâng F1 tại điểm vận hành từ 76,23\% lên 77,87\% (đổi lại thêm 30,3 ms/ảnh). Tuy nhiên, lớp \code{patient} ngoài đời vẫn dừng quanh 53,5--54,2\% do tập huấn luyện ảnh thật sạch trong \code{v3} quá ít (chỉ 269 ảnh với 253 hộp bệnh nhân, tập val 39 ảnh) và bị áp đảo bởi 3.715 ảnh mô phỏng.
 
 \paragraph{Hướng 2 -- Mở rộng dữ liệu thật (\code{bushle v4}) và kiến trúc tách ba bộ phát hiện:}
 Từ thực nghiệm trên, nhóm giải quyết đồng thời hai nút thắt: (1) xây dựng bộ dữ liệu thật quy mô lớn chuyên biệt cho góc nhìn robot trên nhánh \path{feat/dataset-v4-gold-rebuild} (\code{bushle v4}), và (2) đánh giá khách quan câu hỏi có nên tách riêng bộ phát hiện theo môi trường thay vì ép một mô hình duy nhất. Ba bộ phát hiện được chốt theo cùng một hợp đồng đầu ra: lớp 0 là bệnh nhân, lớp 1 là bác sĩ/nhân viên y tế (Bảng~\ref{tab:three-models}).
@@ -298,7 +298,7 @@ T2b & Như T2, bổ sung 2.324 ảnh \code{bushle v4} sạch & 93,4 & 67,3 & 92,
 
 \code{R1} kém \code{R2} hơn 12 điểm vì bộ phân loại cắt theo crop mất ngữ cảnh xung quanh (giường bệnh, xe lăn, quầy khám). Chạy lặp \code{R2} với 3 seed cho 92,6, 93,3 và 93,9 (độ lệch khoảng 1 điểm). Trên tập val 68 ảnh, nâng kiến trúc từ \code{YOLO26n} sang \code{YOLO26s} (\code{T2}) mang lại bước nhảy lớn nhất (85,0 lên 89,2), trong khi tăng kích thước ảnh lên 960, tăng độ sáng hay huấn luyện hai giai đoạn chỉ thêm 0,3--1,6 điểm.
 
-Khi thử bổ sung 3.869 ảnh công khai từ Roboflow (phần lớn từ bối cảnh ICU), biến thể \code{T5s} giữ nguyên mAP@50 trên tập test cũ (93,4) nhưng đạt tỉ lệ phát hiện rất cao trên lưới ảnh thật (99,4\% toàn bộ, 100\% ở 6 m và 94,7\% ở bộ ảnh chụp tối ngược sáng của Nhật; bản nano \code{T5n} nâng mức 6 m từ 90,8\% lên 96,9\%). Tuy nhiên, bước nâng cấp quyết định năng lực phân vai ngoài đời là bổ sung 2.324 ảnh \code{bushle v4} sạch (\code{T2b}): dù mAP@50 trên Hale485 giảm nhẹ 1,1 điểm (nằm gọn trong khoảng tin cậy 95\%), trên tập kiểm thử khó \code{bushle v4} (663 ảnh) điểm tăng vọt từ 66,5 lên 82,7 — trong đó lớp bệnh nhân tăng từ 54,6 lên 75,3 (nhờ nhiều bối cảnh bệnh nhân nằm giường, ngồi ghế khám) và lớp bác sĩ tăng từ 78,4 lên 90,0 (giảm mạnh lỗi nhận nhầm điều dưỡng mặc áo xanh thành bệnh nhân).
+Khi thử bổ sung 3.869 ảnh công khai từ Roboflow (phần lớn từ bối cảnh ICU), biến thể \code{T5s} giữ nguyên mAP@50 trên tập test cũ (93,4) nhưng đạt tỉ lệ phát hiện rất cao trên lưới ảnh thật (99,4\% toàn bộ, 100\% ở 6 m và 94,7\% ở bộ ảnh chụp tối ngược sáng của Nhật; bản nano \code{T5n} nâng mức 6 m từ 90,8\% lên 96,9\%). Tuy nhiên, bước nâng cấp quyết định năng lực phân vai ngoài đời là bổ sung 2.324 ảnh \code{bushle v4} sạch (\code{T2b}): dù mAP@50 trên Hale485 giảm nhẹ 1,1 điểm (nằm gọn trong khoảng tin cậy 95\%), trên tập kiểm thử khó \code{bushle v4} (663 ảnh) điểm tăng vọt từ 66,5 lên 82,7 -- trong đó lớp bệnh nhân tăng từ 54,6 lên 75,3 (nhờ nhiều bối cảnh bệnh nhân nằm giường, ngồi ghế khám) và lớp bác sĩ tăng từ 78,4 lên 90,0 (giảm mạnh lỗi nhận nhầm điều dưỡng mặc áo xanh thành bệnh nhân).
 
 \subsection{Mô hình lai (Hybrid model)}
 
@@ -399,7 +399,7 @@ T2b & 93,4 & 67,3 & 92,3 & 82,7 & 52,0 & 98,1 & 95,4 & 83,1 \\
 \end{tabular}
 \end{table}
 
-Khoảng tin cậy 95\% trên tập thật 139 ảnh: \code{M2} đạt 85,0--92,4, \code{T2} đạt 91,4--97,2, \code{T2b} đạt 90,5--96,0; trên mô phỏng 884 ảnh, \code{M2} đạt 92,1--96,0 (mAP@50--95 đạt 64,8\% so với 66,9\% của \code{v6}). Thứ hạng không đổi khi loại 38 ảnh tự gán nhãn \code{giam\_sat} (cột \code{Human 101}). Xét riêng từng vai trò (bệnh nhân / bác sĩ): trên Hale485, \code{T2b} đạt 92,0\% / 94,9\% và \code{M2} đạt 90,1\% / 87,4\%; trên tập khó \code{bushle v4}, \code{T2b} đạt 75,3\% / 90,0\% còn \code{M2} đạt 63,1\% / 85,4\% — cho thấy lớp bệnh nhân ở bối cảnh thực tế đa dạng vẫn là lớp khó hơn đáng kể so với bác sĩ có đồng phục đặc trưng.
+Khoảng tin cậy 95\% trên tập thật 139 ảnh: \code{M2} đạt 85,0--92,4, \code{T2} đạt 91,4--97,2, \code{T2b} đạt 90,5--96,0; trên mô phỏng 884 ảnh, \code{M2} đạt 92,1--96,0 (mAP@50--95 đạt 64,8\% so với 66,9\% của \code{v6}). Thứ hạng không đổi khi loại 38 ảnh tự gán nhãn \code{giam\_sat} (cột \code{Human 101}). Xét riêng từng vai trò (bệnh nhân / bác sĩ): trên Hale485, \code{T2b} đạt 92,0\% / 94,9\% và \code{M2} đạt 90,1\% / 87,4\%; trên tập khó \code{bushle v4}, \code{T2b} đạt 75,3\% / 90,0\% còn \code{M2} đạt 63,1\% / 85,4\% -- cho thấy lớp bệnh nhân ở bối cảnh thực tế đa dạng vẫn là lớp khó hơn đáng kể so với bác sĩ có đồng phục đặc trưng.
 
 \hinh{vision/three_models_overview.png}{1.0}{So sánh ba bộ phát hiện được chọn trên năm thước đo chính. Mô hình mô phỏng chỉ mạnh trong Godot, mô hình thực tế chỉ mạnh ngoài đời, còn mô hình lai cân bằng được cả hai miền.}{fig:three-models-overview}
 
@@ -445,7 +445,7 @@ T2b & Trên robot thật & Tốt nhất trên hai tập ảnh thật, ổn đị
 \end{tabularx}
 \end{table}
 
-Để đánh giá khả năng vận hành thời gian thực ở tần số 10--30 Hz trên cùng một nền tảng phần cứng, Bảng~\ref{tab:vision-latency} tổng hợp độ trễ từng khối trong stack Vision và Re-ID. Trên Apple M4 (MPS), tổng độ trễ cho một khung hình có 1--3 người (Detector + YuNet + OSNet) đạt khoảng 23--29 ms ($\ge 30$ FPS); trên máy chỉ có CPU, tổng độ trễ tăng lên khoảng 60--125 ms ($\sim$8--16 FPS), do đó robot không có GPU nên dùng dòng \code{YOLO26n} (nhanh gấp đôi \code{YOLO26s}) và giảm tần suất Re-ID xuống 5--10 Hz.
+Để đánh giá khả năng vận hành thời gian thực ở tần số 10--30 Hz trên cùng một nền tảng phần cứng, Bảng~\ref{tab:vision-latency} tổng hợp độ trễ từng khối trong stack Vision và Re-ID. Trên Apple M4 (MPS), tổng độ trễ cho một khung hình có 1--3 người (Detector + YuNet + OSNet) đạt khoảng 21--23 ms ($\ge 40$ FPS) với \code{YOLO26n} và khoảng 29 ms thuần suy luận (35 ms E2E, $\sim$29--34 FPS) với \code{YOLO26s}; trên máy chỉ có CPU, tổng độ trễ tăng lên khoảng 60--100 ms với \code{YOLO26n} và 85--125 ms với \code{YOLO26s} ($\sim$8--16 FPS), do đó robot không có GPU nên dùng dòng \code{YOLO26n} (nhanh gấp đôi \code{YOLO26s}) và giảm tần suất Re-ID xuống 5--10 Hz.
 
 \begin{table}[H]
 \centering\small

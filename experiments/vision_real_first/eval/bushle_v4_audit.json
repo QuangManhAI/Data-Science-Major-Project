@@ -1,0 +1,627 @@
+{
+ "integrity": {
+  "train": {
+   "images": 2363,
+   "box_patient": 2105,
+   "box_doctor": 1175,
+   "portrait": 36,
+   "empty": 420
+  },
+  "val": {
+   "images": 500,
+   "box_doctor": 376,
+   "box_patient": 372,
+   "portrait": 30,
+   "empty": 50
+  },
+  "test": {
+   "images": 700,
+   "box_doctor": 510,
+   "box_patient": 485,
+   "portrait": 36,
+   "empty": 80
+  }
+ },
+ "leakage": {
+  "train_vs_our_test": {
+   "n": 2,
+   "files": [
+    "real_hf_both_hf_hale_istockphoto-1371018032-612x612_jpg_rf_3bb5ef65da3f236f594f254a2139eda1.jpg",
+    "real_hf_both_hf_hale_istockphoto-598259952-612x612_jpg_rf_8959b586cbe2ae71f51fd940f6cbb3d6.jpg"
+   ],
+   "pairs": [
+    [
+     "real_hf_both_hf_hale_istockphoto-1371018032-612x612_jpg_rf_3bb5ef65da3f236f594f254a2139eda1.jpg",
+     "hospital2__istockphoto-1371018032-612x612_jpg.rf.3bb5ef65da3f236f594f254a2139eda1.jpg",
+     1
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-598259952-612x612_jpg_rf_8959b586cbe2ae71f51fd940f6cbb3d6.jpg",
+     "hospital2__istockphoto-598259952-612x612_jpg.rf.8959b586cbe2ae71f51fd940f6cbb3d6.jpg",
+     1
+    ]
+   ]
+  },
+  "train_vs_our_val": {
+   "n": 4,
+   "files": [
+    "real_hf_both_hf_hale_istockphoto-648950942-612x612_jpg_rf_173193847b70379ed98e936ae6a6cb40.jpg",
+    "real_hf_both_hf_hale_istockphoto-681718996-612x612_jpg_rf_006f7522df065f5dc8fcccbbed1393c7.jpg",
+    "real_hf_both_hf_hale_screenshot-20230602-165432_png_rf_cc056904bd748955f692405edabc7e9a.jpg",
+    "real_hf_doc_hf_hale_istockphoto-638751396-612x612_jpg_rf_0e43a5fbff79e2e2704b662f386fda42.jpg"
+   ],
+   "pairs": [
+    [
+     "real_hf_both_hf_hale_istockphoto-648950942-612x612_jpg_rf_173193847b70379ed98e936ae6a6cb40.jpg",
+     "hospital2__istockphoto-648950942-612x612_jpg.rf.173193847b70379ed98e936ae6a6cb40.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-681718996-612x612_jpg_rf_006f7522df065f5dc8fcccbbed1393c7.jpg",
+     "hospital2__istockphoto-681718996-612x612_jpg.rf.006f7522df065f5dc8fcccbbed1393c7.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_screenshot-20230602-165432_png_rf_cc056904bd748955f692405edabc7e9a.jpg",
+     "patient__screenshot-20230602-165432_png.rf.cc056904bd748955f692405edabc7e9a.jpg",
+     2
+    ],
+    [
+     "real_hf_doc_hf_hale_istockphoto-638751396-612x612_jpg_rf_0e43a5fbff79e2e2704b662f386fda42.jpg",
+     "hospital2__istockphoto-638751396-612x612_jpg.rf.0e43a5fbff79e2e2704b662f386fda42.jpg",
+     0
+    ]
+   ]
+  },
+  "train_vs_our_train": {
+   "n": 23,
+   "files": [
+    "real_hf_both_hf_hale_img_v2_7a494e3b-b546-46bf-a782-6cb1c59a3b3g_jpg_rf_3007d15347d28020fc28200f1a3af467.jpg",
+    "real_hf_both_hf_hale_img_v2_fc00edfd-cc84-4104-9789-560d7aba1e7g_jpg_rf_0725f8c699b9255f32650ed674031908.jpg",
+    "real_hf_both_hf_hale_istockphoto-1330919226-612x612_jpg_rf_8c3bba6f3af44a700405d021c16a1e96.jpg",
+    "real_hf_both_hf_hale_istockphoto-1333284483-612x612_jpg_rf_0ee420e9f0ee46ce8c25a5a6d1401ef0.jpg",
+    "real_hf_both_hf_hale_istockphoto-537742413-612x612_jpg_rf_a840d8d4ab5bb2977d7e8d05abd2114f.jpg",
+    "real_hf_both_hf_hale_istockphoto-579756544-612x612_jpg_rf_ba8c5e8131ce2380a350f0ce634842f2.jpg",
+    "real_hf_both_hf_hale_istockphoto-629185434-612x612_jpg_rf_891140a535c7c0649dfc24853be1e87c.jpg",
+    "real_hf_both_hf_hale_istockphoto-637319602-612x612_jpg_rf_946ed722b33ab17aad324d579d7bcadd.jpg",
+    "real_hf_both_hf_hale_istockphoto-649496236-612x612_jpg_rf_8da05265ee9401092a65213b419c07ec.jpg",
+    "real_hf_both_hf_hale_istockphoto-649552200-612x612_jpg_rf_54c317fdb48714d048f933976732f10c.jpg",
+    "real_hf_both_hf_hale_istockphoto-667851178-612x612_jpg_rf_411591ee9a7a33b3866b333bc90f5889.jpg",
+    "real_hf_both_hf_hale_istockphoto-891814958-612x612-1-_jpg_rf_000b2b7454d3e0dbcb8cdc9b07b8ceb5.jpg",
+    "real_hf_both_hf_hale_screenshot-20230602-163700_png_rf_312f386df118d2705d1d4534284786c7.jpg",
+    "real_hf_both_hf_hale_screenshot-20230602-164011_png_rf_14234f00215c615cd2b8b606ef83de61.jpg",
+    "real_hf_doc_hf_hale_img_v2_d77f1ad9-fa58-41c7-9b46-c057830a79dg_jpg_rf_ae54b7b1446aa0970c3ef018b033d5c3.jpg",
+    "real_hf_doc_hf_hale_istockphoto-1347166906-612x612_jpg_rf_535278f2b5cd2277b548c616f9d862ff.jpg",
+    "real_hf_doc_hf_hale_istockphoto-1347166906-612x612_jpg_rf_eae79fa7458ff526947e1d078918870e.jpg",
+    "real_hf_doc_hf_hale_screenshot-20230602-163729_png_rf_be1de32cfc09ab9e919247c730304827.jpg",
+    "real_hf_doc_hf_hale_screenshot-20230602-164032_png_rf_b4c633e396397ca4071be0aa8f49d1d1.jpg",
+    "real_hf_doc_hf_hale_screenshot-20230602-164046_png_rf_d02924411ed574a354ca1d812960307f.jpg",
+    "real_hf_pat_hf_hale_-2_mp4-3_jpg_rf_b3f719dff6ee8a1ccd8495d173e272f4.jpg",
+    "real_hf_pat_hf_hale_screenshot-20230602-163322_png_rf_7d32e87bce06c7fad64f66067989c219.jpg",
+    "real_hf_pat_hf_hale_screenshot-20230602-163745_png_rf_b593eb18ba92e15b8ef64469c28bc3c3.jpg"
+   ],
+   "pairs": [
+    [
+     "real_hf_both_hf_hale_img_v2_7a494e3b-b546-46bf-a782-6cb1c59a3b3g_jpg_rf_3007d15347d28020fc28200f1a3af467.jpg",
+     "patient__img_v2_7a494e3b-b546-46bf-a782-6cb1c59a3b3g_jpg.rf.3007d15347d28020fc28200f1a3af467.jpg",
+     2
+    ],
+    [
+     "real_hf_both_hf_hale_img_v2_fc00edfd-cc84-4104-9789-560d7aba1e7g_jpg_rf_0725f8c699b9255f32650ed674031908.jpg",
+     "patient__img_v2_fc00edfd-cc84-4104-9789-560d7aba1e7g_jpg.rf.0725f8c699b9255f32650ed674031908.jpg",
+     1
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-1330919226-612x612_jpg_rf_8c3bba6f3af44a700405d021c16a1e96.jpg",
+     "hospital2__istockphoto-1330919226-612x612_jpg.rf.8c3bba6f3af44a700405d021c16a1e96.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-1333284483-612x612_jpg_rf_0ee420e9f0ee46ce8c25a5a6d1401ef0.jpg",
+     "hospital2__istockphoto-1333284483-612x612_jpg.rf.0ee420e9f0ee46ce8c25a5a6d1401ef0.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-537742413-612x612_jpg_rf_a840d8d4ab5bb2977d7e8d05abd2114f.jpg",
+     "hospital2__istockphoto-537742413-612x612_jpg.rf.a840d8d4ab5bb2977d7e8d05abd2114f.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-579756544-612x612_jpg_rf_ba8c5e8131ce2380a350f0ce634842f2.jpg",
+     "hospital2__istockphoto-579756544-612x612_jpg.rf.ba8c5e8131ce2380a350f0ce634842f2.jpg",
+     3
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-629185434-612x612_jpg_rf_891140a535c7c0649dfc24853be1e87c.jpg",
+     "hospital2__istockphoto-629185434-612x612_jpg.rf.891140a535c7c0649dfc24853be1e87c.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-637319602-612x612_jpg_rf_946ed722b33ab17aad324d579d7bcadd.jpg",
+     "hospital2__istockphoto-637319602-612x612_jpg.rf.946ed722b33ab17aad324d579d7bcadd.jpg",
+     0
+    ]
+   ]
+  },
+  "train_vs_roboflow_extra": {
+   "n": 4,
+   "files": [
+    "real_hn_both_yt_JF-94zLg2QQ_f005.jpg",
+    "real_hn_both_yt_JF-94zLg2QQ_f025.jpg",
+    "real_hn_both_yt_JF-94zLg2QQ_f028.jpg",
+    "real_hn_both_yt_JF-94zLg2QQ_f040.jpg"
+   ],
+   "pairs": [
+    [
+     "real_hn_both_yt_JF-94zLg2QQ_f005.jpg",
+     "icu_dataset__9_mp4-0002_jpg.rf.f34e60eeebfc8094ca3b15a9015c805d.jpg",
+     5
+    ],
+    [
+     "real_hn_both_yt_JF-94zLg2QQ_f025.jpg",
+     "icu_dataset__13_mp4-0104_jpg.rf.222bd676d8304c7464ae5dc24f3c06a7.jpg",
+     2
+    ],
+    [
+     "real_hn_both_yt_JF-94zLg2QQ_f028.jpg",
+     "icu_dataset__13_mp4-0179_jpg.rf.42a680156929017c9e05551d337d3439.jpg",
+     3
+    ],
+    [
+     "real_hn_both_yt_JF-94zLg2QQ_f040.jpg",
+     "icu_dataset__15_mp4-0059_jpg.rf.9f215d17a5ec1248d30c1a7377d5a729.jpg",
+     7
+    ]
+   ]
+  },
+  "val_vs_our_test": {
+   "n": 3,
+   "files": [
+    "real_hf_both_hf_hale_istockphoto-656086206-612x612_jpg_rf_46f696ded9fffaa8d5f17194a490222b.jpg",
+    "real_hf_both_hf_hale_istockphoto-904794104-612x612_jpg_rf_4e8890a767031b839c083e1230b6a931.jpg",
+    "real_hf_both_hf_hale_screenshot-20230602-163644_png_rf_877183dd5d40085eebfb8439e8584a8a.jpg"
+   ],
+   "pairs": [
+    [
+     "real_hf_both_hf_hale_istockphoto-656086206-612x612_jpg_rf_46f696ded9fffaa8d5f17194a490222b.jpg",
+     "hospital2__istockphoto-656086206-612x612_jpg.rf.46f696ded9fffaa8d5f17194a490222b.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-904794104-612x612_jpg_rf_4e8890a767031b839c083e1230b6a931.jpg",
+     "hospital2__istockphoto-904794104-612x612_jpg.rf.4e8890a767031b839c083e1230b6a931.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_screenshot-20230602-163644_png_rf_877183dd5d40085eebfb8439e8584a8a.jpg",
+     "patient__screenshot-20230602-163644_png.rf.877183dd5d40085eebfb8439e8584a8a.jpg",
+     0
+    ]
+   ]
+  },
+  "val_vs_our_val": {
+   "n": 2,
+   "files": [
+    "real_hf_pat_hf_hale_image-2-_png_rf_ace74a43d93d4f0a9de635d2fd7fddbe.jpg",
+    "real_hf_pat_hf_hale_istockphoto-1328981295-612x612_jpg_rf_ad4f163a4a65670b2666a69e3bec241a.jpg"
+   ],
+   "pairs": [
+    [
+     "real_hf_pat_hf_hale_image-2-_png_rf_ace74a43d93d4f0a9de635d2fd7fddbe.jpg",
+     "patient__image-2-_png.rf.ace74a43d93d4f0a9de635d2fd7fddbe.jpg",
+     0
+    ],
+    [
+     "real_hf_pat_hf_hale_istockphoto-1328981295-612x612_jpg_rf_ad4f163a4a65670b2666a69e3bec241a.jpg",
+     "hospital2__istockphoto-1328981295-612x612_jpg.rf.ad4f163a4a65670b2666a69e3bec241a.jpg",
+     0
+    ]
+   ]
+  },
+  "val_vs_our_train": {
+   "n": 20,
+   "files": [
+    "real_hf_both_hf_hale_img_v2_fc00edfd-cc84-4104-9789-560d7aba1e7g_jpg_rf_9571d3a5fa14f8d7757318c47ce9e64d.jpg",
+    "real_hf_both_hf_hale_istockphoto-1346727947-612x612_jpg_rf_3ff807554cbe9e0dfbddfaf520b4b363.jpg",
+    "real_hf_both_hf_hale_istockphoto-1369510858-612x612_jpg_rf_129e24a444d041a1a9d0db578d4db28b.jpg",
+    "real_hf_both_hf_hale_istockphoto-1369511032-612x612_jpg_rf_fb7fb8f8e50959f2d2624a45d7c90d1a.jpg",
+    "real_hf_both_hf_hale_istockphoto-533029169-612x612_jpg_rf_473220e41e3a223fc86e7018d6a8c745.jpg",
+    "real_hf_both_hf_hale_istockphoto-620741686-612x612_jpg_rf_b92b775dda58fdfbe53d0c083f116938.jpg",
+    "real_hf_both_hf_hale_istockphoto-681733654-612x612_jpg_rf_e6609a5fb64395fc9100041d7aadaacb.jpg",
+    "real_hf_both_hf_hale_istockphoto-681733654-612x612_jpg_rf_ff404ee42727a461f432f55a6abb4896.jpg",
+    "real_hf_both_hf_hale_istockphoto-891810114-612x612_jpg_rf_2142dba71d334f3ee65591a6a6e6001d.jpg",
+    "real_hf_both_hf_hale_istockphoto-891810114-612x612_jpg_rf_e3b463c55130c904897d5021fdd67eee.jpg",
+    "real_hf_both_hf_hale_screenshot-20230602-163700_png_rf_b7111350de34232e913691fc1e6e5118.jpg",
+    "real_hf_doc_hf_hale_istockphoto-592406898-612x612_jpg_rf_686caff768f0123e2218b8fcc66ae04d.jpg",
+    "real_hf_doc_hf_hale_istockphoto-639820390-612x612_jpg_rf_68764bbf82f5f598a91d8685935040cb.jpg",
+    "real_hf_doc_hf_hale_screenshot-20230602-165949_png_rf_e4669a17a18cd9e80befb5a7a8ea9d49.jpg",
+    "real_hf_pat_hf_hale_istockphoto-530421436-612x612_jpg_rf_6875674e234f2b639002a4c7568c56fc.jpg",
+    "real_hf_pat_hf_hale_istockphoto-859288662-612x612_jpg_rf_369fd1db971ee26b117bf9950fa4857d.jpg",
+    "real_hf_pat_hf_hale_istockphoto-859288662-612x612_jpg_rf_6ff6553df10a96f8106ae115101170fa.jpg",
+    "real_hf_pat_hf_hale_istockphoto-874118550-612x612_jpg_rf_363cbc3447fe791058882147215e075d.jpg",
+    "real_hf_pat_hf_hale_screenshot-20230602-162900_png_rf_58075c8128fc540417e1c44ee4820bf6.jpg",
+    "real_hf_pat_hf_hale_screenshot-20230602-165457_png_rf_3e9a3b103add1559e89aa9c4ae3a78a3.jpg"
+   ],
+   "pairs": [
+    [
+     "real_hf_both_hf_hale_img_v2_fc00edfd-cc84-4104-9789-560d7aba1e7g_jpg_rf_9571d3a5fa14f8d7757318c47ce9e64d.jpg",
+     "patient__img_v2_fc00edfd-cc84-4104-9789-560d7aba1e7g_jpg.rf.9571d3a5fa14f8d7757318c47ce9e64d.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-1346727947-612x612_jpg_rf_3ff807554cbe9e0dfbddfaf520b4b363.jpg",
+     "hospital2__istockphoto-1346727947-612x612_jpg.rf.3ff807554cbe9e0dfbddfaf520b4b363.jpg",
+     3
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-1369510858-612x612_jpg_rf_129e24a444d041a1a9d0db578d4db28b.jpg",
+     "hospital2__istockphoto-1369510858-612x612_jpg.rf.129e24a444d041a1a9d0db578d4db28b.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-1369511032-612x612_jpg_rf_fb7fb8f8e50959f2d2624a45d7c90d1a.jpg",
+     "hospital2__istockphoto-1369511032-612x612_jpg.rf.fb7fb8f8e50959f2d2624a45d7c90d1a.jpg",
+     2
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-533029169-612x612_jpg_rf_473220e41e3a223fc86e7018d6a8c745.jpg",
+     "hospital2__istockphoto-533029169-612x612_jpg.rf.473220e41e3a223fc86e7018d6a8c745.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-620741686-612x612_jpg_rf_b92b775dda58fdfbe53d0c083f116938.jpg",
+     "hospital2__istockphoto-620741686-612x612_jpg.rf.b92b775dda58fdfbe53d0c083f116938.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-681733654-612x612_jpg_rf_e6609a5fb64395fc9100041d7aadaacb.jpg",
+     "hospital2__istockphoto-681733654-612x612_jpg.rf.e6609a5fb64395fc9100041d7aadaacb.jpg",
+     1
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-681733654-612x612_jpg_rf_ff404ee42727a461f432f55a6abb4896.jpg",
+     "hospital2__istockphoto-681733654-612x612_jpg.rf.ff404ee42727a461f432f55a6abb4896.jpg",
+     0
+    ]
+   ]
+  },
+  "val_vs_roboflow_extra": {
+   "n": 0,
+   "files": [],
+   "pairs": []
+  },
+  "test_vs_our_test": {
+   "n": 7,
+   "files": [
+    "real_hf_both_hf_hale_istockphoto-533031951-612x612_jpg_rf_3b8bb6397ca7c82ee46b887bbf3f97f4.jpg",
+    "real_hf_both_hf_hale_istockphoto-681723786-612x612_jpg_rf_8d940520e5c525d6fcb1eb1f06039d86.jpg",
+    "real_hf_both_hf_hale_screenshot-20230602-162736_png_rf_02e93121a3803787cd6e2a0e18aef1be.jpg",
+    "real_hf_hn_hf_hale_-_mp4-1_jpg_rf_3188c45768d9db9eb7b358020a71d64e.jpg",
+    "real_hf_pat_hf_hale_-2_mp4-9_jpg_rf_2b8e4e370332fc9aa9692080225154f7.jpg",
+    "real_hf_pat_hf_hale_istockphoto-1492071254-612x612_jpg_rf_1478d986dbc2d6ed92fb8590bf484079.jpg",
+    "real_hf_pat_hf_hale_istockphoto-904793648-612x612_jpg_rf_4613476b7dc40dc7d19ef163c391d349.jpg"
+   ],
+   "pairs": [
+    [
+     "real_hf_both_hf_hale_istockphoto-533031951-612x612_jpg_rf_3b8bb6397ca7c82ee46b887bbf3f97f4.jpg",
+     "hospital2__istockphoto-533031951-612x612_jpg.rf.3b8bb6397ca7c82ee46b887bbf3f97f4.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-681723786-612x612_jpg_rf_8d940520e5c525d6fcb1eb1f06039d86.jpg",
+     "hospital2__istockphoto-681723786-612x612_jpg.rf.8d940520e5c525d6fcb1eb1f06039d86.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_screenshot-20230602-162736_png_rf_02e93121a3803787cd6e2a0e18aef1be.jpg",
+     "patient__screenshot-20230602-162736_png.rf.02e93121a3803787cd6e2a0e18aef1be.jpg",
+     0
+    ],
+    [
+     "real_hf_hn_hf_hale_-_mp4-1_jpg_rf_3188c45768d9db9eb7b358020a71d64e.jpg",
+     "patient__-_mp4-1_jpg.rf.3188c45768d9db9eb7b358020a71d64e.jpg",
+     0
+    ],
+    [
+     "real_hf_pat_hf_hale_-2_mp4-9_jpg_rf_2b8e4e370332fc9aa9692080225154f7.jpg",
+     "patient__-2_mp4-9_jpg.rf.2b8e4e370332fc9aa9692080225154f7.jpg",
+     0
+    ],
+    [
+     "real_hf_pat_hf_hale_istockphoto-1492071254-612x612_jpg_rf_1478d986dbc2d6ed92fb8590bf484079.jpg",
+     "hospital2__istockphoto-1492071254-612x612_jpg.rf.1478d986dbc2d6ed92fb8590bf484079.jpg",
+     2
+    ],
+    [
+     "real_hf_pat_hf_hale_istockphoto-904793648-612x612_jpg_rf_4613476b7dc40dc7d19ef163c391d349.jpg",
+     "hospital2__istockphoto-904793648-612x612_jpg.rf.4613476b7dc40dc7d19ef163c391d349.jpg",
+     1
+    ]
+   ]
+  },
+  "test_vs_our_val": {
+   "n": 1,
+   "files": [
+    "real_hf_pat_hf_hale_istockphoto-866467478-612x612_jpg_rf_4a102bcb771270355822ae0be8c90018.jpg"
+   ],
+   "pairs": [
+    [
+     "real_hf_pat_hf_hale_istockphoto-866467478-612x612_jpg_rf_4a102bcb771270355822ae0be8c90018.jpg",
+     "hospital2__istockphoto-866467478-612x612_jpg.rf.4a102bcb771270355822ae0be8c90018.jpg",
+     1
+    ]
+   ]
+  },
+  "test_vs_our_train": {
+   "n": 24,
+   "files": [
+    "real_hf_both_hf_hale_img_v2_fc00edfd-cc84-4104-9789-560d7aba1e7g_jpg_rf_c966644b838c306abd454bf5a823d293.jpg",
+    "real_hf_both_hf_hale_istockphoto-1349706469-612x612_jpg_rf_3ff9961ca1eef3a7f21b811aa96ca954.jpg",
+    "real_hf_both_hf_hale_istockphoto-1367956782-612x612_jpg_rf_9d122a5b27db0d436b27847c10d0baf3.jpg",
+    "real_hf_both_hf_hale_istockphoto-1369511019-612x612_jpg_rf_7b3a2f162aa3bc9697cae62f23cd8d9d.jpg",
+    "real_hf_both_hf_hale_istockphoto-1401158670-612x612_jpg_rf_748504c66f0460ada5c668b67ea4c5d2.jpg",
+    "real_hf_both_hf_hale_istockphoto-620741686-612x612_jpg_rf_58eca23be74a64fc4bd2da7d10f1b8a6.jpg",
+    "real_hf_both_hf_hale_istockphoto-649210506-612x612_jpg_rf_144c60fac389f6b55b994e799c961f03.jpg",
+    "real_hf_both_hf_hale_istockphoto-681733654-612x612_jpg_rf_d97e59d0890781a289d7723fc6348d16.jpg",
+    "real_hf_both_hf_hale_istockphoto-904793894-612x612_jpg_rf_4ff975f4c542ebd3189fa81388e6ef1e.jpg",
+    "real_hf_both_hf_hale_screenshot-20230602-163900_png_rf_48e2ad9fc7be9a67ffa771ce1f541748.jpg",
+    "real_hf_both_hf_hale_screenshot-20230602-165332_png_rf_4e33060626704bcbb504fdc97433c350.jpg",
+    "real_hf_doc_hf_hale_istockphoto-530685633-612x612_jpg_rf_79019168d342ea422b62001fc9df3eb9.jpg",
+    "real_hf_doc_hf_hale_istockphoto-864573868-612x612_jpg_rf_665cb7dfbceaecd42afeaec5f5a965ac.jpg",
+    "real_hf_doc_hf_hale_screenshot-20230602-163729_png_rf_1dadac67d6f85027b0bd2cd49acc7396.jpg",
+    "real_hf_doc_hf_hale_screenshot-20230602-164046_png_rf_5db54f02ccb7a35381eba9c98eea1fcf.jpg",
+    "real_hf_doc_hf_hale_screenshot-20230602-164104_png_rf_6d28c4fd9fd611d65296f9dc101340d0.jpg",
+    "real_hf_doc_hf_hale_screenshot-20230602-164104_png_rf_efaaa23bd85d66f3c5bdf7c4bc951896.jpg",
+    "real_hf_doc_hf_hale_screenshot-20230602-164104_png_rf_efc95971e4cc1613ae48b40eb88f21e7.jpg",
+    "real_hf_hn_hf_hale_-2_mp4-1_jpg_rf_a74b889c8edc3538a1c9f2cebdc07750.jpg",
+    "real_hf_hn_hf_hale_istockphoto-874118550-612x612_jpg_rf_af0b607fb3157f3d02be49af5fefc64e.jpg",
+    "real_hf_pat_hf_hale_istockphoto-530421436-612x612_jpg_rf_5f5eff0717367c8879a6647e2ed72438.jpg",
+    "real_hf_pat_hf_hale_istockphoto-847899482-612x612_jpg_rf_b6839fce5099f1d87e95e430ae5cf014.jpg",
+    "real_hf_pat_hf_hale_istockphoto-859288662-612x612_jpg_rf_4358f401930aeddd11875f98cb5f8da4.jpg",
+    "real_hf_pat_hf_hale_screenshot-20230602-163745_png_rf_13b5e73c4bf0ca3856f8b92f4c2a0607.jpg"
+   ],
+   "pairs": [
+    [
+     "real_hf_both_hf_hale_img_v2_fc00edfd-cc84-4104-9789-560d7aba1e7g_jpg_rf_c966644b838c306abd454bf5a823d293.jpg",
+     "patient__img_v2_fc00edfd-cc84-4104-9789-560d7aba1e7g_jpg.rf.c966644b838c306abd454bf5a823d293.jpg",
+     1
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-1349706469-612x612_jpg_rf_3ff9961ca1eef3a7f21b811aa96ca954.jpg",
+     "hospital2__istockphoto-1349706469-612x612_jpg.rf.3ff9961ca1eef3a7f21b811aa96ca954.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-1367956782-612x612_jpg_rf_9d122a5b27db0d436b27847c10d0baf3.jpg",
+     "hospital2__istockphoto-1367956782-612x612_jpg.rf.9d122a5b27db0d436b27847c10d0baf3.jpg",
+     1
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-1369511019-612x612_jpg_rf_7b3a2f162aa3bc9697cae62f23cd8d9d.jpg",
+     "hospital2__istockphoto-1369511019-612x612_jpg.rf.7b3a2f162aa3bc9697cae62f23cd8d9d.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-1401158670-612x612_jpg_rf_748504c66f0460ada5c668b67ea4c5d2.jpg",
+     "hospital2__istockphoto-1401158670-612x612_jpg.rf.748504c66f0460ada5c668b67ea4c5d2.jpg",
+     2
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-620741686-612x612_jpg_rf_58eca23be74a64fc4bd2da7d10f1b8a6.jpg",
+     "hospital2__istockphoto-620741686-612x612_jpg.rf.58eca23be74a64fc4bd2da7d10f1b8a6.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-649210506-612x612_jpg_rf_144c60fac389f6b55b994e799c961f03.jpg",
+     "hospital2__istockphoto-649210506-612x612_jpg.rf.144c60fac389f6b55b994e799c961f03.jpg",
+     0
+    ],
+    [
+     "real_hf_both_hf_hale_istockphoto-681733654-612x612_jpg_rf_d97e59d0890781a289d7723fc6348d16.jpg",
+     "hospital2__istockphoto-681733654-612x612_jpg.rf.d97e59d0890781a289d7723fc6348d16.jpg",
+     0
+    ]
+   ]
+  },
+  "test_vs_roboflow_extra": {
+   "n": 0,
+   "files": [],
+   "pairs": []
+  },
+  "val_vs_own_train": {
+   "n": 0,
+   "files": [],
+   "pairs": []
+  },
+  "test_vs_own_train": {
+   "n": 0,
+   "files": [],
+   "pairs": []
+  },
+  "test_vs_own_val": {
+   "n": 0,
+   "files": [],
+   "pairs": []
+  }
+ },
+ "missing_labels": {
+  "train": {
+   "images": 2363,
+   "images_with_missing": 91,
+   "missing_persons": 96,
+   "pct_images_missing": 3.9,
+   "files": [
+    "real_hf_both_hf_hale_screenshot-20230602-162736_png_rf_180f062ebae6e411d8f107c9c60357c4.jpg",
+    "real_hn_both_yt_4fxKy3ykiB8_f019.jpg",
+    "real_hn_both_yt_500BcZ34PZE_f023.jpg",
+    "real_hn_both_yt_AWW-0o0QHLk_f017.jpg",
+    "real_hn_both_yt_PhM0Jz9FSsw_f042.jpg",
+    "real_hn_both_yt_S8GBcF3wYKE_f033.jpg",
+    "real_hn_both_yt_W63vrbX-mLg_f029.jpg",
+    "real_hn_both_yt_lcpeIGKMteA_f027.jpg",
+    "real_hn_doc_yt_77GE9goaVCk_f004.jpg",
+    "real_hn_doc_yt_HPYThm6JI1Q_f026.jpg",
+    "real_hn_doc_yt_jyoIavTHhHQ_f014.jpg",
+    "real_hn_doc_yt_mDKbpg4LfE0_f041.jpg",
+    "real_hn_doc_yt_nbnWcX2tNdE_f024.jpg",
+    "real_hn_hn_yt_B4DK8rvh1h0_f003.jpg",
+    "real_hn_hn_yt_M0M5oLCLsKs_f028.jpg",
+    "real_hn_hn_yt_M0M5oLCLsKs_f030.jpg",
+    "real_hn_hn_yt_MlIf-A5TLLY_f006.jpg",
+    "real_hn_hn_yt_MlIf-A5TLLY_f035.jpg",
+    "real_hn_hn_yt_bNboALpbHCo_f020.jpg",
+    "real_hn_hn_yt_cvyDbMhQfs8_f022.jpg",
+    "real_hn_hn_yt_okiNvyBmcZ4_f024.jpg",
+    "real_hn_hn_yt_tIgGNkr_TFk_f002.jpg",
+    "real_hn_hn_yt_uBMdgprsmSA_f021.jpg",
+    "real_hn_hn_yt_uMtCyyystLA_f049.jpg",
+    "real_hn_hn_yt_xFNVpOdROdo_f026.jpg",
+    "real_hn_pat_yt_-yoSFfJPDgg_f043.jpg",
+    "real_hn_pat_yt_1NaQqpJwltU_f042.jpg",
+    "real_hn_pat_yt_1kfg1mYRJ-g_f016.jpg",
+    "real_hn_pat_yt_2U1d7MoSbas_f055.jpg",
+    "real_hn_pat_yt_2jnbzSMNpc8_f035.jpg",
+    "real_hn_pat_yt_5VqSrFGyOF0_f048.jpg",
+    "real_hn_pat_yt_6XheVyR2KPc_f053.jpg",
+    "real_hn_pat_yt_7WCyzk1bLsk_f036.jpg",
+    "real_hn_pat_yt_7ozGvRDXRf0_f012.jpg",
+    "real_hn_pat_yt_9eKAKAKH1MA_f012.jpg",
+    "real_hn_pat_yt_AWW-0o0QHLk_f009.jpg",
+    "real_hn_pat_yt_A_1lqD-z1dE_f036.jpg",
+    "real_hn_pat_yt_Fk4PxkQTiFE_f049.jpg",
+    "real_hn_pat_yt_Gag5R330t2M_f017.jpg",
+    "real_hn_pat_yt_Hi2GCZHrBoo_f006.jpg",
+    "real_hn_pat_yt_JC9GKq5nSdQ_f013.jpg",
+    "real_hn_pat_yt_MIR9xL4cCbk_f037.jpg",
+    "real_hn_pat_yt_MyK_5FXSozA_f006.jpg",
+    "real_hn_pat_yt_OUvLFZ-VYpg_f012.jpg",
+    "real_hn_pat_yt_OxpgXGtmgcY_f017.jpg",
+    "real_hn_pat_yt_P0N5KXDT_iE_f045.jpg",
+    "real_hn_pat_yt_PYAnF6GJY2I_f032.jpg",
+    "real_hn_pat_yt_RjGKVPRP96U_f019.jpg",
+    "real_hn_pat_yt_RjGKVPRP96U_f031.jpg",
+    "real_hn_pat_yt_S7o3Y9F0WvU_f014.jpg",
+    "real_hn_pat_yt_SY-EURwlQAA_f011.jpg",
+    "real_hn_pat_yt_SY-EURwlQAA_f041.jpg",
+    "real_hn_pat_yt_T77oLOjl8rk_f015.jpg",
+    "real_hn_pat_yt_TZ6xeS_GjSk_f005.jpg",
+    "real_hn_pat_yt_UqPgSGuKobs_f007.jpg",
+    "real_hn_pat_yt_UrZqE6D3kqs_f003.jpg",
+    "real_hn_pat_yt_V---n6vWGfY_f011.jpg",
+    "real_hn_pat_yt_V---n6vWGfY_f027.jpg",
+    "real_hn_pat_yt_W9BE5FBHPkU_f059.jpg",
+    "real_hn_pat_yt_X4S9FwinKFE_f014.jpg",
+    "real_hn_pat_yt_X6kWygqR0L8_f018.jpg",
+    "real_hn_pat_yt_XYIgc_yvpQU_f024.jpg",
+    "real_hn_pat_yt__HbecwTgugc_f033.jpg",
+    "real_hn_pat_yt__HbecwTgugc_f035.jpg",
+    "real_hn_pat_yt_aPEp7xHhtzw_f003.jpg",
+    "real_hn_pat_yt_aqeE4N2gY0o_f013.jpg",
+    "real_hn_pat_yt_bKcXkBuOwQU_f007.jpg",
+    "real_hn_pat_yt_bKcXkBuOwQU_f019.jpg",
+    "real_hn_pat_yt_bfn9Yq_3RiM_f025.jpg",
+    "real_hn_pat_yt_cotx5MkvvAs_f005.jpg",
+    "real_hn_pat_yt_dR49bOJXVDc_f010.jpg",
+    "real_hn_pat_yt_dridrLoad38_f024.jpg",
+    "real_hn_pat_yt_hZMNTFXTrik_f010.jpg",
+    "real_hn_pat_yt_imPQve7ZL3o_f019.jpg",
+    "real_hn_pat_yt_jYyhBaa43Z0_f012.jpg",
+    "real_hn_pat_yt_kRadcfgzbSo_f027.jpg",
+    "real_hn_pat_yt_km0Ah34v6b4_f010.jpg",
+    "real_hn_pat_yt_lo4UrRyvWC0_f023.jpg",
+    "real_hn_pat_yt_lo4UrRyvWC0_f055.jpg",
+    "real_hn_pat_yt_n74I6AvsqiQ_f042.jpg",
+    "real_hn_pat_yt_pKaVvyQ_nbE_f005.jpg",
+    "real_hn_pat_yt_qQo4w4R889k_f028.jpg",
+    "real_hn_pat_yt_qUKp6v3jpXI_f002.jpg",
+    "real_hn_pat_yt_qb4kCJrdz4E_f038.jpg",
+    "real_hn_pat_yt_rCGn19AA_Hc_f037.jpg",
+    "real_hn_pat_yt_soR8THwQzBw_f002.jpg",
+    "real_hn_pat_yt_tc7TJvDjRY8_f018.jpg",
+    "real_hn_pat_yt_zZmrXux269U_f024.jpg",
+    "real_oi_doc_oi_train_1892fcd8299d935a.jpg",
+    "real_oi_pat_oi_train_067e4a65edfaa6ab.jpg",
+    "real_oi_pat_oi_train_8e10d4308c5dfa0f.jpg"
+   ]
+  },
+  "val": {
+   "images": 500,
+   "images_with_missing": 20,
+   "missing_persons": 20,
+   "pct_images_missing": 4.0,
+   "files": [
+    "real_hf_doc_hf_labcoat_00319.jpg",
+    "real_hf_pat_hf_hale_image-2-_png_rf_ace74a43d93d4f0a9de635d2fd7fddbe.jpg",
+    "real_hn_both_yt_y-rL2-vA1UI_f016.jpg",
+    "real_hn_doc_yt_TPKxAaL_fL0_f050.jpg",
+    "real_hn_hn_yt_Rk3XIdHNPu0_f007.jpg",
+    "real_hn_pat_yt_7aMvQmWR96Q_f001.jpg",
+    "real_hn_pat_yt_7aMvQmWR96Q_f042.jpg",
+    "real_hn_pat_yt_G5FVnRda6dg_f003.jpg",
+    "real_hn_pat_yt_G5FVnRda6dg_f006.jpg",
+    "real_hn_pat_yt_HkBCe4gt8w8_f071.jpg",
+    "real_hn_pat_yt_Ix7kP8-rIpA_f031.jpg",
+    "real_hn_pat_yt_KVKop8m7oUU_f009.jpg",
+    "real_hn_pat_yt_Ns7vZnhreYk_f031.jpg",
+    "real_hn_pat_yt_Q_N8Qi44ojQ_f036.jpg",
+    "real_hn_pat_yt_aC0ZQKnoyu8_f022.jpg",
+    "real_hn_pat_yt_wKaqj4oHQU0_f001.jpg",
+    "real_oi_doc_oi_test_89e45d5b158c2cac.jpg",
+    "real_oi_doc_oi_test_f52409f49be6d569.jpg",
+    "real_oi_doc_oi_train_b5b7e6a5a65f739e.jpg",
+    "real_oi_pat_oi_train_03619f4af4ddb8b5.jpg"
+   ]
+  },
+  "test": {
+   "images": 700,
+   "images_with_missing": 35,
+   "missing_persons": 39,
+   "pct_images_missing": 5.0,
+   "files": [
+    "real_hf_doc_hf_hale_screenshot-20230602-164104_png_rf_6d28c4fd9fd611d65296f9dc101340d0.jpg",
+    "real_hf_hn_hf_hale_istockphoto-874118550-612x612_jpg_rf_af0b607fb3157f3d02be49af5fefc64e.jpg",
+    "real_hn_both_yt_2KO1oyuJ8rc_f003.jpg",
+    "real_hn_both_yt__irfJdCL2Dw_f013.jpg",
+    "real_hn_both_yt__v1QCXd8bTU_f029.jpg",
+    "real_hn_both_yt_lWeTdX52Ogc_f061.jpg",
+    "real_hn_both_yt_nLs69-Wsv8g_f010.jpg",
+    "real_hn_both_yt_yJ6VRQow8rs_f004.jpg",
+    "real_hn_doc_yt_5iannK0di_4_f005.jpg",
+    "real_hn_doc_yt_QpwQknNVqtM_f020.jpg",
+    "real_hn_doc_yt_bZiHbUMEynI_f020.jpg",
+    "real_hn_doc_yt_rbXhavLsmKw_f005.jpg",
+    "real_hn_doc_yt_siCAxz5Fkf8_f004.jpg",
+    "real_hn_hn_yt_3ZZw18TffeE_f017.jpg",
+    "real_hn_hn_yt_kBejlSdKWQk_f010.jpg",
+    "real_hn_hn_yt_qKJwr9L97ow_f046.jpg",
+    "real_hn_pat_yt_4uAAjYzi7SY_f030.jpg",
+    "real_hn_pat_yt_8zFX-HV0l0M_f024.jpg",
+    "real_hn_pat_yt_EE_X5UMRzFs_f027.jpg",
+    "real_hn_pat_yt__irfJdCL2Dw_f029.jpg",
+    "real_hn_pat_yt__irfJdCL2Dw_f048.jpg",
+    "real_hn_pat_yt_djdua3n5Y80_f064.jpg",
+    "real_hn_pat_yt_qKJwr9L97ow_f028.jpg",
+    "real_oi_both_oi_test_cef34e03b6f594f2.jpg",
+    "real_oi_both_oi_validation_ccc18570ba287be1.jpg",
+    "real_oi_doc_oi_test_120a296860f53efd.jpg",
+    "real_oi_doc_oi_train_6f387906dbf7a2c7.jpg",
+    "real_oi_doc_oi_train_872e8999f252703a.jpg",
+    "real_oi_doc_oi_train_c7b4e4427d6c39c0.jpg",
+    "real_oi_doc_oi_validation_621d52d80dfc5962.jpg",
+    "real_oi_hn_oi_train_4261e85a9c80f25a.jpg",
+    "real_oi_hn_oi_validation_fca212e89c814412.jpg",
+    "real_oi_pat_oi_train_02d22630017c5072.jpg",
+    "real_oi_pat_oi_train_05668155a80a66e3.jpg",
+    "real_oi_pat_oi_train_57fbaae991be3bd4.jpg"
+   ]
+  }
+ },
+ "t2_agreement_valtest": {
+  "gt1_pred1": 635,
+  "gt0_pred0": 537,
+  "gt0_unmatched": 203,
+  "gt0_pred1": 117,
+  "gt1_pred0": 201,
+  "gt1_unmatched": 50
+ }
+}

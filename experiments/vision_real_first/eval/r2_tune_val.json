@@ -1,0 +1,51 @@
+{
+  "R2_coco_f10_s0": {
+    "imgsz": 640,
+    "map50": 85.0,
+    "map50_95": 60.5,
+    "ap50_patient": 79.7,
+    "ap50_doctor": 90.3
+  },
+  "T1_imgsz960": {
+    "imgsz": 960,
+    "map50": 85.3,
+    "map50_95": 58.8,
+    "ap50_patient": 78.9,
+    "ap50_doctor": 91.7
+  },
+  "T2_yolo26s": {
+    "imgsz": 640,
+    "map50": 89.2,
+    "map50_95": 65.3,
+    "ap50_patient": 85.0,
+    "ap50_doctor": 93.3
+  },
+  "T3_bright": {
+    "imgsz": 640,
+    "map50": 86.6,
+    "map50_95": 61.8,
+    "ap50_patient": 80.1,
+    "ap50_doctor": 93.1
+  },
+  "T4_stage2": {
+    "imgsz": 640,
+    "map50": 85.6,
+    "map50_95": 61.0,
+    "ap50_patient": 80.3,
+    "ap50_doctor": 90.9
+  },
+  "T5_yolo26s_extra": {
+    "imgsz": 640,
+    "map50": 88.5,
+    "map50_95": 65.7,
+    "ap50_patient": 84.2,
+    "ap50_doctor": 92.8
+  },
+  "T5_yolo26n_extra": {
+    "imgsz": 640,
+    "map50": 87.8,
+    "map50_95": 61.5,
+    "ap50_patient": 86.0,
+    "ap50_doctor": 89.6
+  }
+}

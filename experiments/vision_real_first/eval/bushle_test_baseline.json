@@ -1,0 +1,42 @@
+{
+ "v6": {
+  "map50": 19.8,
+  "patient": 11.9,
+  "doctor": 27.6
+ },
+ "N1": {
+  "map50": 44.7,
+  "patient": 30.4,
+  "doctor": 59.1
+ },
+ "R3": {
+  "map50": 47.7,
+  "patient": 35.2,
+  "doctor": 60.1
+ },
+ "R2": {
+  "map50": 62.5,
+  "patient": 49.0,
+  "doctor": 76.0
+ },
+ "T2": {
+  "map50": 66.5,
+  "patient": 54.6,
+  "doctor": 78.4
+ },
+ "T5n": {
+  "map50": 64.6,
+  "patient": 53.0,
+  "doctor": 76.2
+ },
+ "M2": {
+  "map50": 74.2,
+  "patient": 63.1,
+  "doctor": 85.4
+ },
+ "T2b": {
+  "map50": 82.7,
+  "patient": 75.3,
+  "doctor": 90.0
+ }
+}

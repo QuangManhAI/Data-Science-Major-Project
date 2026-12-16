@@ -1,0 +1,95 @@
+\chapter{Dữ liệu và cách chấm}
+\label{ch:du-lieu}
+
+\section{Dữ liệu mô phỏng}
+
+Tập kiểm tra mô phỏng gồm 884 ảnh chụp từ Godot, trong đó 531 ảnh theo kịch bản robot tuần tra và 353 ảnh theo kịch bản kiểm tra lâm sàng. Đây là đúng tập đã dùng để chấm mô hình v6. Trong báo cáo này chỉ chấm hai lớp patient và doctor, vì đó là phần chính sách sử dụng và cũng là phần duy nhất mô hình thực tế xuất ra.
+
+\section{Dữ liệu thực tế}
+
+Dữ liệu ảnh thật lấy từ bộ \code{Hale485/hospital-doctor-nurse-yolo26} trên Hugging Face, phiên bản \code{be89e91}. Bộ này gồm bốn nguồn đã được rà soát nhãn, với nhãn y tá đã gộp vào lớp doctor. Bộ \code{doctor\_v2} đã bị loại khỏi phiên bản này vì 53,7\% số người trong ảnh không được gán nhãn.
+
+\begin{table}[H]
+\centering
+\caption{Bốn nguồn ảnh thật.}
+\label{tab:nguon-real}
+\begin{tabular}{lrrl}
+\toprule
+Nguồn & Tệp ảnh & Ảnh gốc & Ghi chú \\
+\midrule
+hospital2 & 503 & 209 & ảnh bệnh viện đa dạng, nhiều nhân viên \\
+patient\_doctor & 199 & 85 & sạch nhất, đủ hai vai trò \\
+hospital\_person & 207 & 207 & hành lang camera giám sát, chỉ có bệnh nhân \\
+giam\_sat & 122 & 122 & camera phòng khám, nhãn do máy gán lại \\
+\midrule
+Tổng & 1.031 & 623 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Số tệp ảnh lớn hơn số ảnh gốc vì Roboflow lưu ba bản tăng cường cho mỗi ảnh gốc ở tập huấn luyện của hai nguồn đầu.
+
+\section{Chia tập không rò rỉ}
+
+Một ảnh kiểm tra được xem là rò rỉ nếu chính nó, một bản tăng cường của nó, hoặc một khung hình gần như giống hệt nó nằm trong tập huấn luyện. Để tránh điều đó, các ảnh được gom thành nhóm theo hai quy tắc:
+
+\begin{enumerate}
+\item Các bản tăng cường có chung tên gốc thuộc cùng một nhóm.
+\item Hai ảnh có mã băm hiệu dHash 256 bit khác nhau không quá 20 bit thuộc cùng một nhóm. Quy tắc này gom các khung hình liên tiếp của camera giám sát.
+\end{enumerate}
+
+Sau đó mỗi nguồn được chia theo nhóm với tỉ lệ 80 và 20. Phần 80\% tiếp tục tách 10\% số nhóm làm tập kiểm định. Trong tập kiểm tra chỉ giữ một bản cho mỗi ảnh gốc, nên các bản tăng cường không làm phình số ảnh kiểm tra.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả chia tập ảnh thật.}
+\label{tab:split}
+\begin{tabular}{lrrr}
+\toprule
+Tập & Ảnh & Hộp bệnh nhân & Hộp bác sĩ \\
+\midrule
+Huấn luyện & 744 & 882 & 1.246 \\
+Kiểm định & 68 & 103 & 112 \\
+Kiểm tra & 139 & 184 & 209 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Với 623 ảnh gốc, tập kiểm tra 139 ảnh tương ứng khoảng 22\% dữ liệu. Không thể đạt 200 ảnh kiểm tra mà không đưa bản tăng cường hoặc khung hình gần trùng vào.
+
+Nguồn giam\_sat có nhãn do chính YOLO26n gán lại. Chấm một mô hình YOLO trên nguồn này phần nào là đo mức giống với mô hình gán nhãn. Vì vậy ngoài kết quả trên toàn bộ 139 ảnh, báo cáo còn tách riêng 101 ảnh có nhãn do người gán, gọi là tập người gán.
+
+\section{Rò rỉ của mô hình trộn}
+
+Mô hình trộn E4 được huấn luyện trên một cách chia khác của cùng các nguồn ảnh công khai. Đối chiếu bằng dHash cho thấy 69 trong 139 ảnh kiểm tra mới đã nằm trong tập huấn luyện của E4. Vì vậy E4 được chấm thêm trên 70 ảnh còn lại mà nó chưa từng thấy, và mọi mô hình khác cũng được chấm trên đúng 70 ảnh này để so sánh công bằng.
+
+\section{Chỉ số}
+
+\begin{itemize}
+\item AP người: gộp bệnh nhân và bác sĩ thành một lớp, chỉ đo khả năng tìm ra người.
+\item mAP vai trò: phát hiện hai lớp, hộp phải đúng vị trí và đúng vai trò. Đây là chỉ số chính vì nó đúng với cái chính sách cần.
+\item Cả hai tính theo ngưỡng IoU 0,5, ký hiệu AP50, và trung bình trên các ngưỡng 0,5 đến 0,95, ký hiệu AP50-95.
+\item Khoảng tin cậy 95\% tính bằng bootstrap 1.000 lần, lấy mẫu lại theo ảnh.
+\end{itemize}
+
+\section{Các phương án được so sánh}
+
+\begin{table}[H]
+\centering
+\caption{Các phương án.}
+\label{tab:phuong-an}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Mã & Mô tả \\
+\midrule
+Sim v6, v7 & Mô hình mô phỏng dùng thẳng, không huấn luyện lại \\
+E4 & Mô hình trộn mô phỏng và ảnh thật của nhóm, dùng thẳng \\
+R0 & YOLO26n COCO gốc, chỉ tìm người, không phân vai trò \\
+R1 & COCO tìm người, sau đó một bộ phân loại nhỏ trên vùng cắt gán vai trò \\
+R2 & Tinh chỉnh YOLO26n COCO thành bộ phát hiện hai lớp trên ảnh thật \\
+R3 & Tinh chỉnh mô hình mô phỏng v6 trên ảnh thật, giữ nguyên đầu ra 17 lớp \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+R2 và R3 dùng cùng công thức: ảnh 640, khóa 10 lớp đầu của mạng xương sống, tối đa 60 epoch, dừng sớm sau 20 epoch không cải thiện trên tập kiểm định, huấn luyện trên GPU của MacBook. R3 giữ đầu ra 17 lớp để tận dụng trực tiếp trọng số lớp patient và doctor đã học trong mô phỏng.

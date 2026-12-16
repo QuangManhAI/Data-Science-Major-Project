@@ -1,0 +1,60 @@
+\chapter{Kiến trúc tách hai mô hình}
+\label{ch:kien-truc}
+
+\section{Giao diện giữa thị giác và chính sách}
+
+Chính sách học tăng cường không nhìn điểm ảnh. Trong \path{sim_vision/python/rl_policy_server.py}, vector quan sát được dựng từ danh sách hộp do bộ phát hiện trả về. Mỗi khung hình, máy chủ chính sách chọn một hộp bệnh nhân và một hộp bác sĩ rồi điền vào các ô sau của vector quan sát:
+
+\begin{table}[H]
+\centering
+\caption{Phần quan sát lấy từ bộ phát hiện.}
+\label{tab:obs}
+\begin{tabular}{lll}
+\toprule
+Ô & Ý nghĩa & Nguồn \\
+\midrule
+5 & có bệnh nhân hay không & lớp 0 \\
+6 & tâm ngang của hộp bệnh nhân & lớp 0 \\
+7 & chiều cao hộp bệnh nhân & lớp 0 \\
+8 & độ tin cậy của hộp bệnh nhân & lớp 0 \\
+9 & có bác sĩ hay không & lớp 1 \\
+10 & tâm ngang của hộp bác sĩ & lớp 1 \\
+11 & chiều cao hộp bác sĩ & lớp 1 \\
+12 & độ tin cậy của hộp bác sĩ & lớp 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Như vậy chính sách chỉ phụ thuộc vào hai điều: mã lớp 0 là bệnh nhân, mã lớp 1 là bác sĩ, và hộp được trả về theo tọa độ chuẩn hóa. Bất kỳ bộ phát hiện nào giữ đúng quy ước này đều cắm vào được mà chính sách không cần biết ảnh đến từ Godot hay từ camera thật.
+
+\section{Hai mô hình, một giao diện}
+
+Hình \ref{fig:kien-truc} mô tả kiến trúc đề xuất. Trong Godot, mô hình mô phỏng v6 tiếp tục được dùng như hiện tại. Ngoài đời, một mô hình thực tế được tinh chỉnh từ YOLO26n COCO trên ảnh bệnh viện thật, xuất đúng hai lớp patient và doctor với mã 0 và 1. Chính sách học tăng cường chỉ huấn luyện một lần trong Godot và được dùng lại nguyên vẹn.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, minimum width=3.2cm, minimum height=1.0cm, align=center, font=\small},
+  iface/.style={draw, thick, rounded corners=3pt, minimum width=3.4cm, minimum height=1.3cm, align=center, font=\small, fill=gray!8},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}]
+\node[box, fill=blue!6] (gimg) at (0,1.6) {Ảnh camera\\trong Godot};
+\node[box, fill=blue!6] (gdet) at (4,1.6) {Mô hình mô phỏng\\YOLO26n v6};
+\node[box, fill=orange!8] (rimg) at (0,-1.6) {Ảnh camera\\robot thật};
+\node[box, fill=orange!8] (rdet) at (4,-1.6) {Mô hình thực tế\\YOLO26n tinh chỉnh};
+\node[iface] (if) at (8,0) {Giao diện chung\\lớp 0 bệnh nhân\\lớp 1 bác sĩ};
+\node[box] (pol) at (11.6,0) {Chính sách RL\\huấn luyện một lần};
+\draw[arr] (gimg) -- (gdet);
+\draw[arr] (rimg) -- (rdet);
+\draw[arr] (gdet) -- (if);
+\draw[arr] (rdet) -- (if);
+\draw[arr] (if) -- (pol);
+\end{tikzpicture}
+\caption{Hai bộ phát hiện chuyên cho từng miền, cùng xuất một giao diện cho chính sách.}
+\label{fig:kien-truc}
+\end{figure}
+
+\section{Vì sao không dùng một mô hình chung}
+
+Mô hình chung phải cân bằng hai miền rất khác nhau trong cùng một bộ trọng số. Dữ liệu mô phỏng chiếm khoảng 90\% tập huấn luyện của hướng trộn, nên mô hình bị kéo về phía mô phỏng và dễ quên kiến thức nhận người học từ COCO. Để chống lại điều đó cần nhiều cơ chế bổ sung, và mỗi cơ chế là một chỗ có thể sinh lỗi. Kiến trúc tách hai mô hình loại bỏ toàn bộ phần cân bằng này: mỗi mô hình chỉ cần giỏi một miền và được chọn theo đúng tập kiểm tra của miền đó.
+
+Kiến trúc tách cũng không làm Godot trở nên thừa. Godot vẫn là nơi huấn luyện chính sách điều hướng với hàng triệu bước thử, nơi kiểm thử toàn hệ thống theo kịch bản lặp lại được, và nơi tạo các tình huống hiếm như người ngã hay hành lang đông. Phần thay đổi duy nhất là ảnh mô phỏng không còn được kỳ vọng thay thế ảnh thật trong việc dạy mô hình nhận người ngoài đời.

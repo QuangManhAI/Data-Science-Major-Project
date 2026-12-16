@@ -1,0 +1,1762 @@
+{
+  "asr_model": "models/PhoASR-whisper-small-hospital-merged (LoRA v2)",
+  "segmentation_note_windows": "Windows offline eval has no Java/VnCoreNLP; G19 PhoBERT evaluated on normalized unsegmented text (Colab v2 uses RDRSegmenter).",
+  "dataset_counts": {
+    "seed_csv": 100,
+    "seed_intents": {
+      "dang_ky_kham": 5,
+      "bao_hiem": 5,
+      "hoi_khoa": 5,
+      "hoi_phong": 5,
+      "dan_duong": 5,
+      "thanh_toan": 5,
+      "nha_thuoc": 5,
+      "tien_ich": 5,
+      "thoi_gian_cho": 5,
+      "dieu_chinh_toc_do": 5,
+      "dieu_chinh_am_luong": 5,
+      "dung_lai": 5,
+      "tiep_tuc": 5,
+      "nhac_lai": 5,
+      "gap_nhan_vien": 5,
+      "cap_cuu": 5,
+      "khong_ho_tro": 5,
+      "ho_tro_di_chuyen": 5,
+      "cam_on": 5,
+      "unknown": 5
+    },
+    "gold_train": {
+      "dang_ky_kham": 62,
+      "bao_hiem": 33,
+      "hoi_khoa": 121,
+      "hoi_phong": 164,
+      "khong_ho_tro": 25,
+      "thoi_gian_cho": 33,
+      "thanh_toan": 56,
+      "nha_thuoc": 48,
+      "tien_ich": 77,
+      "ho_tro_di_chuyen": 15,
+      "dan_duong": 48,
+      "dieu_chinh_toc_do": 48,
+      "dung_lai": 25,
+      "tiep_tuc": 25,
+      "cap_cuu": 33,
+      "gap_nhan_vien": 48,
+      "cam_on": 48,
+      "dieu_chinh_am_luong": 17,
+      "nhac_lai": 20
+    },
+    "gold_validation": {
+      "hoi_khoa": 38,
+      "hoi_phong": 44,
+      "thanh_toan": 14,
+      "nha_thuoc": 13,
+      "dan_duong": 14,
+      "dieu_chinh_toc_do": 14,
+      "gap_nhan_vien": 15,
+      "cam_on": 14,
+      "dang_ky_kham": 15,
+      "tien_ich": 20,
+      "bao_hiem": 7,
+      "dung_lai": 6,
+      "tiep_tuc": 6,
+      "ho_tro_di_chuyen": 4,
+      "cap_cuu": 7,
+      "khong_ho_tro": 7,
+      "thoi_gian_cho": 6,
+      "dieu_chinh_am_luong": 6,
+      "nhac_lai": 5
+    },
+    "gold_test": {
+      "dang_ky_kham": 15,
+      "bao_hiem": 9,
+      "hoi_khoa": 38,
+      "hoi_phong": 46,
+      "khong_ho_tro": 7,
+      "thoi_gian_cho": 8,
+      "thanh_toan": 16,
+      "nha_thuoc": 13,
+      "tien_ich": 22,
+      "ho_tro_di_chuyen": 4,
+      "dan_duong": 14,
+      "dieu_chinh_toc_do": 14,
+      "dung_lai": 6,
+      "tiep_tuc": 6,
+      "cap_cuu": 9,
+      "gap_nhan_vien": 15,
+      "cam_on": 14,
+      "dieu_chinh_am_luong": 4,
+      "nhac_lai": 5
+    }
+  },
+  "baselines": {
+    "rule": {
+      "validation": {
+        "gt_clean": {
+          "n": 255,
+          "accuracy_pct": 88.63,
+          "macro_f1_19_pct": 91.36,
+          "weighted_f1_pct": 91.45,
+          "unknown_rate_pct": 8.24,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 96.3,
+            "cap_cuu": 100.0,
+            "dan_duong": 100.0,
+            "dang_ky_kham": 96.55,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 83.33,
+            "dung_lai": 80.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 100.0,
+            "hoi_khoa": 92.31,
+            "hoi_phong": 94.51,
+            "khong_ho_tro": 83.33,
+            "nha_thuoc": 100.0,
+            "nhac_lai": 100.0,
+            "thanh_toan": 100.0,
+            "thoi_gian_cho": 50.0,
+            "tien_ich": 66.67,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "tien_ich",
+              "pred": "unknown",
+              "count": 6
+            },
+            {
+              "true": "dieu_chinh_toc_do",
+              "pred": "unknown",
+              "count": 4
+            },
+            {
+              "true": "tien_ich",
+              "pred": "hoi_phong",
+              "count": 4
+            },
+            {
+              "true": "thoi_gian_cho",
+              "pred": "hoi_khoa",
+              "count": 4
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "dung_lai",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "khong_ho_tro",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 2
+            }
+          ]
+        },
+        "asr_clean_1m": {
+          "n": 255,
+          "accuracy_pct": 87.06,
+          "macro_f1_19_pct": 90.26,
+          "weighted_f1_pct": 90.11,
+          "unknown_rate_pct": 9.41,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 96.3,
+            "cap_cuu": 100.0,
+            "dan_duong": 100.0,
+            "dang_ky_kham": 96.55,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 83.33,
+            "dung_lai": 80.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 100.0,
+            "hoi_khoa": 91.14,
+            "hoi_phong": 93.33,
+            "khong_ho_tro": 83.33,
+            "nha_thuoc": 100.0,
+            "nhac_lai": 100.0,
+            "thanh_toan": 100.0,
+            "thoi_gian_cho": 50.0,
+            "tien_ich": 57.14,
+            "tiep_tuc": 90.91
+          },
+          "top_confusions": [
+            {
+              "true": "tien_ich",
+              "pred": "unknown",
+              "count": 8
+            },
+            {
+              "true": "dieu_chinh_toc_do",
+              "pred": "unknown",
+              "count": 4
+            },
+            {
+              "true": "tien_ich",
+              "pred": "hoi_phong",
+              "count": 4
+            },
+            {
+              "true": "thoi_gian_cho",
+              "pred": "hoi_khoa",
+              "count": 4
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "dung_lai",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "khong_ho_tro",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 2
+            }
+          ]
+        },
+        "asr_babble_10dB_2m": {
+          "n": 255,
+          "accuracy_pct": 77.65,
+          "macro_f1_19_pct": 81.05,
+          "weighted_f1_pct": 82.52,
+          "unknown_rate_pct": 14.12,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 88.0,
+            "cap_cuu": 71.43,
+            "dan_duong": 92.31,
+            "dang_ky_kham": 88.89,
+            "dieu_chinh_am_luong": 80.0,
+            "dieu_chinh_toc_do": 69.57,
+            "dung_lai": 60.0,
+            "gap_nhan_vien": 84.62,
+            "ho_tro_di_chuyen": 85.71,
+            "hoi_khoa": 84.62,
+            "hoi_phong": 88.89,
+            "khong_ho_tro": 72.73,
+            "nha_thuoc": 96.3,
+            "nhac_lai": 100.0,
+            "thanh_toan": 88.89,
+            "thoi_gian_cho": 40.0,
+            "tien_ich": 57.14,
+            "tiep_tuc": 90.91
+          },
+          "top_confusions": [
+            {
+              "true": "tien_ich",
+              "pred": "unknown",
+              "count": 9
+            },
+            {
+              "true": "dieu_chinh_toc_do",
+              "pred": "unknown",
+              "count": 5
+            },
+            {
+              "true": "thoi_gian_cho",
+              "pred": "hoi_khoa",
+              "count": 4
+            },
+            {
+              "true": "tien_ich",
+              "pred": "hoi_phong",
+              "count": 3
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 3
+            },
+            {
+              "true": "dung_lai",
+              "pred": "unknown",
+              "count": 3
+            },
+            {
+              "true": "cam_on",
+              "pred": "unknown",
+              "count": 3
+            },
+            {
+              "true": "dieu_chinh_am_luong",
+              "pred": "unknown",
+              "count": 2
+            }
+          ]
+        }
+      },
+      "test": {
+        "gt_clean": {
+          "n": 265,
+          "accuracy_pct": 93.58,
+          "macro_f1_19_pct": 96.48,
+          "weighted_f1_pct": 95.5,
+          "unknown_rate_pct": 4.53,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 100.0,
+            "cap_cuu": 100.0,
+            "dan_duong": 100.0,
+            "dang_ky_kham": 96.55,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 100.0,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 100.0,
+            "hoi_khoa": 94.74,
+            "hoi_phong": 96.77,
+            "khong_ho_tro": 92.31,
+            "nha_thuoc": 96.3,
+            "nhac_lai": 100.0,
+            "thanh_toan": 96.77,
+            "thoi_gian_cho": 85.71,
+            "tien_ich": 81.08,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "tien_ich",
+              "pred": "unknown",
+              "count": 5
+            },
+            {
+              "true": "tien_ich",
+              "pred": "hoi_phong",
+              "count": 2
+            },
+            {
+              "true": "thoi_gian_cho",
+              "pred": "hoi_khoa",
+              "count": 2
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "thanh_toan",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 1
+            }
+          ]
+        },
+        "asr_clean_1m": {
+          "n": 265,
+          "accuracy_pct": 93.21,
+          "macro_f1_19_pct": 96.45,
+          "weighted_f1_pct": 95.23,
+          "unknown_rate_pct": 4.91,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 100.0,
+            "cap_cuu": 100.0,
+            "dan_duong": 100.0,
+            "dang_ky_kham": 96.55,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 100.0,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 100.0,
+            "hoi_khoa": 94.74,
+            "hoi_phong": 95.74,
+            "khong_ho_tro": 92.31,
+            "nha_thuoc": 100.0,
+            "nhac_lai": 100.0,
+            "thanh_toan": 96.77,
+            "thoi_gian_cho": 85.71,
+            "tien_ich": 77.78,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "tien_ich",
+              "pred": "unknown",
+              "count": 5
+            },
+            {
+              "true": "tien_ich",
+              "pred": "hoi_phong",
+              "count": 3
+            },
+            {
+              "true": "thoi_gian_cho",
+              "pred": "hoi_khoa",
+              "count": 2
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "thanh_toan",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 1
+            }
+          ]
+        },
+        "asr_babble_20dB_1m": {
+          "n": 265,
+          "accuracy_pct": 92.83,
+          "macro_f1_19_pct": 95.89,
+          "weighted_f1_pct": 94.68,
+          "unknown_rate_pct": 4.53,
+          "per_intent_f1_pct": {
+            "bao_hiem": 94.74,
+            "cam_on": 100.0,
+            "cap_cuu": 100.0,
+            "dan_duong": 100.0,
+            "dang_ky_kham": 96.55,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 100.0,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 100.0,
+            "hoi_khoa": 93.51,
+            "hoi_phong": 95.74,
+            "khong_ho_tro": 92.31,
+            "nha_thuoc": 96.0,
+            "nhac_lai": 100.0,
+            "thanh_toan": 96.77,
+            "thoi_gian_cho": 85.71,
+            "tien_ich": 77.78,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "tien_ich",
+              "pred": "unknown",
+              "count": 4
+            },
+            {
+              "true": "tien_ich",
+              "pred": "hoi_phong",
+              "count": 3
+            },
+            {
+              "true": "thoi_gian_cho",
+              "pred": "hoi_khoa",
+              "count": 2
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "tien_ich",
+              "pred": "hoi_khoa",
+              "count": 1
+            },
+            {
+              "true": "thanh_toan",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "nha_thuoc",
+              "pred": "bao_hiem",
+              "count": 1
+            }
+          ]
+        },
+        "asr_babble_10dB_2m": {
+          "n": 265,
+          "accuracy_pct": 85.66,
+          "macro_f1_19_pct": 90.47,
+          "weighted_f1_pct": 89.08,
+          "unknown_rate_pct": 8.3,
+          "per_intent_f1_pct": {
+            "bao_hiem": 94.12,
+            "cam_on": 100.0,
+            "cap_cuu": 94.12,
+            "dan_duong": 88.89,
+            "dang_ky_kham": 89.66,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 96.3,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 84.62,
+            "ho_tro_di_chuyen": 100.0,
+            "hoi_khoa": 88.0,
+            "hoi_phong": 89.58,
+            "khong_ho_tro": 83.33,
+            "nha_thuoc": 88.0,
+            "nhac_lai": 75.0,
+            "thanh_toan": 83.87,
+            "thoi_gian_cho": 85.71,
+            "tien_ich": 77.78,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "tien_ich",
+              "pred": "unknown",
+              "count": 5
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 4
+            },
+            {
+              "true": "tien_ich",
+              "pred": "hoi_phong",
+              "count": 3
+            },
+            {
+              "true": "nha_thuoc",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "nhac_lai",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "hoi_phong",
+              "count": 2
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 2
+            }
+          ]
+        },
+        "asr_babble_5dB_3m": {
+          "n": 265,
+          "accuracy_pct": 34.34,
+          "macro_f1_19_pct": 32.79,
+          "weighted_f1_pct": 37.36,
+          "unknown_rate_pct": 21.89,
+          "per_intent_f1_pct": {
+            "bao_hiem": 35.29,
+            "cam_on": 34.78,
+            "cap_cuu": 30.0,
+            "dan_duong": 50.0,
+            "dang_ky_kham": 38.1,
+            "dieu_chinh_am_luong": 0.0,
+            "dieu_chinh_toc_do": 34.48,
+            "dung_lai": 30.77,
+            "gap_nhan_vien": 50.0,
+            "ho_tro_di_chuyen": 28.57,
+            "hoi_khoa": 38.36,
+            "hoi_phong": 48.0,
+            "khong_ho_tro": 0.0,
+            "nha_thuoc": 26.09,
+            "nhac_lai": 0.0,
+            "thanh_toan": 29.63,
+            "thoi_gian_cho": 66.67,
+            "tien_ich": 32.26,
+            "tiep_tuc": 50.0
+          },
+          "top_confusions": [
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 9
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 9
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "hoi_phong",
+              "count": 5
+            },
+            {
+              "true": "dieu_chinh_toc_do",
+              "pred": "unknown",
+              "count": 5
+            },
+            {
+              "true": "cam_on",
+              "pred": "unknown",
+              "count": 5
+            },
+            {
+              "true": "tien_ich",
+              "pred": "hoi_khoa",
+              "count": 4
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 4
+            },
+            {
+              "true": "tien_ich",
+              "pred": "hoi_phong",
+              "count": 4
+            }
+          ]
+        }
+      }
+    },
+    "tfidf_logreg": {
+      "validation": {
+        "gt_clean": {
+          "n": 255,
+          "accuracy_pct": 97.25,
+          "macro_f1_19_pct": 99.04,
+          "weighted_f1_pct": 98.57,
+          "unknown_rate_pct": 2.75,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 100.0,
+            "cap_cuu": 100.0,
+            "dan_duong": 96.3,
+            "dang_ky_kham": 96.55,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 100.0,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 100.0,
+            "hoi_khoa": 97.3,
+            "hoi_phong": 98.85,
+            "khong_ho_tro": 100.0,
+            "nha_thuoc": 100.0,
+            "nhac_lai": 100.0,
+            "thanh_toan": 100.0,
+            "thoi_gian_cho": 100.0,
+            "tien_ich": 100.0,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "dan_duong",
+              "pred": "unknown",
+              "count": 1
+            }
+          ]
+        },
+        "asr_clean_1m": {
+          "n": 255,
+          "accuracy_pct": 96.08,
+          "macro_f1_19_pct": 98.07,
+          "weighted_f1_pct": 97.76,
+          "unknown_rate_pct": 3.53,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 96.3,
+            "cap_cuu": 100.0,
+            "dan_duong": 96.3,
+            "dang_ky_kham": 96.55,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 100.0,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 100.0,
+            "hoi_khoa": 97.3,
+            "hoi_phong": 97.73,
+            "khong_ho_tro": 100.0,
+            "nha_thuoc": 100.0,
+            "nhac_lai": 88.89,
+            "thanh_toan": 100.0,
+            "thoi_gian_cho": 100.0,
+            "tien_ich": 97.44,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "tien_ich",
+              "pred": "hoi_phong",
+              "count": 1
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "cam_on",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "dan_duong",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "nhac_lai",
+              "pred": "unknown",
+              "count": 1
+            }
+          ]
+        },
+        "asr_babble_10dB_2m": {
+          "n": 255,
+          "accuracy_pct": 89.41,
+          "macro_f1_19_pct": 92.47,
+          "weighted_f1_pct": 93.19,
+          "unknown_rate_pct": 8.24,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 88.0,
+            "cap_cuu": 71.43,
+            "dan_duong": 92.31,
+            "dang_ky_kham": 96.55,
+            "dieu_chinh_am_luong": 90.91,
+            "dieu_chinh_toc_do": 96.3,
+            "dung_lai": 90.91,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 85.71,
+            "hoi_khoa": 94.59,
+            "hoi_phong": 94.12,
+            "khong_ho_tro": 92.31,
+            "nha_thuoc": 96.3,
+            "nhac_lai": 88.89,
+            "thanh_toan": 96.3,
+            "thoi_gian_cho": 100.0,
+            "tien_ich": 89.47,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "tien_ich",
+              "pred": "unknown",
+              "count": 3
+            },
+            {
+              "true": "cam_on",
+              "pred": "unknown",
+              "count": 3
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "cap_cuu",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "ho_tro_di_chuyen",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "dieu_chinh_am_luong",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 1
+            }
+          ]
+        }
+      },
+      "test": {
+        "gt_clean": {
+          "n": 265,
+          "accuracy_pct": 96.98,
+          "macro_f1_19_pct": 98.93,
+          "weighted_f1_pct": 98.43,
+          "unknown_rate_pct": 3.02,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 100.0,
+            "cap_cuu": 100.0,
+            "dan_duong": 96.3,
+            "dang_ky_kham": 96.55,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 100.0,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 100.0,
+            "hoi_khoa": 97.3,
+            "hoi_phong": 98.9,
+            "khong_ho_tro": 100.0,
+            "nha_thuoc": 100.0,
+            "nhac_lai": 100.0,
+            "thanh_toan": 100.0,
+            "thoi_gian_cho": 100.0,
+            "tien_ich": 97.67,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "dan_duong",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "tien_ich",
+              "pred": "unknown",
+              "count": 1
+            }
+          ]
+        },
+        "asr_clean_1m": {
+          "n": 265,
+          "accuracy_pct": 96.6,
+          "macro_f1_19_pct": 98.34,
+          "weighted_f1_pct": 98.22,
+          "unknown_rate_pct": 3.4,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 100.0,
+            "cap_cuu": 100.0,
+            "dan_duong": 96.3,
+            "dang_ky_kham": 96.55,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 100.0,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 100.0,
+            "hoi_khoa": 97.3,
+            "hoi_phong": 98.9,
+            "khong_ho_tro": 100.0,
+            "nha_thuoc": 100.0,
+            "nhac_lai": 88.89,
+            "thanh_toan": 100.0,
+            "thoi_gian_cho": 100.0,
+            "tien_ich": 97.67,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "dan_duong",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "nhac_lai",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "tien_ich",
+              "pred": "unknown",
+              "count": 1
+            }
+          ]
+        },
+        "asr_babble_20dB_1m": {
+          "n": 265,
+          "accuracy_pct": 96.23,
+          "macro_f1_19_pct": 97.46,
+          "weighted_f1_pct": 97.49,
+          "unknown_rate_pct": 2.64,
+          "per_intent_f1_pct": {
+            "bao_hiem": 94.74,
+            "cam_on": 100.0,
+            "cap_cuu": 94.74,
+            "dan_duong": 96.3,
+            "dang_ky_kham": 96.55,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 100.0,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 100.0,
+            "hoi_khoa": 97.3,
+            "hoi_phong": 98.9,
+            "khong_ho_tro": 100.0,
+            "nha_thuoc": 96.0,
+            "nhac_lai": 88.89,
+            "thanh_toan": 100.0,
+            "thoi_gian_cho": 100.0,
+            "tien_ich": 95.45,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "nha_thuoc",
+              "pred": "bao_hiem",
+              "count": 1
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "tien_ich",
+              "count": 1
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "cap_cuu",
+              "count": 1
+            },
+            {
+              "true": "dan_duong",
+              "pred": "unknown",
+              "count": 1
+            }
+          ]
+        },
+        "asr_babble_10dB_2m": {
+          "n": 265,
+          "accuracy_pct": 92.83,
+          "macro_f1_19_pct": 95.19,
+          "weighted_f1_pct": 95.19,
+          "unknown_rate_pct": 5.28,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 100.0,
+            "cap_cuu": 94.12,
+            "dan_duong": 92.86,
+            "dang_ky_kham": 93.33,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 96.3,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 84.62,
+            "ho_tro_di_chuyen": 100.0,
+            "hoi_khoa": 97.3,
+            "hoi_phong": 94.51,
+            "khong_ho_tro": 92.31,
+            "nha_thuoc": 96.0,
+            "nhac_lai": 75.0,
+            "thanh_toan": 96.77,
+            "thoi_gian_cho": 100.0,
+            "tien_ich": 95.45,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 4
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 3
+            },
+            {
+              "true": "nhac_lai",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "khong_ho_tro",
+              "pred": "dang_ky_kham",
+              "count": 1
+            },
+            {
+              "true": "nha_thuoc",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "thanh_toan",
+              "pred": "tien_ich",
+              "count": 1
+            }
+          ]
+        },
+        "asr_babble_5dB_3m": {
+          "n": 265,
+          "accuracy_pct": 35.47,
+          "macro_f1_19_pct": 37.91,
+          "weighted_f1_pct": 40.97,
+          "unknown_rate_pct": 30.19,
+          "per_intent_f1_pct": {
+            "bao_hiem": 40.0,
+            "cam_on": 38.46,
+            "cap_cuu": 50.0,
+            "dan_duong": 46.15,
+            "dang_ky_kham": 27.27,
+            "dieu_chinh_am_luong": 40.0,
+            "dieu_chinh_toc_do": 46.15,
+            "dung_lai": 40.0,
+            "gap_nhan_vien": 50.0,
+            "ho_tro_di_chuyen": 28.57,
+            "hoi_khoa": 38.71,
+            "hoi_phong": 50.57,
+            "khong_ho_tro": 22.22,
+            "nha_thuoc": 36.36,
+            "nhac_lai": 0.0,
+            "thanh_toan": 35.71,
+            "thoi_gian_cho": 52.63,
+            "tien_ich": 41.18,
+            "tiep_tuc": 36.36
+          },
+          "top_confusions": [
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 12
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 12
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 8
+            },
+            {
+              "true": "thanh_toan",
+              "pred": "unknown",
+              "count": 6
+            },
+            {
+              "true": "nha_thuoc",
+              "pred": "unknown",
+              "count": 6
+            },
+            {
+              "true": "cam_on",
+              "pred": "unknown",
+              "count": 5
+            },
+            {
+              "true": "khong_ho_tro",
+              "pred": "unknown",
+              "count": 4
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "hoi_phong",
+              "count": 4
+            }
+          ]
+        }
+      }
+    },
+    "phobert_g19": {
+      "validation": {
+        "gt_clean": {
+          "n": 255,
+          "accuracy_pct": 94.51,
+          "macro_f1_19_pct": 95.79,
+          "weighted_f1_pct": 95.09,
+          "unknown_rate_pct": 1.18,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 100.0,
+            "cap_cuu": 93.33,
+            "dan_duong": 89.66,
+            "dang_ky_kham": 89.66,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 100.0,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 80.0,
+            "hoi_khoa": 96.1,
+            "hoi_phong": 92.68,
+            "khong_ho_tro": 100.0,
+            "nha_thuoc": 100.0,
+            "nhac_lai": 100.0,
+            "thanh_toan": 93.33,
+            "thoi_gian_cho": 100.0,
+            "tien_ich": 92.31,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "hoi_phong",
+              "pred": "thanh_toan",
+              "count": 2
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "tien_ich",
+              "pred": "ho_tro_di_chuyen",
+              "count": 2
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "hoi_khoa",
+              "count": 2
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "dan_duong",
+              "count": 2
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "tien_ich",
+              "count": 1
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "cap_cuu",
+              "count": 1
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 1
+            }
+          ]
+        },
+        "asr_clean_1m": {
+          "n": 255,
+          "accuracy_pct": 94.9,
+          "macro_f1_19_pct": 96.4,
+          "weighted_f1_pct": 95.47,
+          "unknown_rate_pct": 1.18,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 96.3,
+            "cap_cuu": 93.33,
+            "dan_duong": 92.86,
+            "dang_ky_kham": 86.67,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 100.0,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 96.55,
+            "ho_tro_di_chuyen": 88.89,
+            "hoi_khoa": 96.1,
+            "hoi_phong": 92.86,
+            "khong_ho_tro": 100.0,
+            "nha_thuoc": 100.0,
+            "nhac_lai": 100.0,
+            "thanh_toan": 93.33,
+            "thoi_gian_cho": 100.0,
+            "tien_ich": 94.74,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "hoi_phong",
+              "pred": "thanh_toan",
+              "count": 2
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "hoi_khoa",
+              "count": 2
+            },
+            {
+              "true": "tien_ich",
+              "pred": "hoi_phong",
+              "count": 1
+            },
+            {
+              "true": "tien_ich",
+              "pred": "ho_tro_di_chuyen",
+              "count": 1
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "dan_duong",
+              "count": 1
+            },
+            {
+              "true": "cam_on",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "dang_ky_kham",
+              "count": 1
+            }
+          ]
+        },
+        "asr_babble_10dB_2m": {
+          "n": 255,
+          "accuracy_pct": 85.49,
+          "macro_f1_19_pct": 86.49,
+          "weighted_f1_pct": 87.54,
+          "unknown_rate_pct": 4.31,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 88.0,
+            "cap_cuu": 80.0,
+            "dan_duong": 85.71,
+            "dang_ky_kham": 83.87,
+            "dieu_chinh_am_luong": 90.91,
+            "dieu_chinh_toc_do": 84.62,
+            "dung_lai": 83.33,
+            "gap_nhan_vien": 81.48,
+            "ho_tro_di_chuyen": 54.55,
+            "hoi_khoa": 88.89,
+            "hoi_phong": 89.66,
+            "khong_ho_tro": 92.31,
+            "nha_thuoc": 100.0,
+            "nhac_lai": 88.89,
+            "thanh_toan": 89.66,
+            "thoi_gian_cho": 85.71,
+            "tien_ich": 83.33,
+            "tiep_tuc": 92.31
+          },
+          "top_confusions": [
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 3
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "thanh_toan",
+              "count": 2
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "tien_ich",
+              "pred": "ho_tro_di_chuyen",
+              "count": 2
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "hoi_phong",
+              "count": 2
+            },
+            {
+              "true": "dieu_chinh_toc_do",
+              "pred": "dan_duong",
+              "count": 1
+            },
+            {
+              "true": "dieu_chinh_toc_do",
+              "pred": "unknown",
+              "count": 1
+            },
+            {
+              "true": "ho_tro_di_chuyen",
+              "pred": "dung_lai",
+              "count": 1
+            }
+          ]
+        }
+      },
+      "test": {
+        "gt_clean": {
+          "n": 265,
+          "accuracy_pct": 94.34,
+          "macro_f1_19_pct": 95.82,
+          "weighted_f1_pct": 95.27,
+          "unknown_rate_pct": 1.89,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 100.0,
+            "cap_cuu": 94.74,
+            "dan_duong": 89.66,
+            "dang_ky_kham": 89.66,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 100.0,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 80.0,
+            "hoi_khoa": 98.67,
+            "hoi_phong": 93.02,
+            "khong_ho_tro": 100.0,
+            "nha_thuoc": 100.0,
+            "nhac_lai": 100.0,
+            "thanh_toan": 91.43,
+            "thoi_gian_cho": 100.0,
+            "tien_ich": 90.48,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "hoi_phong",
+              "pred": "thanh_toan",
+              "count": 2
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "tien_ich",
+              "pred": "ho_tro_di_chuyen",
+              "count": 2
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "dan_duong",
+              "count": 2
+            },
+            {
+              "true": "tien_ich",
+              "pred": "thanh_toan",
+              "count": 1
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "tien_ich",
+              "count": 1
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "cap_cuu",
+              "count": 1
+            }
+          ]
+        },
+        "asr_clean_1m": {
+          "n": 265,
+          "accuracy_pct": 94.72,
+          "macro_f1_19_pct": 95.61,
+          "weighted_f1_pct": 95.47,
+          "unknown_rate_pct": 1.51,
+          "per_intent_f1_pct": {
+            "bao_hiem": 100.0,
+            "cam_on": 100.0,
+            "cap_cuu": 94.74,
+            "dan_duong": 89.66,
+            "dang_ky_kham": 89.66,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 100.0,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 80.0,
+            "hoi_khoa": 98.67,
+            "hoi_phong": 93.02,
+            "khong_ho_tro": 100.0,
+            "nha_thuoc": 100.0,
+            "nhac_lai": 90.91,
+            "thanh_toan": 94.12,
+            "thoi_gian_cho": 100.0,
+            "tien_ich": 93.02,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "hoi_phong",
+              "pred": "thanh_toan",
+              "count": 2
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "tien_ich",
+              "pred": "ho_tro_di_chuyen",
+              "count": 2
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "dan_duong",
+              "count": 2
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "tien_ich",
+              "count": 1
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "cap_cuu",
+              "count": 1
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "nhac_lai",
+              "count": 1
+            }
+          ]
+        },
+        "asr_babble_20dB_1m": {
+          "n": 265,
+          "accuracy_pct": 93.96,
+          "macro_f1_19_pct": 95.81,
+          "weighted_f1_pct": 95.23,
+          "unknown_rate_pct": 2.64,
+          "per_intent_f1_pct": {
+            "bao_hiem": 94.74,
+            "cam_on": 100.0,
+            "cap_cuu": 100.0,
+            "dan_duong": 89.66,
+            "dang_ky_kham": 89.66,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 100.0,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 92.86,
+            "ho_tro_di_chuyen": 80.0,
+            "hoi_khoa": 98.67,
+            "hoi_phong": 91.76,
+            "khong_ho_tro": 100.0,
+            "nha_thuoc": 96.0,
+            "nhac_lai": 100.0,
+            "thanh_toan": 94.12,
+            "thoi_gian_cho": 100.0,
+            "tien_ich": 93.02,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 3
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "thanh_toan",
+              "count": 2
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "tien_ich",
+              "pred": "ho_tro_di_chuyen",
+              "count": 2
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "dan_duong",
+              "count": 2
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "nha_thuoc",
+              "pred": "bao_hiem",
+              "count": 1
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "tien_ich",
+              "count": 1
+            }
+          ]
+        },
+        "asr_babble_10dB_2m": {
+          "n": 265,
+          "accuracy_pct": 89.06,
+          "macro_f1_19_pct": 89.85,
+          "weighted_f1_pct": 89.91,
+          "unknown_rate_pct": 1.51,
+          "per_intent_f1_pct": {
+            "bao_hiem": 94.12,
+            "cam_on": 100.0,
+            "cap_cuu": 76.19,
+            "dan_duong": 83.87,
+            "dang_ky_kham": 89.66,
+            "dieu_chinh_am_luong": 100.0,
+            "dieu_chinh_toc_do": 96.3,
+            "dung_lai": 100.0,
+            "gap_nhan_vien": 84.62,
+            "ho_tro_di_chuyen": 80.0,
+            "hoi_khoa": 94.44,
+            "hoi_phong": 89.66,
+            "khong_ho_tro": 76.92,
+            "nha_thuoc": 84.62,
+            "nhac_lai": 90.91,
+            "thanh_toan": 83.33,
+            "thoi_gian_cho": 94.12,
+            "tien_ich": 88.37,
+            "tiep_tuc": 100.0
+          },
+          "top_confusions": [
+            {
+              "true": "hoi_phong",
+              "pred": "thanh_toan",
+              "count": 3
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "cap_cuu",
+              "count": 3
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "unknown",
+              "count": 2
+            },
+            {
+              "true": "tien_ich",
+              "pred": "ho_tro_di_chuyen",
+              "count": 2
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "dan_duong",
+              "count": 2
+            },
+            {
+              "true": "khong_ho_tro",
+              "pred": "dang_ky_kham",
+              "count": 1
+            },
+            {
+              "true": "nha_thuoc",
+              "pred": "thoi_gian_cho",
+              "count": 1
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "unknown",
+              "count": 1
+            }
+          ]
+        },
+        "asr_babble_5dB_3m": {
+          "n": 265,
+          "accuracy_pct": 34.34,
+          "macro_f1_19_pct": 32.67,
+          "weighted_f1_pct": 35.77,
+          "unknown_rate_pct": 10.57,
+          "per_intent_f1_pct": {
+            "bao_hiem": 37.5,
+            "cam_on": 36.36,
+            "cap_cuu": 33.33,
+            "dan_duong": 38.71,
+            "dang_ky_kham": 34.78,
+            "dieu_chinh_am_luong": 40.0,
+            "dieu_chinh_toc_do": 37.04,
+            "dung_lai": 40.0,
+            "gap_nhan_vien": 38.46,
+            "ho_tro_di_chuyen": 0.0,
+            "hoi_khoa": 36.36,
+            "hoi_phong": 43.14,
+            "khong_ho_tro": 18.18,
+            "nha_thuoc": 28.57,
+            "nhac_lai": 0.0,
+            "thanh_toan": 33.33,
+            "thoi_gian_cho": 45.45,
+            "tien_ich": 33.33,
+            "tiep_tuc": 46.15
+          },
+          "top_confusions": [
+            {
+              "true": "dieu_chinh_toc_do",
+              "pred": "hoi_phong",
+              "count": 6
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "hoi_phong",
+              "count": 5
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "dan_duong",
+              "count": 5
+            },
+            {
+              "true": "hoi_khoa",
+              "pred": "unknown",
+              "count": 5
+            },
+            {
+              "true": "gap_nhan_vien",
+              "pred": "unknown",
+              "count": 4
+            },
+            {
+              "true": "dan_duong",
+              "pred": "hoi_phong",
+              "count": 4
+            },
+            {
+              "true": "hoi_phong",
+              "pred": "cap_cuu",
+              "count": 4
+            },
+            {
+              "true": "dang_ky_kham",
+              "pred": "hoi_phong",
+              "count": 3
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "source_notebook": "notebooks/06_phobert_nlu_hospital_colab_optuna.ipynb",
+  "base_model": "vinai/phobert-base-v2",
+  "word_segmenter": "underthesea (pure Python, fallback from VnCoreNLP in Cell 3)",
+  "dataset_summary": {
+    "hybrid_train_samples": 1504,
+    "train_classes": 20,
+    "levenshtein_leaked_filtered": 1,
+    "val_clean": 255,
+    "val_noisy_10dB_2m": 255,
+    "val_ood_unknown": 21,
+    "test_held_out": 265,
+    "class_weight_min": 0.22,
+    "class_weight_max": 3.27
+  },
+  "best_optuna_trial": {
+    "trial_number": 9,
+    "best_composite_val_f1_pct": 95.62,
+    "learning_rate": 5.180182028203456e-05,
+    "weight_decay": 0.0001230456714721939,
+    "warmup_ratio": 0.0827291810253735,
+    "label_smoothing": 0.056863335859665756,
+    "batch_size": 16
+  },
+  "calibration": {
+    "conf_threshold": 0.35,
+    "calibrated_val_macro_f1_pct": 95.22
+  },
+  "test_5_tiers": {
+    "gt_clean": {"n": 265, "accuracy_pct": 99.25, "macro_f1_19_pct": 99.35, "unknown_rate_pct": 0.00},
+    "asr_clean_1m": {"n": 265, "accuracy_pct": 98.87, "macro_f1_19_pct": 98.91, "unknown_rate_pct": 0.00},
+    "asr_babble_20dB_1m": {"n": 265, "accuracy_pct": 98.49, "macro_f1_19_pct": 98.42, "unknown_rate_pct": 0.00},
+    "asr_babble_10dB_2m": {"n": 265, "accuracy_pct": 93.21, "macro_f1_19_pct": 93.24, "unknown_rate_pct": 1.13},
+    "asr_babble_5dB_3m": {"n": 265, "accuracy_pct": 36.23, "macro_f1_19_pct": 35.53, "unknown_rate_pct": 5.66}
+  },
+  "cv_5fold_speaker_grouped": {
+    "total_clips": 1201,
+    "total_unseen_speakers": 18,
+    "folds": [
+      {"fold": 1, "val_clips": 240, "val_speakers": ["Le_Ha_Nam_50_M50", "Le_Ha_Nu_28_F30_02", "Phuong_Uyen_Nu_20"], "clean_acc_pct": 100.0, "clean_f1_pct": 100.0, "noisy_acc_pct": 90.0, "noisy_f1_pct": 89.71},
+      {"fold": 2, "val_clips": 231, "val_speakers": ["Le_Ha_Nam_20_A3", "Le_Ha_Nam_20_A4", "Le_Ha_Nam_30_M30", "Le_Ha_Nu_20_B2"], "clean_acc_pct": 98.70, "clean_f1_pct": 99.08, "noisy_acc_pct": 93.51, "noisy_f1_pct": 91.48},
+      {"fold": 3, "val_clips": 230, "val_speakers": ["Hoang_Tuan_Nam_20", "Le_Ha_Nam_18_A2", "Le_Ha_Nu_20_B1"], "clean_acc_pct": 99.57, "clean_f1_pct": 99.70, "noisy_acc_pct": 93.91, "noisy_f1_pct": 95.36},
+      {"fold": 4, "val_clips": 254, "val_speakers": ["Khac_Nam_30_M30", "Le_Ha_Nu_20_B", "Le_Ha_Nu_20_B8", "Le_Ha_Nu_30_F30_01"], "clean_acc_pct": 99.61, "clean_f1_pct": 99.86, "noisy_acc_pct": 98.03, "noisy_f1_pct": 98.50},
+      {"fold": 5, "val_clips": 246, "val_speakers": ["Khac_Nu_30_F30", "Le_Ha_Nu_19_B3", "Le_Ha_Nu_30_F30_03", "Phuong_Uyen_Nam_10"], "clean_acc_pct": 98.78, "clean_f1_pct": 98.26, "noisy_acc_pct": 94.72, "noisy_f1_pct": 93.99}
+    ],
+    "mean_clean_acc_pct": 99.33,
+    "std_clean_acc_pct": 0.51,
+    "mean_clean_f1_pct": 99.38,
+    "std_clean_f1_pct": 0.64,
+    "mean_noisy_acc_pct": 94.03,
+    "std_noisy_acc_pct": 2.57,
+    "mean_noisy_f1_pct": 93.81,
+    "std_noisy_f1_pct": 3.07
+  }
+}

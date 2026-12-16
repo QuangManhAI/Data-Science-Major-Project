@@ -1,0 +1,85 @@
+% ==============================================================================
+% TRANG BÌA CHUẨN ĐỒ ÁN CHUYÊN NGÀNH UTH (NHÓM 1 - 6 THÀNH VIÊN)
+% ==============================================================================
+
+\definecolor{UTHRed}{HTML}{C8102E}
+
+\newcommand{\TenTruong}{TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI TP. HỒ CHÍ MINH}
+\newcommand{\TenVien}{VIỆN \underline{CÔNG NGHỆ THÔNG TIN VÀ ĐIỆN, ĐIỆN TỬ}}
+\newcommand{\LoaiBaoCao}{BÁO CÁO ĐỒ ÁN CHUYÊN NGÀNH}
+\newcommand{\TenMonHoc}{KHOA HỌC DỮ LIỆU}
+
+\newcommand{\TenDeTai}{%
+  ROBOT TRỢ LÝ DẪN ĐƯỜNG BỆNH VIỆN%
+}
+
+\newcommand{\GiangVienHuongDan}{TS. Trần Thế Vinh}
+\newcommand{\TenNhom}{Nhóm 1}
+
+% Điền MSSV và Họ và tên của 6 thành viên bên dưới:
+\newcommand{\ThanhVienMot}{[MSSV 1] & [Họ và tên thành viên 1]}
+\newcommand{\ThanhVienHai}{[MSSV 2] & [Họ và tên thành viên 2]}
+\newcommand{\ThanhVienBa}{[MSSV 3] & [Họ và tên thành viên 3]}
+\newcommand{\ThanhVienBon}{[MSSV 4] & [Họ và tên thành viên 4]}
+\newcommand{\ThanhVienNam}{[MSSV 5] & [Họ và tên thành viên 5]}
+\newcommand{\ThanhVienSau}{[MSSV 6] & [Họ và tên thành viên 6]}
+
+\newcommand{\DiaDiemThoiGian}{TP. Hồ Chí Minh, tháng 12 năm 2026}
+
+\begin{titlepage}
+\thispagestyle{empty}
+
+% Khung viền trong suốt chuẩn trang bìa UTH
+\begin{tikzpicture}[remember picture, overlay]
+  \node[inner sep=0pt] at ($(current page.center)+(5mm,0)$)
+    {\includegraphics[width=194mm,height=275mm]{assets/frame_transparent.png}};
+\end{tikzpicture}
+
+\vspace*{-0.6cm}
+
+\begin{center}
+  % Tiêu đề Trường & Viện
+  {\fontsize{13pt}{16pt}\selectfont \textbf{\TenTruong}}\\[0.4em]
+  {\fontsize{13pt}{16pt}\selectfont \textbf{\TenVien}}\\[1.2cm]
+
+  % Logo UTH
+  \includegraphics[width=6.5cm]{assets/uth_logo.png}\\[1.4cm]
+
+  % Loại báo cáo & Ngành/Môn học
+  {\fontsize{14pt}{18pt}\selectfont \textbf{\LoaiBaoCao}}\\[0.5em]
+  {\fontsize{14pt}{18pt}\selectfont \textbf{\TenMonHoc}}\\[1.4cm]
+
+  % Tên Đề tài (In hoa, Đậm, Màu Đỏ theo chuẩn UTH)
+  \begin{minipage}{\textwidth}
+    \centering
+    {\fontsize{14pt}{20pt}\selectfont \textcolor{UTHRed}{\textbf{\TenDeTai}}}
+  \end{minipage}
+
+  \vfill
+
+  % Khối thông tin Giảng viên hướng dẫn & Sinh viên thực hiện (6 thành viên)
+  \begin{flushright}
+    \begin{minipage}{0.58\textwidth}
+      \setstretch{1.2}
+      {\fontsize{12pt}{15pt}\selectfont
+        \textbf{GVHD:} \GiangVienHuongDan\\[0.6em]
+        \textbf{SVTH:} \TenNhom\\[0.4em]
+        \begin{tabular}{@{}ll@{}}
+          \ThanhVienMot\\
+          \ThanhVienHai\\
+          \ThanhVienBa\\
+          \ThanhVienBon\\
+          \ThanhVienNam\\
+          \ThanhVienSau\\
+        \end{tabular}
+      }
+    \end{minipage}
+  \end{flushright}
+
+  \vspace*{1.0cm}
+
+  % Địa điểm và thời gian (Căn giữa cuối trang)
+  {\fontsize{12pt}{14pt}\selectfont \DiaDiemThoiGian}\\[0.2cm]
+\end{center}
+
+\end{titlepage}

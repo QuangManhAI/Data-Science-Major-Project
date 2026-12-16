@@ -1,52 +1,52 @@
 \chapter{Nhận dạng tiếng nói tiếng Việt}
 \label{ch:stt}
 
-\section{Vai trò và mô hình gốc}
+\section{Vai trò và base model}
 
-Bộ nhận dạng tiếng nói chuyển câu bệnh nhân nói thành văn bản để bộ hiểu ý định ở Chương \ref{ch:nlu} xử lý. Đây là mắt xích yếu nhất về độ trễ và về độ bền trước tiếng ồn: trong lượt hội thoại đầu cuối, nhận dạng tiếng nói chiếm hơn 90\% thời gian, và khi bệnh viện ồn hay bệnh nhân đứng xa, lỗi ở đây kéo theo lỗi hiểu ý định.
+Bộ Automatic Speech Recognition (ASR) chuyển câu bệnh nhân nói thành văn bản để module NLU ở Chương \ref{ch:nlu} xử lý. Đây là bottleneck lớn nhất về latency và khả năng chống ồn: trong lượt hội thoại end-to-end, ASR chiếm hơn 90\% thời gian, và khi bệnh viện ồn hay bệnh nhân đứng xa, lỗi ở đây kéo theo lỗi hiểu ý định.
 
-Mô hình gốc là PhoASR-whisper-small, một bản Whisper small khoảng 242 triệu tham số đã được huấn luyện thêm cho tiếng Việt. Dịch vụ \code{stt\_server.py} chạy ở cổng 8766, nhận âm thanh 16 kHz một kênh và trả về văn bản kèm ý định, tham số và câu trả lời.
+Base model là PhoASR-whisper-small, một bản Whisper small khoảng 242 triệu tham số đã được pretrain thêm cho tiếng Việt. Dịch vụ \code{stt\_server.py} chạy ở cổng 8766, nhận âm thanh 16 kHz mono và trả về transcript kèm intent, slots và câu trả lời.
 
-Phần này do hai thành viên thực hiện nối tiếp. Mạnh làm thử nghiệm đầu, bộ dữ liệu đầu tiên và bản fine-tune toàn bộ trọng số. Vương làm sạch lại dữ liệu theo ba tầng, huấn luyện LoRA v1 và v2. Sau đó Mạnh đo lại mô hình LoRA v2 trên lưới điều kiện ban đầu. Bảng \ref{tab:stt-timeline} tóm tắt.
+Phần này do hai thành viên thực hiện nối tiếp. Mạnh làm pilot test, bộ dữ liệu đầu tiên và bản full fine-tune toàn bộ weights. Vương làm sạch lại dataset theo ba tầng (Medallion Bronze--Silver--Gold), train LoRA v1 và v2. Sau đó Mạnh benchmark lại mô hình LoRA v2 trên lưới điều kiện ban đầu. Bảng \ref{tab:stt-timeline} tóm tắt timeline thực hiện.
 
 \begin{table}[H]
 \centering\small
-\caption{Các giai đoạn phát triển nhận dạng tiếng nói.}
+\caption{Timeline các giai đoạn phát triển ASR.}
 \label{tab:stt-timeline}
 \begin{tabularx}{\linewidth}{l l l X}
 \toprule
-Giai đoạn & Người thực hiện & Thời gian & Nội dung \\
+Giai đoạn & Người thực hiện & Timeline & Nội dung \\
 \midrule
-Thử nghiệm đầu & Mạnh & 21/10 & PhoASR gốc trên 70 câu của một người nói, lưới 36 điều kiện ồn và khoảng cách \\
-Fine-tune toàn bộ & Mạnh & 10 đến 11/11 & Phân tích 29 người nói, 1.726 câu; fine-tune toàn bộ trọng số có tăng cường ồn \\
-Dữ liệu ba tầng và LoRA v1 & Vương & 01 đến 02/12 & 1.553 bản ghi, làm sạch còn 1.466, chia 946, 255, 265 theo người nói; LoRA \\
-LoRA v2 & Vương & 03/12 & Huấn luyện hai bước với ồn đám đông, khoảng cách và đổi cao độ giọng \\
-Đo lại LoRA v2 & Mạnh & 04/12 & Chạy mô hình LoRA v2 trên đúng lưới 1.440 mẫu của thử nghiệm đầu \\
+Pilot test & Mạnh & 21/10 & PhoASR baseline trên 70 câu của một người nói, lưới 36 điều kiện ồn và khoảng cách \\
+Full fine-tune & Mạnh & 10 đến 11/11 & Phân tích 29 người nói, 1.726 câu; full fine-tune toàn bộ weights có noise augmentation \\
+Dataset 3 tầng và LoRA v1 & Vương & 01 đến 02/12 & 1.553 bản ghi, clean còn 1.466, chia 946 / 255 / 265 speaker-disjoint; LoRA \\
+LoRA v2 & Vương & 03/12 & Train two-stage với babble noise, distance và pitch shift \\
+Re-benchmark LoRA v2 & Mạnh & 04/12 & Chạy LoRA v2 trên đúng lưới 1.440 mẫu của pilot test \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{Mô phỏng âm thanh tới micro robot}
 
-Để đo ảnh hưởng của môi trường mà không phải thu âm lại, nhóm viết bộ mô phỏng \code{audio\_sim.py}. Với mỗi câu sạch, bộ mô phỏng giảm âm lượng theo nghịch đảo khoảng cách từ người nói tới robot, rồi trộn thêm tiếng ồn ở một tỉ số tín hiệu trên nhiễu cho trước. Có hai loại ồn: ồn trắng, và ồn đám đông được tạo bằng cách trộn 4 tới 6 giọng nói khác. Bộ mô phỏng là hàm thuần: cùng câu, cùng điều kiện và cùng hạt giống thì cho ra đúng cùng một tín hiệu. Tính chất này cho phép hai mô hình khác nhau nghe đúng cùng một đoạn âm thanh, nên có thể so sánh theo cặp.
+Để đo ảnh hưởng của môi trường mà không phải thu âm lại, nhóm viết bộ mô phỏng \code{audio\_sim.py}. Với mỗi câu sạch, bộ mô phỏng giảm âm lượng theo nghịch đảo khoảng cách từ người nói tới robot, rồi trộn thêm tiếng ồn ở một mức SNR (Signal-to-Noise Ratio) cho trước. Có hai loại ồn: white noise, và babble noise (ồn đám đông) được tạo bằng cách trộn 4 tới 6 giọng nói khác. Bộ mô phỏng là hàm deterministic: cùng câu, cùng điều kiện và cùng random seed thì cho ra đúng cùng một tín hiệu. Tính chất này cho phép hai mô hình khác nhau nghe đúng cùng một đoạn âm thanh, nên có thể so sánh paired test công bằng.
 
-Lưới điều kiện chuẩn gồm 4 khoảng cách 0,5; 1; 2 và 3 mét, 5 mức tín hiệu là sạch, 30, 20, 10 và 5 dB, và 3 loại ồn là không ồn, ồn trắng, ồn đám đông, tổng 36 tổ hợp hợp lệ.
+Test grid chuẩn gồm 4 khoảng cách 0,5; 1; 2 và 3 mét, 5 mức SNR là clean, 30, 20, 10 và 5 dB, và 3 loại ồn là clean, white noise, babble noise, tổng 36 tổ hợp hợp lệ.
 
-\section{Thử nghiệm đầu với mô hình gốc}
+\section{Pilot test với baseline model}
 
-Trong 70 câu thu của người nói A, 40 câu có văn bản đã được kiểm tra lại. Nhân với 36 điều kiện được 1.440 mẫu. Mô hình gốc chưa fine-tune đạt WER tổng 16,3\%, khoảng tin cậy 95\% bootstrap từ 13,1 tới 20,5\%, CER 12,0\%.
+Trong 70 câu thu của người nói A, 40 câu có transcript đã được kiểm tra lại. Nhân với 36 điều kiện được 1.440 mẫu. Base model chưa fine-tune đạt WER tổng 16,3\%, khoảng tin cậy 95\% bootstrap từ 13,1 tới 20,5\%, CER 12,0\%.
 
 \begin{table}[H]
 \centering\small
-\caption{WER của PhoASR gốc theo điều kiện, 1.440 mẫu của người nói A.}
+\caption{WER của PhoASR baseline theo điều kiện, 1.440 mẫu của người nói A.}
 \label{tab:pilot}
 \begin{tabular}{l c l c l c}
 \toprule
-Loại ồn & WER & Mức tín hiệu & WER & Khoảng cách & WER \\
+Loại ồn & WER & Mức SNR & WER & Khoảng cách & WER \\
 \midrule
-Không ồn & 5,4\% & 30 dB & 5,9\% & 0,5 m & 6,8\% \\
-Ồn trắng & 13,4\% & 20 dB & 7,5\% & 1 m & 8,8\% \\
-Ồn đám đông & 21,8\% & 10 dB & 18,7\% & 2 m & 18,7\% \\
+Clean & 5,4\% & 30 dB & 5,9\% & 0,5 m & 6,8\% \\
+White noise & 13,4\% & 20 dB & 7,5\% & 1 m & 8,8\% \\
+Babble noise & 21,8\% & 10 dB & 18,7\% & 2 m & 18,7\% \\
  & & 5 dB & 38,4\% & 3 m & 30,8\% \\
 \bottomrule
 \end{tabular}
@@ -56,137 +56,137 @@ Không ồn & 5,4\% & 30 dB & 5,9\% & 0,5 m & 6,8\% \\
 \centering
 \begin{subfigure}{0.49\linewidth}\centering
 \includegraphics[width=\linewidth]{stt/wer_vs_snr.png}
-\caption{Theo mức tín hiệu trên nhiễu.}
+\caption{Theo mức SNR.}
 \end{subfigure}\hfill
 \begin{subfigure}{0.49\linewidth}\centering
 \includegraphics[width=\linewidth]{stt/wer_vs_distance.png}
 \caption{Theo khoảng cách.}
 \end{subfigure}
-\caption{WER của PhoASR gốc trong thử nghiệm đầu.}
+\caption{WER của PhoASR baseline trong pilot test.}
 \label{fig:pilot-wer}
 \end{figure}
 
-Kết luận của thử nghiệm đầu là mô hình gốc dùng được khi yên tĩnh và đứng gần, nhưng giảm mạnh khi có tiếng người nói xung quanh hoặc đứng từ 2 mét trở ra. Đây đúng là tình huống thường gặp ở sảnh bệnh viện, nên cần fine-tune.
+Kết luận của pilot test là baseline model dùng được khi yên tĩnh và đứng gần, nhưng giảm mạnh khi có babble noise hoặc đứng từ 2 mét trở ra. Đây đúng là tình huống thường gặp ở sảnh bệnh viện, nên cần fine-tune.
 
-\section{Fine-tune toàn bộ trọng số}
+\section{Full fine-tune toàn bộ weights}
 
 \subsection{Dữ liệu}
 
-Nhóm thu giọng qua một ứng dụng web, mỗi người đọc các câu kịch bản theo hai chế độ: đọc đúng chữ, ký hiệu \code{\_r}, và nói tự nhiên theo ý câu, ký hiệu \code{\_n}. Sau khi chuẩn hóa về WAV 16 kHz một kênh và đưa âm lượng về $-23$ dBFS, còn 1.726 tệp dùng được, tổng 1,96 giờ, 29 người nói, 110 câu kịch bản khác nhau thuộc 19 ý định.
+Nhóm thu giọng qua một ứng dụng web, mỗi người đọc các câu kịch bản theo hai chế độ: đọc đúng chữ, ký hiệu \code{\_r} (read), và nói tự nhiên theo ý câu, ký hiệu \code{\_n} (natural). Sau khi chuẩn hóa về WAV 16 kHz mono và đưa âm lượng về $-23$ dBFS, còn 1.726 tệp dùng được, tổng 1,96 giờ, 29 người nói, 110 câu kịch bản khác nhau thuộc 19 intent.
 
-Phân tích dữ liệu chỉ ra năm vấn đề chính:
+EDA dữ liệu chỉ ra năm vấn đề chính:
 
 \begin{enumerate}
-  \item Mọi người đọc cùng 110 câu, nên mô hình có thể học thuộc câu mà WER vẫn thấp. Nhóm giữ riêng 16 câu không bao giờ xuất hiện trong tập huấn luyện để đo việc này.
-  \item 48\% tệp nói tự nhiên dùng câu kịch bản làm nhãn, trong khi người nói được phép thêm ``ờ, dạ'' hay đổi chữ. Đây là nhiễu nhãn có hệ thống.
-  \item Dữ liệu ít và lệch: nữ 20 tuổi chiếm 45\% thời lượng, trẻ em chỉ có 3,5 phút.
+  \item Mọi người đọc cùng 110 câu, nên mô hình có thể overfit câu kịch bản mà WER vẫn thấp. Nhóm giữ riêng 16 unseen prompts không bao giờ xuất hiện trong train set để đo việc này.
+  \item 48\% tệp nói tự nhiên dùng câu kịch bản làm nhãn, trong khi người nói được phép thêm ``ờ, dạ'' hay đổi chữ. Đây là label noise có hệ thống.
+  \item Dữ liệu ít và mất cân bằng: nữ 20 tuổi chiếm 45\% thời lượng, trẻ em chỉ có 3,5 phút.
   \item Âm lượng gốc giữa các người nói chênh tới 35 dB.
   \item Khoảng 18\% tệp bị cắt sát ở cuối, dễ mất âm tiết cuối.
 \end{enumerate}
 
-\hinh{stt/03_demographics.png}{0.85}{Phân bố người nói theo giới và tuổi trong bộ dữ liệu đầu.}{fig:eda-demo}
+\hinh{stt/03_demographics.png}{0.85}{Phân bố người nói theo giới và tuổi trong dataset đầu.}{fig:eda-demo}
 
-Dữ liệu được chia sao cho cả người nói lẫn câu đều tách biệt: 924 tệp huấn luyện của 20 người, 230 tệp kiểm định của 3 người, 405 tệp kiểm tra của 6 người mới, và 167 tệp của người đã gặp nhưng câu mới để đo mức học thuộc.
+Dataset được chia speaker-disjoint và prompt-disjoint: 924 tệp train của 20 người, 230 tệp val của 3 người, 405 tệp test của 6 người mới, và 167 tệp của người đã gặp nhưng unseen prompts để đo mức overfit.
 
 \subsection{Cấu hình và kết quả}
 
-Toàn bộ 241,7 triệu tham số được cập nhật, tốc độ học $10^{-5}$, batch hiệu dụng 16, tối đa 10 epoch, dừng sớm sau 3 epoch không cải thiện WER của các câu đọc trên tập kiểm định. Tăng cường dữ liệu gồm trộn ồn bệnh viện với xác suất 0,85 ở mức 0 tới 20 dB, đổi tốc độ, đổi âm lượng, lọc thông thấp và SpecAugment. Câu nói tự nhiên được nhân trọng số 0,5 trong hàm mất mát vì nhãn kém tin cậy hơn.
+Toàn bộ 241,7 triệu tham số được cập nhật, learning rate $10^{-5}$, effective batch size 16, tối đa 10 epochs, early stopping sau 3 epochs không cải thiện WER của các câu đọc trên val set. Data augmentation gồm trộn tiếng ồn bệnh viện với xác suất 0,85 ở mức 0 tới 20 dB, speed perturbation, gain, low-pass filter và SpecAugment. Câu nói tự nhiên được nhân trọng số 0,5 trong loss function vì nhãn kém tin cậy hơn.
 
 \begin{table}[H]
 \centering\small
-\caption{Kết quả fine-tune toàn bộ trên tập kiểm tra 405 tệp của 6 người nói mới.}
+\caption{Kết quả full fine-tune trên test set 405 tệp của 6 người nói mới.}
 \label{tab:fullft}
 \begin{tabular}{l c c}
 \toprule
-Chỉ số & Mô hình gốc & Fine-tune toàn bộ \\
+Chỉ số & Baseline model & Full fine-tune \\
 \midrule
 WER & 19,05\% & 9,44\% \\
 CER & 12,90\% & 7,39\% \\
-Câu đúng hoàn toàn & 41,2\% & 68,9\% \\
+Exact match & 41,2\% & 68,9\% \\
 WER câu đọc & 13,33\% & 5,56\% \\
 WER câu nói tự nhiên & 25,46\% & 13,78\% \\
-WER trên 64 câu giữ riêng & 21,46\% & 15,11\% \\
-WER trên người đã gặp, câu mới & 18,73\% & 11,68\% \\
+WER trên 64 unseen prompts & 21,46\% & 15,11\% \\
+WER trên seen speaker, unseen prompt & 18,73\% & 11,68\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 WER giảm khoảng một nửa. Tuy vậy, trên các câu chưa từng thấy mức giảm nhỏ hơn, từ 21,46 xuống 15,11\%, cho thấy một phần cải thiện đến từ việc mô hình đã quen câu kịch bản.
 
-\section{Làm sạch dữ liệu theo ba tầng}
+\section{Làm sạch dữ liệu theo chuẩn Medallion 3 tầng}
 
-\subsection{Từ thô tới sạch}
+\subsection{Từ Bronze tới Gold}
 
-Vương tổ chức lại dữ liệu theo ba tầng. Tầng thô gồm 1.553 bản ghi. Sau khi bỏ dữ liệu của người đã rút lui, bỏ bản trùng và tách các giọng nhân bản, tầng bạc còn 1.466 bản ghi. Mỗi bản ghi qua năm bước xử lý tín hiệu: giải mã chịu lỗi gói vì 99,6\% tệp thực chất là WebM, Opus hoặc AAC; cắt khoảng lặng thừa ở hai đầu, giữ lại viền 0,22 giây; thêm 0,20 giây tiếng nền ở hai biên cho các tệp bị cắt sát; đưa âm lượng về $-23$ dBFS có giới hạn mức khuếch đại; và cộng một lớp nhiễu rất nhỏ ở $-65$ dBFS cho các tệp mà thiết bị thu đã ép khoảng lặng về im tuyệt đối, vì khoảng lặng tuyệt đối dễ làm Whisper bịa chữ.
+Vương tổ chức lại dataset theo ba tầng Bronze--Silver--Gold. Tầng Bronze gồm 1.553 bản ghi. Sau khi bỏ dữ liệu của người đã rút lui, lọc trùng và tách các giọng nhân bản, tầng Silver còn 1.466 bản ghi. Mỗi bản ghi qua năm bước xử lý tín hiệu: giải mã chịu lỗi gói vì 99,6\% tệp thực chất là WebM, Opus hoặc AAC; trim khoảng lặng thừa ở hai đầu, giữ lại viền 0,22 giây; pad 0,20 giây tiếng nền ở hai biên cho các tệp bị cắt sát; đưa âm lượng về $-23$ dBFS có giới hạn gain; và cộng một lớp noise rất nhỏ ở $-65$ dBFS cho các tệp bị device ép khoảng lặng về digital zero tuyệt đối, vì digital zero dễ làm Whisper bịa chữ (hallucination).
 
-Phát hiện quan trọng nhất là nhiều nhãn không khớp với lời nói thật, đặc biệt ở câu nói tự nhiên. 486 mẫu nghi ngờ được gán lại nhãn bằng Gemini, chạy bản flash trước rồi bản pro cho các trường hợp khó, sau đó có người kiểm tra lại. Kiểm tra mù 50 mẫu cho thấy 100\% nhãn mới khớp với lời nói.
+Phát hiện quan trọng nhất là nhiều nhãn không khớp với lời nói thật, đặc biệt ở câu nói tự nhiên. 486 mẫu nghi ngờ được relabel bằng Gemini, chạy bản flash trước rồi bản pro cho các trường hợp khó, sau đó có người verify lại. Blind audit 50 mẫu cho thấy 100\% nhãn mới khớp với lời nói.
 
-\hinh{stt/fig09_asr_label_discrepancy_skewness.png}{0.95}{Mức lệch giữa nhãn kịch bản và lời nói thật, trước khi gán lại nhãn.}{fig:label-gap}
+\hinh{stt/fig09_asr_label_discrepancy_skewness.png}{0.95}{Mức lệch giữa nhãn kịch bản và lời nói thật, trước khi relabel.}{fig:label-gap}
 
-\hinh{stt/02_label_cleaning_and_baseline_wer.png}{0.95}{Ảnh hưởng của việc gán lại nhãn lên WER của mô hình gốc.}{fig:label-clean}
+\hinh{stt/02_label_cleaning_and_baseline_wer.png}{0.95}{Ảnh hưởng của việc relabel lên WER của baseline model.}{fig:label-clean}
 
-\subsection{Tập vàng}
+\subsection{Gold set}
 
-Tầng vàng chia 946 mẫu huấn luyện, 255 mẫu kiểm định và 265 mẫu kiểm tra, 23 người nói, không người nào xuất hiện ở hai tập. Bộ dữ liệu này được công khai tại \code{TDV/robo-helper-hospital-vi-asr} trên Hugging Face.
+Tầng Gold chia 946 mẫu train, 255 mẫu val và 265 mẫu test, 23 người nói, speaker-disjoint 100\%. Dataset này được công khai tại \code{TDV/robo-helper-hospital-vi-asr} trên Hugging Face.
 
-\hinh{stt/03_gold_speaker_disjoint_split.png}{0.9}{Chia tập vàng theo người nói.}{fig:gold-split}
+\hinh{stt/03_gold_speaker_disjoint_split.png}{0.9}{Chia Gold set theo chuẩn speaker-disjoint.}{fig:gold-split}
 
 \section{LoRA v1}
 
-Thay vì cập nhật toàn bộ trọng số, LoRA chỉ huấn luyện các ma trận hạng thấp gắn vào bốn phép chiếu q, k, v và out của lớp chú ý, với hạng 32 và hệ số 64, tức dưới 2\% số tham số. Cách này tránh làm mô hình quên tiếng Việt phổ thông đã học, và mỗi checkpoint chỉ khoảng 27 MB. Siêu tham số được chọn bằng Optuna qua 6 lần thử.
+Thay vì cập nhật toàn bộ weights, LoRA chỉ train các low-rank adapter gắn vào bốn projection q, k, v và out của attention layer, với rank $r = 32$ và alpha $= 64$, tức dưới 2\% số tham số. Cách này tránh catastrophic forgetting tiếng Việt phổ thông đã học, và mỗi checkpoint adapter chỉ khoảng 27 MB. Hyperparameters được tune bằng Optuna qua 6 trials.
 
 \begin{table}[H]
 \centering\small
-\caption{LoRA v1 trên tập vàng.}
+\caption{LoRA v1 trên Gold set.}
 \label{tab:lora1}
 \begin{tabular}{l c c}
 \toprule
-Tập & WER mô hình gốc & WER LoRA v1 \\
+Tập & WER baseline & WER LoRA v1 \\
 \midrule
-Kiểm tra, 265 mẫu, 5 người mới & 8,22\% & 1,96\% \\
-Kiểm định, 255 mẫu & 15,43\% & 5,23\% \\
-Kiểm định chéo 4 phần theo người nói & & 4,38\% ± 2,37 \\
+Test set, 265 mẫu, 5 người mới & 8,22\% & 1,96\% \\
+Val set, 255 mẫu & 15,43\% & 5,23\% \\
+4-fold speaker-grouped CV & & 4,38\% ± 2,37 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Tỉ lệ câu đúng hoàn toàn trên tập kiểm tra tăng từ 61,1\% lên 88,7\%. Nhóm yếu nhất là giọng trẻ em 10 tuổi, WER giảm từ 18,32\% xuống 12,57\%.
+Tỉ lệ exact match trên test set tăng từ 61,1\% lên 88,7\%. Nhóm yếu nhất là giọng trẻ em 10 tuổi, WER giảm từ 18,32\% xuống 12,57\%.
 
-\hinh{stt/02_baseline_vs_lora_overall_and_mode.png}{0.95}{WER của mô hình gốc và LoRA v1, chia theo câu đọc và câu nói tự nhiên.}{fig:lora1}
+\hinh{stt/02_baseline_vs_lora_overall_and_mode.png}{0.95}{WER của baseline và LoRA v1, chia theo câu đọc và câu nói tự nhiên.}{fig:lora1}
 
-\hinh{stt/04_4fold_speaker_grouped_cv.png}{0.9}{Kiểm định chéo 4 phần chia theo người nói.}{fig:lora1-cv}
+\hinh{stt/04_4fold_speaker_grouped_cv.png}{0.9}{4-fold speaker-grouped cross-validation.}{fig:lora1-cv}
 
 \section{LoRA v2 chống ồn}
 
-LoRA v1 tốt khi yên tĩnh nhưng sụp ở môi trường ồn. Ở điều kiện ồn đám đông 10 dB cách 2 mét, WER vẫn là 33,70\%. LoRA v2 được huấn luyện thêm một bước thứ hai với ồn đám đông, mô phỏng khoảng cách và đổi cao độ để giống giọng trẻ em. Kết quả đo trên 265 mẫu kiểm tra, RTX 4060, FP16:
+LoRA v1 tốt khi yên tĩnh nhưng sụp ở môi trường ồn. Ở điều kiện babble noise 10 dB cách 2 mét, WER vẫn là 33,70\%. LoRA v2 được train two-stage thêm một bước thứ hai với babble noise, mô phỏng khoảng cách và pitch shift để giống giọng trẻ em. Kết quả đo trên test set 265 mẫu, RTX 4060, FP16:
 
 \begin{table}[H]
 \centering\small
-\caption{WER của ba mô hình ở bốn điều kiện âm học, cùng độ trễ của LoRA v2.}
+\caption{WER của ba mô hình ở bốn điều kiện âm học, cùng latency của LoRA v2.}
 \label{tab:lora2}
 \begin{tabular}{l c c c c}
 \toprule
-Điều kiện & Gốc & LoRA v1 & LoRA v2 & Độ trễ v2 \\
+Điều kiện & Baseline & LoRA v1 & LoRA v2 & Latency v2 \\
 \midrule
-Sạch, 1 m & 8,81\% & 1,96\% & 1,87\% & 532 ms \\
-Ồn đám đông 20 dB, 1 m & 11,05\% & 3,47\% & 2,28\% & 433 ms \\
-Ồn đám đông 10 dB, 2 m & 40,78\% & 33,70\% & 11,05\% & 663 ms \\
-Ồn đám đông 5 dB, 3 m & 98,58\% & 125,25\% & 86,85\% & 949 ms \\
+Clean, 1 m & 8,81\% & 1,96\% & 1,87\% & 532 ms \\
+Babble 20 dB, 1 m & 11,05\% & 3,47\% & 2,28\% & 433 ms \\
+Babble 10 dB, 2 m & 40,78\% & 33,70\% & 11,05\% & 663 ms \\
+Babble 5 dB, 3 m & 98,58\% & 125,25\% & 86,85\% & 949 ms \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Ở điều kiện 10 dB, 2 m, LoRA v2 giảm WER từ 40,78\% xuống 11,05\%. Lần chạy trên Colab cho 10,68\%, chênh lệch nhỏ do khác phần cứng. Ở điều kiện khắc nghiệt nhất, mọi mô hình đều không dùng được. Sau khi tính suy hao do khoảng cách, tỉ số tín hiệu thực tế ở đây chỉ khoảng $-4{,}5$ dB, tức tiếng ồn to hơn tiếng người. WER của LoRA v1 vượt 100\% vì mô hình sinh thêm từ không có thật cho tới giới hạn 64 token.
+Ở điều kiện 10 dB, 2 m, LoRA v2 giảm WER từ 40,78\% xuống 11,05\%. Lần chạy trên Colab cho 10,68\%, chênh lệch nhỏ do khác hardware. Ở điều kiện khắc nghiệt nhất, mọi mô hình đều không dùng được. Sau khi tính suy hao do khoảng cách, effective SNR ở đây chỉ khoảng $-4{,}5$ dB, tức tiếng ồn to hơn tiếng người. WER của LoRA v1 vượt 100\% vì mô hình hallucinate thêm từ không có thật cho tới giới hạn 64 tokens.
 
-Mô hình LoRA v2 đã gộp trọng số được công khai tại \code{TDV/PhoASR-whisper-small-hospital-vi}.
+Mô hình LoRA v2 đã merge weights được công khai tại \code{TDV/PhoASR-whisper-small-hospital-vi}.
 
-\hinh{stt/02_base_vs_v1_vs_v2_4conditions.png}{0.95}{So sánh mô hình gốc, LoRA v1 và LoRA v2 ở bốn điều kiện.}{fig:lora2}
+\hinh{stt/02_base_vs_v1_vs_v2_4conditions.png}{0.95}{So sánh baseline, LoRA v1 và LoRA v2 ở bốn điều kiện âm học.}{fig:lora2}
 
-\section{Đo lại LoRA v2 trên lưới thử nghiệm đầu}
+\section{Re-benchmark LoRA v2 trên pilot grid}
 
 \subsection{Cách đo}
 
-Ngày 4/12, Mạnh tải mô hình LoRA v2 từ Hugging Face và chạy lại trên đúng 1.440 mẫu của thử nghiệm đầu. Âm thanh được tạo lại bằng \code{audio\_sim} với cùng hạt giống cho từng câu và từng điều kiện, nên mô hình cũ và mô hình mới nghe cùng một tín hiệu. Mô hình chạy giải mã tham lam trên Apple MPS. Phần hiểu ý định của phép đo này được trình bày ở Chương \ref{ch:nlu}.
+Ngày 4/12, Mạnh tải mô hình LoRA v2 từ Hugging Face và chạy lại trên đúng 1.440 mẫu của pilot test. Âm thanh được tái tạo bằng \code{audio\_sim} với cùng random seed cho từng câu và từng điều kiện, nên mô hình cũ và mới nghe cùng một tín hiệu. Mô hình chạy greedy decoding trên Apple MPS. Phần NLU của phép đo này được trình bày ở Chương \ref{ch:nlu}.
 
 \subsection{Kết quả}
 
@@ -194,20 +194,20 @@ WER tổng giảm từ 16,3\% xuống 7,1\%, CER từ 12,0\% xuống 6,0\%.
 
 \begin{table}[H]
 \centering\small
-\caption{WER của mô hình gốc và LoRA v2 trên cùng 1.440 mẫu.}
+\caption{WER của baseline và LoRA v2 trên cùng 1.440 mẫu.}
 \label{tab:rebench-wer}
 \begin{tabular}{l c c}
 \toprule
-Điều kiện & Mô hình gốc & LoRA v2 \\
+Điều kiện & Baseline & LoRA v2 \\
 \midrule
-Không ồn & 5,4\% & 3,4\% \\
+Clean & 5,4\% & 3,4\% \\
 30 dB & 5,9\% & 3,3\% \\
 20 dB & 7,5\% & 3,4\% \\
 10 dB & 18,7\% & 5,0\% \\
 5 dB & 38,4\% & 18,7\% \\
 \midrule
-Ồn trắng & 13,4\% & 4,0\% \\
-Ồn đám đông & 21,8\% & 11,2\% \\
+White noise & 13,4\% & 4,0\% \\
+Babble noise & 21,8\% & 11,2\% \\
 \midrule
 2 m & 18,7\% & 6,8\% \\
 3 m & 30,8\% & 15,0\% \\
@@ -217,18 +217,18 @@ Không ồn & 5,4\% & 3,4\% \\
 
 \section{Đặt các kết quả cạnh nhau}
 
-Kết quả của Vương trên tập vàng và kết quả đo lại của Mạnh trên lưới thử nghiệm đầu đi cùng một hướng: LoRA v2 giảm WER ở mọi mức. Mức giảm tương đối khoảng 56\% trên lưới thử nghiệm đầu và 73 đến 79\% ở các mức sạch và vừa của tập vàng.
+Kết quả của Vương trên Gold set và kết quả re-benchmark của Mạnh trên pilot grid đi cùng một hướng: LoRA v2 giảm WER ở mọi mức. Mức giảm tương đối khoảng 56\% trên pilot grid và 73 đến 79\% ở các mức sạch và vừa của Gold set.
 
-Giá trị tuyệt đối khác nhau, nhưng không mâu thuẫn. Mỗi dòng ở Bảng \ref{tab:rebench-wer} là trung bình gộp qua nhiều khoảng cách và cả ồn trắng vốn dễ hơn, còn mỗi ô của Bảng \ref{tab:lora2} là một điều kiện cụ thể với ồn đám đông. Lưới thử nghiệm đầu cũng chỉ gồm câu đọc rõ, trong khi tập vàng có cả câu nói tự nhiên.
+Giá trị tuyệt đối khác nhau, nhưng không mâu thuẫn. Mỗi dòng ở Bảng \ref{tab:rebench-wer} là trung bình gộp qua nhiều khoảng cách và cả white noise vốn dễ hơn, còn mỗi ô của Bảng \ref{tab:lora2} là một điều kiện cụ thể với babble noise. Pilot grid cũng chỉ gồm câu đọc rõ, trong khi Gold set có cả câu nói tự nhiên.
 
 Khi viết hay đọc các con số trong chương này cần lưu ý thêm ba điểm:
 
 \begin{enumerate}
-  \item Hai bộ kiểm tra khác nhau. Cùng mô hình gốc cho 19,05\% trên tập của Mạnh và 8,22\% trên tập vàng, phần chênh này đến từ việc sửa nhãn và chọn người nói. Vì vậy không thể nói LoRA v1 với 1,96\% tốt hơn fine-tune toàn bộ với 9,44\%.
-  \item Người nói bị trùng chéo giữa hai cách chia. Hai người nằm trong tập kiểm tra của Mạnh lại nằm trong tập huấn luyện của Vương, và ngược lại hai người khác. Muốn so sánh công bằng chỉ được tính trên 7 người nói không nằm trong tập huấn luyện của mô hình nào.
-  \item Trong phép đo lại, câu đã có trong tập huấn luyện của Vương vì mọi người đọc cùng kịch bản. Bản ghi thì khác, nên kết quả nên được hiểu là người nói và bản ghi mới, câu đã gặp. Lưới này cũng chỉ có một người nói, và tiếng ồn là mô phỏng.
+  \item Hai test set khác nhau. Cùng baseline cho 19,05\% trên tập của Mạnh và 8,22\% trên Gold set, phần chênh này đến từ việc relabel và chọn người nói. Vì vậy không thể nói LoRA v1 với 1,96\% tốt hơn full fine-tune với 9,44\%.
+  \item Speaker overlap giữa hai cách chia. Hai người nằm trong test set của Mạnh lại nằm trong train set của Vương, và ngược lại hai người khác. Muốn so sánh công bằng chỉ được tính trên 7 người nói không nằm trong train set của mô hình nào.
+  \item Trong phép re-benchmark, câu đã nằm trong train set của Vương vì mọi người đọc cùng kịch bản. Bản ghi thì khác, nên kết quả nên được hiểu là seen prompt nhưng unseen speaker/recording. Grid này cũng chỉ có một người nói, và tiếng ồn là mô phỏng.
 \end{enumerate}
 
 \section{Tình trạng tích hợp}
 
-Trên nhánh chính hiện tại, dịch vụ tiếng nói vẫn dùng bản fine-tune toàn bộ của Mạnh làm mặc định. LoRA v2 đã được nối vào mã nguồn trên nhánh tích hợp riêng, chạy FP16 với bộ nhớ đệm khóa giá trị và giới hạn 64 token, cho độ trễ đầu cuối từ 433 tới 663 ms trên RTX 4060. Việc gộp nhánh này là bước tiếp theo.
+Trên nhánh chính hiện tại, \code{stt\_server.py} vẫn dùng bản full fine-tune của Mạnh làm mặc định. LoRA v2 đã được nối vào mã nguồn trên nhánh tích hợp riêng, chạy FP16 với KV cache và giới hạn 64 tokens, cho end-to-end ASR latency từ 433 tới 663 ms trên RTX 4060. Việc merge nhánh này là bước tiếp theo.

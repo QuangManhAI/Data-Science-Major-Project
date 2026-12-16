@@ -13,30 +13,30 @@ Nhóm đã xây dựng một robot trợ lý dẫn đường hoàn chỉnh trong
 \toprule
 Mảng & Kết quả \\
 \midrule
-Môi trường Godot & Bệnh viện ba tầng và một bệnh viện kiểm tra khác bố cục; đồng hồ mô phỏng đồng bộ với các dịch vụ Python; 168 kiểm thử Godot và 425 kiểm thử Python đạt \\
-Nhân vật số & Quy trình từ hai video điện thoại thành nhân vật 3D có xương; 8 nhân vật đã đưa vào bệnh viện; OSNet nhận đúng từ mô phỏng sang thực tế 100\% ở hai nhân vật có bộ đo đầy đủ \\
-Học tăng cường & Chính sách 59 chiều điều khiển đi lại, đầu camera và lời nói; huấn luyện trong Godot nâng điểm từ 0,4 lên 25,9; học thêm 30 ca trên bệnh viện mới nâng điểm từ $-5{,}00$ lên $4{,}62$ mà không quên bệnh viện cũ \\
-Thị giác & YOLO26n 17 lớp đạt 92,63\% mAP@50 trên ảnh mô phỏng; nhận lại bệnh nhân khi dẫn đường đúng 99\%; ba bộ phát hiện cùng giao ước hai lớp: v6 đạt 93,9 trên mô phỏng, M2 đạt 88,7 trên ảnh thật và 94,3 trên mô phỏng, T2b đạt 93,4 và 82,7 trên hai bộ ảnh thật \\
-Nhận dạng tiếng nói & Fine-tune toàn bộ giảm WER từ 19,05\% xuống 9,44\%; LoRA v2 đạt 1,87\% khi sạch và 11,05\% ở ồn đám đông 10 dB, 2 m; trên lưới thử nghiệm đầu WER giảm từ 16,3\% xuống 7,1\% \\
-Hiểu ý định & PhoBERT G19 kết hợp LoRA v2 đạt 97,4\%, vượt bộ luật; PhoBERT NLU v2 đạt 99,25\% trên văn bản gốc và 93,21\% ở 10 dB, 2 m trên tập vàng; độ trễ đầu cuối 455 tới 672 ms \\
+Môi trường Godot & Bệnh viện ba tầng và một bệnh viện kiểm tra khác layout; SimClock đồng bộ với các dịch vụ Python; 168 GUT test Godot và 425 test Python pass \\
+Digital Twin & Pipeline từ hai video điện thoại thành nhân vật 3D có rigging; 8 Digital Twin đã đưa vào bệnh viện; OSNet Re-ID đạt 100\% sim-to-real ở hai nhân vật có bộ benchmark đầy đủ \\
+RL Navigation & RL policy 59 chiều điều khiển di chuyển, head pitch và ask action; lockstep training trong Godot nâng score từ 0,4 lên 25,9; few-shot 30 ca trên bệnh viện mới nâng score từ $-5{,}00$ lên $4{,}62$ không catastrophic forgetting \\
+Vision & YOLO26n 17 lớp đạt 92,63\% mAP@50 trên ảnh mô phỏng; Re-ID bệnh nhân khi dẫn đường đúng 99\%; ba detector cùng output contract hai lớp: v6 đạt 93,9 trên sim, M2 đạt 88,7 trên real và 94,3 trên sim, T2b đạt 93,4 và 82,7 trên hai real test set \\
+ASR (STT) & Full fine-tune giảm WER từ 19,05\% xuống 9,44\%; LoRA v2 đạt 1,87\% khi sạch và 11,05\% ở babble noise 10 dB, 2 m; trên pilot grid WER giảm từ 16,3\% xuống 7,1\% \\
+NLU (PhoBERT) & PhoBERT G19 kết hợp LoRA v2 đạt 97,4\%, vượt rule-based; PhoBERT NLU v2 đạt 99,25\% trên ground-truth text và 93,21\% ở 10 dB, 2 m trên Gold set; end-to-end latency 455 tới 672 ms \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{Những điều rút ra}
 
-Đo trên dữ liệu thật thay đổi kết luận. YOLO đạt hơn 90\% trong Godot nhưng gần như không thấy người thật ngoài trời, và khởi tạo từ mô phỏng chưa bao giờ giúp ảnh thật tốt hơn khởi tạo từ COCO. Bộ luật thắng PhoBERT khi nhận dạng tiếng nói kém, nhưng thua khi nhận dạng tốt hơn. Chính sách học trong Godot đạt điểm cao trên bệnh viện quen nhưng mất 57\% hiệu quả trên bệnh viện lạ. Những phát hiện này chỉ có được nhờ đo trên dữ liệu khác với dữ liệu huấn luyện.
+Đo trên dữ liệu thật thay đổi kết luận. YOLO đạt hơn 90\% trong Godot nhưng gần như không detect được người thật ngoài trời, và sim pretraining chưa bao giờ giúp ảnh thật tốt hơn khởi tạo từ COCO. Rule-based thắng PhoBERT khi ASR kém, nhưng thua khi ASR tốt hơn. RL policy học trong Godot đạt score cao trên bệnh viện quen nhưng mất 57\% hiệu quả khi chạy zero-shot trên bệnh viện lạ. Những phát hiện này chỉ có được nhờ đánh giá trên dữ liệu độc lập với tập train.
 
-Cách chia tập quyết định ý nghĩa của con số. Trong mảng tiếng nói, cùng một mô hình gốc cho 19,05\% và 8,22\% trên hai bộ kiểm tra khác nhau. Việc người nói bị trùng giữa các cách chia và việc mọi người đọc cùng kịch bản đều làm số liệu đẹp hơn thực tế nếu không kiểm soát.
+Cách split dataset quyết định ý nghĩa của con số. Trong mảng giọng nói, cùng một baseline cho 19,05\% và 8,22\% trên hai test set khác nhau. Việc speaker overlap giữa các cách chia và việc mọi người đọc cùng kịch bản đều làm số liệu đẹp hơn thực tế nếu không kiểm soát.
 
-Tách hệ thống thành các dịch vụ độc lập giúp nhóm làm việc song song và thay mô hình dễ dàng, nhưng cũng sinh ra rủi ro lệch nhánh. Hiện mô hình nhận dạng LoRA v2 vẫn chưa được gộp vào nhánh chính.
+Tách hệ thống thành các microservice độc lập giúp nhóm làm việc song song và thay model dễ dàng, nhưng cũng sinh ra rủi ro lệch nhánh. Hiện LoRA v2 vẫn chưa được merge vào nhánh chính.
 
 \section{Hướng phát triển}
 
 \begin{enumerate}
-  \item Hoàn tất YOLO26n bản v3 khởi tạo từ COCO và dữ liệu sạch, kiểm tra lại trên ảnh thật của các nhân vật số.
-  \item Huấn luyện chính sách trên nhiều bệnh viện cùng lúc, thêm bộ nhớ hồi quy hoặc bản đồ đồ thị hành lang.
-  \item Gộp LoRA v2 vào nhánh chính, thu thêm giọng trẻ em và người cao tuổi, thu âm thật bằng micro của robot.
-  \item Chạy lại PhoBERT G19 có tách từ trên tập vàng để có so sánh công bằng với NLU v2.
-  \item Thay độ sâu mô phỏng bằng camera RGB-D hoặc Depth Anything V2 và thử trên khung robot thật.
+  \item Hoàn tất YOLO26n bản v3 khởi tạo từ COCO và clean dataset, kiểm tra lại trên ảnh thật của các Digital Twin.
+  \item Train RL policy trên nhiều bệnh viện cùng lúc, thêm recurrent memory hoặc bản đồ dạng topological graph hành lang.
+  \item Merge LoRA v2 vào nhánh chính, thu thêm giọng trẻ em và người cao tuổi, thu âm thật bằng micro của robot.
+  \item Chạy lại PhoBERT G19 có word segmentation trên Gold set để so sánh công bằng với NLU v2.
+  \item Thay 5-sector depth mô phỏng bằng camera RGB-D hoặc Depth Anything V2 và thử trên khung robot thật.
 \end{enumerate}

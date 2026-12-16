@@ -3,11 +3,11 @@
 
 \section{Vai trò}
 
-Sau khi câu nói đã thành văn bản, robot cần biết người bệnh muốn gì: hỏi đường tới một phòng, hỏi khoa, cần cấp cứu, muốn robot nói lại hay đi chậm hơn. Bài toán được đặt thành phân loại câu vào 20 ý định, kèm trích xuất tham số như số phòng hay tên khoa. Kết quả đi vào bộ chọn hành động \code{policy.py}, bộ này ánh xạ ý định, độ tin cậy và tham số thành một trong tám hành động: cấp cứu, dẫn đường, trả lời, điều chỉnh, từ chối, nhắc lại, hỏi lại cho rõ, và gọi nhân viên.
+Sau khi câu nói đã thành văn bản, robot cần biết người bệnh muốn gì: hỏi đường tới một phòng, hỏi khoa, cần cấp cứu, muốn robot nói lại hay đi chậm hơn. Bài toán NLU được đặt thành phân loại câu vào 20 intent, kèm slot extraction như số phòng hay tên khoa. Kết quả đi vào dialogue policy \code{policy.py}, bộ này ánh xạ intent, confidence và slots thành một trong tám action: cấp cứu, dẫn đường, trả lời, điều chỉnh, từ chối, nhắc lại, hỏi lại cho rõ, và gọi nhân viên.
 
 \begin{table}[H]
 \centering\small
-\caption{20 ý định của hệ thống.}
+\caption{20 intent của hệ thống.}
 \label{tab:intents}
 \begin{tabularx}{\linewidth}{X X X X}
 \toprule
@@ -20,182 +20,182 @@ dang\_ky\_kham & ho\_tro\_di\_chuyen & nhac\_lai & unknown \\
 \end{tabularx}
 \end{table}
 
-Ý định cấp cứu được xử lý đặc biệt. Trước khi gọi mô hình, một luật cố định quét các cụm như ``khó thở'', ``gọi bác sĩ'', ``khoa cấp cứu''. Nếu khớp, hệ thống chọn ngay hành động cấp cứu với độ tin cậy tuyệt đối, không phụ thuộc vào mô hình. Mọi câu trả lời được lấy từ bản đồ bệnh viện cố định, nên dù phân loại sai, robot cũng không bao giờ bịa ra một phòng không tồn tại.
+Intent cấp cứu được xử lý đặc biệt. Trước khi gọi mô hình, một emergency rule quét các cụm từ khóa như ``khó thở'', ``gọi bác sĩ'', ``khoa cấp cứu''. Nếu khớp, hệ thống chọn ngay action cấp cứu với độ tin cậy tuyệt đối, không phụ thuộc vào mô hình. Mọi câu trả lời được lấy từ bản đồ bệnh viện cố định, nên dù phân loại sai, robot cũng không bao giờ hallucinate ra một phòng không tồn tại.
 
 \section{Ba phương án được so sánh}
 
 \begin{enumerate}
-  \item Bộ luật G14: khớp từ khóa và mẫu câu, rất nhanh, khoảng 0,8 ms. Bộ luật được viết từ chính các câu kịch bản.
-  \item PhoBERT G19 do Mạnh huấn luyện: PhoBERT-base-v2 fine-tune trên câu sinh từ mẫu, tách từ bằng VnCoreNLP, ngưỡng tin cậy 0,6.
-  \item PhoBERT NLU v2 do Vương huấn luyện: PhoBERT-base-v2 fine-tune trên dữ liệu lai gồm câu nói thật và câu mẫu, tách từ bằng underthesea, ngưỡng 0,35.
+  \item Rule-based G14: khớp từ khóa và mẫu câu, rất nhanh, khoảng 0,8 ms. Luật được viết từ chính các câu kịch bản.
+  \item PhoBERT G19 do Mạnh huấn luyện: PhoBERT-base-v2 fine-tune trên câu synthetic từ template, word segmentation bằng VnCoreNLP, confidence threshold 0,6.
+  \item PhoBERT NLU v2 do Vương huấn luyện: PhoBERT-base-v2 fine-tune trên hybrid dataset gồm câu nói thật và câu template, word segmentation bằng underthesea, threshold 0,35.
 \end{enumerate}
 
-Hai mô hình cùng được gọi là bản 2 ở một số tài liệu, dễ gây nhầm. Trong báo cáo này, PhoBERT G19 luôn chỉ mô hình của Mạnh, bản huấn luyện lại ngày 14/11, còn PhoBERT NLU v2 chỉ mô hình của Vương ngày 04/12.
+Hai mô hình cùng được gọi là bản 2 ở một số tài liệu, dễ gây nhầm. Trong báo cáo này, PhoBERT G19 luôn chỉ mô hình của Mạnh, bản train lại ngày 14/11, còn PhoBERT NLU v2 chỉ mô hình của Vương ngày 04/12.
 
 \section{PhoBERT G19}
 
 \subsection{Huấn luyện}
 
-Vì lúc đó chưa có câu nói thật được gán nhãn, dữ liệu được sinh từ mẫu câu: 2.642 câu huấn luyện và 360 câu kiểm định cho 20 ý định. Phần lớn là các biến thể diễn đạt của câu gốc, cộng thêm khoảng 600 câu được làm nhiễu để giống lỗi nhận dạng tiếng nói và một ít câu vô nghĩa gán nhãn unknown. Câu được tách từ bằng VnCoreNLP vì PhoBERT được tiền huấn luyện trên văn bản đã tách từ. Huấn luyện với tốc độ học $2\cdot10^{-5}$, batch 16, 10 epoch, độ dài tối đa 64 token, trên Apple MPS.
+Vì lúc đó chưa có câu nói thật được gán nhãn, dữ liệu được sinh từ template: 2.642 câu train và 360 câu val cho 20 intent. Phần lớn là các biến thể paraphrase của câu gốc, cộng thêm khoảng 600 câu được làm nhiễu để giả lập lỗi ASR và một ít câu ngoài phạm vi gán nhãn unknown. Câu được tách từ bằng VnCoreNLP vì PhoBERT được pretrain trên văn bản đã word segmentation. Train với learning rate $2\cdot10^{-5}$, batch size 16, 10 epochs, max length 64 tokens, trên Apple MPS.
 
-Macro-F1 trên tập kiểm định đạt 1,000 ngay từ epoch thứ hai. Con số này không nói lên khả năng tổng quát vì tập kiểm định cũng sinh từ cùng mẫu câu. Bằng chứng thật phải đến từ câu nói qua nhận dạng tiếng nói.
+Macro-F1 trên val set đạt 1,000 ngay từ epoch thứ hai. Con số này không nói lên khả năng generalization vì val set cũng sinh từ cùng template. Bằng chứng thật phải đến từ câu nói qua ASR.
 
-\hinh{nlu/chart_02_dataset_composition.png}{0.85}{Thành phần dữ liệu huấn luyện của PhoBERT G19 theo ý định và theo nguồn câu.}{fig:g19-data}
+\hinh{nlu/chart_02_dataset_composition.png}{0.85}{Thành phần train set của PhoBERT G19 theo intent và theo nguồn câu.}{fig:g19-data}
 
-\hinh{nlu/chart_01_training_curves.png}{1.0}{Huấn luyện PhoBERT G19: mất mát, macro-F1 trên tập kiểm định và lịch tốc độ học. Trong hình, v1 là bản ngày 22/10, v2 là bản ngày 14/11.}{fig:g19-curve}
+\hinh{nlu/chart_01_training_curves.png}{1.0}{Huấn luyện PhoBERT G19: loss, macro-F1 trên val set và learning rate schedule. Trong hình, v1 là bản ngày 22/10, v2 là bản ngày 14/11.}{fig:g19-curve}
 
-\subsection{So với bộ luật khi dùng mô hình nhận dạng gốc}
+\subsection{So với rule-based khi dùng PhoASR baseline}
 
-Trên 1.440 câu của thử nghiệm đầu, sau khi qua PhoASR gốc, bộ luật lại thắng PhoBERT G19.
+Trên 1.440 câu của pilot test, sau khi qua PhoASR baseline, rule-based lại thắng PhoBERT G19.
 
 \begin{table}[H]
 \centering\small
-\caption{Bộ luật và PhoBERT G19 với đầu vào từ PhoASR gốc, 1.440 câu.}
+\caption{Rule-based và PhoBERT G19 với đầu vào từ PhoASR baseline, 1.440 câu.}
 \label{tab:g23}
 \begin{tabular}{l c c c}
 \toprule
-Mô hình & Accuracy & Macro-F1 & Recall cấp cứu \\
+Mô hình & Accuracy & Macro-F1 & Emergency Recall \\
 \midrule
-Bộ luật G14 & 86,3\% & 0,917 & 76,4\% \\
+Rule-based G14 & 86,3\% & 0,917 & 76,4\% \\
 PhoBERT G19 & 83,8\% & 0,880 & 77,8\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Kiểm định McNemar cho thấy khác biệt có ý nghĩa, $p = 0{,}0014$: có 78 câu bộ luật đúng mà PhoBERT sai, và 42 câu ngược lại. Cả hai cùng sai ở những câu mà nhận dạng tiếng nói đã làm hỏng, ví dụ ``khoa cấp cứu'' bị nghe thành ``khoa cấp cũ'', hay câu vô nghĩa ở mức ồn 5 dB.
+Kiểm định McNemar cho thấy khác biệt có ý nghĩa, $p = 0{,}0014$: có 78 câu rule-based đúng mà PhoBERT sai, và 42 câu ngược lại. Cả hai cùng sai ở những câu mà ASR đã làm hỏng, ví dụ ``khoa cấp cứu'' bị nghe thành ``khoa cấp cũ'', hay câu vô nghĩa ở mức ồn 5 dB.
 
-\hinh{nlu/nlu_f1_vs_snr.png}{0.75}{Macro-F1 của bộ luật và PhoBERT G19 theo mức tín hiệu trên nhiễu, khi dùng PhoASR gốc.}{fig:g23-snr}
+\hinh{nlu/nlu_f1_vs_snr.png}{0.75}{Macro-F1 của rule-based và PhoBERT G19 theo mức SNR, khi dùng PhoASR baseline.}{fig:g23-snr}
 
-Chạy đầu cuối 40 lượt hội thoại gồm nhận dạng, PhoBERT, chọn hành động và đọc câu trả lời: 38 trên 40 lượt hoàn thành, ý định đúng 92,1\%, nhận đúng cả 3 câu cấp cứu. Độ trễ từ lúc người nói xong tới lúc robot bắt đầu nói trung bình 1.212 ms, trong đó nhận dạng chiếm 1.122 ms.
+Chạy end-to-end 40 lượt hội thoại gồm ASR, PhoBERT, dialogue policy và TTS: 38 trên 40 lượt hoàn thành, intent accuracy 92,1\%, nhận đúng cả 3 câu cấp cứu. Latency từ lúc người nói xong tới lúc robot bắt đầu nói trung bình 1.212 ms, trong đó ASR chiếm 1.122 ms.
 
-\section{Đo lại khi có mô hình nhận dạng mới}
+\section{Re-benchmark khi có ASR model mới}
 
 \subsection{Câu hỏi}
 
-Kết quả ở Bảng \ref{tab:g23} đặt ra câu hỏi: PhoBERT G19 kém vì bản thân mô hình, hay vì đầu vào đã bị nhận dạng tiếng nói làm hỏng? Khi Vương công bố mô hình LoRA v2, Mạnh chạy lại toàn bộ thí nghiệm để trả lời câu hỏi này.
+Kết quả ở Bảng \ref{tab:g23} đặt ra câu hỏi: PhoBERT G19 kém vì bản thân mô hình, hay vì đầu vào đã bị ASR làm hỏng? Khi Vương công bố mô hình LoRA v2, Mạnh chạy lại toàn bộ thí nghiệm để trả lời câu hỏi này.
 
 \subsection{Cách đo}
 
-Dùng đúng 1.440 câu như cũ, âm thanh được tạo lại với cùng hạt giống. Có bốn tổ hợp: nhận dạng cũ hoặc mới, ghép với PhoBERT G19 hoặc bộ luật. PhoBERT G19 chạy có tách từ VnCoreNLP, giống hệt lúc huấn luyện. Chỉ số gồm accuracy, macro-F1 có khoảng tin cậy bootstrap, recall cấp cứu trên 72 câu, và tỉ lệ robot phải hỏi lại.
+Dùng đúng 1.440 câu như cũ, âm thanh được tái tạo với cùng random seed. Có bốn tổ hợp: ASR cũ hoặc mới, ghép với PhoBERT G19 hoặc rule-based. PhoBERT G19 chạy có word segmentation VnCoreNLP, giống hệt lúc train. Metric gồm accuracy, macro-F1 có khoảng tin cậy bootstrap, emergency recall trên 72 câu, và tỉ lệ robot phải hỏi lại.
 
 \subsection{Kết quả}
 
 \begin{table}[H]
 \centering\small
-\caption{Bốn tổ hợp nhận dạng và hiểu ý định trên cùng 1.440 câu.}
+\caption{Bốn tổ hợp ASR và NLU trên cùng 1.440 câu.}
 \label{tab:rebench-nlu}
 \begin{tabular}{l c c c c c}
 \toprule
-Tổ hợp & WER & Accuracy & Macro-F1 & Recall cấp cứu & Hỏi lại \\
+Tổ hợp & WER & Accuracy & Macro-F1 & Emergency Recall & Hỏi lại \\
 \midrule
-PhoASR gốc + PhoBERT G19 & 16,3\% & 88,6\% & 0,906 & 79,2\% & 2,5\% \\
+PhoASR baseline + PhoBERT G19 & 16,3\% & 88,6\% & 0,906 & 79,2\% & 2,5\% \\
 LoRA v2 + PhoBERT G19 & 7,1\% & 97,4\% & 0,977 & 97,2\% & 0,2\% \\
-PhoASR gốc + bộ luật & 16,3\% & 86,3\% & 0,917 & 76,4\% & 12,1\% \\
-LoRA v2 + bộ luật & 7,1\% & 96,8\% & 0,972 & 97,2\% & 0,8\% \\
+PhoASR baseline + rule-based & 16,3\% & 86,3\% & 0,917 & 76,4\% & 12,1\% \\
+LoRA v2 + rule-based & 7,1\% & 96,8\% & 0,972 & 97,2\% & 0,8\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Khoảng tin cậy 95\% của macro-F1 khi dùng LoRA v2 và PhoBERT G19 là từ 0,968 tới 0,985. Kiểm định McNemar giữa hai dòng đầu: mô hình nhận dạng mới sửa đúng 135 câu và chỉ làm sai thêm 8 câu, $p = 5{,}85\cdot10^{-26}$.
+Khoảng tin cậy 95\% của macro-F1 khi dùng LoRA v2 và PhoBERT G19 là từ 0,968 tới 0,985. Kiểm định McNemar giữa hai dòng đầu: ASR mới sửa đúng 135 câu và chỉ làm sai thêm 8 câu, $p = 5{,}85\cdot10^{-26}$.
 
-Ở đây PhoBERT G19 đạt 88,6\% với PhoASR gốc, cao hơn 83,8\% của Bảng \ref{tab:g23}, vì đây là bản huấn luyện lại ngày 14/11 còn Bảng \ref{tab:g23} dùng bản ngày 22/10.
+Ở đây PhoBERT G19 đạt 88,6\% với PhoASR baseline, cao hơn 83,8\% của Bảng \ref{tab:g23}, vì đây là bản train lại ngày 14/11 còn Bảng \ref{tab:g23} dùng bản ngày 22/10.
 
 \begin{table}[H]
 \centering\small
-\caption{Accuracy và recall cấp cứu của PhoBERT G19 theo điều kiện, khi đổi từ PhoASR gốc sang LoRA v2.}
+\caption{Accuracy và emergency recall của PhoBERT G19 theo điều kiện, khi đổi từ PhoASR baseline sang LoRA v2.}
 \label{tab:rebench-cond}
 \begin{tabular}{l c c c c}
 \toprule
-Điều kiện & Acc gốc & Acc LoRA v2 & Recall cấp cứu gốc & Recall cấp cứu LoRA v2 \\
+Điều kiện & Acc baseline & Acc LoRA v2 & Recall cấp cứu baseline & Recall cấp cứu LoRA v2 \\
 \midrule
-Không ồn & 100\% & 100\% & 100\% & 100\% \\
+Clean & 100\% & 100\% & 100\% & 100\% \\
 30 dB & 98,4\% & 100\% & 75,0\% & 100\% \\
 20 dB & 96,6\% & 100\% & 81,2\% & 100\% \\
 10 dB & 84,4\% & 98,1\% & 81,2\% & 100\% \\
 5 dB & 69,4\% & 90,3\% & 68,8\% & 87,5\% \\
-Ồn trắng & 89,4\% & 99,1\% & & \\
-Ồn đám đông & 85,0\% & 95,2\% & & \\
+White noise & 89,4\% & 99,1\% & & \\
+Babble noise & 85,0\% & 95,2\% & & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\hinh{nlu/chart_03_pipeline_evolution_snr.png}{1.0}{Bên trái: accuracy, macro-F1 và recall cấp cứu qua các tổ hợp. Bên phải: macro-F1 theo mức tín hiệu trên nhiễu. Trong hình, PhoBERT v2 là tên cũ của PhoBERT G19 bản 14/11, STT mới là LoRA v2.}{fig:rebench-snr}
+\hinh{nlu/chart_03_pipeline_evolution_snr.png}{1.0}{Bên trái: accuracy, macro-F1 và emergency recall qua các tổ hợp. Bên phải: macro-F1 theo mức SNR. Trong hình, PhoBERT v2 là tên cũ của PhoBERT G19 bản 14/11, STT mới là LoRA v2.}{fig:rebench-snr}
 
-\hinh{nlu/chart_04_per_class_f1.png}{0.9}{F1 từng ý định của PhoBERT G19 khi dùng PhoASR gốc, chấm xanh, và LoRA v2, chấm đỏ.}{fig:rebench-class}
+\hinh{nlu/chart_04_per_class_f1.png}{0.9}{F1 từng intent của PhoBERT G19 khi dùng PhoASR baseline, chấm xanh, và LoRA v2, chấm đỏ.}{fig:rebench-class}
 
-Ba ý định cải thiện nhiều nhất là hỗ trợ di chuyển, tăng 0,145 F1, thanh toán tăng 0,139, và cấp cứu tăng 0,135, từ 0,844 lên 0,979. Còn 29 câu sai ở cả hai mô hình nhận dạng. Câu sai nhiều nhất là câu hỏi đường tới phòng 205, LoRA v2 nghe thành ``hai trăm linh năm đi đường nặng'' và PhoBERT đoán là hỏi khoa, sai ở 4 trên 36 điều kiện.
+Ba intent cải thiện nhiều nhất là hỗ trợ di chuyển, tăng 0,145 F1, thanh toán tăng 0,139, và cấp cứu tăng 0,135, từ 0,844 lên 0,979. Còn 29 câu sai ở cả hai ASR model. Câu sai nhiều nhất là câu hỏi đường tới phòng 205, LoRA v2 nghe thành ``hai trăm linh năm đi đường nặng'' và PhoBERT đoán là hỏi khoa, sai ở 4 trên 36 điều kiện.
 
 \subsection{Kết luận}
 
-Điểm nghẽn nằm ở nhận dạng tiếng nói, không phải ở PhoBERT. Khi đầu vào sạch hơn, PhoBERT G19 vượt bộ luật, 97,4\% so với 96,8\%, đảo ngược kết quả trước đó. Bộ luật vẫn giữ vai trò lớp bảo vệ cho ý định cấp cứu.
+Bottleneck nằm ở ASR, không phải ở PhoBERT. Khi đầu vào sạch hơn, PhoBERT G19 vượt rule-based, 97,4\% so với 96,8\%, đảo ngược kết quả trước đó. Rule-based vẫn giữ vai trò guardrail cho intent cấp cứu.
 
 \section{PhoBERT NLU v2}
 
 \subsection{Dữ liệu và huấn luyện}
 
-Khi đã có tập vàng gồm câu nói thật được gán nhãn lại, Vương huấn luyện một mô hình mới trên 1.504 mẫu lai: câu nói thật của tập vàng, câu mẫu, và 125 câu ngoài phạm vi gán nhãn unknown. Các câu mẫu gần trùng với tập kiểm định hay kiểm tra, khoảng cách Levenshtein chuẩn hóa từ 0,90 trở lên, bị loại. Lớp nhiều nhất là hỏi phòng với 339 mẫu, lớp ít nhất có 23 mẫu, nên hàm mất mát có trọng số theo lớp từ 0,22 tới 3,27. Câu được tách từ bằng underthesea, thư viện thuần Python, để chạy được trên mọi máy mà không cần Java.
+Khi đã có Gold set gồm câu nói thật được relabel, Vương train một mô hình mới trên 1.504 mẫu lai: câu nói thật của Gold set, câu template, và 125 câu out-of-scope gán nhãn unknown. Các câu template gần trùng với val set hay test set, khoảng cách Levenshtein chuẩn hóa từ 0,90 trở lên, bị loại. Lớp nhiều nhất là hỏi phòng với 339 mẫu, lớp ít nhất có 23 mẫu, nên loss function dùng class weights từ 0,22 tới 3,27. Câu được word segmentation bằng underthesea, thư viện thuần Python, để chạy được trên mọi máy mà không cần Java.
 
-Siêu tham số được tìm bằng Optuna qua 10 lần thử trên GPU T4 của Colab. Cả bốn cấu hình tốt nhất đều dùng batch 16 và tốc độ học từ $2{,}68\cdot10^{-5}$ trở lên. Ngưỡng tin cậy để trả về unknown được quét từ 0,30 tới 0,90 trên tập kiểm định, ngưỡng 0,35 cho macro-F1 cao nhất là 95,22\%.
+Hyperparameters được tune bằng Optuna qua 10 trials trên GPU T4 của Colab. Cả bốn cấu hình tốt nhất đều dùng batch size 16 và learning rate từ $2{,}68\cdot10^{-5}$ trở lên. Confidence threshold để fallback sang unknown được sweep từ 0,30 tới 0,90 trên val set, threshold 0,35 cho macro-F1 cao nhất là 95,22\%.
 
-\hinh{nlu/01_intent_distribution_gold_and_seed.png}{0.95}{Phân bố ý định trong tập vàng và trong câu mẫu.}{fig:nlu2-dist}
+\hinh{nlu/01_intent_distribution_gold_and_seed.png}{0.95}{Phân bố intent trong Gold set và trong câu template.}{fig:nlu2-dist}
 
-\hinh{nlu/01_optuna_10trials_and_batch_effect.png}{0.95}{Mười lần thử Optuna và ảnh hưởng của kích thước batch.}{fig:nlu2-optuna}
+\hinh{nlu/01_optuna_10trials_and_batch_effect.png}{0.95}{Mười trials Optuna và ảnh hưởng của batch size.}{fig:nlu2-optuna}
 
-\subsection{Kết quả trên tập vàng}
+\subsection{Kết quả trên Gold set}
 
 \begin{table}[H]
 \centering\small
-\caption{Accuracy trên 265 câu kiểm tra của tập vàng, đầu vào là văn bản gốc hoặc kết quả của LoRA v2.}
+\caption{Accuracy trên 265 câu test của Gold set, đầu vào là ground-truth text hoặc kết quả của LoRA v2.}
 \label{tab:nlu-gold}
 \begin{tabularx}{\linewidth}{X c c c c}
 \toprule
-Đầu vào & Bộ luật & PhoBERT G19 & TF-IDF + LogReg & PhoBERT NLU v2 \\
+Đầu vào & Rule-based & PhoBERT G19 & TF-IDF + LogReg & PhoBERT NLU v2 \\
 \midrule
-Văn bản gốc & 93,58\% & 94,34\% & 96,98\% & 99,25\% \\
-Nhận dạng, sạch 1 m & 93,21\% & 94,72\% & 96,60\% & 98,87\% \\
-Ồn đám đông 20 dB, 1 m & 92,83\% & 93,96\% & 96,23\% & 98,49\% \\
-Ồn đám đông 10 dB, 2 m & 85,66\% & 89,06\% & 92,83\% & 93,21\% \\
-Ồn đám đông 5 dB, 3 m & 34,34\% & 34,34\% & 35,47\% & 36,23\% \\
+Ground-truth text & 93,58\% & 94,34\% & 96,98\% & 99,25\% \\
+ASR, clean 1 m & 93,21\% & 94,72\% & 96,60\% & 98,87\% \\
+Babble 20 dB, 1 m & 92,83\% & 93,96\% & 96,23\% & 98,49\% \\
+Babble 10 dB, 2 m & 85,66\% & 89,06\% & 92,83\% & 93,21\% \\
+Babble 5 dB, 3 m & 34,34\% & 34,34\% & 35,47\% & 36,23\% \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Kiểm định chéo 5 phần theo người nói trên 1.201 câu của 18 người không thuộc tập kiểm tra cho accuracy 99,33\% ± 0,51 khi sạch và 94,03\% ± 2,57 ở điều kiện 10 dB, 2 m. Mô hình được công khai tại \code{TDV/PhoBERT-base-v2-hospital-nlu-vi}.
+5-fold speaker-grouped cross-validation trên 1.201 câu của 18 người không thuộc test set cho accuracy 99,33\% ± 0,51 khi sạch và 94,03\% ± 2,57 ở điều kiện 10 dB, 2 m. Mô hình được công khai tại \code{TDV/PhoBERT-base-v2-hospital-nlu-vi}.
 
-\hinh{nlu/02_all_models_test_5tiers.png}{0.95}{Bốn phương án hiểu ý định trên năm mức đầu vào.}{fig:nlu2-tiers}
+\hinh{nlu/02_all_models_test_5tiers.png}{0.95}{Bốn phương án NLU trên năm mức đầu vào.}{fig:nlu2-tiers}
 
-\hinh{nlu/03_5fold_speaker_grouped_nlu_cv.png}{0.9}{Kiểm định chéo 5 phần theo người nói của PhoBERT NLU v2.}{fig:nlu2-cv}
+\hinh{nlu/03_5fold_speaker_grouped_nlu_cv.png}{0.9}{5-fold speaker-grouped cross-validation của PhoBERT NLU v2.}{fig:nlu2-cv}
 
 \subsection{Một lưu ý khi so PhoBERT G19 với NLU v2}
 
-Trong Bảng \ref{tab:nlu-gold}, PhoBERT G19 được chạy trên văn bản chưa tách từ, vì máy Windows dùng để đo không có Java cho VnCoreNLP. Trong khi đó G19 được huấn luyện trên văn bản đã tách từ. Như vậy G19 bị chấm trong điều kiện khác lúc huấn luyện, và các con số 94,72\% hay 89,06\% có thể thấp hơn năng lực thật của nó. Khoảng cách 4,15 điểm giữa NLU v2 và G19 ở điều kiện 10 dB, 2 m đã bao gồm cả phần thiệt thòi này. Để so công bằng, cần chạy lại G19 có tách từ. Dù vậy, NLU v2 vẫn là mô hình tốt nhất trên tập vàng, và là lựa chọn mặc định hiện tại.
+Trong Bảng \ref{tab:nlu-gold}, PhoBERT G19 được chạy trên văn bản chưa word segmentation, vì máy Windows dùng để đo không có Java cho VnCoreNLP. Trong khi đó G19 được train trên văn bản đã tách từ. Như vậy G19 bị chấm trong điều kiện khác lúc train, và các con số 94,72\% hay 89,06\% có thể thấp hơn năng lực thật của nó. Khoảng cách 4,15 điểm giữa NLU v2 và G19 ở điều kiện 10 dB, 2 m đã bao gồm cả phần thiệt thòi này. Để so sánh công bằng, cần chạy lại G19 có word segmentation. Dù vậy, NLU v2 vẫn là mô hình tốt nhất trên Gold set, và là lựa chọn mặc định hiện tại.
 
-Hai phép đo, của Mạnh trên lưới thử nghiệm đầu và của Vương trên tập vàng, đều cho cùng thứ hạng: khi dùng LoRA v2, PhoBERT G19 hơn bộ luật. Số tuyệt đối trên tập vàng thấp hơn vì tập vàng có câu nói tự nhiên của 23 người, trong khi lưới thử nghiệm đầu chỉ có câu đọc của một người.
+Hai phép đo, của Mạnh trên pilot grid và của Vương trên Gold set, đều cho cùng thứ hạng: khi dùng LoRA v2, PhoBERT G19 hơn rule-based. Số tuyệt đối trên Gold set thấp hơn vì Gold set có câu nói tự nhiên của 23 người, trong khi pilot grid chỉ có câu đọc của một người.
 
-\section{Đầu cuối với robot}
+\section{End-to-end với robot}
 
-Ghép LoRA v2, NLU v2 và bộ chọn hành động, so cặp hành động và đích với nhãn vàng trên 265 câu:
+Ghép LoRA v2, NLU v2 và dialogue policy, so cặp action và target với nhãn Gold trên 265 câu:
 
 \begin{table}[H]
 \centering\small
-\caption{Độ chính xác của cặp hành động và đích, cùng độ trễ, trên RTX 4060.}
+\caption{Độ chính xác của cặp action và target, cùng end-to-end latency trên RTX 4060.}
 \label{tab:e2e}
 \begin{tabular}{l c c}
 \toprule
-Đầu vào & Đúng & Độ trễ \\
+Đầu vào & Đúng & Latency \\
 \midrule
-Văn bản gốc & 100\% & 30 ms \\
-Sạch 1 m & 99,62\% & 563 ms \\
-Ồn đám đông 20 dB, 1 m & 99,62\% & 455 ms \\
-Ồn đám đông 10 dB, 2 m & 93,21\% & 672 ms \\
+Ground-truth text & 100\% & 30 ms \\
+Clean 1 m & 99,62\% & 563 ms \\
+Babble 20 dB, 1 m & 99,62\% & 455 ms \\
+Babble 10 dB, 2 m & 93,21\% & 672 ms \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Bản thân PhoBERT chỉ mất 9 tới 31 ms. Tổng độ trễ từ 455 tới 672 ms, thấp hơn nhiều so với 1.212 ms của lần chạy đầu cuối ban đầu. Tuy nhiên hai lần đo dùng phần cứng khác nhau, Apple MPS và RTX 4060, nên chỉ nên so trên cùng một máy.
+Bản thân PhoBERT chỉ mất 9 tới 31 ms. Tổng end-to-end latency từ 455 tới 672 ms, thấp hơn nhiều so với 1.212 ms của lần chạy end-to-end ban đầu. Tuy nhiên hai lần đo dùng hardware khác nhau, Apple MPS và RTX 4060, nên chỉ nên so trên cùng một máy.
 
-\hinh{nlu/04_e2e_robot_policy_and_latency.png}{0.95}{Độ chính xác hành động và độ trễ đầu cuối theo điều kiện âm học.}{fig:e2e}
+\hinh{nlu/04_e2e_robot_policy_and_latency.png}{0.95}{Action accuracy và end-to-end latency theo điều kiện âm học.}{fig:e2e}
 
 \section{Hạn chế}
 
-Ở mức ồn đám đông 5 dB cách 3 m, mọi phương án chỉ đạt khoảng 35\%, vì lỗi đã nằm ở nhận dạng tiếng nói. Dữ liệu giọng trẻ em và người cao tuổi còn rất ít. Các phép đo dùng tiếng ồn mô phỏng, chưa có bộ thu âm thật bằng micro của robot trong bệnh viện.
+Ở mức babble noise 5 dB cách 3 m, mọi phương án chỉ đạt khoảng 35\%, vì lỗi đã nằm ở ASR. Dữ liệu giọng trẻ em và người cao tuổi còn rất ít. Các phép đo dùng tiếng ồn mô phỏng, chưa có bộ thu âm thật bằng micro của robot trong bệnh viện.

@@ -1,13 +1,14 @@
 % Báo cáo đồ án: Robot trợ lý dẫn đường bệnh viện
-% Biên dịch: xelatex main.tex (chạy 2 lần để có mục lục và số hình)
+% Biên dịch: xelatex main.tex (chạy 3 lần để cập nhật đúng số trang mục lục, danh sách hình và danh sách bảng)
 \documentclass[12pt,a4paper,oneside]{report}
 
 \usepackage{fontspec}
 \setmainfont{Times New Roman}
 \setsansfont{Arial}
-\setmonofont{Menlo}[Scale=0.82]
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}[Scale=0.88]}{\setmonofont{Menlo}[Scale=0.82]}
 
 \usepackage[a4paper,left=3cm,right=2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{caption}
@@ -20,6 +21,7 @@
 \usepackage{makecell}
 \usepackage{enumitem}
 \usepackage{xcolor}
+\definecolor{UTHRed}{HTML}{C8102E}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric,calc}
 \usepackage{listings}
@@ -74,25 +76,18 @@
 
 \begin{document}
 
-\begin{titlepage}
-\centering
-\vspace*{2cm}
-{\large ĐỒ ÁN CHUYÊN NGÀNH KHOA HỌC DỮ LIỆU\par}
-\vspace{2.5cm}
-{\LARGE Robot trợ lý dẫn đường bệnh viện\par}
-\vspace{0.6cm}
-{\large Mô phỏng 3D trên Godot, học tăng cường, thị giác máy tính\\
-và giao tiếp bằng tiếng Việt\par}
-\vspace{3cm}
-{\normalsize Bản nháp báo cáo kỹ thuật\par}
-\vfill
-{\normalsize Tháng 12 năm 2026\par}
-\end{titlepage}
+\input{cover}
+
+\pagenumbering{roman}
+\input{chapters/00_tom_tat}
+\clearpage
 
 \tableofcontents
 \listoffigures
 \listoftables
+\clearpage
 
+\pagenumbering{arabic}
 \include{chapters/01_tong_quan}
 \include{chapters/02_moi_truong_godot}
 \include{chapters/03_digital_twin}

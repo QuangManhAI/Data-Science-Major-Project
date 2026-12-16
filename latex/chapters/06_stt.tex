@@ -117,7 +117,7 @@ WER giảm khoảng một nửa. Tuy vậy, trên các câu chưa từng thấy 
 
 \subsection{Từ Bronze tới Gold}
 
-Vương tổ chức lại dataset theo ba tầng Bronze--Silver--Gold. Tầng Bronze gồm 1.553 bản ghi. Sau khi bỏ dữ liệu của người đã rút lui, lọc trùng và tách các giọng nhân bản, tầng Silver còn 1.466 bản ghi. Mỗi bản ghi qua năm bước xử lý tín hiệu: giải mã chịu lỗi gói vì 99,6\% tệp thực chất là WebM, Opus hoặc AAC; trim khoảng lặng thừa ở hai đầu, giữ lại viền 0,22 giây; pad 0,20 giây tiếng nền ở hai biên cho các tệp bị cắt sát; đưa âm lượng về $-23$ dBFS có giới hạn gain; và cộng một lớp noise rất nhỏ ở $-65$ dBFS cho các tệp bị device ép khoảng lặng về digital zero tuyệt đối, vì digital zero dễ làm Whisper bịa chữ (hallucination).
+Vương tổ chức lại dataset theo ba tầng Bronze--Silver--Gold. Tầng Bronze gồm 1.553 bản ghi. Sau khi loại bỏ dữ liệu rút quyền sử dụng (withdrawn consent), lọc bản trùng (dedup) và tách riêng các mẫu giọng tổng hợp (synthetic voice), tầng Silver còn 1.466 bản ghi. Mỗi bản ghi qua năm bước xử lý tín hiệu: giải mã chịu lỗi gói vì 99,6\% tệp thực chất là WebM, Opus hoặc AAC; trim khoảng lặng thừa ở hai đầu, giữ lại viền 0,22 giây; pad 0,20 giây tiếng nền ở hai biên cho các tệp bị cắt sát; đưa âm lượng về $-23$ dBFS có giới hạn gain; và cộng một lớp noise rất nhỏ ở $-65$ dBFS cho các tệp bị device ép khoảng lặng về digital zero tuyệt đối, vì digital zero dễ làm Whisper bịa chữ (hallucination).
 
 Phát hiện quan trọng nhất là nhiều nhãn không khớp với lời nói thật, đặc biệt ở câu nói tự nhiên. 486 mẫu nghi ngờ được relabel bằng Gemini, chạy bản flash trước rồi bản pro cho các trường hợp khó, sau đó có người verify lại. Blind audit 50 mẫu cho thấy 100\% nhãn mới khớp với lời nói.
 
@@ -127,7 +127,7 @@ Phát hiện quan trọng nhất là nhiều nhãn không khớp với lời nó
 
 \subsection{Gold set}
 
-Tầng Gold chia 946 mẫu train, 255 mẫu val và 265 mẫu test, 23 người nói, speaker-disjoint 100\%. Dataset này được công khai tại \code{TDV/robo-helper-hospital-vi-asr} trên Hugging Face.
+Tầng Gold chia 946 mẫu train, 255 mẫu val và 265 mẫu test, 23 người nói, speaker-disjoint 100\%. Dataset này được lưu trữ nội bộ ở chế độ riêng tư (private) tại \code{TDV/robo-helper-hospital-vi-asr} trên Hugging Face để bảo vệ quyền riêng tư người tham gia thu âm.
 
 \hinh{stt/03_gold_speaker_disjoint_split.png}{0.9}{Chia Gold set theo chuẩn speaker-disjoint.}{fig:gold-split}
 

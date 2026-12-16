@@ -163,7 +163,7 @@ Các bản về sau, như của Lạc và Nhật bản 2, còn ghép bàn tay n�
 
 \hinh{twin/lac_body_check.png}{0.95}{Body mesh hoàn chỉnh của Lạc nhìn từ trước, ba phần tư và bên. Các chấm đỏ là vertex của nhân vật chuẩn Rocketbox human\_m06, vẽ chồng lên để kiểm tra scan mesh đã khớp với skeleton sẽ dùng.}{fig:lac-bodycheck}
 
-Đầu ra là \code{npc\_bodies\_scan/<tên>.json} và \code{.png}. Tệp JSON chứa vertex, vector pháp tuyến, tọa độ UV, tam giác, danh sách xương, skinning weight, ma trận gắn và đường nối cổ. Mỗi người tốn khoảng 30 MB, nên hai thư mục \code{npc\_heads\_scan} và \code{npc\_bodies\_scan} được loại khỏi Git và chia sẻ qua kho dữ liệu Hugging Face \code{TDV/robo-helper-hospital-npc-twins}. Hiện kho này chứa đủ 8 Digital Twin: \code{ha\_v2}, \code{human\_m06}, \code{lac}, \code{nhat\_v2}, \code{patient\_m02}, \code{thuan}, \code{tien\_v2} và \code{vuong}, mỗi nhân vật 4 tệp.
+Đầu ra là \code{npc\_bodies\_scan/<tên>.json} và \code{.png}. Tệp JSON chứa vertex, vector pháp tuyến, tọa độ UV, tam giác, danh sách xương, skinning weight, ma trận gắn và đường nối cổ. Mỗi người tốn khoảng 30 MB, nên hai thư mục \code{npc\_heads\_scan} và \code{npc\_bodies\_scan} được loại khỏi Git và lưu trữ nội bộ ở chế độ riêng tư (private) trên Hugging Face (\code{TDV/robo-helper-hospital-npc-twins}). Hiện kho này chứa đủ 8 Digital Twin: \code{ha\_v2}, \code{human\_m06}, \code{lac}, \code{nhat\_v2}, \code{patient\_m02}, \code{thuan}, \code{tien\_v2} và \code{vuong}, mỗi nhân vật 4 tệp.
 
 \section{Chặng C: đưa vào Godot}
 

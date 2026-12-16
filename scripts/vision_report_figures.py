@@ -18,7 +18,8 @@ FIG.mkdir(parents=True, exist_ok=True)
 BLUE, ORANGE, AQUA, YELLOW, GRAY = "#257de0", "#f47230", "#00b894", "#f2a600", "#9a9a9a"
 TEXT, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 C = {"v6": ORANGE, "M2": AQUA, "T2b": BLUE}
-plt.rcParams.update({"font.family": "Arial", "font.size": 10, "axes.edgecolor": MUTED, "axes.labelcolor": TEXT,
+plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans"],
+                     "font.size": 10, "axes.edgecolor": MUTED, "axes.labelcolor": TEXT,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8,
                      "savefig.dpi": 220, "savefig.bbox": "tight"})
@@ -49,7 +50,7 @@ def fig_overview():
         "T2b": [role("T2b_yolo26s_bushle"), BT["T2b"]["map50"], role("T2b_yolo26s_bushle", "sim"),
                 GRID_R["T2b"]["overall"], GODOT["T2b"]["role_acc"]],
     }
-    names = {"v6": "Mô hình mô phỏng (v6)", "M2": "Mô hình trung gian (M2)", "T2b": "Mô hình thực tế (T2b)"}
+    names = {"v6": "Mô hình mô phỏng (v6)", "M2": "Mô hình lai (M2)", "T2b": "Mô hình thực tế (T2b)"}
     fig, ax = plt.subplots(figsize=(8.6, 3.8))
     w = 0.26
     for i, k in enumerate(vals):
@@ -68,9 +69,19 @@ def fig_overview():
 
 
 def fig_tradeoff():
-    pts = [("v6", "Z_sim_v6", ORANGE), ("v7", "Z_sim_v7boost", GRAY), ("R2", "R2_coco_f10_s0", GRAY),
+    pts = [("v6", "Z_sim_v6", ORANGE), ("v7-Boost", "Z_sim_v7boost", GRAY), ("R2", "R2_coco_f10_s0", GRAY),
            ("R3", "R3_sim_f10_s0", GRAY), ("N1", "N1_mix_r1", GRAY), ("T2", "T2_yolo26s", GRAY),
            ("M2", "M2_bushle_f0", AQUA), ("T2b", "T2b_yolo26s_bushle", BLUE)]
+    offsets = {
+        "v6": (2.2, 2.2, "left"),
+        "v7-Boost": (2.2, -4.5, "left"),
+        "N1": (-2.2, 0.5, "right"),
+        "R3": (-2.2, -1.8, "right"),
+        "M2": (2.0, 1.2, "left"),
+        "T2": (2.0, -1.2, "left"),
+        "T2b": (2.0, -1.2, "left"),
+        "R2": (2.0, -1.2, "left"),
+    }
     fig, ax = plt.subplots(figsize=(6.4, 4.4))
     ax.axhspan(90, 100, xmin=0, xmax=1, color=GRID, alpha=0.35, lw=0)
     ax.axvline(85, color=MUTED, lw=0.8, ls="--")
@@ -78,20 +89,14 @@ def fig_tradeoff():
         x, y = role(tag), role(tag, "sim")
         big = col != GRAY
         ax.scatter(x, y, s=90 if big else 45, color=col, edgecolor="white", linewidth=2, zorder=4 if big else 3)
-        dx, dy, ha = (1.5, 1.5, "left")
-        if name in ("T2", "R2"):
-            dy = -4.5
-        if name == "v7":
-            dy = -5.5
-        if name == "v6":
-            dy = 2.5
+        dx, dy, ha = offsets.get(name, (1.5, 1.5, "left"))
         ax.annotate(name, (x, y), xytext=(x + dx, y + dy), fontsize=9, color=TEXT, ha=ha)
-    ax.set_xlim(0, 100)
+    ax.set_xlim(0, 105)
     ax.set_ylim(30, 100)
-    ax.set_xlabel("mAP50 trên ảnh thật, 139 ảnh (%)")
-    ax.set_ylabel("mAP50 trên ảnh mô phỏng, 884 ảnh (%)")
-    ax.text(86, 33, "Real từ 85", fontsize=8, color=MUTED)
-    ax.text(40, 91, "Sim từ 90", fontsize=8, color=MUTED)
+    ax.set_xlabel("mAP@50 trên ảnh thật Hale485, 139 ảnh (%)")
+    ax.set_ylabel("mAP@50 trên ảnh mô phỏng Godot, 884 ảnh (%)")
+    ax.text(86.2, 33, "Ảnh thật ≥ 85", fontsize=8, color=MUTED)
+    ax.text(40, 91, "Mô phỏng ≥ 90", fontsize=8, color=MUTED)
     fig.savefig(FIG / "tradeoff_real_sim.png")
     plt.close(fig)
 
@@ -112,7 +117,7 @@ def fig_curve():
     ax.set_xlim(8, 520)
     ax.set_ylim(50, 100)
     ax.set_xlabel("Lượng ảnh thật dùng để huấn luyện (100% là 744 ảnh)")
-    ax.set_ylabel("mAP50 trên ảnh thật (%)")
+    ax.set_ylabel("mAP@50 trên ảnh thật (%)")
     fig.savefig(FIG / "data_curve_coco_vs_sim.png")
     plt.close(fig)
 
@@ -179,6 +184,16 @@ def fig_gallery():
     canvas.save(FIG / "three_models_gallery.jpg", quality=88)
 
 
-for f in (fig_overview, fig_tradeoff, fig_curve, fig_grid_dist, fig_gallery):
-    f()
-    print("ok", f.__name__)
+if __name__ == "__main__":
+    import sys
+
+    skip_gallery = "--skip-gallery" in sys.argv
+    for f in (fig_overview, fig_tradeoff, fig_curve, fig_grid_dist):
+        f()
+        print("ok", f.__name__)
+    if not skip_gallery:
+        if (ROOT / "experiments/vision_real_first/runs/M2_bushle_f0/weights/best.pt").is_file():
+            fig_gallery()
+            print("ok fig_gallery")
+        else:
+            print("skip fig_gallery (local weights/images not found)")

@@ -97,3 +97,20 @@ voices_quangbinh_nhatrang.zip
 # Ảnh mặt người nổi tiếng VN (fptudsc/face-celeb-vietnamese) + mặt NPC cắt ra: chỉ dùng thử nghiệm nội bộ, không commit
 /data/faces_vn/
 /sim_vision/godot/assets/textures/npc_faces/
+/sim_vision/godot/assets/textures/npc_faces_3d/
+/sim_vision/godot/assets/textures/npc_heads_tu/
+/sim_vision/godot/assets/textures/npc_heads_scan/
+/sim_vision/godot/assets/textures/npc_bodies_scan/
+
+# FaceScape (giấy phép NC, không phân phối): không commit
+/models/facescape/
+
+# Tài sản nặng NPC & gói bàn giao (đã lưu trên Hugging Face Private — xem 03_existing_npc_methodology_and_storage.md)
+/sim_vision/godot/assets/models/hsrd100_bench/
+/exports/
+/thu-video-3d/
+**/.cache/
+/experiments/results/valid_gate_v1/godot_empty_gate1/
+/experiments/results/valid_gate_v1/blend/
+/experiments/results/real_npc_bench/godot_renders/
+/docs/AI-Human-logs/huy/feat/use-exist-npc/error/bad_walk_animation.mp4

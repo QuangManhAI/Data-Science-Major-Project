@@ -84,8 +84,8 @@ Tổng dung lượng dữ liệu/asset nặng còn giữ cục bộ trên máy W
 
 | Tầng | Thành phần cụ thể (dung lượng đo thực tế trên đĩa) | Tổng | Chỗ lưu hợp lý & Quy tắc truy cập |
 |---|---|---:|---|
-| **Tầng 1 — Dataset & Benchmark NPC Có sẵn (CC BY 4.0 / MIT)** | • `data/external/hsrd100/` (`2,823.8 MB` — scan + 6 DSLR ảnh/người)<br>• `data/external/valid/` (`39.2 MB` — FBX gốc VALID)<br>• `sim_vision/godot/assets/models/hsrd100_bench/` (`172.6 MB` — 14 GLB bench)<br>• `experiments/results/valid_gate_v1/blend/` (`78.5 MB` — bỏ `*.blend1`)<br>• `experiments/results/real_npc_bench/godot_renders/` (`104.1 MB` — 271 ảnh)<br>• `docs/AI-Human-logs/huy/feat/use-exist-npc/error/bad_walk_animation.mp4` (`20.2 MB`) | **`~3.24 GB`** | **Hugging Face Dataset Private của nhóm** (cùng mô hình `ManhQuangAI/Robot-tics` trong `SETUP_FROM_HF.md`, hoặc tạo repo riêng `notworLe/hospital-npc-existing-assets` **Private**). Giữ nguyên cây thư mục khớp 1:1 với repo để máy mới tải thẳng bằng `hf download ... --local-dir .`. *(Tuỳ chọn sao lưu lạnh bản `.zip` lên MinIO `major-be-fe` hoặc Google Drive nhóm.)* |
-| **Tầng 2 — Digital Twin 3D Quét Người thật & Dữ liệu Sinh trắc học (Riêng tư nhóm)** | • `thu-video-3d/` (`1,235.9 MB` — video quay 360° người thật; **đã có sẵn trên HF private `notworLe/thu-video-3d`**)<br>• `exports/npc_bundles/{thuan_v7,lam_v8}` (`207.9 MB` — bundle runtime + `manifest.json` SHA-256)<br>• `sim_vision/godot/assets/textures/npc_faces_3d/` (`20.1 MB`) & `npc_heads_tu/` (`84.1 MB`) | **`~1.55 GB`** | **Chỉ lưu trên Hugging Face Private hạn chế thành viên** (vd. `notworLe/thu-video-3d` nhánh/thư mục `bundles/` hoặc `ManhQuangAI/Robot-tics` mục `npc_twins/`). **Tuyệt đối không đẩy lên repo public.** Mỗi nhân vật đóng gói đúng chuẩn `exports/npc_bundles/<id>_<ver>/` kèm `manifest.json` + SHA-256 + `README_IMPORT.md`. |
+| **Tầng 1 — Dataset & Benchmark NPC Có sẵn (CC BY 4.0 / MIT)** | • `data/external/hsrd100/` (`2,823.8 MB` — tải tự động từ HF gốc `digitalrealitylab/HSRD-100`)<br>• `data/external/valid/` (`39.2 MB` — FBX gốc VALID)<br>• `sim_vision/godot/assets/models/hsrd100_bench/` (`172.6 MB` — 14 GLB bench)<br>• `experiments/results/valid_gate_v1/blend/*.blend` (`58.3 MB` — đã bỏ `*.blend1`)<br>• `experiments/results/real_npc_bench/godot_renders/` (`104.1 MB` — 271 ảnh)<br>• `docs/AI-Human-logs/huy/feat/use-exist-npc/error/bad_walk_animation.mp4` (`20.2 MB`) | **`381.65 MB`** *(chưa gồm 2.82 GB raw HSRD)* | **Đã upload lên HF Dataset Private [`notworLe/hospital-npc-existing-assets`](https://huggingface.co/datasets/notworLe/hospital-npc-existing-assets)** (`private=True`, commit `744166a`, `347` file + `manifest_sha256.json` + `README.md`). Cây thư mục khớp 1:1 với repo để máy mới tải thẳng bằng `hf download ... --local-dir .`. |
+| **Tầng 2 — Digital Twin 3D Quét Người thật & Dữ liệu Sinh trắc học (Riêng tư nhóm)** | • `exports/npc_bundles/{thuan_v7,lam_v8}` (`207.85 MB` — bundle runtime + `.zip` + `manifest.json` SHA-256)<br>• `sim_vision/godot/assets/textures/npc_faces_3d/` (`20.1 MB`) & `npc_heads_tu/` (`84.1 MB` — giữ cục bộ, đã `.gitignore`) | **`312.0 MB`** | **Đã upload `exports/npc_bundles/` lên HF Dataset Private riêng [`notworLe/hospital-npc-twins-private`](https://huggingface.co/datasets/notworLe/hospital-npc-twins-private)** (`private=True`, commit `bffcd7b`, `20` file trong `bundles/`). **Không đẩy vào `notworLe/thu-video-3d`** vì kiểm tra thực tế cho thấy `notworLe/thu-video-3d` đang đặt `private=False` (Public). |
 | **Tầng 3 — Tài sản Giấy phép Non-Commercial Cấm Phân phối lại** | • `models/facescape/` (`770.8 MB` — `facescape_bm_v1.6_*.npz` `721.5 MB` + `TU-Model/` + `License_Agreement.pdf`) | **`~0.77 GB`** | **Chỉ giữ cục bộ hoặc kho lưu trữ nội bộ có kiểm soát truy cập trong nhóm nghiên cứu** (KHÔNG đưa lên Git, KHÔNG đưa lên HF public). Thành viên mới tải từ nguồn chính thức FaceScape sau khi đồng ý `License_Agreement.pdf`. |
 | **Tầng 4 — Cache & File Trung gian KHÔNG cần sao lưu** | • `experiments/results/valid_gate_v1/godot_empty_gate1/` (`262.7 MB`, chứa `.godot/imported/*.scn` `150 MB`)<br>• `experiments/results/valid_gate_v1/{angle_previews,extracted_textures,hsrd_*,gate1_renders raw,gate2_renders raw}` (`~76 MB`)<br>• `thu-video-3d/.cache/huggingface/` (cache HF)<br>• `experiments/results/valid_gate_v1/blend/*.blend1` (backup Blender)<br>• `docs/AI-Human-logs/huy/feat/render-3d/` (`428.2 MB` — bản chốt `thuan/v7`, `lam/v8`, `docs/` **đã commit trên `origin/antigravity`**) | **`~0.77 GB`** | **Bỏ qua khi gom backup** (tái tạo 100% từ script hoặc đã có trên nhánh `origin/antigravity`). Có thể xóa `.godot/` và `.cache/huggingface/` bất cứ lúc nào để giải phóng ổ cứng. |
 
@@ -136,13 +136,19 @@ sim_vision\python\.venv\Scripts\hf.exe repo create notworLe/hospital-npc-existin
 # Upload toàn bộ thư mục staging (hỗ trợ resume, tự chia chunk cho file lớn)
 sim_vision\python\.venv\Scripts\hf.exe upload notworLe/hospital-npc-existing-assets exports\hf_existing_npc_stage . --repo-type dataset --commit-message "Upload existing-NPC benchmark assets (HSRD-100 bench, VALID raw/blend, renders)"
 
-# Với Digital Twin bundles (Tầng 2 — riêng tư): đẩy tách riêng vào repo private thu-video-3d
-sim_vision\python\.venv\Scripts\hf.exe upload notworLe/thu-video-3d exports\npc_bundles bundles --repo-type dataset --commit-message "Upload thuan_v7 and lam_v8 Godot import bundles"
+# Với Digital Twin bundles (Tầng 2 — riêng tư): đẩy tách riêng vào repo private hospital-npc-twins-private
+hf repo create notworLe/hospital-npc-twins-private --repo-type dataset --private
+hf upload notworLe/hospital-npc-twins-private exports\npc_bundles bundles --repo-type dataset --commit-message "Upload thuan_v7 and lam_v8 Godot import bundles (private)"
 ```
 
 #### Bước 3 — Khôi phục trên máy mới bằng đúng 1 lệnh (giống `SETUP_FROM_HF.md`)
 ```powershell
-sim_vision\python\.venv\Scripts\hf.exe download notworLe/hospital-npc-existing-assets --repo-type dataset --local-dir . --exclude "README.md" --exclude "manifest_sha256.json"
+# Khôi phục Tầng 1 (NPC có sẵn & benchmark)
+hf download notworLe/hospital-npc-existing-assets --repo-type dataset --local-dir . --exclude "README.md" --exclude "manifest_sha256.json"
+
+# (Tuỳ chọn) Khôi phục Tầng 2 (Digital Twin bundles thuan_v7, lam_v8)
+hf download notworLe/hospital-npc-twins-private --repo-type dataset --local-dir exports\npc_bundles --include "bundles/*"
+
 Remove-Item -Recurse -Force .cache\huggingface -ErrorAction SilentlyContinue
 ```
 

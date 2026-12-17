@@ -54,6 +54,7 @@ from src.utils.checkpoint_utils import seed_everything  # noqa: E402
 CKPT_PREFIX = "PPOHospital-EngageV3-Godot"
 YOLO_PORT0 = 8781
 DEFAULT_INIT = REPO_ROOT / "experiments" / "checkpoints" / "PPOHospital-EngageV3_best.pt"
+DEFAULT_YOLO_MODEL = REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n_hospital_robot_best_map92.6.pt"
 
 
 class Fragment:
@@ -372,8 +373,16 @@ def yolo_port(args: argparse.Namespace, i: int, kind: str) -> int:
     return YOLO_PORT0 + i + (args.envs if kind == "eval" else 0)
 
 
-def launch_yolo(port: int, log_dir: Path) -> subprocess.Popen:
-    model = REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n_hospital_robot_best_map92.6.pt"
+def launch_yolo(port: int, log_dir: Path, model_path: str = "") -> subprocess.Popen:
+    if model_path:
+        mp = Path(model_path)
+        if not mp.is_absolute() and not mp.is_file():
+            mp = REPO_ROOT / model_path
+        if not mp.is_file():
+            raise FileNotFoundError(f"YOLO model not found: {model_path} (resolved: {mp})")
+        model = mp
+    else:
+        model = DEFAULT_YOLO_MODEL
     cmd = [_python_bin(), "yolo_server.py", "--port", str(port)]
     if model.is_file():
         cmd += ["--model", str(model)]
@@ -418,7 +427,7 @@ async def amain(args: argparse.Namespace) -> None:
                 )
             for kind, n in (("train", args.envs), ("eval", args.eval_envs)):
                 for i in range(n):
-                    procs.append(launch_yolo(yolo_port(args, i, kind), log_dir))
+                    procs.append(launch_yolo(yolo_port(args, i, kind), log_dir, args.yolo_model))
             for port in [8766] + [yolo_port(args, i, "train") for i in range(args.envs)] \
                     + [yolo_port(args, i, "eval") for i in range(args.eval_envs)]:
                 if not wait_port(port):
@@ -510,6 +519,7 @@ def main() -> None:
     p.add_argument("--max-restarts", type=int, default=8, help="Max crash respawns per Godot worker")
     p.add_argument("--room-scene", default="", help="Optional Godot room scene path (e.g. res://scenes/room_test.tscn)")
     p.add_argument("--layout", default="", help="Optional hospital_layout JSON path (e.g. src/training/hospital_layout_test.json)")
+    p.add_argument("--yolo-model", default="", help="Optional YOLO .pt weights path for yolo_server.py")
     p.add_argument("--out", default=str(REPO_ROOT / "experiments" / "train"))
     args = p.parse_args()
     if args.eval_only:

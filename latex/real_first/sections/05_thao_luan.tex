@@ -1,0 +1,87 @@
+\chapter{Thảo luận và kết luận}
+\label{ch:thao-luan}
+
+\section{Vì sao tách hai mô hình là hướng đúng}
+
+Mục tiêu của nhóm là hạn chế huấn luyện lại khi đưa robot từ Godot ra bệnh viện thật. Các kết quả cho thấy mục tiêu này đạt được tốt nhất khi phân biệt rõ cái gì phải học lại và cái gì không.
+
+\begin{table}[H]
+\centering
+\caption{Phần nào phải huấn luyện lại khi ra thực tế.}
+\label{tab:tang}
+\begin{tabularx}{\linewidth}{lXl}
+\toprule
+Tầng & Dùng gì ngoài đời & Huấn luyện lại \\
+\midrule
+Phát hiện người và vai trò & R2, tinh chỉnh YOLO26n COCO trên ảnh thật & Có, vài chục phút \\
+Nhận lại đúng người & OSNet và SFace, ghi nhớ bằng nhân vật số, đúng 86,4\% & Không \\
+Chính sách điều hướng & Chính sách học trong Godot & Không \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Phần duy nhất phải học lại là bộ phát hiện, và đây cũng là phần rẻ nhất. Phần đắt nhất là chính sách học tăng cường, cần hàng triệu bước thử, vẫn được học một lần trong Godot. Kiến trúc tách giữ cho hai phần này độc lập thông qua một giao diện cố định gồm mã lớp, tọa độ hộp và độ tin cậy.
+
+So với mô hình chung, kiến trúc tách có bốn lợi thế đã được đo:
+
+\begin{enumerate}
+\item Mỗi miền dùng mô hình tốt nhất cho miền đó. Hệ hai mô hình đạt 93,3 trên ảnh thật và 93,9 trên ảnh mô phỏng, cao hơn mọi mô hình đơn lẻ ở miền yếu hơn của nó.
+\item Mô hình thực tế được chọn theo đúng tập kiểm tra thực tế, không phải theo một điểm tổng hợp chia đôi hai miền.
+\item Cập nhật rẻ. Khi có thêm ảnh thật, chỉ cần tinh chỉnh lại R2 trên ảnh thật, không phải chạy lại đường ống trộn với hàng nghìn ảnh mô phỏng.
+\item Ít chỗ sinh lỗi. Không cần mặt nạ theo miền, hàm mất mát nhiều tầng hay điểm tổng hợp. Mười lăm lỗi trong BUG-03 phần lớn nằm ở chính những thành phần này.
+\end{enumerate}
+
+\section{Vai trò của Godot và nhân vật số sau khi tách}
+
+Một kết quả cần nói thẳng: với riêng bộ phát hiện người, dữ liệu mô phỏng không thay được ảnh thật, và khởi tạo từ mô hình mô phỏng còn kém hơn khởi tạo từ COCO. Điều này không làm Godot hay nhân vật số trở nên thừa, mà xác định đúng chỗ chúng có giá trị.
+
+Godot vẫn là nơi duy nhất huấn luyện được chính sách điều hướng một cách an toàn, nơi chạy lại cùng một kịch bản nhiều lần để kiểm thử toàn hệ thống, và nơi tạo các tình huống hiếm. Nhân vật số dựng từ người thật có tác dụng rõ ở tầng nhận lại người, đo trực tiếp ở Mục \ref{sec:twin}. Robot chỉ ghi nhớ một người bằng ba khung hình nhân vật số trong Godot rồi nhận đúng người thật 86,4\% số lần trong năm người, so với 20\% nếu không có nhân vật số và 97,7\% nếu có sẵn ảnh thật. Nghĩa là robot có thể ghi nhớ một bệnh nhân từ bản sao số và nhận ra người đó ngoài đời mà không cần chụp trước hay huấn luyện lại. Đây là đúng mục tiêu ban đầu, chỉ là nó đạt được ở tầng danh tính chứ không phải ở tầng phát hiện.
+
+\section{Vì sao bộ phát hiện gãy còn tầng danh tính thì không}
+
+Hai tầng thị giác dùng mô phỏng theo hai cách khác nhau, và kết quả cũng khác nhau rõ rệt.
+
+\begin{table}[H]
+\centering
+\caption{Mô phỏng được dùng thế nào ở từng tầng và kết quả ngoài đời.}
+\label{tab:hoc-tu-dau}
+\begin{tabularx}{\linewidth}{lXXl}
+\toprule
+Tầng & Mô hình học từ & Mô phỏng dùng để & Ngoài đời \\
+\midrule
+Phát hiện, Sim v6 & ảnh Godot & dạy mô hình & 5,8 mAP50 \\
+Phát hiện, R2 & ảnh thật & không dùng & 93,3 mAP50 \\
+Danh tính, OSNet và SFace & ảnh người thật & làm mẫu ghi nhớ & 86,4\% nhận đúng \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Sim v6 học trực tiếp từ ảnh Godot nên học luôn cả ánh sáng, chất liệu và nền tường của Godot, và mất khả năng nhận người thật. OSNet và SFace được huấn luyện sẵn trên người thật. Nhân vật số chỉ đóng vai mẫu để so sánh, mô hình không học gì từ mô phỏng, nên khả năng nhận người của nó còn nguyên.
+
+Khoảng chênh còn lại của tầng danh tính, 86,4\% so với 97,7\% khi ghi nhớ bằng ảnh thật, là điều tất yếu: nhân vật số dù giống đến đâu vẫn là bản dựng lại, khác người thật ở chất liệu, ánh sáng và độ chi tiết. Ba cách chỉnh cách ghi nhớ ở Mục \ref{sec:twin} không thu hẹp được khoảng này, xác nhận rằng phần chênh nằm ở bản thân nhân vật số. Mức 86,4\% vẫn đủ dùng cho việc chọn đúng người trong số những người đang có mặt, và cao hơn nhiều so với 20\% khi không có nhân vật số.
+
+Bài học chung cho dự án: mô hình nên học từ dữ liệu thật, còn mô phỏng và nhân vật số dùng để cung cấp mẫu, kịch bản và môi trường kiểm thử. Kiến trúc hai mô hình đi đúng theo nguyên tắc này.
+
+\section{Giới hạn}
+
+\begin{itemize}
+\item Tập kiểm tra ảnh thật có 139 ảnh từ 623 ảnh gốc, phần lớn là ảnh công khai trên mạng, chưa phải ảnh từ camera của robot trong bệnh viện nơi triển khai. Khoảng tin cậy của mAP vai trò rộng khoảng 6 đến 10 điểm.
+\item Bộ ảnh lưới của nhóm chỉ chấm việc tìm ra người. Các thành viên không có vai trò bệnh nhân hay bác sĩ nên vai trò không được chấm, và hộp thừa cũng không bị phạt.
+\item Nguồn giam\_sat có nhãn do máy gán và quy ước nhãn đã thay đổi giữa hai phiên bản, nên kết quả trên nguồn này được tách riêng và không dùng để kết luận về E4.
+\item Lớp patient trong dữ liệu công khai thực chất là người không phải nhân viên, bao gồm cả người nhà. Nếu robot cần phân biệt bệnh nhân với người nhà thì cần thêm nhãn hoặc dựa vào tầng nhận lại người.
+\item Mô hình thực tế chỉ xuất hai lớp người, còn v6 trong Godot xuất thêm 15 lớp thiết bị. Các chính sách đang dùng, V2 21 chiều và V3 59 chiều, không đọc các lớp thiết bị này: phần vật cản trong vector quan sát lấy từ 15 tia của camera độ sâu (\path{rl_policy_server.py}, hàm \code{\_to\_v2}). Chỉ chính sách cũ V1 29 chiều dựng vật cản từ hộp thiết bị. Vì vậy robot thật cần một camera độ sâu thay cho các lớp thiết bị, và nếu cần gọi tên thiết bị ngoài đời thì nên dùng một mô đun riêng như mô hình phát hiện theo từ khóa, không cần thêm lớp vào R2.
+\item Độ tin cậy là một ô trong vector quan sát. Phân bố độ tin cậy của R2 trên ảnh thật có thể khác của v6 trong Godot. Cần kiểm tra chính sách với R2 trên một đoạn video thật trước khi triển khai.
+\end{itemize}
+
+\section{Việc tiếp theo}
+
+\begin{enumerate}
+\item Quay và gắn nhãn 300 đến 500 ảnh từ đúng camera robot tại nơi triển khai, dùng làm tập kiểm tra cuối và thêm một phần vào huấn luyện.
+\item Thêm ảnh tối và ngược sáng vào dữ liệu huấn luyện của R2, vì đây là chỗ R2 còn yếu nhất trên ảnh lưới.
+\item Cải thiện ghi nhớ bằng nhân vật số ở 1 mét và dưới ánh sáng ngược, ví dụ ghi nhớ thêm khung hình gần và render nhân vật số dưới nhiều kiểu ánh sáng.
+\item Chạy chính sách với R2 trên video thật và so phân bố độ tin cậy với v6 trong Godot.
+\end{enumerate}
+
+\section{Kết luận}
+
+Mô hình mô phỏng không dùng thẳng được ngoài đời, và một mô hình chung buộc phải đánh đổi giữa hai miền. Tách thành mô hình mô phỏng cho Godot và mô hình thực tế cho robot cho kết quả tốt nhất ở cả hai miền, với chi phí huấn luyện lại chỉ vài chục phút trên ảnh thật và không phải huấn luyện lại chính sách. Hướng tách vì vậy vừa đúng về kết quả, vừa hiệu quả về chi phí, và phù hợp với mục tiêu hạn chế huấn luyện lại khi đưa robot từ mô phỏng ra thực tế.

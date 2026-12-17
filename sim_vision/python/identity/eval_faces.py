@@ -4,7 +4,8 @@ Thí nghiệm "dán mặt người thật lên NPC": hai bộ ảnh cùng cảnh
 một bộ mặt Rocketbox gốc, một bộ dán ảnh mặt người thật (--faces). Ghi nhớ từ 1 frame (đứng, nhìn thẳng, 2 m);
 đúng = giống người đã ghi nhớ hơn 9 người còn lại. SFace chỉ để đo, robot không dùng khi chạy.
 
-Chạy: .venv/bin/python -m identity.eval_faces <bộ_gốc> <bộ_mặt_dán> [--out ../reports/face_paste_eval.md]
+Chạy: .venv/bin/python -m identity.eval_faces <bộ_gốc> <bộ_mặt_dán> [<bộ_mặt_3d>] [--out ../reports/face_paste_eval.md]
+Bộ thứ ba (tuỳ chọn): mặt 3D FaceScape fit theo cùng ảnh (capture_identity.gd --faces3d, identity/make_npc_faces_3d.py).
 """
 
 from __future__ import annotations
@@ -100,12 +101,19 @@ def main(argv: list[str] | None = None) -> int:
     a = argparse.ArgumentParser()
     a.add_argument("base", type=Path)
     a.add_argument("pasted", type=Path)
+    a.add_argument("face3d", type=Path, nargs="?", help="bộ ảnh mặt 3D FaceScape (--faces3d)")
+    a.add_argument("headstu", type=Path, nargs="?", help="bộ ảnh đầu quét FaceScape TU (--headstu)")
     a.add_argument("--out", type=Path, default=PROJECT_ROOT / "sim_vision" / "reports" / "face_paste_eval.md")
     args = a.parse_args(sys.argv[1:] if argv is None else argv)
     lines = ["# Dán mặt người thật lên NPC: nhận diện bằng mặt vs toàn thân", "",
              "Camera robot (1.2 m, 640×480), hành lang tầng 1, 10 NPC, 1–6 m, 8 hướng, đứng / đang đi.",
              "Mặt: YuNet + SFace (ngưỡng 0.363). Toàn thân: OSNet x0.25. Box người: YOLO của robot.", ""]
-    for name, cap in [("Mặt Rocketbox gốc", args.base), ("Dán ảnh mặt người thật", args.pasted)]:
+    sets = [("Mặt Rocketbox gốc", args.base), ("Dán ảnh mặt người thật", args.pasted)]
+    if args.face3d is not None:
+        sets.append(("Mặt 3D FaceScape fit theo ảnh người thật", args.face3d))
+    if args.headstu is not None:
+        sets.append(("Đầu quét FaceScape TU-Model (+ nhãn cầu)", args.headstu))
+    for name, cap in sets:
         df = extract(cap)
         p, n = evaluate(df)
         lines += section(name, df, p, n)

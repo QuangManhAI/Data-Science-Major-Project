@@ -1,0 +1,42 @@
+\chapter{Kết luận và hướng phát triển}
+\label{ch:ketluan}
+
+\section{Những gì đã làm được}
+
+Nhóm đã xây dựng một robot trợ lý dẫn đường hoàn chỉnh trong mô phỏng, từ lúc phát hiện bệnh nhân, hỏi chuyện bằng tiếng Việt, hiểu yêu cầu, tới lúc dẫn họ qua nhiều tầng và trao lại.
+
+\begin{table}[H]
+\centering\small
+\caption{Kết quả chính của từng mảng.}
+\label{tab:kpi}
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Mảng & Kết quả \\
+\midrule
+Môi trường Godot & Bệnh viện ba tầng và một bệnh viện kiểm tra khác layout; SimClock đồng bộ với các dịch vụ Python; 168 GUT test Godot và 425 test Python pass \\
+Digital Twin & Pipeline từ hai video điện thoại thành nhân vật 3D có rigging; 8 Digital Twin đã đưa vào bệnh viện; OSNet Re-ID đạt 100\% sim-to-real ở hai nhân vật có bộ benchmark đầy đủ \\
+RL Navigation & RL policy 59 chiều điều khiển di chuyển, head pitch và ask action; lockstep training trong Godot nâng score từ 0,4 lên 25,9; few-shot 30 ca trên bệnh viện mới nâng score từ $-5{,}00$ lên $4{,}62$ không catastrophic forgetting \\
+Vision & YOLO26n 17 lớp (\code{v6}) đạt 92,63\% mAP@50 ở 800$\times$800 (91,03\% ở 640$\times$640) trên ảnh mô phỏng; Re-ID bệnh nhân bằng OSNet x0.25 đúng 99\% khi dẫn đường; chuỗi trộn sạch v3 (\code{E7+WiSE-FT}) đạt 90,13\% mô phỏng 17 lớp với 0 ảo giác thiết bị; phương án tách ba bộ phát hiện cùng hợp đồng 2 lớp cho \code{v6} đạt 93,9\% trên mô phỏng, \code{M2} đạt 88,7\% ảnh thật / 94,3\% mô phỏng, và \code{T2b} đạt 93,4\% (Hale485) và 82,7\% (\code{bushle v4}) \\
+ASR (STT) & Full fine-tune giảm WER từ 19,05\% xuống 9,44\%; LoRA v2 đạt 1,87\% khi sạch và 11,05\% ở babble noise 10 dB, 2 m; trên pilot grid WER giảm từ 16,3\% xuống 7,1\% \\
+NLU (PhoBERT) & PhoBERT G19 kết hợp LoRA v2 đạt 97,4\%, vượt rule-based; PhoBERT NLU v2 đạt 99,25\% trên ground-truth text và 93,21\% ở 10 dB, 2 m trên Gold set; end-to-end latency 455 tới 672 ms \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Những điều rút ra}
+
+Đo trên dữ liệu thật thay đổi kết luận. YOLO đạt hơn 90\% trong Godot nhưng gần như không detect được người thật ngoài trời, và sim pretraining chưa bao giờ giúp ảnh thật tốt hơn khởi tạo từ COCO. Rule-based thắng PhoBERT khi ASR kém, nhưng thua khi ASR tốt hơn. RL policy học trong Godot đạt score cao trên bệnh viện quen nhưng mất 57\% hiệu quả khi chạy zero-shot trên bệnh viện lạ. Những phát hiện này chỉ có được nhờ đánh giá trên dữ liệu độc lập với tập train.
+
+Cách split dataset quyết định ý nghĩa của con số. Trong mảng giọng nói, cùng một baseline cho 19,05\% và 8,22\% trên hai test set khác nhau. Việc speaker overlap giữa các cách chia và việc mọi người đọc cùng kịch bản đều làm số liệu đẹp hơn thực tế nếu không kiểm soát.
+
+Tách hệ thống thành các microservice độc lập giúp nhóm làm việc song song và thay model dễ dàng, nhưng cũng sinh ra rủi ro lệch nhánh. Hiện trọng số \code{LoRA v2} (STT) đã được tích hợp làm mặc định trên nhánh \code{antigravity}, trong khi các bộ phát hiện mới (\code{M2}, \code{T2b}) vẫn đang chờ đóng gói tích hợp chính thức.
+
+\section{Hướng phát triển}
+
+\begin{enumerate}
+  \item Đóng gói và tích hợp trọng số \code{M2}, \code{T2b} vào \code{sim\_vision/python/detector.py}, bổ sung dữ liệu ảnh thật thiếu sáng/tầm xa có nhãn vai trò đúng góc camera robot (và mở rộng sang bộ 17 lớp \code{v4\_gold} nếu triển khai cần nhận diện thiết bị y tế ngoài đời), đồng thời áp dụng domain randomization lên đầu ra detector khi huấn luyện RL.
+  \item Train RL policy trên nhiều bệnh viện cùng lúc, thêm recurrent memory hoặc bản đồ dạng topological graph hành lang.
+  \item Thu thêm giọng trẻ em và người cao tuổi, đồng thời thu âm thật bằng micro của robot trong bệnh viện để thay cho tiếng ồn mô phỏng.
+  \item Chạy lại PhoBERT G19 có word segmentation trên Gold set để so sánh công bằng với NLU v2.
+  \item Thay 5-sector depth mô phỏng bằng camera RGB-D hoặc Depth Anything V2 và thử trên khung robot thật.
+\end{enumerate}

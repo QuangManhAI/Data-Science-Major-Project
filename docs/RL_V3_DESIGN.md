@@ -1,6 +1,25 @@
-# RL V3: robot tự học cách đối mặt, hỏi và ghi nhớ người cần giúp
+# RL V3: Robot Tự Học Cách Đối Mặt, Hỏi và Ghi Nhớ Người Cần Giúp
 
-Ngày: 2026-11-12 · Nhánh: `feat/rl-v3-engagement` · Mốc trước V3: commit `f22b271`
+- **Motivation/Background**: Pure-Vision V2 (`21-D`) chỉ điều khiển di chuyển bằng luật viết tay ở phần tương tác (không tự quay về phía người nói, không tự ngẩng đầu tìm mặt để ReID, không tự hỏi hay quay lại hỏi bệnh nhân bị tụt lại). RL V3 đưa toàn bộ tương tác HRI, trí nhớ cục bộ và quay lại tái gắn kết bệnh nhân vào vòng lặp PPO.
+- **Purpose**: Đặc tả kiến trúc **Engage V3** hiện hành (**`59-D` observation → `4-D` continuous action**) và ghi lại đầy đủ tiến trình các vòng nâng cấp từ Vòng 1 đến Vòng 12 (train trực tiếp trong Godot 4.7.2).
+- **Overview Pipeline**: Khởi tạo từ V2 (`21-D`), mở rộng dần qua `31-D → 32-D → 35-D → 45-D → 59-D` trong `hospital_env_engage_v3.py`, train bằng PPO + teacher DAgger/BC rồi fine-tune trực tiếp trong Godot lockstep (`train_godot_v3.py`) để chọn checkpoint `PPOHospital-EngageV3_best.pt`.
+- **Detailed Plan**: Tóm tắt đặc tả hiện hành (`59-D`); §1 Vì sao có V3 & phân chia cảm biến/quyết định; §2 Quan sát gốc `31-D` & mở rộng lên `59-D`; §3 Hành động `4-D`; §4 Mô hình người & thưởng; §5 Train & đưa vào Godot; §6 Nhật ký kết quả Vòng 1–8, Vòng 9 (`45-D`), Vòng 10 (`45-D` chờ bệnh nhân), Vòng 11 (`59-D` quay lại hỏi), Vòng 12 (train trực tiếp trong Godot).
+- **References**: [`../src/training/hospital_env_engage_v3.py`](../src/training/hospital_env_engage_v3.py), [`../src/training/train_godot_v3.py`](../src/training/train_godot_v3.py), [`../src/training/local_memory.py`](../src/training/local_memory.py), [`../src/training/godot_reward.py`](../src/training/godot_reward.py), [`../sim_vision/python/rl_policy_server.py`](../sim_vision/python/rl_policy_server.py), [`experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md).
+- **Created**: 2026-11-12T06:27:16+07:00
+- **Last Updated**: 2026-12-10T18:05:00+07:00
+
+---
+
+[STATUS: ACTIVE]
+
+> [!IMPORTANT]
+> **Đặc tả Engage V3 hiện hành (`59-D` Observation / `4-D` Action):**
+> - **Quan sát hiện hành:** **`59-D`** (tiến hóa qua các vòng: `31-D` Vòng 1–3 → `32-D` → `35-D` Vòng 8 → `45-D` Vòng 9–10 → **`59-D` Vòng 11–12**, dùng 5-sector depth camera trước `86.4°` HFOV / `4.0 m`, không dùng LiDAR).
+> - **Hành động:** **`4-D` liên tục** `[v, omega, head_pitch, ask]`.
+> - **Checkpoint active:** `experiments/checkpoints/PPOHospital-EngageV3_best.pt` (Vòng 12 — fine-tune trong Godot 4.7.2 ở cập nhật `52` từ Vòng 11c `PPOHospital-EngageV3_round11c_59d.pt`; bật bằng `run_simulation.py --controller rl --policy v3`).
+> - Các mục bên dưới giữ nguyên mạch nhật ký theo thời gian từ bản thiết kế `31-D` ban đầu tới Vòng 12 (`59-D`).
+
+Ngày khởi tạo: 2026-11-12 · Mốc trước V3: commit `f22b271` · Nhánh hiện hành: `antigravity` (hợp nhất từ `feat/rl-v3-engagement`).
 
 ## Vì sao có V3
 
@@ -22,7 +41,12 @@ không có bước hỏi, đối mặt, ghi nhớ. V3 đưa các bước đó v�
 
 Cử chỉ tay vẫn là luật, gắn theo hành động "hỏi" (vẫy) và "dẫn" (chỉ), không đưa vào RL.
 
-## Quan sát: 31-D (21-D của V2 + 10 mới)
+## Quan sát: Tiến hóa từ 31-D ban đầu lên 59-D hiện hành
+
+> Bảng dưới mô tả **31 ô gốc (`0..30`)** ở Vòng 1–3; các vòng sau giữ nguyên các ô trước đó và nối thêm:
+> - **32-D / 35-D (Vòng 8):** + cờ mặt đã gặp (`[31]`) và hướng giọng nói ghi nhớ (`[32..34]`).
+> - **45-D (Vòng 9–10):** + trí nhớ vật cản 6 sector ngoài khung nhìn (`[35..40]`), tín hiệu gỡ kẹt (`[41]`), box người lớn nhất (`[42..44]`).
+> - **59-D (Vòng 11–12, bản đang chạy trong [`hospital_env_engage_v3.py`](../src/training/hospital_env_engage_v3.py) & [`rl_policy_server.py`](../sim_vision/python/rl_policy_server.py)):** + cờ "đã gặp" & 2 slot người kế tiếp (`[45..53]`, [`local_memory.py`](../src/training/local_memory.py)) + `PatientTrack` bệnh nhân đang dẫn (`[54..58]`).
 
 | Chỉ số | Ý nghĩa | Nguồn khi chạy Godot / robot thật |
 |---|---|---|
@@ -83,7 +107,7 @@ chuyện xong, tức là sau khi đối mặt và (thường là) ghi nhớ đư
 
 ## Train
 
-- `src/training/hospital_env_engage_v3.py` (kế thừa V2), `src/training/train_engage_v3.py`.
+- [`src/training/hospital_env_engage_v3.py`](../src/training/hospital_env_engage_v3.py) (kế thừa V2), [`src/training/train_engage_v3.py`](../src/training/train_engage_v3.py).
 - Khởi tạo từ V2 (`PPOHospital-PureVisionV2_best.pt`): chép trọng số 21 đầu vào / 2 đầu ra cũ, phần mới khởi tạo 0
   ➔ phần lái không phải học lại từ đầu.
 - Thầy (luật) cho V3 dẫn dắt 300 ca đầu rồi tắt dần, như V2; luật thầy = bản luật hiện có trong Godot.
@@ -93,7 +117,7 @@ chuyện xong, tức là sau khi đối mặt và (thường là) ghi nhớ đư
 
 ## Đưa vào Godot
 
-- `robot.gd`: đầu (và camera trước) ngẩng / cúi được; `rl_policy_server.py`: quan sát 31-D, hành động 4-D.
+- [`robot.gd`](../sim_vision/godot/scripts/robot.gd): đầu (và camera trước) ngẩng / cúi được; [`rl_policy_server.py`](../sim_vision/python/rl_policy_server.py): hỗ trợ các checkpoint `31/32/35/45/59-D`, active **`59-D`**, hành động `4-D`.
 - Godot gửi thêm: tiếng nói (NPC đang phát clip + vị trí ➔ DOA), box mặt YuNet, góc đầu, trạng thái hỏi / nói chuyện.
 - Hành động "hỏi" ➔ robot nói câu hỏi, vẫy tay; NPC cần giúp đáp bằng clip yêu cầu (luồng hội thoại hiện có).
 - Bản luật hiện tại (`_face_speaker`, …) giữ lại làm baseline, bật bằng `--controller rl --policy v2`.

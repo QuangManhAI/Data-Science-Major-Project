@@ -6,9 +6,11 @@
 - **Detailed Plan**: §1 Symptom & Error Traceback; §2 Root Cause Analysis; §3 Solution & Remediation; §4 Verification Evidence; §5 Related Links.
 - **References**: [`agents/templates/BUG_TEMPLATE.md`](../../agents/templates/BUG_TEMPLATE.md), [`sim_vision/godot/scripts/hospital_npc.gd`](../../sim_vision/godot/scripts/hospital_npc.gd), [`sim_vision/godot/scripts/main.gd`](../../sim_vision/godot/scripts/main.gd).
 - **Created**: 2026-11-02T12:26:00+07:00
-- **Last Updated**: 2026-11-02T12:26:00+07:00
+- **Last Updated**: 2026-12-10T18:05:00+07:00
 
 ---
+
+[STATUS: COMPLETED]
 
 ## Metadata
 
@@ -79,7 +81,7 @@ In `main.gd:setup_robot()`:
 Executed all Godot Unit Tests via headless Godot runner:
 
 ```powershell
-& "C:\document\Study documents\Robo-helper-in-Hospital\sim_vision\godot\bin\Godot_v4.3-stable_win64.exe" --headless --path sim_vision/godot -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs=true
+& $env:GODOT_BIN --headless --path sim_vision/godot -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs=true
 ```
 
 **Output:**
@@ -129,5 +131,5 @@ test_rl_hospital.py::test_pure_vision_checkpoint_load PASSED
 - Bug Directory Index: [`docs/bugs/README.md`](README.md)
 - Decision Log D-059: [`docs/AI-Human-logs/Vuong.md`](../AI-Human-logs/Vuong.md)
 - Core Scripts:
-  - [`sim_vision/godot/scripts/hospital_npc.gd`](file:///C:/document/Study%20documents/Robo-helper-in-Hospital/sim_vision/godot/scripts/hospital_npc.gd)
-  - [`sim_vision/godot/scripts/main.gd`](file:///C:/document/Study%20documents/Robo-helper-in-Hospital/sim_vision/godot/scripts/main.gd)
+  - [`sim_vision/godot/scripts/hospital_npc.gd`](../../sim_vision/godot/scripts/hospital_npc.gd)
+  - [`sim_vision/godot/scripts/main.gd`](../../sim_vision/godot/scripts/main.gd)

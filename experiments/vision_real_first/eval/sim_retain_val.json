@@ -1,0 +1,126 @@
+{
+  "v6": {
+    "real": {
+      "map50_01": 6.0,
+      "ap50_patient": 4.5,
+      "ap50_doctor": 7.6
+    },
+    "sim": {
+      "map50_01": 96.9,
+      "ap50_patient": 96.0,
+      "ap50_doctor": 97.9,
+      "map50_all17": 94.7
+    },
+    "bushle": {
+      "map50_01": 19.6,
+      "ap50_patient": 13.2,
+      "ap50_doctor": 25.9
+    }
+  },
+  "R3": {
+    "real": {
+      "map50_01": 71.8,
+      "ap50_patient": 61.0,
+      "ap50_doctor": 82.6
+    },
+    "sim": {
+      "map50_01": 85.2,
+      "ap50_patient": 84.7,
+      "ap50_doctor": 85.7,
+      "map50_all17": 54.7
+    }
+  },
+  "N1": {
+    "real": {
+      "map50_01": 70.9,
+      "ap50_patient": 61.6,
+      "ap50_doctor": 80.2
+    },
+    "sim": {
+      "map50_01": 96.3,
+      "ap50_patient": 94.7,
+      "ap50_doctor": 98.0,
+      "map50_all17": 95.0
+    },
+    "bushle": {
+      "map50_01": 51.9,
+      "ap50_patient": 37.1,
+      "ap50_doctor": 66.7
+    }
+  },
+  "N3": {
+    "real": {
+      "map50_01": 70.4,
+      "ap50_patient": 59.8,
+      "ap50_doctor": 80.9
+    },
+    "sim": {
+      "map50_01": 96.2,
+      "ap50_patient": 94.8,
+      "ap50_doctor": 97.6,
+      "map50_all17": 95.0
+    }
+  },
+  "N2": {
+    "real": {
+      "map50_01": 70.8,
+      "ap50_patient": 59.4,
+      "ap50_doctor": 82.2
+    },
+    "sim": {
+      "map50_01": 97.0,
+      "ap50_patient": 95.5,
+      "ap50_doctor": 98.5,
+      "map50_all17": 95.5
+    }
+  },
+  "N4": {
+    "real": {
+      "map50_01": 70.3,
+      "ap50_patient": 57.9,
+      "ap50_doctor": 82.7
+    },
+    "sim": {
+      "map50_01": 96.3,
+      "ap50_patient": 95.6,
+      "ap50_doctor": 97.1,
+      "map50_all17": 95.6
+    }
+  },
+  "M1": {
+    "real": {
+      "map50_01": 66.5,
+      "ap50_patient": 56.6,
+      "ap50_doctor": 76.5
+    },
+    "bushle": {
+      "map50_01": 72.3,
+      "ap50_patient": 59.8,
+      "ap50_doctor": 84.8
+    },
+    "sim": {
+      "map50_01": 96.1,
+      "ap50_patient": 95.3,
+      "ap50_doctor": 96.8,
+      "map50_all17": 95.4
+    }
+  },
+  "M2": {
+    "real": {
+      "map50_01": 77.2,
+      "ap50_patient": 68.7,
+      "ap50_doctor": 85.6
+    },
+    "bushle": {
+      "map50_01": 79.7,
+      "ap50_patient": 70.0,
+      "ap50_doctor": 89.5
+    },
+    "sim": {
+      "map50_01": 96.1,
+      "ap50_patient": 95.5,
+      "ap50_doctor": 96.7,
+      "map50_all17": 95.6
+    }
+  }
+}

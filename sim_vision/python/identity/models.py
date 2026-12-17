@@ -70,10 +70,15 @@ class ReidModel:
         self.torch = torch
         # GPU Apple (MPS): ~9 ms cho 1–3 người, CPU ~30–70 ms ➔ đủ chạy ReID mỗi frame 30 Hz.
         if device == "auto":
-            device = "mps" if torch.backends.mps.is_available() else "cpu"
+            if torch.backends.mps.is_available():
+                device = "mps"
+            elif torch.cuda.is_available():
+                device = "cuda"
+            else:
+                device = "cpu"
         self.device = device
         net = getattr(osnet, f"osnet_{variant}")(num_classes=1, pretrained=False, loss="softmax")
-        state = torch.load(OSNET[variant], map_location="cpu", weights_only=False)
+        state = torch.load(OSNET[variant], map_location="cpu", weights_only=True)
         state = state.get("state_dict", state)
         state = {k.removeprefix("module."): v for k, v in state.items() if not k.removeprefix("module.").startswith("classifier.")}
         missing, unexpected = net.load_state_dict(state, strict=False)

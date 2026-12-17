@@ -1,0 +1,113 @@
+\chapter{Tổng quan hệ thống}
+\label{ch:tongquan}
+
+\section{Bài toán}
+
+Ở các bệnh viện lớn tại Việt Nam, người bệnh và người nhà thường mất nhiều thời gian để tìm đúng phòng khám, quầy thu ngân hay thang máy. Người cao tuổi và người đi lại khó khăn gặp khó khăn nhiều nhất. Đồ án này xây dựng một robot trợ lý có thể tự tìm người cần giúp ở sảnh, hỏi họ cần gì bằng tiếng Việt, hiểu câu trả lời, rồi dẫn họ tới nơi cần đến, kể cả khi phải đi thang máy sang tầng khác.
+
+Vì chưa có robot thật, toàn bộ hệ thống được phát triển và đánh giá trong một bệnh viện ba tầng dựng bằng Godot 4.7.2. Các mô hình trí tuệ nhân tạo chạy thành những dịch vụ Python riêng, nói chuyện với Godot qua WebSocket trên máy cục bộ. Cách tách này giúp mỗi mô hình có thể được thay thế, đo đạc và huấn luyện lại độc lập, và về sau có thể đem nguyên các dịch vụ đó sang robot thật.
+
+Báo cáo được chia theo năm mảng kỹ thuật chính:
+
+\begin{enumerate}
+  \item Môi trường mô phỏng Godot, nơi robot, bệnh nhân và các tầng bệnh viện được dựng lên. Chương \ref{ch:godot}.
+  \item Digital Twin: quy trình dựng nhân vật 3D từ video quay người thật, để đưa người thật vào bệnh viện ảo và đo khoảng cách Sim2Real giữa ảnh mô phỏng với ảnh thật. Chương \ref{ch:twin}.
+  \item Điều khiển bằng Reinforcement Learning (RL policy), quyết định robot đi đâu, quay đầu camera thế nào và lúc nào thì lên tiếng. Chương \ref{ch:rl}.
+  \item Thị giác máy tính (Vision), gồm phát hiện 17 lớp đối tượng trong bệnh viện và Re-ID đúng bệnh nhân đang được dẫn. Chương \ref{ch:vision}.
+  \item Giao tiếp bằng giọng nói tiếng Việt, gồm nhận dạng tiếng nói và phân loại ý định bằng PhoBERT. Chương \ref{ch:stt} và Chương \ref{ch:nlu}.
+\end{enumerate}
+
+\section{Kiến trúc tổng thể}
+
+Hình \ref{fig:kientruc} mô tả luồng dữ liệu khi hệ thống chạy. Godot dựng cảnh, mô phỏng vật lý và chụp ảnh từ hai camera của robot. Ảnh được gửi sang dịch vụ Vision. Kết quả phát hiện, 5-sector depth phía trước và trạng thái hội thoại được ghép thành một observation vector 59 chiều, gửi sang dịch vụ RL policy. Policy trả về bốn giá trị điều khiển: vận tốc tiến, vận tốc quay, góc ngẩng của đầu camera (head pitch) và tín hiệu có nên hỏi chuyện hay không (ask). Khi bệnh nhân nói, đoạn âm thanh được gửi sang dịch vụ Speech-to-Text (STT), sau đó qua module NLU và dialogue policy. Câu trả lời được đọc lên bằng dịch vụ Text-to-Speech (TTS).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  gd/.style={draw,rounded corners=2pt,align=center,font=\small,minimum height=1.1cm,text width=3.8cm,fill=green!7},
+  py/.style={draw,rounded corners=2pt,align=center,font=\small,minimum height=1.1cm,text width=4.2cm,fill=blue!6},
+  ar/.style={-{Stealth[length=2.2mm]},thick,gray!70!black},
+  lb/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+\foreach \y/\l/\r/\a/\b [count=\i] in {
+  0/{Camera trước và sau}/{Vision, cổng 8765\\ YOLO26n, YuNet, OSNet}/{ảnh JPEG}/{bounding box và embedding},
+  -1.8/{Observation builder\\ và động học robot}/{RL policy, cổng 8768\\ PPO Engage V3}/{observation 59 chiều}/{v, ω, head pitch, ask},
+  -3.6/{Dialogue Manager}/{STT + NLU, cổng 8766\\ PhoASR và PhoBERT}/{âm thanh 16 kHz}/{intent và câu trả lời},
+  -5.4/{Robot Voice và phụ đề}/{TTS, cổng 8767\\ VieNeu-TTS}/{văn bản câu trả lời}/{âm thanh 24 kHz}}
+{
+  \node[gd] (L\i) at (0,\y) {\l};
+  \node[py] (R\i) at (8,\y) {\r};
+  \draw[ar] ([yshift=2.5mm]L\i.east) -- node[lb,above=1pt]{\a} ([yshift=2.5mm]R\i.west);
+  \draw[ar] ([yshift=-2.5mm]R\i.west) -- node[lb,below=1pt]{\b} ([yshift=-2.5mm]L\i.east);
+}
+\node[font=\small,above=2mm of L1] {Godot 4.7.2};
+\node[font=\small,above=2mm of R1] {Dịch vụ Python};
+\end{tikzpicture}
+\caption{Các dịch vụ trong hệ thống và dữ liệu trao đổi giữa chúng. Mọi dịch vụ chỉ lắng nghe trên địa chỉ 127.0.0.1.}
+\label{fig:kientruc}
+\end{figure}
+
+Bảng \ref{tab:ports} liệt kê các dịch vụ, cổng và tốc độ hoạt động. Ngoài bốn dịch vụ chạy thường trực, còn có một server huấn luyện ở cổng 8770 dùng khi huấn luyện RL policy trực tiếp trong Godot, và một Gradio dashboard ở cổng 7860 để theo dõi quá trình huấn luyện.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các dịch vụ chạy cùng mô phỏng.}
+\label{tab:ports}
+\begin{tabularx}{\linewidth}{l l X l}
+\toprule
+Cổng & Dịch vụ & Mô hình chính & Tần số hoặc latency \\
+\midrule
+8765 & \code{yolo\_server.py} & YOLO26n 17 lớp, YuNet, OSNet x0.25 & 5 đến 30 Hz camera trước, 10 Hz camera sau \\
+8766 & \code{stt\_server.py} & PhoASR-whisper-small, PhoBERT, emergency rule & khoảng 0,5 đến 1,1 giây mỗi câu \\
+8767 & \code{tts\_server.py} & VieNeu-TTS v3 Turbo dạng ONNX & 1 đến 3 ms khi TTS cache hit \\
+8768 & \code{rl\_policy\_server.py} & PPO Engage V3 & 5 Hz, dưới 1 ms mỗi bước \\
+8770 & \code{train\_godot\_v3.py} & Lockstep PPO trainer với Godot & 4.096 steps mỗi update \\
+7860 & \code{rl\_dashboard.py} & Training monitor dashboard & theo yêu cầu \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Một lượt phục vụ bệnh nhân}
+
+Để hình dung các thành phần phối hợp ra sao, có thể theo dõi một lượt phục vụ điển hình.
+
+Robot bắt đầu ở trạm sạc trong sảnh và đi tuần. Camera trước gửi ảnh sang dịch vụ Vision, nhận về bounding box của bệnh nhân, bác sĩ và các vật cản. Khi thấy một bệnh nhân trong phạm vi khoảng 2,5 mét, RL policy có thể bật tín hiệu hỏi chuyện và robot nói câu ``Cần tôi giúp gì không ạ''. Lúc người bệnh bắt đầu nói, hệ thống chụp khuôn mặt và thân người đó để đăng ký danh tính tạm thời trong RAM.
+
+Câu nói, ví dụ ``chị giúp tôi đến phòng 302 với'', được chuyển thành văn bản qua STT, rồi NLU phân loại thành intent dẫn đường với đích là phòng 302. Dialogue policy lấy câu mẫu tương ứng và đọc lên qua TTS. Robot đi trước, đi thang máy lên tầng ba nếu cần. Trong lúc dẫn, camera sau thực hiện Re-ID bệnh nhân bằng embedding thân người để biết họ còn đi theo không. Nếu người bệnh dừng lại quá xa, robot chậm lại, quay lại và hỏi họ có đi tiếp được không. Nếu có người chắn lối, robot xin đường. Tới nơi, robot báo đã đến và xóa toàn bộ dữ liệu nhận dạng của người đó khỏi RAM.
+
+\hinh{godot/demo_lobby_listen.jpg}{0.92}{Robot ở sảnh đang tìm bệnh nhân. Góc phải là ảnh camera trước kèm bounding box, góc trái là bảng thông số của RL policy.}{fig:demo-lobby}
+
+\hinh{godot/demo_corridor_escort.jpg}{0.92}{Robot đang dẫn một bệnh nhân tới thang máy. Khung camera sau ở góc phải dưới cho thấy bệnh nhân đang được Re-ID và đánh dấu là đang dẫn.}{fig:demo-escort}
+
+\section{Timeline thực hiện}
+
+Bảng \ref{tab:timeline} tóm tắt timeline các giai đoạn phát triển chính. Mỗi chương sau trình bày chi tiết phần tương ứng.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Timeline các giai đoạn phát triển chính.}
+\label{tab:timeline}
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+Thời gian & Nội dung \\
+\midrule
+21 đến 26/10 & Dựng nền: máy chủ Vision YOLOv8n, thử nghiệm STT trên 70 câu, rule-based NLU, PhoBERT bản đầu, TTS, RL policy PPO dùng LiDAR 31 chiều. \\
+27/10 đến 11/11 & Chuyển sang pure-vision: YOLO26n 17 lớp đạt 92,63\% mAP@50, bỏ LiDAR, RL policy 21 chiều dẫn đúng 9 trên 9 bệnh nhân trong Godot; thu thập 1.726 câu nói và full fine-tune mô hình ASR. \\
+12 đến 16/11 & Thêm Re-ID bệnh nhân bằng YuNet và OSNet, camera sau; RL policy Engage V3 59 chiều có thêm head pitch và tín hiệu ask; lockstep training trực tiếp trong Godot. \\
+01 đến 09/12 & Làm sạch audio dataset theo 3 tầng Bronze--Silver--Gold, LoRA v1 và v2 cho PhoASR, PhoBERT NLU v2; xây quy trình dựng Digital Twin từ video. \\
+09 đến 13/12 & Bệnh viện thứ hai chưa từng thấy (unseen layout) để kiểm tra generalization của RL policy; benchmark Sim2Real cho Digital Twin; thử nghiệm YOLO26n trộn ảnh sim và ảnh real. \\
+14 đến 16/12 & Chia lại real dataset không data leakage, chốt ba detector: v6 cho sim, M2 trung gian đạt 88,7 trên real và 94,3 trên sim, T2b cho robot thật đạt 93,4 và 82,7 trên hai real test set. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Một số nguyên tắc thiết kế}
+
+Thứ nhất, robot không dùng LiDAR quét 360 độ. Robot chỉ có camera màu phía trước, một camera phía sau dùng khi dẫn đường và 5-sector depth phía trước với góc nhìn 86,4 độ. Lựa chọn này gần với các robot dịch vụ giá rẻ có camera RGB-D.
+
+Thứ hai, robot không sinh câu trả lời tự do bằng LLM. Mọi câu nói của robot lấy từ 83 template đã kiểm duyệt và một bản đồ phòng ban cố định. Cách này tránh việc robot hallucinate sai tên khoa hoặc chỉ sai đường, điều không thể chấp nhận trong bệnh viện.
+
+Thứ ba, dữ liệu sinh trắc học chỉ tồn tại trong RAM. Feature vector khuôn mặt và thân người của bệnh nhân chỉ được giữ trong phiên làm việc, tối đa 8 mẫu, và bị xóa ngay khi kết thúc lượt dẫn. Không có ảnh hay vector nào được ghi ra đĩa, phù hợp với tinh thần Nghị định 13/2023 về bảo vệ dữ liệu cá nhân.
+
+Thứ tư, mô phỏng phải tái lập được (reproducible). Godot dùng một SimClock riêng, tạm dừng thế giới lại trong khi chờ các dịch vụ Python trả lời. Nhờ vậy kết quả huấn luyện và đánh giá không phụ thuộc máy nhanh hay chậm. Chi tiết ở Mục \ref{sec:simclock}.

@@ -6,9 +6,11 @@
 - **Detailed Plan**: §1 Symptom & Error Traceback; §2 Root Cause Analysis; §3 Solution & Remediation; §4 Verification Evidence; §5 Related Links.
 - **References**: [`agents/templates/BUG_TEMPLATE.md`](../../agents/templates/BUG_TEMPLATE.md), [`sim_vision/godot/scripts/vision_client.gd`](../../sim_vision/godot/scripts/vision_client.gd), [`sim_vision/python/detector.py`](../../sim_vision/python/detector.py).
 - **Created**: 2026-11-02T12:26:00+07:00
-- **Last Updated**: 2026-11-02T12:26:00+07:00
+- **Last Updated**: 2026-12-10T18:05:00+07:00
 
 ---
+
+[STATUS: COMPLETED]
 
 ## Metadata
 
@@ -96,7 +98,7 @@ sim_vision/python/tests/test_detector.py::test_detector_inference PASSED
 
 ### 4.2 Godot GUT UI Tests
 ```powershell
-& "C:\document\Study documents\Robo-helper-in-Hospital\sim_vision\godot\bin\Godot_v4.3-stable_win64.exe" --headless --path sim_vision/godot -s addons/gut/gut_cmdln.gd -gtest=res://tests/test_inspection_panel.gd
+& $env:GODOT_BIN --headless --path sim_vision/godot -s addons/gut/gut_cmdln.gd -gtest=res://tests/test_inspection_panel.gd
 ```
 
 **Output:**
@@ -116,6 +118,6 @@ run_tests: Running script res://tests/test_inspection_panel.gd
 - Bug Directory Index: [`docs/bugs/README.md`](README.md)
 - Decision Log D-058: [`docs/AI-Human-logs/Vuong.md`](../AI-Human-logs/Vuong.md)
 - Core Scripts:
-  - [`sim_vision/godot/scripts/vision_client.gd`](file:///C:/document/Study%20documents/Robo-helper-in-Hospital/sim_vision/godot/scripts/vision_client.gd)
-  - [`sim_vision/godot/scripts/view_overlay.gd`](file:///C:/document/Study%20documents/Robo-helper-in-Hospital/sim_vision/godot/scripts/view_overlay.gd)
-  - [`sim_vision/python/detector.py`](file:///C:/document/Study%20documents/Robo-helper-in-Hospital/sim_vision/python/detector.py)
+  - [`sim_vision/godot/scripts/vision_client.gd`](../../sim_vision/godot/scripts/vision_client.gd)
+  - [`sim_vision/godot/scripts/view_overlay.gd`](../../sim_vision/godot/scripts/view_overlay.gd)
+  - [`sim_vision/python/detector.py`](../../sim_vision/python/detector.py)

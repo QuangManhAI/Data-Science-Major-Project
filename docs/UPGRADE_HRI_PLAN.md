@@ -1,6 +1,21 @@
 # Nâng cấp tương tác người – robot (HRI) và nhận diện người
 
-Ngày lập: 2026-11-11 · Nhánh: `feat/human-walk-animation`
+- **Motivation/Background**: Robot cần cử chỉ tay chỉ đường, tự phát câu dẫn đường/nhắc nhở, theo dõi khoảng cách bệnh nhân, và nhận diện đúng người đang dẫn (`YuNet` + `OSNet x0.25`) giữa đám đông mà không nhầm sang người khác.
+- **Purpose**: Quy hoạch và theo dõi tiến độ tích hợp tay robot, `RobotAnnouncer`, `EscortMonitor`, câu thoại dẫn đường, và pipeline định danh đa góc nhìn trong Godot + Python.
+- **Overview Pipeline**: Xây dựng `robot_arms.gd`, `RobotAnnouncer`, `sim_vision/godot/data/escort_lines.json`, `EscortMonitor`, và kiểm chứng định danh `YuNet + OSNet x0.25` (loại `SFace` khỏi runtime) qua `identity/eval_capture.py`.
+- **Detailed Plan**: §1 Mục tiêu; §2 Hiện trạng lúc kiểm tra; §3 Danh sách công việc (A Tay robot, B Chủ động nói, C Theo dõi & nhắc, D Nhận diện đúng người, E Báo cáo); §4 Tiến độ; §5 Thứ tự & Rủi ro.
+- **References**: [`RL_V3_DESIGN.md`](RL_V3_DESIGN.md), [`../sim_vision/godot/data/escort_lines.json`](../sim_vision/godot/data/escort_lines.json), [`../sim_vision/reports/identity_eval.md`](../sim_vision/reports/identity_eval.md), [`../sim_vision/python/identity/models.py`](../sim_vision/python/identity/models.py), [`../scripts/eval_godot_escort.py`](../scripts/eval_godot_escort.py).
+- **Created**: 2026-11-11T19:26:37+07:00
+- **Last Updated**: 2026-12-10T18:05:00+07:00
+
+---
+
+[STATUS: PARTIALLY SUPERSEDED by [RL_V3_DESIGN.md](RL_V3_DESIGN.md)]
+
+> [!NOTE]
+> **Cập nhật sau tích hợp RL V3:** Khi lập kế hoạch (2026-11-11), các hạng mục HRI A–D giữ nguyên observation `21-D` của Pure-Vision V2 với lớp giám sát `EscortMonitor` dừng chờ bằng luật. Sau đó, **Engage V3 ([`RL_V3_DESIGN.md`](RL_V3_DESIGN.md))** đã mở rộng observation lên **`59-D`** (thêm mặt, giọng nói, `person_slots`, `PatientTrack`) và hành động lên **`4-D`**, đồng thời tắt `EscortMonitor.auto_ask` khi chạy model `59-D` để policy tự học việc chờ và quay lại hỏi bệnh nhân. Các phần tay robot (A), câu thoại `escort_lines.json` (B), và `YuNet + OSNet x0.25` ReID (D) vẫn đang hoạt động.
+
+Ngày lập: 2026-11-11 · Nhánh gốc: `feat/human-walk-animation` (đã hợp nhất vào `antigravity`).
 
 ## Mục tiêu
 
@@ -12,8 +27,7 @@ Ngày lập: 2026-11-11 · Nhánh: `feat/human-walk-animation`
    pretrained trên người thật), lúc dẫn thì bám theo embedding đó. Cùng pipeline chạy được ngoài đời thực,
    không train lại.
 
-Nguyên tắc chung: **không đổi observation 21-D của policy RL** ➔ không phải train lại PPO. Mọi hành vi mới nằm
-ở lớp "giám sát" (supervisor) bên ngoài policy: lớp này được dừng robot, nói, chỉ tay, nhưng không lái thay policy.
+Nguyên tắc chung ban đầu (giai đoạn V2): **không đổi observation 21-D của policy RL** ➔ không phải train lại PPO; hành vi mới nằm ở lớp "giám sát" (supervisor) bên ngoài policy. *(Lưu ý: nguyên tắc giữ nguyên `21-D` và dùng luật dừng chờ/tự hỏi của `EscortMonitor` sau đó đã được mở rộng/thay thế ở Engage V3 **`59-D`** — xem [`RL_V3_DESIGN.md`](RL_V3_DESIGN.md)).*
 
 ## Hiện trạng liên quan (đã kiểm tra trong code)
 
@@ -37,7 +51,7 @@ Nguyên tắc chung: **không đổi observation 21-D của policy RL** ➔ khô
 ### B. Robot chủ động nói (Godot + Python)
 - [x] B1. `RobotAnnouncer`: robot tự nói một câu (TTS + phụ đề), có hàng đợi và cooldown, dùng `utt_id` riêng để không
       đụng lượt hội thoại. Không có TTS ➔ chỉ phụ đề.
-- [x] B2. Câu thoại khi dẫn (`nlu/escort_lines.py`, một nguồn duy nhất cho Godot và pregen):
+- [x] B2. Câu thoại khi dẫn ([`sim_vision/godot/data/escort_lines.json`](../sim_vision/godot/data/escort_lines.json), một nguồn duy nhất cho Godot và pregen):
       bắt đầu ("Mời bác đi theo tôi, bác nhớ đi gần tôi nhé"), thấy đích ("Phòng … ở phía trước bên phải ạ"),
       thang máy, tới nơi, nhắc, hỏi tiếp tục, kết thúc khi từ chối.
 - [x] B3. Thêm các câu đó vào `tts/pregen.py` ➔ có sẵn trong `data/tts_cache`, không chờ TTS lúc chạy.
@@ -49,7 +63,7 @@ Nguyên tắc chung: **không đổi observation 21-D của policy RL** ➔ khô
 - [x] C2. Hành vi bệnh nhân trong sim: thỉnh thoảng **tụt lại** (dừng nghỉ, đi chậm), nghe nhắc thì bước nhanh lại;
       bị hỏi thì trả lời bằng **clip thật** `tiep_tuc` / `dung_lai` (44 clip mỗi loại trong manifest).
 - [x] C3. Lúc dừng chờ, robot quay về phía bệnh nhân và chỉ tay ra hiệu đi tiếp.
-- [ ] C4. Log + eval: số lần nhắc, số lần hỏi, kết quả, thời gian chờ (thêm vào `scripts/eval_godot_escort.py`).
+- [ ] C4. Log + eval: số lần nhắc, số lần hỏi, kết quả, thời gian chờ (thêm vào [`scripts/eval_godot_escort.py`](../scripts/eval_godot_escort.py)).
 
 ### D. Nhận diện đúng người (mặt + quần áo + dáng)
 - [x] D1. (Bỏ) NPC là avatar Microsoft Rocketbox (MIT) scan người thật, mặt đã thật sẵn, 10 ngoại hình không trùng nhau. Ghi chú cũ: Mặt NPC: texture mặt **do AI tạo** (người không tồn tại, không dùng ảnh người thật); đa dạng màu áo / quần.
@@ -73,7 +87,7 @@ Nguyên tắc chung: **không đổi observation 21-D của policy RL** ➔ khô
 - Còn lại: C4 (số liệu eval), báo rẽ khi đích chưa nhìn thấy, D3–D5, E.
 - D2 xong: `sim_vision/python/identity/` (YuNet + SFace + OSNet MSMT17, tải bằng `python -m identity.download_models`),
   ảnh chụp bằng `sim_vision/godot/tools/capture_identity.gd` (1120 frame), đo bằng `python -m identity.eval_capture`.
-  Box người lấy từ YOLO của robot (Tuấn, v6). Kết quả (`sim_vision/reports/identity_eval.md`):
+  Box người lấy từ YOLO của robot (Tuấn, v6). Kết quả ([`sim_vision/reports/identity_eval.md`](../sim_vision/reports/identity_eval.md)):
   - YOLO thấy người 90–100% ở 1–6 m; YuNet thấy mặt (nhìn trước) 90–100% tới 4 m, 57% ở 5 m, 15% ở 6 m.
   - Ghi nhớ 1 frame nhìn thẳng: chọn đúng người trong 10 người 94% lúc dẫn (quay lưng, 1–3 m), nhưng với ngưỡng
     ≤ 1% nhận nhầm người lạ thì chỉ 62% frame được chấp nhận ➔ robot sẽ tưởng mất dấu liên tục.

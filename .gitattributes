@@ -1,2 +1,10 @@
 # Force bash scripts to always use LF line endings across all platforms
 *.sh text eol=lf
+
+# Force Godot assets, scenes, scripts, and configs to always use LF line endings
+*.import text eol=lf
+*.godot text eol=lf
+*.tscn text eol=lf
+*.tres text eol=lf
+*.gd text eol=lf
+*.cfg text eol=lf

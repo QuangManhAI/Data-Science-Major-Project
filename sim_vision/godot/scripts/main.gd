@@ -88,6 +88,7 @@ const HOLD_TURN_GAIN: float = 1.8
 var patient_lag_prob: float = PATIENT_LAG_PROB
 ## Dán ảnh mặt người thật lên đầu NPC (npc_face.gd) khi có texture trong assets/textures/npc_faces/; --no-face-paste tắt.
 var face_paste: bool = true
+var twin: bool = true                 # NPC có thân + đầu quét (digital twin) ➔ dùng bản quét thay dán mặt
 const FACE_LOOK_ALIASES: Dictionary = {"medical_m01": "medical_doctor", "medical_f01": "medical_nurse"}
 var announcer: RobotAnnouncer = null
 var escort_monitor: EscortMonitor = EscortMonitor.new()
@@ -146,6 +147,29 @@ var _human_home_pos: Vector3 = Vector3.ZERO
 var _human_home_yaw: float = 0.0
 
 
+func _enter_tree() -> void:
+	var scene_path: String = SimClock.room_scene
+	if scene_path.is_empty():
+		for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
+			if arg.begins_with("--room-scene="):
+				scene_path = arg.get_slice("=", 1)
+				break
+	if not scene_path.is_empty():
+		var cur_room: Node = get_node_or_null(^"Room")
+		if cur_room == null or cur_room.scene_file_path != scene_path:
+			var packed := load(scene_path) as PackedScene
+			if packed != null:
+				if cur_room != null:
+					remove_child(cur_room)
+					cur_room.queue_free()
+				var new_room: Node = packed.instantiate()
+				new_room.name = "Room"
+				add_child(new_room)
+				move_child(new_room, 0)
+			else:
+				push_error("Main: cannot load --room-scene='%s'" % scene_path)
+
+
 func _ready() -> void:
 	var all_intents_flag: bool = false
 	for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
@@ -159,6 +183,8 @@ func _ready() -> void:
 			all_intents_flag = true
 		elif arg in ["--no-face-paste", "--no_face_paste"]:
 			face_paste = false
+		elif arg in ["--no-twin", "--no_twin"]:
+			twin = false
 		elif arg.begins_with("--lag-prob="):
 			patient_lag_prob = clampf(arg.get_slice("=", 1).to_float(), 0.0, 1.0)
 	if use_rl_controller and not all_intents_flag:
@@ -208,6 +234,20 @@ func _ready() -> void:
 	if logger != null:
 		logger.open()
 	if human != null:
+		if room != null and room.scene_file_path != "res://scenes/room.tscn":
+			var wps_dict: Dictionary = room.get_patrol_waypoints()
+			var wps_arr: Array = wps_dict.get("1", [])
+			var vec_wps: Array[Vector3] = []
+			for pt: Array in wps_arr:
+				if pt.size() >= 2:
+					vec_wps.append(Vector3(float(pt[0]), 0.0, float(pt[1])))
+			if vec_wps.size() >= 2:
+				human.waypoints = vec_wps
+				human.global_position = vec_wps[0]
+				human.walks = true
+				human.pardon_enabled = true
+			else:
+				human.waypoints = []
 		_human_home_pos = human.global_position
 		_human_home_yaw = human.rotation.y
 		if _human_home_pos == Vector3.ZERO:
@@ -302,9 +342,10 @@ func _physics_process(delta: float) -> void:
 
 	# Số liệu đánh giá (scripts/eval_godot_escort.py): khoảng trống nhỏ nhất (LiDAR, m) và số frame robot va vào
 	# tường / đồ đạc kể từ dòng log trước — đo mỗi physics frame để không sót cú quẹt ngắn.
-	var lid: PackedFloat32Array = robot.get_lidar_readings()
-	for r: float in lid:
-		_eval_min_clear_m = minf(_eval_min_clear_m, r * Robot.LIDAR_MAX_RANGE)
+	if robot.enable_legacy_lidar:
+		var lid: PackedFloat32Array = robot.get_lidar_readings()
+		for r: float in lid:
+			_eval_min_clear_m = minf(_eval_min_clear_m, r * Robot.LIDAR_MAX_RANGE)
 	for ci: int in robot.get_slide_collision_count():
 		if absf(robot.get_slide_collision(ci).get_normal().y) < 0.5:
 			_eval_bump_frames += 1
@@ -423,6 +464,14 @@ func _physics_process(delta: float) -> void:
 				return
 			_thanks_or_finish(esc_p if has_escort else null, cur_floor)
 			return
+		if not _returning_lobby and _staff_alert_action == "emergency" and _emergency_beacon_next_ms >= 0:
+			var now_ms: int = SimClock.now_ms()
+			if now_ms >= _emergency_beacon_next_ms and announcer != null and not announcer.is_speaking() and not Main.is_dialogue_state(state):
+				var b_place: String = announcer.place_name(_staff_alert_place_key)
+				if b_place == "":
+					b_place = "Hành lang"
+				announcer.say("emergency_alert", {"place": b_place, "floor": _staff_alert_floor})
+				_emergency_beacon_next_ms = now_ms + int(EMERGENCY_ALERT_INTERVAL_S * 1000.0)
 		if not _policy_active():
 			robot.set_command(0.0, 0.0)
 			overlay.set_status("LỖI: Mất kết nối tới RL Policy Server (ws://127.0.0.1:8768)!")
@@ -448,11 +497,32 @@ func _physics_process(delta: float) -> void:
 			_rl_bridge.cumulative_team_reward += RLEnvBridgeScript.REWARD_CALL_STAFF
 			_rl_bridge.patients_helped += 1
 			train_event("lobby_return" if _returning_lobby else "staff_called")
+			var was_returning: bool = _returning_lobby
+			var alert_act: String = _staff_alert_action
+			var alert_place_key: String = _staff_alert_place_key
+			var alert_floor: int = _staff_alert_floor
 			_returning_lobby = false
 			_rl_bridge.task_phase = RLEnvBridgeScript.TaskPhase.SEARCH_PATIENT
-			overlay.set_status("Đã báo nhân viên y tế (R_team=%.0f)" % _rl_bridge.cumulative_team_reward)
 			reset_positions(true)
+			if not was_returning and alert_act != "":
+				var place_str: String = announcer.place_name(alert_place_key) if announcer != null else ""
+				if place_str == "":
+					place_str = "Hành lang"
+				if announcer != null:
+					var alert_key: String = "emergency_alert" if alert_act == "emergency" else "call_staff_alert"
+					announcer.say(alert_key, {"place": place_str, "floor": alert_floor})
+				overlay.set_status("Đã báo nhân viên y tế (%s, Tầng %d · R_team=%.0f)" % [place_str, alert_floor, _rl_bridge.cumulative_team_reward])
+			else:
+				overlay.set_status("Đã báo nhân viên y tế (R_team=%.0f)" % _rl_bridge.cumulative_team_reward)
 			return
+		if not _returning_lobby and _staff_alert_action == "emergency" and _emergency_beacon_next_ms >= 0:
+			var now_ms: int = SimClock.now_ms()
+			if now_ms >= _emergency_beacon_next_ms and announcer != null and not announcer.is_speaking() and not Main.is_dialogue_state(state):
+				var b_place: String = announcer.place_name(_staff_alert_place_key)
+				if b_place == "":
+					b_place = "Hành lang"
+				announcer.say("emergency_alert", {"place": b_place, "floor": _staff_alert_floor})
+				_emergency_beacon_next_ms = now_ms + int(EMERGENCY_ALERT_INTERVAL_S * 1000.0)
 		if not _policy_active():
 			robot.set_command(0.0, 0.0)
 			overlay.set_status("LỖI: Mất kết nối tới RL Policy Server (ws://127.0.0.1:8768)!")
@@ -471,9 +541,15 @@ func _leg_target(target: Vector3) -> Vector3:
 	return room.get_room_waypoint(station_key)
 
 
+const EMERGENCY_ALERT_INTERVAL_S: float = 5.0
+
 ## Train trong Godot (scripts/train_env.gd): null khi chạy thường.
 var _train: TrainEnv = null
 var _returning_lobby: bool = false
+var _staff_alert_action: String = ""
+var _staff_alert_place_key: String = ""
+var _staff_alert_floor: int = 1
+var _emergency_beacon_next_ms: int = -1
 var _train_spotted: Dictionary = {}
 
 
@@ -716,7 +792,7 @@ func _step_policy(delta: float) -> void:
 			state == Config.RobotState.APPROACH) as CollisionObject3D
 	_policy.send_state(
 		robot.global_position, robot.rotation.y, robot.get_real_velocity().length(), robot.omega,
-		robot.get_lidar_readings(), pat_pos,
+		robot.get_lidar_readings() if robot.enable_legacy_lidar else PackedFloat32Array(), pat_pos,
 		RLEnvBridgeScript.TaskPhase.SEARCH_PATIENT if search else _rl_bridge.task_phase,
 		pat_pos if search else _leg_target(_rl_bridge.goal_position),
 		_rl_bridge.patients_helped,
@@ -804,6 +880,15 @@ func _on_dialogue_turn_completed(row: Dictionary) -> void:
 		if active_escorted_patient != null and active_escorted_patient.has_method("set_state"):
 			active_escorted_patient.set_state(HospitalNpc.State.ESCORTED)
 		_rl_bridge.begin_post_dialogue_task(act, target_key, fl, active_escorted_patient)
+		if act in ["call_staff", "emergency"]:
+			_staff_alert_action = act
+			_staff_alert_floor = Room.get_floor(robot.global_position)
+			_staff_alert_place_key = room.get_nearest_room_key(robot.global_position) if room != null else "hanh_lang"
+			_emergency_beacon_next_ms = SimClock.now_ms() + int(EMERGENCY_ALERT_INTERVAL_S * 1000.0) if act == "emergency" else -1
+		else:
+			_staff_alert_action = ""
+			_staff_alert_place_key = ""
+			_emergency_beacon_next_ms = -1
 		if act == "guide":
 			_begin_escort_hri()
 		_task_elapsed_s = 0.0  # đích đổi từ bệnh nhân sang phòng / nhân viên
@@ -1132,7 +1217,7 @@ func _update_wall_transparency() -> void:
 func _update_inspection_panel() -> void:
 	if inspection_panel == null or not inspection_panel.is_open or robot == null:
 		return
-	if not use_rl_controller and not inspection_panel.is_pure_vision:
+	if not use_rl_controller and not inspection_panel.is_pure_vision and robot.enable_legacy_lidar:
 		inspection_panel.update_lidar(robot.get_lidar_readings())
 	var current_pat: CharacterBody3D = active_escorted_patient if active_escorted_patient != null else (current_target_patient if current_target_patient != null else human)
 	var search: bool = _is_search_phase()
@@ -1200,6 +1285,9 @@ func _hide_wall_ghost(wall: MeshInstance3D) -> void:
 func reset_positions(is_task_transition: bool = false) -> void:
 	_clear_wall_transparency()
 	_returning_lobby = false
+	_staff_alert_action = ""
+	_staff_alert_place_key = ""
+	_emergency_beacon_next_ms = -1
 	if _rl_bridge != null:
 		# Không đặt lại pha thì bệnh nhân vẫn ở GUIDE_ESCORT và cứ đi theo robot sau khi reset
 		_rl_bridge.task_phase = RLEnvBridgeScript.TaskPhase.SEARCH_PATIENT
@@ -2286,16 +2374,35 @@ func _apply_face_paste() -> int:
 	if furn != null:
 		for c: Node in furn.get_children():
 			if c is HospitalNpc:
-				var look: String = str((c as HospitalNpc).tex_dir).get_base_dir().get_file()
+				var npc_h := c as HospitalNpc
+				var look: String = npc_h.twin_id if npc_h.twin_id != "" else str(npc_h.tex_dir).get_base_dir().get_file()
 				targets.append([c, FACE_LOOK_ALIASES.get(look, look)])
 	var n: int = 0
 	for t: Array in targets:
-		if NpcFace.attach(t[0], NpcFace.load_face(t[1])) != null:
+		if twin and _attach_twin(t[0], t[1]):
+			n += 1
+		elif NpcFace.attach(t[0], NpcFace.load_face(t[1])) != null:
 			n += 1
 	print("[FacePaste] dán mặt người thật cho %d/%d NPC%s" % [n, targets.size(),
 			"" if n > 0 else " (không có texture: chạy sim_vision/python -m identity.make_npc_faces)"])
 	return n
 
+
+
+## Digital twin: NPC có thân quét (npc_bodies_scan/<look>.json) ➔ thân quét (skin theo xương Rocketbox, đi / đứng theo
+## animation sẵn có) + đầu quét (npc_heads_scan) nối vào cổ thân. Dữ liệu sinh trắc học, gitignore ➔ thiếu file thì
+## quay về dán mặt như cũ. Tắt bằng --no-twin.
+func _attach_twin(npc: Node3D, look: String) -> bool:
+	if not FileAccess.file_exists(NpcFace.BODIES_SCAN_DIR.path_join(look + ".json")) \
+			or not FileAccess.file_exists(NpcFace.HEADS_SCAN_DIR.path_join(look + ".json")):
+		return false
+	if NpcFace.attach_body_scan(npc, look) == null:
+		push_warning("[Twin] không gắn được thân quét cho %s" % look)
+		return false
+	if NpcFace.attach_3d(npc, look, NpcFace.HEADS_SCAN_DIR, true) == null:
+		push_warning("[Twin] không gắn được đầu quét cho %s" % look)
+	print("[Twin] %s ⇐ thân + đầu quét (digital twin)" % look)
+	return true
 
 
 # ===================== Ô "MẶT" bên trái camera trước =====================

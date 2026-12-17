@@ -34,9 +34,16 @@ from src.training.hospital_env import HospitalShiftEnv
 from src.utils.checkpoint_utils import capture_rng_state, get_git_commit, seed_everything
 
 
-DEFAULT_WARMSTART_PATH = (
-    "experiments/runs/20261023_162628_PPOHospital-converged-80ep-full/checkpoints/PPOHospital-converged-80ep-full_best.pt"
-)
+def _default_warmstart_path() -> str:
+    rel = "20261023_162628_PPOHospital-converged-80ep-full/checkpoints/PPOHospital-converged-80ep-full_best.pt"
+    for base in ("experiments/train/runs", "experiments/runs"):
+        cand = Path(base) / rel
+        if cand.is_file():
+            return str(cand)
+    return f"experiments/train/runs/{rel}"
+
+
+DEFAULT_WARMSTART_PATH = _default_warmstart_path()
 
 
 def format_eta(seconds: float) -> str:

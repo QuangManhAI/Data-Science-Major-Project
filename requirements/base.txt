@@ -3,6 +3,7 @@
 # On NVIDIA GPU workstations, install CUDA wheels as documented in requirements.txt.
 numpy>=2.0.0
 pandas>=2.2.0
+scipy>=1.12.0
 matplotlib>=3.8.0
 scikit-learn>=1.4.0
 pyyaml>=6.0.0
@@ -17,7 +18,19 @@ websockets>=13.0
 opencv-python-headless>=4.8.0
 transformers>=4.40.0
 accelerate>=0.28.0
+huggingface_hub>=0.24.0
 soundfile>=0.12.0
 librosa>=0.10.0
 av>=12.0.0
 jiwer>=3.0.0
+soxr>=0.3.7
+py_vncorenlp>=0.1.4
+underthesea>=6.8.0
+rapidfuzz>=3.0.0
+statsmodels>=0.14.0
+gradio>=5.0.0
+
+# Optional / separate-venv or platform-specific packages (see pyproject.toml):
+# - TTS server (.venv-tts): pip install "vieneu==3.8.3" websockets
+# - Dataset prep / synth TTS: torchaudio>=2.2.0, pyarrow>=15.0.0, omnivoice (heavyweight)
+# - 3D face/body scan tools: scikit-image>=0.22.0, face-alignment>=1.3.5, gdown>=5.0.0, usd-core (pxr, platform-specific)

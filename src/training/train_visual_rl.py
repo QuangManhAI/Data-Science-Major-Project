@@ -1,11 +1,11 @@
 """Dedicated PPO Training Script for Pure Visual-Search RL Agent (2000 Episodes).
 
 Trains the robot to actively explore the hospital environment, visually acquire
-patients via simulated pinhole camera / YOLOv8 bounding box features (zero-oracle
+patients via simulated pinhole camera / YOLO26n bounding box features (zero-oracle
 during search), engage dialogue, and escort patients across Floors 1, 2, and 3.
 
 Warm-started from the 3-floor escort checkpoint:
-    experiments/runs/20261027_183421_PPOHospital-3floor-escort-2k/checkpoints/PPOHospital-3floor-escort_best.pt
+    experiments/train/runs/20261027_183421_PPOHospital-3floor-escort-2k/checkpoints/PPOHospital-3floor-escort_best.pt
 
 Usage:
     python -m src.training.train_visual_rl --episodes 2000 --device cuda
@@ -31,9 +31,16 @@ from src.training.hospital_env_vision import HospitalVisualShiftEnv
 from src.utils.checkpoint_utils import capture_rng_state, get_git_commit, seed_everything
 
 
-DEFAULT_WARMSTART_PATH = (
-    "experiments/runs/20261027_183421_PPOHospital-3floor-escort-2k/checkpoints/PPOHospital-3floor-escort_best.pt"
-)
+def _default_warmstart_path() -> str:
+    rel = "20261027_183421_PPOHospital-3floor-escort-2k/checkpoints/PPOHospital-3floor-escort_best.pt"
+    for base in ("experiments/train/runs", "experiments/runs"):
+        cand = Path(base) / rel
+        if cand.is_file():
+            return str(cand)
+    return f"experiments/train/runs/{rel}"
+
+
+DEFAULT_WARMSTART_PATH = _default_warmstart_path()
 
 EVAL_SEED_BASE = 950_000_000
 EVAL_COLLISION_WEIGHT = 1.0
@@ -270,7 +277,7 @@ def run_train_visual_rl(
     log_print("=" * 86)
     log_print(f" PPO PURE VISUAL-SEARCH TRAINING -- {episodes} EPISODES (Start Ep: {start_ep})")
     log_print(f" Zero-Oracle Mode    : Patient coordinates MASKED to 0 during search")
-    log_print(f" Vision Sensor       : 70° VFOV Pinhole Camera Model (Simulated YOLOv8)")
+    log_print(f" Vision Sensor       : 70° VFOV Pinhole Camera Model (Simulated YOLO26n)")
     log_print(f" Output Directory    : {run_dir}")
     log_print(f" Compute Device      : {device} ({describe_device(device)}) | Rollout: cpu")
     log_print(f" Escort Only Mode    : {escort_only} (100% Escort Tasks across Floors 1, 2, 3)")

@@ -1,0 +1,145 @@
+\chapter{Xây dựng môi trường mô phỏng trên Godot}
+\label{ch:godot}
+
+Chương này mô tả bệnh viện ảo mà robot vận hành: cách dựng các tầng, cách robot nhìn và di chuyển, cách đưa người vào cảnh, và cách Godot giao tiếp với các mô hình Python. Phần dựng Digital Twin từ người thật được tách riêng thành Chương \ref{ch:twin} vì pipeline đó dài.
+
+\section{Vì sao chọn Godot}
+
+Nhóm cần một simulator 3D chạy được trên cả Windows và macOS, khởi động nhanh, điều khiển được bằng dòng lệnh và có thể chạy nhiều instance song song để huấn luyện. Godot 4.7.2 đáp ứng các yêu cầu này. Godot là mã nguồn mở, nhẹ, hỗ trợ render Forward+ đủ chân thực cho các mô hình Vision, có sẵn WebSocket trong ngôn ngữ GDScript và chạy được ở chế độ headless. Các simulator robot chuyên dụng như Gazebo hay Isaac Sim mạnh về vật lý nhưng nặng hơn nhiều và khó dựng một bệnh viện có người đi lại, nói chuyện.
+
+\section{Cài đặt và khởi chạy}
+
+\subsection{Chuẩn bị}
+
+Cần ba thứ: Godot 4.7.2, Python 3.11 hoặc 3.12, và các trọng số mô hình đặt trong thư mục \code{models/} và \code{experiments/checkpoints/}. Trên macOS và Linux, dự án dùng hai môi trường Python tách biệt. Môi trường chính chứa PyTorch, Ultralytics, Transformers. Môi trường thứ hai chỉ dùng cho dịch vụ đọc câu trả lời, vì thư viện VieNeu-TTS cần phiên bản phụ thuộc khác.
+
+\begin{lstlisting}
+python3.12 -m venv sim_vision/python/.venv
+sim_vision/python/.venv/bin/pip install -r sim_vision/python/requirements.txt
+
+python3.12 -m venv sim_vision/python/.venv-tts
+sim_vision/python/.venv-tts/bin/pip install "vieneu==3.8.3" websockets
+\end{lstlisting}
+
+Lần đầu mở dự án Godot cần cho Godot nhập toàn bộ tài nguyên một lần:
+
+\begin{lstlisting}
+godot --headless --editor --quit --path sim_vision/godot
+\end{lstlisting}
+
+\subsection{Chạy toàn bộ hệ thống bằng một lệnh}
+
+Tệp \code{run\_simulation.py} khởi động lần lượt các dịch vụ Python, chờ từng cổng sẵn sàng rồi mở Godot. Lệnh đầy đủ với RL policy Engage V3 và PhoBERT:
+
+\begin{lstlisting}
+python run_simulation.py --controller rl --policy v3 --nlu phobert
+\end{lstlisting}
+
+Một số tùy chọn hay dùng: \code{--nlu rule} để dùng rule-based NLU thay cho PhoBERT, \code{--policy v2} để dùng RL policy 21 chiều cũ, \code{--no-tts} để tắt giọng đọc, \code{--no-godot} để chỉ chạy các dịch vụ, \code{--scene} để chọn bệnh viện khác, \code{--escort-only} để chỉ thử phần dẫn đường.
+
+Trong cửa sổ Godot, phím R reset ca, C đổi góc nhìn, A và D xoay camera quan sát, I hoặc Tab bật bảng thông số, M bật tiếng ồn nền, Esc để thoát.
+
+\section{Bệnh viện ba tầng}
+
+\subsection{Bệnh viện huấn luyện}
+
+Cảnh chính \code{room.tscn} là một bệnh viện ba tầng, mỗi tầng rộng 24 mét theo chiều ngang và 18 mét theo chiều dọc, trần cao 3,2 mét. Để đơn giản hóa vật lý, ba tầng được đặt cạnh nhau trên cùng một mặt phẳng, lệch nhau 50 mét theo trục X, và thang máy làm nhiệm vụ dịch chuyển robot giữa các vị trí đó. Một hành lang thẳng chạy theo hướng đông tây chia mỗi tầng thành hai cánh. Tổng cộng có 33 khóa địa điểm như phòng 101 tới 315, quầy tiếp đón, thu ngân, nhà vệ sinh và thang máy. Các khóa này dùng chung cho NLU, dialogue policy và router điều hướng.
+
+Đồ đạc được dựng thành 21 prefab trong thư mục \code{scenes/props/}: giường bệnh, cột truyền dịch, xe đẩy thuốc, máy đo sinh hiệu, xe lăn, ghế chờ, quầy lấy số, bình chữa cháy, thùng rác y tế, cây nước và cửa thang máy. Danh sách này trùng với 15 lớp đồ vật mà detector cần học, cộng thêm hai lớp người là bệnh nhân và bác sĩ. Biển chỉ dẫn và nhãn cửa ghi bằng tiếng Việt.
+
+\hinh{godot/view_3d_godot_sim.png}{0.85}{Hành lang tầng một của bệnh viện huấn luyện, nhìn từ góc người quan sát.}{fig:room}
+
+\subsection{Bệnh viện kiểm tra chưa từng thấy}
+
+Để biết RL policy có overfit bản đồ huấn luyện hay không, nhóm dựng thêm cảnh \code{room\_test.tscn} bằng công cụ \code{build\_test\_hospital.gd}. Cảnh này giữ nguyên 33 khóa địa điểm để NLU và dialogue không thay đổi, nhưng thay đổi gần như mọi thứ còn lại. Bảng \ref{tab:room-vs-test} so sánh hai bệnh viện.
+
+\begin{table}[H]
+\centering\small
+\caption{Bệnh viện huấn luyện và bệnh viện kiểm tra.}
+\label{tab:room-vs-test}
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+Đặc điểm & Bệnh viện huấn luyện & Bệnh viện kiểm tra \\
+\midrule
+Kích thước tầng một & 24 × 18 m & 26 × 22 m \\
+Hình dạng hành lang & Thẳng, hai cánh đối xứng & Chữ L, có ngã ba chữ T và một đảo giữa sảnh \\
+Vị trí thang máy & Góc đông nam ở cả ba tầng & Bắc ở tầng một, tây bắc ở tầng hai, tây nam ở tầng ba \\
+Trạm sạc robot & Phía tây sảnh & Góc khác, hướng xuất phát khác \\
+Số hình chữ nhật vật cản tầng một & 164 & 112 \\
+Vật liệu & Gạch trắng, tường xanh & Đá mài màu cát, tường xanh xám nhạt \\
+Người đi lại & 1 người đi bộ & 6 người đi bộ trên 12 nhân vật \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{godot/view_3d_godot_test_env.png}
+\caption{Góc nhìn trong hành lang chữ L.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{godot/view_3d_godot_test_topdown.png}
+\caption{Mặt bằng tầng một nhìn từ trên xuống.}
+\end{subfigure}
+\caption{Bệnh viện kiểm tra \code{room\_test.tscn}, dùng trong thí nghiệm generalization ở Chương \ref{ch:rl}.}
+\label{fig:room-test}
+\end{figure}
+
+\section{Robot}
+
+Robot là một thân hình trụ có đầu xoay được, mô tả trong \code{robot.tscn} và \code{robot.gd}. Robot chỉ đi tiến, vận tốc tối đa 0,8 m/s, vận tốc quay tối đa 1,2 rad/s. Khi dẫn bệnh nhân, robot giữ khoảng 0,52 m/s cho vừa sức người già. Đầu robot ngẩng hoặc cúi trong khoảng từ 15 độ xuống tới 30 độ lên với tốc độ 60 độ mỗi giây, để nhìn mặt người đứng gần hoặc nhìn xa dọc hành lang.
+
+Robot có ba nguồn cảm biến:
+
+\begin{itemize}
+  \item Camera trước độ phân giải 640 × 480, gửi ảnh JPEG chất lượng 0,8 sang dịch vụ Vision từ 5 tới 30 lần mỗi giây.
+  \item Camera sau chỉ bật khi đang dẫn đường, 10 lần mỗi giây, để kiểm tra bệnh nhân còn đi theo không.
+  \item 5-sector depth phía trước gồm 15 tia trải đều trên góc 86,4 độ, tầm xa 4 mét. Trên robot thật, vai trò này sẽ do camera RGB-D hoặc mô hình depth estimation như Depth Anything V2 đảm nhận.
+\end{itemize}
+
+Ở giai đoạn đầu robot dùng LiDAR 17 tia quét 200 độ, tầm 6 mét. LiDAR đã bị loại bỏ từ đầu tháng 11 và mã nguồn LiDAR hiện bị tắt mặc định.
+
+\section{Nhân vật trong bệnh viện}
+
+\subsection{Nhân vật có sẵn}
+
+Nhân vật nền lấy từ bộ Microsoft Rocketbox, có giấy phép MIT, khung xương 81 xương và sẵn các chuyển động đi, đứng, ngồi. Cảnh huấn luyện có một bác sĩ, một y tá và các bệnh nhân ngồi chờ với nhiều độ tuổi. Mỗi nhân vật là một nút \code{HospitalNpc} có vai trò, vị trí ngồi, các câu thoại và hành vi nhường đường. Một số bệnh nhân đi bộ dọc hành lang để tạo tình huống chắn lối.
+
+\subsection{Bốn bước nâng cấp nhân vật}
+
+Nhân vật Rocketbox có khuôn mặt và trang phục kiểu phương Tây, nên ảnh mô phỏng khác xa người Việt ở bệnh viện thật. Nhóm nâng cấp nhân vật qua bốn bước:
+
+\begin{enumerate}
+  \item Dán ảnh mặt thật lên một khối phẳng gắn vào đầu nhân vật.
+  \item Dựng mặt 3D từ một ảnh chụp bằng mô hình FaceScape.
+  \item Dựng nguyên đầu theo chuẩn lưới TU của FaceScape, có cả cổ, rồi gắn lên thân Rocketbox. Hình \ref{fig:3nguoi} là ví dụ ở bước này.
+  \item Dựng toàn thân người thật từ video điện thoại, có gắn xương (rigging) và chuyển động đi bộ. Đây là Digital Twin, trình bày ở Chương \ref{ch:twin}.
+\end{enumerate}
+
+\hinh{twin/3_nguoi_scan.png}{0.9}{Bước thứ ba: đầu dựng từ video của ba thành viên, gắn lên thân Rocketbox. Cột đầu là ảnh thật, bốn cột sau là ảnh render trong Godot ở các góc khác nhau.}{fig:3nguoi}
+
+Hiện bệnh viện huấn luyện có tám Digital Twin của thành viên nhóm, đặt tại sảnh dưới dạng bệnh nhân ngồi chờ từ \code{Patient\_06} tới \code{Patient\_12} và bệnh nhân chính \code{Human}. Mỗi nhân vật được gắn bằng một thuộc tính \code{twin\_id} trên nút nhân vật.
+
+\section{SimClock và chế độ đồng bộ}
+\label{sec:simclock}
+
+Mỗi dịch vụ Python có latency khác nhau: YOLO mất vài mili giây, STT mất tới hơn một giây. Nếu Godot cứ chạy theo thời gian thực, kết quả mỗi lần chạy sẽ khác nhau, máy chậm thì robot phản ứng muộn hơn. Điều này làm hỏng cả huấn luyện lẫn đánh giá.
+
+Nhóm giải quyết bằng một autoload node tên \code{SimClock}, chạy trước mọi node khác trong mỗi frame. \code{SimClock} giữ đồng hồ mô phỏng riêng tính bằng micro giây, chỉ tăng theo từng frame được mô phỏng. Khi một thành phần gửi yêu cầu sang Python, nó gọi \code{hold}. Ở đầu frame kế tiếp, \code{SimClock} tạm dừng chờ cho tới khi mọi yêu cầu đã có trả lời, rồi mới cho thế giới chạy tiếp. Với mô hình, mọi thứ diễn ra như thể dịch vụ Python trả lời ngay trong một frame. Nếu một dịch vụ bị treo quá 30 giây, đồng hồ bỏ chờ và in cảnh báo thay vì đứng hình mãi.
+
+Âm thanh cũng đi theo đồng hồ mô phỏng. Ở chế độ lockstep, Godot không phát âm thanh ra loa mà hẹn sự kiện kết thúc đúng bằng thời lượng đoạn âm thanh. Nhờ vậy có thể chạy Godot nhanh hơn thời gian thực với cờ \code{--fixed-fps} mà mọi timer như hết lượt nghe, chờ đọc xong, nhắc bệnh nhân vẫn chính xác.
+
+\section{Giao tiếp giữa Godot và Python}
+
+Mỗi dịch vụ là một máy chủ WebSocket nhận và trả JSON. Phía Godot có một client tương ứng cho từng dịch vụ: \code{vision\_client.gd}, \code{SttClient}, \code{tts\_client.gd} và \code{rl\_policy\_client.gd}. Dịch vụ Vision chỉ giữ ảnh mới nhất trong queue, ảnh cũ bị drop thay vì xếp hàng, để latency không cộng dồn.
+
+Ground truth của thế giới mô phỏng như vị trí chính xác của bệnh nhân chỉ được gửi sang reward module khi huấn luyện. RL policy chỉ nhận những gì robot thật có thể đo: bounding box, 5-sector depth, vận tốc tự đo (odometry) và tín hiệu giọng nói. Có automated test đảm bảo sự tách biệt này.
+
+\section{Huấn luyện trực tiếp trong Godot}
+
+Khi chạy với cờ \code{--train-env}, cảnh chính trở thành một RL environment. Tệp \code{train\_godot\_v3.py} mở nhiều instance Godot song song, thường là ba train env và một eval env, mỗi bản có máy chủ YOLO riêng từ cổng 8781 trở đi. Mỗi ca kéo dài 480 giây mô phỏng. Godot gửi observation và ground truth sang trainer qua cổng 8770, trainer trả action về, và \code{SimClock} giữ mọi thứ đồng bộ (lockstep). Chi tiết thuật toán ở Chương \ref{ch:rl}.
+
+\section{Kiểm thử}
+
+Phần Godot có bộ kiểm thử GUT với 168 test, kiểm tra từ parse kết quả nhận dạng, timeout, lỗi server, mất kết nối cho tới toàn bộ vòng hội thoại nghe, nghĩ, trả lời, tới nơi. Phần Python có 426 test, sau đợt rà soát mã ngày 10/12 có 425 test pass và 1 test được skip.

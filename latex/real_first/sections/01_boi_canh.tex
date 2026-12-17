@@ -1,0 +1,29 @@
+\chapter{Bối cảnh và câu hỏi nghiên cứu}
+\label{ch:boi-canh}
+
+\section{Vấn đề}
+
+Robot trợ lý của nhóm được huấn luyện gần như hoàn toàn trong môi trường Godot. Chính sách học tăng cường điều hướng robot dựa trên đầu ra của một bộ phát hiện YOLO26n, cụ thể là vị trí và độ tin cậy của hộp bệnh nhân và hộp bác sĩ. Bộ phát hiện này, bản v6, đạt khoảng 92\% mAP50 trên ảnh mô phỏng.
+
+Mục tiêu ban đầu của nhóm là đưa robot ra bệnh viện thật mà hạn chế tối đa việc huấn luyện lại. Để đạt mục tiêu đó, nhóm đã đầu tư vào nhân vật số dựng từ người thật và thử một hướng trộn dữ liệu, tức là huấn luyện một mô hình duy nhất vừa giỏi ảnh mô phỏng vừa giỏi ảnh thật. Hướng trộn dữ liệu đòi hỏi nhiều thành phần phức tạp như mặt nạ theo miền, hàm mất mát nhiều tầng và điểm tổng hợp chia đôi giữa hai miền. Lần rà soát BUG-03 đã ghi nhận 15 lỗi trong hướng này.
+
+Báo cáo này đặt lại câu hỏi từ góc độ mục tiêu cuối cùng. Robot phục vụ người thật, nên ảnh thật mới là nơi chấm điểm. Ảnh mô phỏng là công cụ để huấn luyện chính sách và kiểm thử, không phải đích đến.
+
+\section{Ba câu hỏi}
+
+\begin{enumerate}
+\item Mô hình huấn luyện trên mô phỏng có dùng thẳng được ngoài đời mà không huấn luyện lại không?
+\item Một mô hình chung cho cả hai miền có phải là lời giải tốt không?
+\item Nếu tách thành hai mô hình, một cho Godot và một cho thực tế, thì việc huấn luyện lại tốn bao nhiêu công, cần bao nhiêu ảnh thật, và có buộc phải huấn luyện lại chính sách học tăng cường hay không?
+\end{enumerate}
+
+\section{Kết luận tóm tắt}
+
+\begin{itemize}
+\item Mô hình mô phỏng dùng thẳng ngoài đời gần như không thấy người, chỉ đạt khoảng 6\% mAP50 trên ảnh thật và bắt được 66\% số ảnh chụp đúng góc robot. Không huấn luyện lại là không khả thi.
+\item Một mô hình chung phải đánh đổi giữa hai miền. Mô hình mô phỏng tinh chỉnh tiếp trên ảnh thật thua hệ hai mô hình khoảng 10 điểm trên ảnh thật và 15 điểm trên ảnh mô phỏng. Mô hình trộn E4 ngang mô hình tách riêng trên ảnh công khai có nhãn người gán, nhưng kém hơn trên ảnh chụp đúng góc robot, nhất là ở xa, và cần cả đường ống trộn phức tạp mỗi lần cập nhật.
+\item Mô hình thực tế tách riêng, tinh chỉnh từ COCO, đạt 93,3 mAP50 trên ảnh thật và 96,9\% trên ảnh chụp đúng góc robot. Chỉ cần 62 ảnh gốc và 4 phút huấn luyện để đạt 80,6, toàn bộ dữ liệu mất 21 phút trên MacBook. Mô hình giữ nguyên giao diện đầu ra mà chính sách đang dùng, nên chính sách không phải huấn luyện lại.
+\item Khởi tạo từ mô hình mô phỏng không giúp tiết kiệm ảnh thật cho bộ phát hiện. Giá trị của mô phỏng và nhân vật số nằm ở chỗ khác: huấn luyện chính sách, kiểm thử hệ thống, và nhận lại đúng người. Chỉ ghi nhớ bằng nhân vật số trong Godot, robot nhận đúng người thật 86,4\% số lần, so với 20\% khi không có nhân vật số.
+\end{itemize}
+
+Các chương sau trình bày kiến trúc, dữ liệu, cách chấm và từng kết quả cụ thể.

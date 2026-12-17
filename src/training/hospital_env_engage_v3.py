@@ -9,7 +9,7 @@ Design: docs/RL_V3_DESIGN.md. Builds on HospitalPureVisionV2Env (navigation / es
   not needed: they turn round) and a dialogue phase in which the robot must stand still and keep
   the speaker's face in view long enough to remember them (face enrolment) before the escort starts.
 
-Observation (31-D) = V2 21-D +
+Observation (59-D, round 11) = V2 21-D +
   [21]     voice active (someone talking / calling)
   [22..23] voice direction relative to the robot heading (sin, cos); (0, 0) when silent
   [24]     face seen
@@ -24,8 +24,10 @@ Observation (31-D) = V2 21-D +
            from the depth hits of the last 8 s + odometry (local_memory.py)
   [41]     recovery cue: 0, or +-(time left of the 2.2 s recovery window that starts when the robot has commanded
            forward speed for 0.4 s without moving); the sign is the side to turn to (+ = left)
-  [42..44] largest person box in view, whoever it is [seen, cx (-0.5..0.5), h]: a wall and a person both fill the depth
-           sectors, but only a person can be asked to make way
+  [42..44] person slot 0 (largest person box in view, whoever it is): [seen, cx (-0.5..0.5), h]
+  [45]     person slot 0 "already met" flag (known0)
+  [46..53] person slots 1-2 [seen, cx, h, known] (4-D each, see local_memory.person_slots)
+  [54..58] escorted-patient track [valid, sin, cos (bearing, + = right), dist / 5, still / 20 s]
 The ask action (a[3]) doubles as "Xin lỗi, cho tôi đi nhờ ạ": used on someone already met, or while the robot is busy
 (escorting / returning), it asks the person standing right ahead to make way; most people then step aside.
 While talking, the nav-goal direction [14..15] is the (remembered) voice direction: turning to the speaker uses the same

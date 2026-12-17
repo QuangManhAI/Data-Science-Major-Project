@@ -7,11 +7,20 @@ extends SceneTree
 ## Chạy: godot --headless --path sim_vision/godot -s res://tools/export_nav_layout.gd
 ## Ghi: src/training/hospital_layout.json (đường dẫn tính từ gốc repo)
 
-const OUT_PATH: String = "res://../../src/training/hospital_layout.json"
+const DEFAULT_SCENE: String = "res://scenes/room.tscn"
+const DEFAULT_OUT: String = "res://../../src/training/hospital_layout.json"
 
 
 func _init() -> void:
-	var room: Node3D = (load("res://scenes/room.tscn") as PackedScene).instantiate()
+	var scene_path: String = DEFAULT_SCENE
+	var out_arg: String = DEFAULT_OUT
+	for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
+		if arg.begins_with("--scene="):
+			scene_path = arg.get_slice("=", 1)
+		elif arg.begins_with("--out="):
+			out_arg = arg.get_slice("=", 1)
+
+	var room: Node3D = (load(scene_path) as PackedScene).instantiate()
 	root.add_child(room)
 	await process_frame
 
@@ -69,11 +78,40 @@ func _init() -> void:
 		"x": snappedf(dock.global_position.x, 0.001), "z": snappedf(dock.global_position.z, 0.001),
 		"yaw": snappedf(dock.global_rotation.y, 0.0001),
 	}
+	var rooms_out: Dictionary = {}
+	var rooms_src: Dictionary = room.get_rooms_dict() if room.has_method("get_rooms_dict") else Room.ROOMS
+	for key: String in rooms_src.keys():
+		var wp: Vector3 = rooms_src[key]["waypoint"]
+		rooms_out[key] = [snappedf(wp.x, 0.001), snappedf(wp.z, 0.001)]
+	var elevators_out: Dictionary = {}
+	for entry: Array in [[1, "thang_may"], [2, "thang_may_t2"], [3, "thang_may_t3"]]:
+		var fl_key: String = str(entry[0])
+		var r_key: String = str(entry[1])
+		if rooms_src.has(r_key):
+			var ewp: Vector3 = rooms_src[r_key]["waypoint"]
+			elevators_out[fl_key] = [snappedf(ewp.x, 0.001), snappedf(ewp.z, 0.001)]
+	var patrol_out: Dictionary = room.get_patrol_waypoints() if room.has_method("get_patrol_waypoints") else {}
+	var bounds_out: Dictionary = {}
+	if room.has_method("get_floor_bounds"):
+		for fl: int in [1, 2, 3]:
+			bounds_out[str(fl)] = room.get_floor_bounds(fl)
+
 	var out := {
-		"source": "sim_vision/godot/scenes/room.tscn", "lidar_height_y": Robot.LIDAR_HEIGHT_Y,
-		"robot_dock": robot_dock, "rects": rects, "npcs": npcs,
+		"source": scene_path.trim_prefix("res://").replace("scenes/", "sim_vision/godot/scenes/"),
+		"lidar_height_y": Robot.LIDAR_HEIGHT_Y,
+		"robot_dock": robot_dock,
+		"rooms": rooms_out,
+		"elevators": elevators_out,
+		"patrol_waypoints": patrol_out,
+		"bounds": bounds_out,
+		"rects": rects,
+		"npcs": npcs,
 	}
-	var path: String = ProjectSettings.globalize_path(OUT_PATH)
+	var path: String = out_arg
+	if out_arg.begins_with("res://") or out_arg.begins_with("user://"):
+		path = ProjectSettings.globalize_path(out_arg)
+	elif not out_arg.is_absolute_path():
+		path = ProjectSettings.globalize_path("res://../../" + out_arg)
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_string(JSON.stringify(out, "  ") + "\n")
 	f.close()

@@ -1,0 +1,237 @@
+\chapter{Học tăng cường cho điều hướng và tương tác}
+\label{ch:rl}
+
+\section{Vai trò của RL policy}
+
+RL policy là bộ não vận động của robot. Mỗi 0,2 giây, nó nhận một observation vector 59 chiều và trả về bốn giá trị action: vận tốc tiến, vận tốc quay, góc ngẩng của đầu camera (head pitch), và tín hiệu cho biết robot có nên lên tiếng không (ask). Như vậy một policy duy nhất vừa lo việc đi lại, vừa lo việc nhìn, vừa quyết định thời điểm hỏi chuyện, xin đường hay gọi bệnh nhân bị tụt lại.
+
+RL policy chạy trong dịch vụ \code{rl\_policy\_server.py} ở cổng 8768, tần số 5 Hz. Kiến trúc gồm hai mạng MLP (feedforward) riêng cho actor và critic, mỗi mạng hai hidden layer 128 nơ-ron với activation tanh. Thời gian suy luận (inference) dưới 1 ms.
+
+\section{Timeline phát triển RL policy}
+
+RL policy trải qua nhiều thế hệ, tóm tắt ở Bảng \ref{tab:rl-eras}. Hướng đi chung là bỏ dần các cảm biến đắt tiền, thêm dần khả năng tương tác, và cuối cùng đưa việc huấn luyện vào chính Godot.
+
+\begin{table}[H]
+\centering\small
+\caption{Timeline các thế hệ RL policy.}
+\label{tab:rl-eras}
+\begin{tabularx}{\linewidth}{l l c X}
+\toprule
+Thế hệ & Timeline & Observation / Action & Thay đổi chính \\
+\midrule
+Giai đoạn 1 & 23/10 & 31 / 2 & LiDAR 17 tia quét 200 độ, một tầng, ca 180 giây \\
+Lai 37 chiều & 27 đến 30/10 & 37 / 2 & Mở rộng ra ba tầng, thêm door features \\
+Pure-Vision V1 & 01 đến 06/11 & 29 / 2 & Bỏ LiDAR, dùng 5-sector depth và bounding box YOLO \\
+Pure-Vision V2 & 09 đến 11/11 & 21 / 2 & Thiết kế lại reward, bỏ heuristic thoát kẹt viết tay, dẫn đúng 9/9 trong Godot \\
+Engage V3, vòng 1 đến 8 & 12/11 & 31 đến 35 / 4 & Thêm head pitch và ask action, VAD/DOA giọng nói, YuNet face box \\
+Engage V3, vòng 9 và 10 & 13 đến 14/11 & 45 / 4 & Obstacle memory ngắn hạn, xin đường khi đông người, chờ bệnh nhân tụt lại \\
+Engage V3, vòng 11c & 14/11 & 59 / 4 & 3 person slots, PatientTrack theo dấu bệnh nhân để quay lại hỏi tiếp \\
+Vòng 12 trong Godot & 14 đến 16/11 & 59 / 4 & Huấn luyện lockstep trực tiếp trong Godot với toàn bộ mô hình thật, là policy mặc định hiện tại \\
+Thí nghiệm generalization & 09 đến 10/12 & 59 / 4 & Zero-shot trên bệnh viện chưa từng thấy và few-shot adaptation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Một bài học quan trọng ở thế hệ V1 là policy đã khai thác các lỗ hổng (reward hacking) của môi trường. Khi rà soát policy V1, nhóm phát hiện robot dẫn bệnh nhân chỉ với 0,27 m/s, khoảng một nửa tốc độ cho phép, và không lần nào phục vụ đủ 6 bệnh nhân trong ca. Nguyên nhân gồm: lúc huấn luyện policy không hề thấy tường và đồ đạc, chỉ thấy bác sĩ; reward trả theo từng bước khi đang dẫn nên đi chậm lại được nhiều reward hơn; reward bị clip ở mức 100 nên reward lớn khi phục vụ đủ người không bao giờ tới được policy; và PPO rollout buffer lưu action khác với action dùng để tính xác suất. Bản V2 sửa toàn bộ các lỗi này. Trên 50 ca kiểm tra với random seed mới, V2 phục vụ đủ 6 trên 6 bệnh nhân ở cả 50 ca, không va chạm, tốc độ dẫn 0,49 m/s, trong khi V1 chỉ phục vụ trung bình 4,2 người và va chạm 6 lần mỗi ca.
+
+\section{Vì sao dùng compact observation thay vì ảnh thô}
+
+Học tăng cường trực tiếp từ ảnh thô (end-to-end pixels) cần hàng triệu frame, trong khi Godot chạy đồng bộ với các mô hình chỉ đạt khoảng 300 đến 400 step mỗi giây trên ba env song song. Vì vậy nhóm để các mô hình Vision làm phần nhận thức, rồi tóm tắt kết quả thành một observation vector ngữ nghĩa nhỏ. Compact observation 59 chiều này huấn luyện được trong vài giờ, và có cùng ý nghĩa ở cả môi trường Python hai chiều lẫn Godot ba chiều, nên policy học ở môi trường này dùng được ở môi trường kia.
+
+Robot cũng không dùng recurrent memory kiểu LSTM hay GRU. Những gì cần nhớ đều đã được mã hóa tường minh trong observation: vật cản ở hai bên và phía sau trong 8 giây, hướng giọng nói trong 10 giây, vị trí cuối cùng của bệnh nhân trong 120 giây. Nhờ vậy policy không có hidden state, việc đồng bộ giữa Python và Godot rất đơn giản.
+
+\section{Mô hình bài toán (MDP)}
+
+\subsection{Observation}
+
+\begin{table}[H]
+\centering\small
+\caption{Observation vector 59 chiều của Engage V3.}
+\label{tab:obs}
+\begin{tabularx}{\linewidth}{l c X}
+\toprule
+Chỉ số & Số chiều & Nội dung \\
+\midrule
+0 đến 4 & 5 & 5-sector depth phía trước (từ 15 tia trên góc 86,4 độ, tầm 4 m) \\
+5 đến 8 & 4 & Bounding box bệnh nhân mục tiêu: có thấy không, vị trí ngang, chiều cao, confidence \\
+9 đến 12 & 4 & Task phase: SEARCH\_PATIENT, APPROACH\_PATIENT, GUIDE\_ESCORT, CALL\_STAFF \\
+13 đến 15 & 3 & Đích điều hướng: khoảng cách đường đi, sin và cos của góc lệch \\
+16 đến 17 & 2 & Vận tốc tiến và quay hiện tại \\
+18 đến 20 & 3 & Tether bám bệnh nhân: khoảng cách lần cuối thấy, có đang thấy không, đã mất dấu bao lâu \\
+21 đến 23 & 3 & VAD và DOA: có người đang nói không, sin và cos của hướng giọng \\
+24 đến 27 & 4 & YuNet face box: có không, vị trí, kích thước \\
+28 đến 31 & 4 & Head pitch, thời gian từ lần ask trước, có đang hội thoại không, đã gặp mặt này chưa \\
+32 đến 34 & 3 & Remembered voice direction, xoay theo odometry của robot \\
+35 đến 40 & 6 & Obstacle memory ở 6 vùng ngoài tầm nhìn hai bên và phía sau \\
+41 & 1 & Recovery cue khi bị kẹt, kèm chiều nên quay để thoát \\
+42 đến 53 & 12 & 3 person slots lớn nhất trong ảnh, mỗi slot gồm có thấy không, vị trí, chiều cao, đã quen chưa \\
+54 đến 58 & 5 & PatientTrack bám bệnh nhân đang dẫn: hợp lệ, hướng, khoảng cách, đã đứng yên bao lâu \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Action}
+
+Bốn đầu ra liên tục trong khoảng từ $-1$ tới $1$ được giải mã như sau:
+
+\begin{align*}
+v &= \operatorname{clip}\big((a_0+1)\cdot 0{,}5 \cdot 0{,}8,\ 0,\ 0{,}8\big)\ \text{m/s}\\
+\omega &= \operatorname{clip}(a_1 \cdot 1{,}2,\ -1{,}2,\ 1{,}2)\ \text{rad/s}
+\end{align*}
+
+$a_2$ điều khiển head pitch trong khoảng từ 15 độ cúi tới 30 độ ngẩng. Khi $a_3 > 0{,}5$ và đã qua 3 giây kể từ lần nói trước, robot lên tiếng. Câu nói phụ thuộc ngữ cảnh: hỏi ``Cần tôi giúp gì không ạ'' khi có người trong vòng 2,5 m, xin đường khi có người chắn trong vòng 1,5 m phía trước, hoặc hỏi bệnh nhân có đi tiếp được không khi họ dừng lại. Robot chỉ đi tiến vì 5-sector depth chỉ có ở phía trước, lùi lại sẽ là đi mù.
+
+\subsection{Reward}
+
+Reward được thiết kế quanh kết quả thật của công việc, có thêm reward shaping theo quãng đường để học nhanh hơn. Tổng reward mỗi bước bị clip trong khoảng từ $-20$ tới $20$.
+
+\begin{table}[H]
+\centering\small
+\caption{Các thành phần reward chính trong \code{godot\_reward.py}.}
+\label{tab:reward}
+\begin{tabular}{l r l r}
+\toprule
+Sự kiện tốt & Reward & Sự kiện xấu & Penalty \\
+\midrule
+Dẫn tới nơi & $+10$ & Bỏ cuộc giữa đường & $-3$ \\
+Gọi được nhân viên & $+10$ & Đứng yên quá lâu (stagnation) & $-2$ \\
+Quay lại hỏi tiếp bệnh nhân & $+3$ & Hỏi thừa (ask wasted) & $-1{,}5$ \\
+Bắt đầu nhiệm vụ & $+2$ & Va chạm & $-1$ \\
+Trả lời câu hỏi & $+2$ & Cắt ngang hội thoại & $-1$ \\
+Phát hiện bệnh nhân & $+0{,}5$ & Đẩy vào người, mỗi step & $-0{,}2$ \\
+Về lại sảnh & $+0{,}5$ & Bỏ bệnh nhân lại phía sau, mỗi step & $-0{,}15$ \\
+Tiến gần đích, mỗi mét & $+0{,}2$ & Mỗi time step & $-0{,}005$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Để chọn checkpoint tốt nhất, nhóm dùng một score tổng hợp cho mỗi ca:
+\begin{multline*}
+\text{score} = 10\cdot\text{giúp được} + \text{bắt đầu} + 3\cdot\text{hỏi lại} - 2\cdot\text{hỏi thừa} - \text{va chạm}\\
+ - 3\cdot\text{bỏ cuộc} - 2\cdot\text{đứng yên} - \text{cắt ngang} - 0{,}05\cdot\text{step đẩy người}.
+\end{multline*}
+
+\section{Huấn luyện hai giai đoạn}
+
+Giai đoạn một chạy trong một simulator Python hai chiều, \code{hospital\_env\_engage\_v3.py}, nhanh hơn Godot từ 10 tới 50 lần. Ở đây RL policy học các nhiệm vụ dài như ca làm việc 700 giây trên ba tầng. Các kỹ năng hiếm được luyện riêng bằng skill drills: người tự đi tới bắt chuyện, đi qua cửa hẹp có đông người, bệnh nhân dừng lại từ 5 tới 18 giây, quay lại tìm bệnh nhân. Một teacher controller viết tay đóng vai hướng dẫn trong các ca đầu, trọng số imitation theo teacher giảm dần từ 0,5 về 0 sau 300 ca.
+
+Giai đoạn hai fine-tune trực tiếp trong Godot qua \code{train\_godot\_v3.py}. Môi trường Python không có thị sai camera, ma sát va chạm của 3D mesh, latency nén ảnh hay những lần YOLO, YuNet, OSNet bỏ sót. Godot có tất cả những thứ đó. Nhờ \code{SimClock}, policy được huấn luyện bằng PPO thật trên toàn bộ hệ thống đang chạy.
+
+\begin{table}[H]
+\centering\small
+\caption{Hyperparameters PPO ở hai giai đoạn.}
+\label{tab:ppo}
+\begin{tabularx}{\linewidth}{l X X}
+\toprule
+Hyperparameter & Giai đoạn một, Python & Giai đoạn hai, Godot \\
+\midrule
+Optimizer, learning rate & AdamW, $3\cdot10^{-4}$ cosine decay & AdamW, $5\cdot10^{-5}$ cố định \\
+$\gamma$, $\lambda$ của GAE & 0,995 và 0,95 & 0,995 và 0,95 \\
+Rollout size mỗi update & 8.192 & 4.096 \\
+Epoch, minibatch & 5, 512 & 4, 512 \\
+Clip ratio, entropy coef & 0,20 và 0,002 & 0,15 và 0,001 \\
+Kiểm soát thêm & Teacher-guided imitation (BC) & Early stopping khi KL vượt 0,02 \\
+Episode length, envs & 700 giây & 480 giây, 3 train env và 1 eval env \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kết quả}
+
+\subsection{Trong môi trường Python}
+
+Ở Giai đoạn 1 với LiDAR, RL policy chỉ giúp được 1,5 đến 2,5 người mỗi ca và va chạm hàng trăm lần. Policy Engage V3 đời đầu trên 30 ca 700 giây giúp được 5,20 người mỗi ca, phục vụ hết mọi người ở 83\% số ca và không va chạm, trong khi rule-based controller chỉ giúp 3,17 người, phục vụ hết ở 30\% số ca và va chạm 12,53 lần mỗi ca.
+
+\begin{table}[H]
+\centering\small
+\caption{Tiến bộ qua các vòng huấn luyện Engage V3 trong môi trường Python.}
+\label{tab:rounds}
+\begin{tabularx}{\linewidth}{l c c c X}
+\toprule
+So sánh & Giúp được mỗi ca & Va chạm mỗi ca & Thời gian đẩy người & Kỹ năng riêng \\
+\midrule
+Vòng 8 và vòng 9 & 1,94 và 4,95 & 30,9 và 0,82 & 53,5 và 1,6 giây & Ra khỏi phòng từ 35\% lên 100\% \\
+Vòng 9 và vòng 10 & 4,85 và 4,08 & 2,5 và 1,1 & 3,2 và 0,9 giây & Chờ bệnh nhân tụt lại từ 22\% lên 88\% \\
+Vòng 10 và vòng 11c & 2,48 và 4,55 & 0,55 & 0,7 giây & Quay lại hỏi bệnh nhân đang chờ từ 0\% lên 64\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ở vòng 10, số người giúp được giảm nhẹ vì 70\% số ca huấn luyện có bệnh nhân dừng lại giữa đường, robot phải học cách chờ. Đổi lại va chạm và thời gian đẩy người giảm mạnh.
+
+\hinh{rl/rl_training_curves.png}{0.9}{Learning curve của RL policy PPO ở giai đoạn đầu.}{fig:rl-curve}
+
+\subsection{Huấn luyện trong Godot}
+
+Checkpoint tốt nhất từ Python là vòng 11c chỉ đạt score trung bình 0,4 khi chạy trong Godot, cho thấy sim-to-real gap giữa hai môi trường. Sau 83 update, tức 340 nghìn step trong khoảng 6 giờ, score tăng lên 25,9 ở update thứ 52. Checkpoint này là RL policy mặc định hiện tại.
+
+\begin{table}[H]
+\centering\small
+\caption{Đánh giá trong Godot, 6 ca 480 giây cố định.}
+\label{tab:round12}
+\begin{tabular}{l c c c c c}
+\toprule
+Checkpoint & Score & Giúp được & Hỏi thừa & Stagnation & Va chạm \\
+\midrule
+Vòng 11c, chỉ học trong Python & 0,4 & 1,50 & 3,67 & 4,00 & 3,50 \\
+Vòng 12, update 52 & 25,9 & 2,83 & 2,00 & 1,00 & 1,33 \\
+Vòng 12, update 83 & 20,0 & 2,50 & 2,00 & 1,67 & 1,67 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Một thử nghiệm sớm hơn với policy V2 21 chiều trong Godot cho kết quả dẫn đúng 9 trên 9 bệnh nhân, thời gian trung vị 77,8 giây mỗi lượt kể cả đi thang máy, bệnh nhân luôn cách robot dưới 2 mét, khoảng cách trung bình 0,96 m.
+
+\section{Thí nghiệm generalization trên bệnh viện chưa từng thấy}
+
+\subsection{Câu hỏi}
+
+RL policy được huấn luyện trong Godot chỉ trên một bệnh viện duy nhất. Câu hỏi là nó đã tổng quát hóa được kỹ năng hay chỉ overfit bản đồ. Nhóm đặt policy vào bệnh viện kiểm tra \code{room\_test.tscn} mô tả ở Chương \ref{ch:godot}, có hành lang chữ L, thang máy ở chỗ khác và sáu người đi lại, rồi đo theo ba bước: zero-shot trên bệnh viện mới, few-shot adaptation trên bệnh viện mới, và backward transfer test trên bệnh viện cũ xem có bị catastrophic forgetting không. Ký hiệu T0 là bệnh viện huấn luyện, T4 là bệnh viện kiểm tra. Mỗi cấu hình chạy 6 ca 480 giây với seed 100.
+
+\begin{table}[H]
+\centering\small
+\caption{Kết quả thí nghiệm generalization. Số liệu là trung bình mỗi ca.}
+\label{tab:exp01}
+\begin{tabularx}{\linewidth}{X c c c c c}
+\toprule
+RL Policy & Bệnh viện & Score & Giúp được & Va chạm & Hỏi thừa \\
+\midrule
+PPO-Sim (chỉ Python) & T0 & 11,98 & 2,00 & 2,17 & 1,50 \\
+PPO-Godot (fine-tune Godot) & T0 & $-37{,}67$ & 2,33 & 2,00 & 27,67 \\
+PPO-Sim (chỉ Python) & T4 & 0,64 & 1,50 & 4,83 & 1,67 \\
+PPO-Godot (zero-shot) & T4 & $-5{,}00$ & 1,00 & 3,33 & 1,17 \\
+Few-shot 5 ca trên T4 & T4 & 1,81 & 1,33 & 4,17 & 0,17 \\
+Few-shot 15 ca trên T4 & T4 & 0,28 & 1,67 & 5,33 & 3,83 \\
+Few-shot 30 ca trên T4 & T4 & 4,62 & 1,50 & 3,83 & 1,50 \\
+Kiểm tra lại sau 30-shot & T0 & 14,17 & 2,33 & 2,83 & 3,00 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Nhận xét}
+
+Khi chạy zero-shot trên bệnh viện mới, policy đã fine-tune trong Godot mất 57\% số người giúp được, chỉ giữ lại 43\%, trong khi PPO-Sim chỉ học trong Python giữ được 75\%. Điều này cho thấy huấn luyện trên một bệnh viện duy nhất đã làm policy bị overfit bản đồ đó.
+
+Few-shot adaptation 30 ca trên bệnh viện mới, khoảng 65.500 step, nâng score trên T4 từ $-5{,}00$ lên $4{,}62$, cao hơn cả PPO-Sim. Ở mốc 15 ca, va chạm và hỏi thừa tăng tạm thời vì policy đang exploration mạnh hơn để thoát góc kẹt, tới mốc 30 ca thì ổn định lại.
+
+Điều đáng chú ý là policy không bị catastrophic forgetting. Ngược lại, khi đem về bệnh viện cũ, score tăng từ $-37{,}67$ lên $14{,}17$, tức positive backward transfer 51,83 điểm. Nguyên nhân là với seed 100, có 3 trên 6 ca ở bệnh viện cũ rơi vào một vòng lặp hỏi liên tục những người không cần giúp, tới 49, 67 và 44 lần hỏi thừa. Việc few-shot trên bệnh viện mới với nhiều tình huống đa dạng đã xóa vòng lặp đó, số lần hỏi thừa giảm từ 27,67 xuống 3,00 mỗi ca.
+
+\hinh{rl/fig1_presentation_zeroshot.png}{0.95}{So sánh zero-shot giữa bệnh viện cũ và bệnh viện mới.}{fig:exp01-zero}
+
+\hinh{rl/fig2_presentation_fewshot.png}{0.95}{Kết quả trên bệnh viện mới sau few-shot 5, 15 và 30 ca.}{fig:exp01-few}
+
+\hinh{rl/fig3_forgetting_t0_audit.png}{0.95}{Kiểm tra backward transfer trên bệnh viện cũ sau few-shot trên bệnh viện mới.}{fig:exp01-forget}
+
+\hinh{rl/fig4_fewshot_training_dynamics.png}{0.95}{Diễn biến các chỉ số trong quá trình few-shot adaptation trên bệnh viện mới.}{fig:exp01-dyn}
+
+\section{Các lỗi đáng chú ý}
+
+Lỗi tới nơi ảo ở 5 mét: bệnh nhân đang ngồi trả về điểm hành lang thay vì vị trí thật, nên hội thoại bắt đầu khi robot còn cách 3,5 đến 5 mét, và tín hiệu tới nơi bị phát cho mọi bệnh nhân cùng lúc. Lỗi được sửa bằng cách dùng vị trí thật với ngưỡng 1,85 m.
+
+Reward leak 3.485 điểm: một sentinel value $-999$ cho vị trí bệnh nhân bị lọt vào reward shaping, khiến policy nhận gần 1.900 điểm reward mà không giúp được ai. Ngoài ra bệnh nhân ngồi bị kẹt trong collision box của ghế và không bao giờ đứng dậy được.
+
+Ở các vòng Engage V3, robot từng quay trái mãi vì việc quay về phía người nói chưa có shaping reward; hệ số scale vị trí ngang khác nhau giữa Python và Godot; và các bước do teacher controller điều khiển bị trộn vào PPO update làm probability ratio bùng nổ, KL trung vị 0,16 và lớn nhất 36. Các lỗi này được sửa bằng shaping reward quay về người nói, thống nhất hệ số scale, loại bước của teacher khỏi gradient và early stopping theo KL.
+
+\section{Hạn chế và hướng phát triển}
+
+RL policy nên được huấn luyện trên nhiều bệnh viện cùng lúc, kể cả các layout sinh ngẫu nhiên (domain randomization), để tránh overfit. Ở các ngã ba chữ T, robot vẫn bị stagnation trung bình 3,3 lần mỗi ca, cho thấy nên thử thêm recurrent memory hoặc bản đồ dạng topological graph của hành lang. Khi đưa sang robot thật, 5-sector depth 15 tia trong Godot cần được thay bằng camera RealSense hoặc mô hình Depth Anything V2, gom về đúng 5 vùng như hiện tại.

@@ -1,0 +1,1169 @@
+{
+  "runs": {
+    "T0_best": {
+      "model": "PPO V3 best (R12)",
+      "tier": "T0",
+      "run_dir": "experiments/generalization_test/runs/t0_best_20261209_102845",
+      "n_episodes": 6,
+      "metrics": {
+        "score": {
+          "mean": -37.6667,
+          "std": 66.8062,
+          "values": [
+            -76.0,
+            -119.0,
+            25.0,
+            4.0,
+            35.0,
+            -95.0
+          ]
+        },
+        "helped": {
+          "mean": 2.3333,
+          "std": 1.2111,
+          "values": [
+            3.0,
+            2.0,
+            3.0,
+            1.0,
+            4.0,
+            1.0
+          ]
+        },
+        "delivered": {
+          "mean": 2.3333,
+          "std": 1.2111,
+          "values": [
+            3.0,
+            2.0,
+            3.0,
+            1.0,
+            4.0,
+            1.0
+          ]
+        },
+        "task_started": {
+          "mean": 2.6667,
+          "std": 0.8165,
+          "values": [
+            3.0,
+            2.0,
+            3.0,
+            2.0,
+            4.0,
+            2.0
+          ]
+        },
+        "spotted": {
+          "mean": 4.1667,
+          "std": 1.472,
+          "values": [
+            6.0,
+            4.0,
+            3.0,
+            3.0,
+            6.0,
+            3.0
+          ]
+        },
+        "collisions": {
+          "mean": 2.0,
+          "std": 1.2649,
+          "values": [
+            3.0,
+            2.0,
+            0.0,
+            1.0,
+            3.0,
+            3.0
+          ]
+        },
+        "stagnation": {
+          "mean": 3.6667,
+          "std": 2.8752,
+          "values": [
+            4.0,
+            4.0,
+            1.0,
+            5.0,
+            0.0,
+            8.0
+          ]
+        },
+        "ask_wasted": {
+          "mean": 27.6667,
+          "std": 29.1593,
+          "values": [
+            49.0,
+            67.0,
+            3.0,
+            0.0,
+            3.0,
+            44.0
+          ]
+        },
+        "reengaged": {
+          "mean": 0.3333,
+          "std": 0.5164,
+          "values": [
+            0.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "escort_given_up": {
+          "mean": 0.0,
+          "std": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "push_steps": {
+          "mean": 0.0,
+          "std": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "return": {
+          "mean": -116.9027,
+          "std": 139.302,
+          "values": [
+            -155.8125045219256,
+            -231.4258064705413,
+            32.63480110265907,
+            -88.41756594932735,
+            42.442428195677245,
+            -300.83725427807633
+          ]
+        },
+        "push_time_s": {
+          "mean": 0.0,
+          "std": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "episodes": [
+        {
+          "spotted": 6.0,
+          "ask_ok": 2.0,
+          "task_started": 3.0,
+          "leave_steps": 42.0,
+          "delivered": 3.0,
+          "collisions": 3.0,
+          "ask_wasted": 49.0,
+          "excuse": 3.0,
+          "stagnation": 4.0,
+          "return": -155.8125045219256,
+          "helped": 3.0,
+          "kind": "eval",
+          "ep": 0,
+          "peer": "58793",
+          "steps": 2267,
+          "t_sim": 480.1,
+          "wall_s": 555.5,
+          "why": "done",
+          "score": -76.0,
+          "updates": 0
+        },
+        {
+          "spotted": 4.0,
+          "ask_wasted": 67.0,
+          "ask_ok": 2.0,
+          "task_started": 2.0,
+          "collisions": 2.0,
+          "reengaged": 1.0,
+          "delivered": 2.0,
+          "leave_steps": 9.0,
+          "excuse": 2.0,
+          "stagnation": 4.0,
+          "return": -231.4258064705413,
+          "helped": 2.0,
+          "kind": "eval",
+          "ep": 1,
+          "peer": "63311",
+          "steps": 2229,
+          "t_sim": 480.0,
+          "wall_s": 498.1,
+          "why": "done",
+          "score": -119.0,
+          "updates": 0
+        },
+        {
+          "spotted": 3.0,
+          "task_started": 3.0,
+          "stagnation": 1.0,
+          "delivered": 3.0,
+          "ask_wasted": 3.0,
+          "ask_ok": 1.0,
+          "leave_steps": 18.0,
+          "excuse": 2.0,
+          "return": 32.63480110265907,
+          "helped": 3.0,
+          "kind": "eval",
+          "ep": 2,
+          "peer": "65189",
+          "steps": 2135,
+          "t_sim": 480.2,
+          "wall_s": 669.6,
+          "why": "done",
+          "score": 25.0,
+          "updates": 0
+        },
+        {
+          "spotted": 3.0,
+          "task_started": 2.0,
+          "leave_steps": 38.0,
+          "excuse": 2.0,
+          "stagnation": 5.0,
+          "delivered": 1.0,
+          "reengaged": 1.0,
+          "collisions": 1.0,
+          "return": -88.41756594932735,
+          "helped": 1.0,
+          "kind": "eval",
+          "ep": 3,
+          "peer": "52663",
+          "steps": 2239,
+          "t_sim": 480.1,
+          "wall_s": 1747.9,
+          "why": "done",
+          "score": 4.0,
+          "updates": 0
+        },
+        {
+          "spotted": 6.0,
+          "task_started": 4.0,
+          "leave_steps": 23.0,
+          "delivered": 4.0,
+          "collisions": 3.0,
+          "ask_wasted": 3.0,
+          "excuse": 3.0,
+          "return": 42.442428195677245,
+          "helped": 4.0,
+          "kind": "eval",
+          "ep": 4,
+          "peer": "59559",
+          "steps": 2177,
+          "t_sim": 488.7,
+          "wall_s": 1721.8,
+          "why": "done",
+          "score": 35.0,
+          "updates": 0
+        },
+        {
+          "ask_wasted": 44.0,
+          "spotted": 3.0,
+          "task_started": 2.0,
+          "delivered": 1.0,
+          "excuse": 3.0,
+          "collisions": 3.0,
+          "stagnation": 8.0,
+          "return": -300.83725427807633,
+          "helped": 1.0,
+          "kind": "eval",
+          "ep": 5,
+          "peer": "53962",
+          "steps": 2400,
+          "t_sim": 480.1,
+          "wall_s": 1564.6,
+          "why": "done",
+          "score": -95.0,
+          "updates": 0
+        }
+      ]
+    },
+    "T0_round11c": {
+      "model": "PPO V3 round11c_59d",
+      "tier": "T0",
+      "run_dir": "experiments/generalization_test/runs/t0_round11c_20261209_122457",
+      "n_episodes": 6,
+      "metrics": {
+        "score": {
+          "mean": 11.9833,
+          "std": 6.7351,
+          "values": [
+            12.0,
+            1.0,
+            7.9,
+            16.0,
+            15.0,
+            20.0
+          ]
+        },
+        "helped": {
+          "mean": 2.0,
+          "std": 0.6325,
+          "values": [
+            2.0,
+            1.0,
+            2.0,
+            2.0,
+            2.0,
+            3.0
+          ]
+        },
+        "delivered": {
+          "mean": 2.0,
+          "std": 0.6325,
+          "values": [
+            2.0,
+            1.0,
+            2.0,
+            2.0,
+            2.0,
+            3.0
+          ]
+        },
+        "task_started": {
+          "mean": 2.5,
+          "std": 0.5477,
+          "values": [
+            3.0,
+            2.0,
+            3.0,
+            2.0,
+            2.0,
+            3.0
+          ]
+        },
+        "spotted": {
+          "mean": 4.5,
+          "std": 1.2247,
+          "values": [
+            6.0,
+            3.0,
+            6.0,
+            4.0,
+            4.0,
+            4.0
+          ]
+        },
+        "collisions": {
+          "mean": 2.1667,
+          "std": 0.9832,
+          "values": [
+            3.0,
+            3.0,
+            3.0,
+            2.0,
+            1.0,
+            1.0
+          ]
+        },
+        "stagnation": {
+          "mean": 2.6667,
+          "std": 1.0328,
+          "values": [
+            3.0,
+            4.0,
+            3.0,
+            1.0,
+            3.0,
+            2.0
+          ]
+        },
+        "ask_wasted": {
+          "mean": 1.5,
+          "std": 1.6432,
+          "values": [
+            1.0,
+            0.0,
+            3.0,
+            1.0,
+            0.0,
+            4.0
+          ]
+        },
+        "reengaged": {
+          "mean": 0.0,
+          "std": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "escort_given_up": {
+          "mean": 0.0,
+          "std": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "push_steps": {
+          "mean": 0.3333,
+          "std": 0.8165,
+          "values": [
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "return": {
+          "mean": 14.1666,
+          "std": 13.0606,
+          "values": [
+            8.212655763389508,
+            -6.494280075869378,
+            9.112399509839427,
+            28.925438247527218,
+            21.168914879634524,
+            24.074597792627173
+          ]
+        },
+        "push_time_s": {
+          "mean": 0.0667,
+          "std": 0.1633,
+          "values": [
+            0.0,
+            0.0,
+            0.4,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "episodes": [
+        {
+          "spotted": 6.0,
+          "ask_wasted": 1.0,
+          "task_started": 3.0,
+          "leave_steps": 33.0,
+          "delivered": 2.0,
+          "ask_ok": 1.0,
+          "collisions": 3.0,
+          "stagnation": 3.0,
+          "return": 8.212655763389508,
+          "helped": 2.0,
+          "kind": "eval",
+          "ep": 0,
+          "peer": "60438",
+          "steps": 2221,
+          "t_sim": 484.7,
+          "wall_s": 1895.6,
+          "why": "done",
+          "score": 12.0,
+          "updates": 0
+        },
+        {
+          "spotted": 3.0,
+          "task_started": 2.0,
+          "collisions": 3.0,
+          "stagnation": 4.0,
+          "delivered": 1.0,
+          "leave_steps": 10.0,
+          "return": -6.494280075869378,
+          "helped": 1.0,
+          "kind": "eval",
+          "ep": 1,
+          "peer": "51000",
+          "steps": 2268,
+          "t_sim": 480.2,
+          "wall_s": 1490.5,
+          "why": "done",
+          "score": 1.0,
+          "updates": 0
+        },
+        {
+          "spotted": 6.0,
+          "task_started": 3.0,
+          "delivered": 2.0,
+          "ask_ok": 1.0,
+          "ask_wasted": 3.0,
+          "excuse": 3.0,
+          "push_steps": 2.0,
+          "collisions": 3.0,
+          "leave_steps": 18.0,
+          "stagnation": 3.0,
+          "return": 9.112399509839427,
+          "helped": 2.0,
+          "kind": "eval",
+          "ep": 2,
+          "peer": "65019",
+          "steps": 2267,
+          "t_sim": 480.0,
+          "wall_s": 608.7,
+          "why": "done",
+          "score": 7.9,
+          "updates": 0
+        },
+        {
+          "spotted": 4.0,
+          "ask_wasted": 1.0,
+          "task_started": 2.0,
+          "collisions": 2.0,
+          "leave_steps": 12.0,
+          "stagnation": 1.0,
+          "delivered": 2.0,
+          "ask_ok": 2.0,
+          "return": 28.925438247527218,
+          "helped": 2.0,
+          "kind": "eval",
+          "ep": 3,
+          "peer": "65283",
+          "steps": 2135,
+          "t_sim": 480.2,
+          "wall_s": 587.0,
+          "why": "done",
+          "score": 16.0,
+          "updates": 0
+        },
+        {
+          "spotted": 4.0,
+          "task_started": 2.0,
+          "leave_steps": 19.0,
+          "stagnation": 3.0,
+          "delivered": 2.0,
+          "collisions": 1.0,
+          "excuse": 1.0,
+          "return": 21.168914879634524,
+          "helped": 2.0,
+          "kind": "eval",
+          "ep": 4,
+          "peer": "56980",
+          "steps": 2135,
+          "t_sim": 480.2,
+          "wall_s": 611.4,
+          "why": "done",
+          "score": 15.0,
+          "updates": 0
+        },
+        {
+          "spotted": 4.0,
+          "task_started": 3.0,
+          "stagnation": 2.0,
+          "delivered": 3.0,
+          "collisions": 1.0,
+          "ask_wasted": 4.0,
+          "excuse": 11.0,
+          "ask_ok": 1.0,
+          "return": 24.074597792627173,
+          "helped": 3.0,
+          "kind": "eval",
+          "ep": 5,
+          "peer": "59978",
+          "steps": 2267,
+          "t_sim": 480.0,
+          "wall_s": 593.3,
+          "why": "done",
+          "score": 20.0,
+          "updates": 0
+        }
+      ]
+    },
+    "T4_best": {
+      "model": "PPO V3 best (R12)",
+      "tier": "T4",
+      "run_dir": "experiments/generalization_test/runs/t4_best_20261209_140556",
+      "n_episodes": 6,
+      "metrics": {
+        "score": {
+          "mean": -5.0,
+          "std": 12.9306,
+          "values": [
+            6.0,
+            -16.0,
+            1.0,
+            12.0,
+            -18.0,
+            -15.0
+          ]
+        },
+        "helped": {
+          "mean": 1.0,
+          "std": 1.0954,
+          "values": [
+            2.0,
+            0.0,
+            2.0,
+            2.0,
+            0.0,
+            0.0
+          ]
+        },
+        "delivered": {
+          "mean": 1.0,
+          "std": 1.0954,
+          "values": [
+            2.0,
+            0.0,
+            2.0,
+            2.0,
+            0.0,
+            0.0
+          ]
+        },
+        "task_started": {
+          "mean": 1.8333,
+          "std": 0.9832,
+          "values": [
+            2.0,
+            1.0,
+            3.0,
+            3.0,
+            1.0,
+            1.0
+          ]
+        },
+        "spotted": {
+          "mean": 3.3333,
+          "std": 1.9664,
+          "values": [
+            4.0,
+            4.0,
+            5.0,
+            5.0,
+            2.0,
+            0.0
+          ]
+        },
+        "collisions": {
+          "mean": 3.3333,
+          "std": 2.0656,
+          "values": [
+            4.0,
+            3.0,
+            6.0,
+            1.0,
+            5.0,
+            1.0
+          ]
+        },
+        "stagnation": {
+          "mean": 5.8333,
+          "std": 2.137,
+          "values": [
+            4.0,
+            7.0,
+            4.0,
+            4.0,
+            7.0,
+            9.0
+          ]
+        },
+        "ask_wasted": {
+          "mean": 1.1667,
+          "std": 1.6021,
+          "values": [
+            2.0,
+            0.0,
+            4.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "reengaged": {
+          "mean": 0.1667,
+          "std": 0.4082,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "escort_given_up": {
+          "mean": 0.0,
+          "std": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "push_steps": {
+          "mean": 0.0,
+          "std": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "return": {
+          "mean": -63.5461,
+          "std": 78.8828,
+          "values": [
+            -55.589133183785236,
+            -20.105365965381424,
+            -15.615938162651421,
+            -39.84616156780725,
+            -28.273697555579172,
+            -221.8462291360214
+          ]
+        },
+        "push_time_s": {
+          "mean": 0.0,
+          "std": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "episodes": [
+        {
+          "spotted": 4.0,
+          "task_started": 2.0,
+          "delivered": 2.0,
+          "ask_wasted": 2.0,
+          "collisions": 4.0,
+          "leave_steps": 7.0,
+          "stagnation": 4.0,
+          "return": -55.589133183785236,
+          "helped": 2.0,
+          "kind": "eval",
+          "ep": 0,
+          "peer": "51540",
+          "steps": 2315,
+          "t_sim": 480.1,
+          "wall_s": 712.2,
+          "why": "done",
+          "score": 6.0,
+          "updates": 0
+        },
+        {
+          "spotted": 4.0,
+          "task_started": 1.0,
+          "stagnation": 7.0,
+          "collisions": 3.0,
+          "return": -20.105365965381424,
+          "helped": 0.0,
+          "kind": "eval",
+          "ep": 1,
+          "peer": "55417",
+          "steps": 2315,
+          "t_sim": 480.0,
+          "wall_s": 615.8,
+          "why": "done",
+          "score": -16.0,
+          "updates": 0
+        },
+        {
+          "spotted": 5.0,
+          "task_started": 3.0,
+          "delivered": 2.0,
+          "ask_wasted": 4.0,
+          "collisions": 6.0,
+          "leave_steps": 30.0,
+          "stagnation": 4.0,
+          "return": -15.615938162651421,
+          "helped": 2.0,
+          "kind": "eval",
+          "ep": 2,
+          "peer": "51958",
+          "steps": 2134,
+          "t_sim": 480.2,
+          "wall_s": 627.1,
+          "why": "done",
+          "score": 1.0,
+          "updates": 0
+        },
+        {
+          "spotted": 5.0,
+          "task_started": 3.0,
+          "stagnation": 4.0,
+          "delivered": 2.0,
+          "excuse": 1.0,
+          "ask_ok": 2.0,
+          "leave_steps": 8.0,
+          "ask_wasted": 1.0,
+          "collisions": 1.0,
+          "return": -39.84616156780725,
+          "helped": 2.0,
+          "kind": "eval",
+          "ep": 3,
+          "peer": "58894",
+          "steps": 2238,
+          "t_sim": 480.1,
+          "wall_s": 639.0,
+          "why": "done",
+          "score": 12.0,
+          "updates": 0
+        },
+        {
+          "spotted": 2.0,
+          "task_started": 1.0,
+          "stagnation": 7.0,
+          "collisions": 5.0,
+          "return": -28.273697555579172,
+          "helped": 0.0,
+          "kind": "eval",
+          "ep": 4,
+          "peer": "63387",
+          "steps": 2315,
+          "t_sim": 480.1,
+          "wall_s": 644.9,
+          "why": "done",
+          "score": -18.0,
+          "updates": 0
+        },
+        {
+          "task_started": 1.0,
+          "leave_steps": 7.0,
+          "reengaged": 1.0,
+          "stagnation": 9.0,
+          "collisions": 1.0,
+          "return": -221.8462291360214,
+          "helped": 0.0,
+          "kind": "eval",
+          "ep": 5,
+          "peer": "61874",
+          "steps": 2328,
+          "t_sim": 480.0,
+          "wall_s": 795.0,
+          "why": "done",
+          "score": -15.0,
+          "updates": 0
+        }
+      ]
+    },
+    "T4_round11c": {
+      "model": "PPO V3 round11c_59d",
+      "tier": "T4",
+      "run_dir": "experiments/generalization_test/runs/t4_round11c_20261209_151623",
+      "n_episodes": 6,
+      "metrics": {
+        "score": {
+          "mean": 0.6417,
+          "std": 3.6316,
+          "values": [
+            -4.0,
+            5.9,
+            3.95,
+            -1.0,
+            0.0,
+            -1.0
+          ]
+        },
+        "helped": {
+          "mean": 1.5,
+          "std": 0.8367,
+          "values": [
+            1.0,
+            2.0,
+            3.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "delivered": {
+          "mean": 1.5,
+          "std": 0.8367,
+          "values": [
+            1.0,
+            2.0,
+            3.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "task_started": {
+          "mean": 2.1667,
+          "std": 0.4082,
+          "values": [
+            2.0,
+            2.0,
+            3.0,
+            2.0,
+            2.0,
+            2.0
+          ]
+        },
+        "spotted": {
+          "mean": 4.5,
+          "std": 1.7607,
+          "values": [
+            5.0,
+            5.0,
+            7.0,
+            5.0,
+            3.0,
+            2.0
+          ]
+        },
+        "collisions": {
+          "mean": 4.8333,
+          "std": 2.4833,
+          "values": [
+            8.0,
+            6.0,
+            5.0,
+            3.0,
+            6.0,
+            1.0
+          ]
+        },
+        "stagnation": {
+          "mean": 4.1667,
+          "std": 0.9832,
+          "values": [
+            3.0,
+            4.0,
+            5.0,
+            5.0,
+            3.0,
+            5.0
+          ]
+        },
+        "ask_wasted": {
+          "mean": 1.6667,
+          "std": 2.6583,
+          "values": [
+            1.0,
+            1.0,
+            7.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "reengaged": {
+          "mean": 0.0,
+          "std": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "escort_given_up": {
+          "mean": 0.0,
+          "std": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "push_steps": {
+          "mean": 0.5,
+          "std": 0.8367,
+          "values": [
+            0.0,
+            2.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "return": {
+          "mean": -21.5206,
+          "std": 51.2755,
+          "values": [
+            -9.264527522086942,
+            5.070185519895511,
+            1.5762935159780493,
+            4.629825775094011,
+            -5.6050417940679855,
+            -125.53024816933763
+          ]
+        },
+        "push_time_s": {
+          "mean": 0.1,
+          "std": 0.1673,
+          "values": [
+            0.0,
+            0.4,
+            0.2,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "episodes": [
+        {
+          "spotted": 5.0,
+          "task_started": 2.0,
+          "stagnation": 3.0,
+          "collisions": 8.0,
+          "delivered": 1.0,
+          "ask_wasted": 1.0,
+          "leave_steps": 10.0,
+          "return": -9.264527522086942,
+          "helped": 1.0,
+          "kind": "eval",
+          "ep": 0,
+          "peer": "52004",
+          "steps": 2153,
+          "t_sim": 480.1,
+          "wall_s": 691.4,
+          "why": "done",
+          "score": -4.0,
+          "updates": 0
+        },
+        {
+          "spotted": 5.0,
+          "task_started": 2.0,
+          "stagnation": 4.0,
+          "delivered": 2.0,
+          "ask_wasted": 1.0,
+          "ask_ok": 1.0,
+          "leave_steps": 3.0,
+          "collisions": 6.0,
+          "push_steps": 2.0,
+          "return": 5.070185519895511,
+          "helped": 2.0,
+          "kind": "eval",
+          "ep": 1,
+          "peer": "49393",
+          "steps": 2238,
+          "t_sim": 480.1,
+          "wall_s": 696.0,
+          "why": "done",
+          "score": 5.9,
+          "updates": 0
+        },
+        {
+          "spotted": 7.0,
+          "task_started": 3.0,
+          "stagnation": 5.0,
+          "collisions": 5.0,
+          "delivered": 3.0,
+          "push_steps": 1.0,
+          "ask_wasted": 7.0,
+          "return": 1.5762935159780493,
+          "helped": 3.0,
+          "kind": "eval",
+          "ep": 2,
+          "peer": "64198",
+          "steps": 2238,
+          "t_sim": 480.1,
+          "wall_s": 711.9,
+          "why": "done",
+          "score": 3.95,
+          "updates": 0
+        },
+        {
+          "spotted": 5.0,
+          "task_started": 2.0,
+          "stagnation": 5.0,
+          "collisions": 3.0,
+          "delivered": 1.0,
+          "return": 4.629825775094011,
+          "helped": 1.0,
+          "kind": "eval",
+          "ep": 3,
+          "peer": "49547",
+          "steps": 2242,
+          "t_sim": 480.2,
+          "wall_s": 720.8,
+          "why": "done",
+          "score": -1.0,
+          "updates": 0
+        },
+        {
+          "spotted": 3.0,
+          "task_started": 2.0,
+          "stagnation": 3.0,
+          "collisions": 6.0,
+          "delivered": 1.0,
+          "leave_steps": 15.0,
+          "return": -5.6050417940679855,
+          "helped": 1.0,
+          "kind": "eval",
+          "ep": 4,
+          "peer": "54380",
+          "steps": 2153,
+          "t_sim": 480.1,
+          "wall_s": 871.9,
+          "why": "done",
+          "score": 0.0,
+          "updates": 0
+        },
+        {
+          "task_started": 2.0,
+          "leave_steps": 13.0,
+          "delivered": 1.0,
+          "spotted": 2.0,
+          "ask_wasted": 1.0,
+          "excuse": 2.0,
+          "ask_ok": 1.0,
+          "collisions": 1.0,
+          "stagnation": 5.0,
+          "return": -125.53024816933763,
+          "helped": 1.0,
+          "kind": "eval",
+          "ep": 5,
+          "peer": "52788",
+          "steps": 2187,
+          "t_sim": 480.2,
+          "wall_s": 2510.9,
+          "why": "done",
+          "score": -1.0,
+          "updates": 0
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "best": {
+      "delta_score": 32.6667,
+      "transfer_ratio_score": 0.1327,
+      "delta_helped": -1.3333,
+      "transfer_ratio_helped": 0.4286
+    },
+    "round11c": {
+      "delta_score": -11.3416,
+      "transfer_ratio_score": 0.0535,
+      "delta_helped": -0.5,
+      "transfer_ratio_helped": 0.75
+    }
+  }
+}

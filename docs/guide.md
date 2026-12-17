@@ -1,5 +1,20 @@
 # Hướng dẫn cài đặt và chạy: robot dẫn đường bệnh viện (Sim_Vision + giọng nói)
 
+- **Motivation/Background**: Tài liệu hướng dẫn nhanh cho các thành viên trong nhóm ở giai đoạn đầu (tới ngày 2026-10-22, hoàn thành mốc G1–G23 trước khi tích hợp RL Engage V3, YOLO26n và ReID).
+- **Purpose**: Lưu lại ảnh chụp quy trình cài đặt, chuẩn bị giọng nói/NLU/TTS và kết quả mốc G1–G23 trong quá trình phát triển.
+- **Overview Pipeline**: Ghi lại chuỗi cài đặt venv, tải model nền (YOLOv8n, PhoASR, PhoBERT, VnCoreNLP, VieNeu-TTS), chuẩn bị dữ liệu 70 clip đầu tiên và chạy 4 terminal tách rời.
+- **Detailed Plan**: §1 Hệ thống; §2 Yêu cầu; §3 Cài môi trường; §4 Tải model; §5 Dữ liệu giọng nói; §6 Chuẩn bị NLU & TTS; §7–8 Chạy mô phỏng & batch; §9 Test; §10 Tổng hợp G1–G23; §11–12 Việc còn lại & lỗi thường gặp.
+- **References**: [`../SETUP_FROM_HF.md`](../SETUP_FROM_HF.md), [`../README.md`](../README.md), [`RL_V3_DESIGN.md`](RL_V3_DESIGN.md), [`kich_ban_thu_am.md`](kich_ban_thu_am.md).
+- **Created**: 2026-10-22T02:08:58+07:00
+- **Last Updated**: 2026-12-10T18:05:00+07:00
+
+---
+
+[STATUS: SUPERSEDED by [../SETUP_FROM_HF.md](../SETUP_FROM_HF.md)]
+
+> [!WARNING]
+> **Bản ghi lịch sử (G1–G23, 2026-10-22):** Hướng dẫn cài đặt và chạy hiện hành đã chuyển sang [`../SETUP_FROM_HF.md`](../SETUP_FROM_HF.md) và [`../README.md`](../README.md) (đã nâng cấp lên `YOLO26n` 17 lớp, `YuNet + OSNet x0.25`, `1.669` clip giọng NPC, `PhoBERT-base-v2-hospital-nlu`, và RL Engage V3 `59-D` qua `run_simulation.py`).
+
 Tài liệu cho các thành viên trong nhóm: cài model, chuẩn bị dữ liệu, chạy mô phỏng có hội thoại bằng giọng nói, và những gì đã làm tới ngày 2026-10-22. Chi tiết từng bước kỹ thuật nằm ở `sim_vision/README.md`, `sim_vision/PROGRESS.md` (kết quả kiểm chứng) và `sim_vision/ASSUMPTIONS.md` (các giả định, quyết định).
 
 ## 1. Hệ thống làm gì

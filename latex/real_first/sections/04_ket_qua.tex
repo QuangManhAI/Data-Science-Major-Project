@@ -1,0 +1,307 @@
+\chapter{Kết quả}
+\label{ch:ket-qua}
+
+\section{Không huấn luyện lại: mô hình mô phỏng ngoài đời}
+
+Câu hỏi đầu tiên là liệu mô hình mô phỏng có dùng thẳng được trên ảnh thật hay không. Bảng \ref{tab:zero} cho câu trả lời rõ ràng là không.
+
+\begin{table}[H]
+\centering
+\caption{Các mô hình dùng thẳng, không huấn luyện lại, trên 139 ảnh thật và 884 ảnh mô phỏng.}
+\label{tab:zero}
+\begin{tabular}{lrrr}
+\toprule
+Mô hình & AP50 người, thật & mAP50 vai trò, thật & mAP50 vai trò, mô phỏng \\
+\midrule
+Sim v6 & 10,0 & 5,8 & 93,9 \\
+Sim v7-Boost & 12,3 & 5,9 & 93,7 \\
+COCO gốc, R0 & 86,0 & không có vai trò & không có vai trò \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hai mô hình mô phỏng đạt trên 93\% trong Godot nhưng gần như không thấy người trên ảnh thật. Trong khi đó YOLO26n COCO gốc, cùng kiến trúc, tìm được người với AP50 86,0 mà không cần học thêm gì. Mô hình mô phỏng đã học thuộc ánh sáng, chất liệu và nền tường của Godot, nên kiến thức nhận người tổng quát của COCO bị mất.
+
+\section{Kiểm tra đúng góc nhìn robot trên ảnh của nhóm}
+
+Bộ ảnh lưới của nhóm là bộ kiểm tra gần nhất với điều kiện thật của robot. Chín thành viên được chụp ngang tầm camera robot ở các khoảng cách 1 đến 6 mét và sáu hướng xoay người, cả trong nhà, ngoài trời ban ngày và buổi tối. Tổng cộng 683 ảnh, mỗi ảnh một người. Không mô hình nào trong báo cáo từng được huấn luyện trên bộ này. Một ảnh được tính là bắt được nếu mô hình trả về ít nhất một hộp người có độ tin cậy từ 0,25 và cao ít nhất 5\% khung hình.
+
+\begin{table}[H]
+\centering
+\caption{Tỉ lệ ảnh bắt được người trên 683 ảnh lưới của nhóm.}
+\label{tab:grid}
+\begin{tabular}{lrrrl}
+\toprule
+Mô hình & Tổng & Ở 6 m & Quay lưng & Người thấp nhất \\
+\midrule
+Sim v6 & 66,2\% & 56,9\% & 44,8\% & ha\_v2 8,3\% \\
+E4 trộn & 90,5\% & 64,6\% & 81,9\% & Nhật lần 2 50,9\% \\
+R3, tinh chỉnh từ Sim v6 & 93,9\% & 76,9\% & 90,5\% & Nhật lần 2 43,9\% \\
+R2, tinh chỉnh từ COCO & 96,9\% & 90,8\% & 94,0\% & Nhật lần 2 78,9\% \\
+COCO gốc, tham chiếu & 99,7\% & 98,5\% & 100\% & Lạc 97,2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\hinh{grid_dist_angle.png}{1.0}{Tỉ lệ bắt được người theo khoảng cách và theo góc xoay. Mốc 1,5 m chỉ có ở hai người nên được bỏ khỏi hình.}{fig:grid}
+
+Mô hình mô phỏng bắt được hai phần ba số ảnh và kém đi rõ khi người đứng xa hoặc quay lưng. Mức yếu còn khác nhau rất nhiều giữa các người: ảnh trong hành lang sáng đều được bắt khá tốt, còn ảnh ngoài trời hoặc buổi tối gần như bị bỏ sót hoàn toàn, như ha\_v2 chỉ 8,3\%. R2 giữ trên 90\% ở mọi khoảng cách và mọi góc. Hai mô hình có đi qua dữ liệu mô phỏng, R3 và E4, đều tụt mạnh ở 6 mét và ở bộ ảnh buổi tối ngược sáng của Nhật.
+
+\hinh{grid_examples.jpg}{1.0}{Cùng bốn ảnh lưới, hàng trên là Sim v6, hàng dưới là R2. Sim v6 không trả về hộp nào. Phép đo này chỉ chấm việc tìm ra người, vai trò của các thành viên không được chấm.}{fig:grid-ex}
+
+\section{Mô hình chung so với mô hình tách riêng}
+
+\subsection{Trên cả hai miền}
+
+Hình \ref{fig:scatter} đặt mỗi mô hình thành một điểm theo hai trục mô phỏng và thực tế. Điểm lý tưởng nằm ở góc trên bên phải.
+
+\hinh{real_vs_sim.png}{0.82}{Mỗi mô hình là một điểm theo mAP50 vai trò trên ảnh mô phỏng và ảnh thật. Ngôi sao là hệ hai mô hình. E4 vẽ rỗng vì đã thấy 69 trong 139 ảnh thật lúc huấn luyện.}{fig:scatter}
+
+\begin{table}[H]
+\centering
+\caption{mAP50 vai trò trên hai miền. Số của R2 và R3 là trung bình ba hạt giống ngẫu nhiên, kèm độ lệch chuẩn.}
+\label{tab:hai-mien}
+\begin{tabular}{lrrr}
+\toprule
+Lựa chọn & Ảnh thật & Ảnh mô phỏng & Miền yếu hơn \\
+\midrule
+Sim v6 dùng cho cả hai & 5,8 & 93,9 & 5,8 \\
+R2 dùng cho cả hai & 93,3 ± 0,7 & 39,4 & 39,4 \\
+R3 dùng cho cả hai & 83,1 ± 1,4 & 78,5 ± 2,3 & 78,5 \\
+Hai mô hình, v6 và R2 & 93,3 ± 0,7 & 93,9 & 93,3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mỗi mô hình chuyên chỉ giỏi miền của nó: R2 tụt còn khoảng 39 trên ảnh mô phỏng, còn v6 chỉ 5,8 trên ảnh thật. R3, lấy mô hình mô phỏng rồi tinh chỉnh tiếp trên ảnh thật, cân bằng hơn mọi mô hình đơn lẻ nhưng thua hệ hai mô hình ở cả hai phía, khoảng 10 điểm trên ảnh thật và 15 điểm trên ảnh mô phỏng. Phần mô phỏng của R3 cũng không được giữ nguyên: từ 93,9 tụt xuống khoảng 78.
+
+\subsection{So với mô hình trộn E4}
+
+Vì E4 đã thấy một nửa tập kiểm tra, so sánh công bằng chỉ làm được trên 70 ảnh nó chưa thấy. Trong 70 ảnh này có 38 ảnh của camera số 9 thuộc nguồn giam\_sat và 32 ảnh có nhãn do người gán.
+
+\begin{table}[H]
+\centering
+\caption{mAP50 vai trò trên các ảnh mà E4 chưa từng thấy, kèm khoảng tin cậy 95\%.}
+\label{tab:e4}
+\begin{tabular}{lll}
+\toprule
+Mô hình & 32 ảnh người gán & 38 ảnh camera 9, nhãn máy gán \\
+\midrule
+E4 trộn & 84,0 (77,3 đến 92,5) & 31,4 (25,0 đến 38,8) \\
+R2 & 85,0 (76,5 đến 94,1) & 98,4 (96,4 đến 99,8) \\
+R3 & 69,1 (59,9 đến 81,0) & 93,5 (90,8 đến 96,2) \\
+R1 & 72,0 (61,2 đến 83,3) & 93,7 (87,7 đến 98,7) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kết quả này cần đọc cẩn thận. Trên ảnh có nhãn người gán, E4 và R2 ngang nhau, hai khoảng tin cậy chồng lên nhau gần hết. Khoảng cách rất lớn ở camera 9 phần nhiều do quy ước nhãn: E4 học từ phiên bản cũ của nguồn giam\_sat, nơi mọi người đều bị gán là bệnh nhân và hộp vẽ rộng, còn phiên bản mới gán bác sĩ theo vị trí bàn khám. Vì vậy báo cáo không dùng con số 31,4 để kết luận E4 kém.
+
+Điểm phân biệt E4 với R2 nằm ở bộ ảnh lưới của nhóm, nơi cả hai đều chưa từng thấy: E4 bắt được 90,5\% so với 96,9\% của R2, và chỉ 64,6\% so với 90,8\% ở khoảng cách 6 mét. Thêm vào đó là chi phí. E4 cần cả đường ống trộn với hơn 4.000 ảnh, mặt nạ theo miền và điểm tổng hợp, và phải huấn luyện lại toàn bộ mỗi khi dữ liệu thật thay đổi. R2 chỉ cần ảnh thật và vài chục phút.
+
+\section{Cần bao nhiêu ảnh thật}
+
+Đây là câu hỏi trực tiếp về chi phí huấn luyện lại. R2 và R3 được tinh chỉnh với 10\%, 25\%, 50\% và 100\% số nhóm ảnh huấn luyện, giữ nguyên tập kiểm định và tập kiểm tra.
+
+\hinh{data_curve.png}{0.85}{mAP50 vai trò trên ảnh thật theo số tệp ảnh dùng để tinh chỉnh. Thanh sai số là khoảng tin cậy 95\%.}{fig:curve}
+
+\begin{table}[H]
+\centering
+\caption{Lượng ảnh thật, thời gian huấn luyện trên MacBook và kết quả.}
+\label{tab:curve}
+\begin{tabular}{rrrrrr}
+\toprule
+Tỉ lệ & Tệp ảnh & Ảnh gốc & Thời gian & R2 & R3 \\
+\midrule
+10\% & 94 & 62 & 4 phút & 80,6 & 59,3 \\
+25\% & 197 & 115 & 7 phút & 87,8 & 67,2 \\
+50\% & 367 & 223 & 11 phút & 90,7 & 78,1 \\
+100\% & 744 & 442 & 21 phút & 92,6 & 83,9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Với 94 tệp ảnh, tương đương 62 ảnh gốc, và 4 phút huấn luyện, R2 đã đạt 80,6. Với một phần tư dữ liệu, R2 đạt 87,8 trong 7 phút. Chi phí huấn luyện lại cho mô hình thực tế vì thế rất thấp.
+
+Kết quả ngược với giả thuyết ban đầu là khởi tạo từ mô hình mô phỏng sẽ tiết kiệm ảnh thật. Ở mọi mức dữ liệu R3 đều thua R2, từ 9 đến 21 điểm, và càng ít ảnh thật thì càng thua xa. Trọng số mô phỏng là điểm xuất phát kém hơn trọng số COCO cho bài toán nhận người ngoài đời.
+
+\section{Các thử nghiệm phụ}
+
+\subsection{Bộ phân loại vai trò trên vùng cắt}
+
+R1 dùng COCO tìm người rồi một bộ phân loại YOLO26n-cls 3,2 MB gán vai trò cho từng vùng cắt. R1 đạt 80,3 mAP50 vai trò trên 139 ảnh, thấp hơn R2 khoảng 12 điểm. Bộ phân loại chỉ thấy một mảnh quanh người, trong khi bộ phát hiện thấy cả bối cảnh như giường bệnh, xe lăn hay quầy khám. R1 cũng cần hai mô hình chạy nối tiếp. Vì vậy R2 được chọn.
+
+\subsection{Khóa mạng xương sống}
+
+\begin{table}[H]
+\centering
+\caption{Ảnh hưởng của việc khóa 10 lớp đầu khi tinh chỉnh.}
+\label{tab:freeze}
+\begin{tabular}{lrr}
+\toprule
+Cấu hình & Ảnh thật & Ảnh mô phỏng \\
+\midrule
+R2, khóa 10 lớp & 92,6 & 39,9 \\
+R2, không khóa & 91,4 & 39,1 \\
+R3, khóa 10 lớp & 83,9 & 79,2 \\
+R3, không khóa & 88,2 & 56,5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Với R2, khóa mạng xương sống tốt hơn một chút và huấn luyện nhanh hơn. Với R3, mở khóa giúp ảnh thật lên 88,2 nhưng làm phần mô phỏng tụt xuống 56,5. Đây đúng là sự đánh đổi mà mô hình chung buộc phải chịu: kéo về miền này thì mất ở miền kia.
+
+\subsection{Độ ổn định}
+
+Ba lần chạy R2 với hạt giống 0, 1 và 2 cho 92,6, 93,3 và 93,9, độ lệch chuẩn 0,7 điểm. Ba lần chạy R3 cho 83,9, 83,9 và 81,4. Khoảng cách giữa hai phương án lớn hơn nhiều so với độ dao động giữa các lần chạy.
+
+\section{Tác dụng của nhân vật số ngoài đời}
+\label{sec:twin}
+
+Phần trên cho thấy nhân vật số không giúp bộ phát hiện. Câu hỏi còn lại là chúng có giúp robot ngoài đời ở việc khác hay không. Việc quan trọng nhất là nhận ra đúng một người cụ thể, ví dụ đúng bệnh nhân robot đang dẫn đường. Thí nghiệm sau đo trực tiếp việc đó.
+
+\subsection{Cách làm}
+
+Năm người có cả nhân vật số trong Godot và bộ ảnh lưới thật: ha\_v2, Lạc, Nhật, Thuận và Huy. Với mỗi người, robot chỉ được ghi nhớ bằng ảnh nhân vật số của họ trong Godot, cụ thể là ba khung hình ở 2 mét nhìn thẳng và xoay 45 độ hai bên. Sau đó robot phải nhận ra người thật trong 257 ảnh lưới còn lại, từ 1 đến 6 mét và mọi góc. Chuỗi xử lý dùng đúng hai mô hình đã chọn: Sim v6 cắt người trong ảnh Godot, R2 cắt người trong ảnh thật, rồi OSNet x0.25 và SFace có sẵn tạo đặc trưng toàn thân và khuôn mặt. Không mô hình nào được huấn luyện trên những người này.
+
+Kết quả được so với hai mốc. Mốc dưới là không có nhân vật số: robot chưa từng thấy người đó nên chỉ đoán được trong năm người, đúng 20\%. Mốc trên là ghi nhớ bằng chính ảnh thật của người đó ở 2 mét, nghĩa là phải chụp người đó trước, điều mà robot không làm được khi mới gặp. Năm người khác không có nhân vật số, tổng 379 ảnh, đóng vai người lạ để đo khả năng từ chối nhầm. Trong đó có Nhật\_Sgod, một người khác với Nhật.
+
+\subsection{Kết quả}
+
+\begin{table}[H]
+\centering
+\caption{Nhận đúng người thật khi chỉ ghi nhớ bằng nhân vật số trong Godot.}
+\label{tab:twin}
+\begin{tabular}{lrrr}
+\toprule
+Chỉ số & Không có & Nhân vật số & Ảnh thật \\
+\midrule
+Hạng 1 trong 5 người & 20,0 & 86,4 & 97,7 \\
+Hạng 1, thêm 8 nhân vật Godot thường & 7,7 & 86,0 & 97,7 \\
+Hạng 1, mặt trước rồi toàn thân & 20,0 & 87,9 & 96,5 \\
+Diện tích dưới đường ROC & 0,5 & 0,895 & 0,960 \\
+Chấp nhận đúng khi nhận nhầm 5\% & 5,0 & 61,5 & 88,7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\hinh{twin_identity.png}{1.0}{Nhận đúng người thật theo từng người và theo khoảng cách. Xanh là ghi nhớ bằng nhân vật số trong Godot, xám là ghi nhớ bằng ảnh thật, đường cam là mức đoán ngẫu nhiên.}{fig:twin}
+
+Chỉ với ba khung hình nhân vật số, robot nhận đúng người thật 86,4\% số lần, so với 20\% nếu không có nhân vật số. Mức này đạt khoảng 85\% khoảng cách giữa đoán ngẫu nhiên và mốc trên dùng ảnh thật. Thêm tám nhân vật Godot thường làm ứng viên gây nhiễu gần như không làm kết quả giảm, nên đặc trưng học được là đặc trưng riêng của từng người chứ không phải đặc trưng chung của ảnh mô phỏng. Trong Godot, cùng cách ghi nhớ này nhận đúng 98,2\%.
+
+Kết quả có ba điểm yếu rõ ràng:
+
+\begin{itemize}
+\item Ở 1 mét chỉ đạt 62\%, vì ảnh thật ở khoảng cách này thường mất phần chân, khác với khung hình ghi nhớ ở 2 mét. Từ 2 đến 6 mét đều trên 87\%.
+\item Nhật chỉ đạt 57,5\%. Bộ ảnh của Nhật chụp buổi tối dưới đèn ngược sáng, trong khi hành lang Godot sáng đều.
+\item Khả năng từ chối người lạ còn kém mốc trên: ở mức nhận nhầm 5\%, nhân vật số chấp nhận đúng 61,5\% so với 88,7\%. Vì vậy trong vận hành, nhân vật số nên dùng để chọn đúng người trong số những người đang có mặt, còn quyết định đây có phải người lạ hay không nên có thêm xác nhận bằng lời nói hoặc mã bệnh nhân.
+\end{itemize}
+
+Đặc trưng toàn thân phụ thuộc nhiều vào quần áo, nên kết quả này đúng khi người đó mặc giống lúc được quét. Với bệnh nhân trong bệnh viện, quần áo thường cố định trong suốt lượt khám, nên điều kiện này hợp lý.
+
+\subsection{Thử cải thiện cách ghi nhớ}
+
+Ba cách được thử, mỗi cách chỉ đổi một yếu tố so với cách gốc và không dùng thêm dữ liệu thật nào:
+
+\begin{itemize}
+\item Ghi nhớ theo khoảng cách: dùng khung hình nhân vật số ở đúng khoảng cách của người cần nhận. Trên robot khoảng cách lấy từ cảm biến độ sâu, trong thí nghiệm lấy từ nhãn của ảnh lưới.
+\item Chuẩn hóa điểm theo nhóm tám nhân vật Godot thường, dạng hai phía và dạng chỉ phía ảnh cần nhận.
+\item Biến đổi ba khung hình ghi nhớ cho giống ảnh camera thật: tối hơn, ngược sáng, giảm tương phản, mờ, nhiễu và nén JPEG. Chạy với ba hạt giống ngẫu nhiên.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Các cách cải thiện ghi nhớ bằng nhân vật số, trên cùng 257 ảnh và 379 ảnh người lạ.}
+\label{tab:twin-improve}
+\begin{tabular}{lrrrr}
+\toprule
+Cách & Hạng 1 & Ở 1 m & AUC & Đúng ở nhầm 5\% \\
+\midrule
+Gốc & 86,4 & 62,0 & 0,895 & 61,5 \\
+Theo khoảng cách & 79,8 & 58,0 & 0,869 & 56,0 \\
+Chuẩn hóa hai phía & 80,2 & 56,0 & 0,902 & 68,9 \\
+Chuẩn hóa một phía & 86,4 & 62,0 & 0,900 & 65,0 \\
+Biến đổi ảnh, 3 hạt giống & 84,4--87,9 & 64--78 & 0,877--0,885 & 61,1--65,0 \\
+Cả ba cùng lúc & 77,4 & 58,0 & 0,866 & 48,2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Không cách nào cải thiện rõ ràng. Ghi nhớ theo khoảng cách làm kết quả giảm, vì khung hình nhân vật số ở các khoảng cách khác kém chi tiết hơn khung 2 mét. Chuẩn hóa điểm tăng nhẹ khả năng từ chối người lạ ở mức nhầm 5\% nhưng làm mức nhầm 1\% kém đi nhiều. Biến đổi ảnh giúp ở 1 mét và với Huy, nhưng làm Nhật giảm, nên trung bình gần như không đổi. Cách gốc vì vậy được giữ nguyên.
+
+Kết quả này cho thấy phần chênh còn lại so với ảnh thật nằm ở chính vẻ ngoài của nhân vật số, như chất liệu, ánh sáng và độ chi tiết, chứ không nằm ở cách ghi nhớ. Hướng cải thiện tiếp theo vì vậy là nâng chất lượng nhân vật số và render chúng dưới nhiều kiểu ánh sáng trong Godot, hoặc bổ sung ảnh thật vào bộ nhớ ngay khi robot đã xác nhận đúng người trong lúc vận hành.
+
+\section{Tinh chỉnh mô hình thực tế}
+\label{sec:tune}
+
+Vì chính sách chỉ đọc hai lớp người, việc còn lại là làm R2 tốt hơn trên đúng hai lớp này. Bốn thay đổi được thử, mỗi lần chỉ đổi một yếu tố so với R2. Phương án được chọn trên tập kiểm định 68 ảnh, sau đó mới chấm một lần trên tập kiểm tra.
+
+\begin{table}[H]
+\centering
+\caption{Các phương án tinh chỉnh R2 trên tập kiểm định, mAP50 hai lớp.}
+\label{tab:tune-val}
+\begin{tabular}{llrrr}
+\toprule
+Mã & Thay đổi & mAP50 & mAP50-95 & AP50 bệnh nhân \\
+\midrule
+R2 & gốc, yolo26n, ảnh 640 & 85,0 & 60,5 & 79,7 \\
+T1 & ảnh vào 960 & 85,3 & 58,8 & 78,9 \\
+T2 & yolo26s thay cho yolo26n & 89,2 & 65,3 & 85,0 \\
+T3 & thay đổi độ sáng mạnh hơn & 86,6 & 61,8 & 80,1 \\
+T4 & train thêm, mở khóa backbone & 85,6 & 61,0 & 80,3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Chỉ T2 hơn R2 rõ ràng. Tăng cỡ ảnh, thay đổi độ sáng hay train thêm đều chỉ chênh trong khoảng nhiễu của 68 ảnh. Kết quả của T2 trên tập kiểm tra và ảnh lưới của nhóm:
+
+\begin{table}[H]
+\centering
+\caption{R2 và T2 trên tập kiểm tra 139 ảnh và 683 ảnh lưới.}
+\label{tab:tune-test}
+\begin{tabular}{lrr}
+\toprule
+ & R2, yolo26n & T2, yolo26s \\
+\midrule
+mAP50 hai lớp & 92,6 & 94,5 \\
+mAP50-95 & 66,5 & 70,1 \\
+AP50 bệnh nhân ở hospital2 & 73,4 & 85,4 \\
+Bắt được người trên ảnh lưới & 96,9\% & 99,3\% \\
+Ở 6 mét & 90,8\% & 98,5\% \\
+Nhật, ảnh tối ngược sáng & 78,9\% & 93,0\% \\
+Thời gian một ảnh, GPU MacBook & 10 ms & 16 ms \\
+Thời gian một ảnh, CPU & 26 ms & 51 ms \\
+Kích thước tệp & 5,5 MB & 20,3 MB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+T2 cải thiện đúng các chỗ yếu của R2: bệnh nhân ở cảnh có cả hai vai trò, người ở xa và ảnh ngược sáng. Đổi lại, T2 chậm gấp khoảng hai lần nhưng vẫn dưới 20 ms một ảnh trên GPU, đủ cho chạy thời gian thực. Riêng bộ patient\_doctor vẫn không tăng, khoảng 80, cho thấy phần khó còn lại nằm ở nhãn và độ mơ hồ giữa bệnh nhân với người nhà. T2 được chọn làm mô hình triển khai nếu robot có GPU; nếu chỉ có CPU yếu thì giữ R2. T2 vẫn xuất mã lớp 0 và 1 như v6, nên thay R2 bằng T2 không phải đổi gì ở chính sách.
+
+\subsection{Thêm dữ liệu công khai}
+
+Mười bộ dữ liệu bệnh viện trên Roboflow Universe, đều giấy phép CC BY 4.0, được tải về và lọc: đổi nhãn về hai lớp, bỏ ảnh trùng với tập kiểm định và kiểm tra (không có ảnh nào trùng), bỏ ảnh có người mà COCO thấy rõ nhưng không được gán nhãn, bỏ hai bộ có nhãn sai hoặc trùng nhau. Còn 3.869 ảnh, phần lớn là ảnh phòng hồi sức, được ghép vào 744 ảnh huấn luyện cũ. Tập kiểm định và kiểm tra giữ nguyên.
+
+\begin{table}[H]
+\centering
+\caption{Ảnh hưởng của dữ liệu thêm, cùng công thức huấn luyện.}
+\label{tab:extra}
+\begin{tabular}{lrrrr}
+\toprule
+ & R2, n & T5, n & T2, s & T5, s \\
+ & 744 ảnh & 4.613 ảnh & 744 ảnh & 4.613 ảnh \\
+\midrule
+mAP50 tập kiểm định & 85,0 & 87,8 & 89,2 & 88,5 \\
+mAP50 tập kiểm tra & 92,6 & 92,5 & 94,5 & 93,4 \\
+Bắt được người, ảnh lưới & 96,9\% & 98,8\% & 99,3\% & 99,4\% \\
+Ở 6 mét & 90,8\% & 96,9\% & 98,5\% & 100\% \\
+Nhật, ngược sáng & 78,9\% & 94,7\% & 93,0\% & 94,7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dữ liệu thêm không làm tăng mAP trên tập kiểm tra: mọi chênh lệch đều nằm trong khoảng tin cậy. Lý do có thể là phần lớn ảnh thêm chụp trong phòng hồi sức, khác với ảnh hành lang và phòng khám của tập kiểm tra. Tuy vậy, với mô hình nhỏ yolo26n, dữ liệu thêm giúp rõ trên ảnh lưới chụp đúng góc robot: bắt được người ở 6 mét tăng từ 90,8\% lên 96,9\% và ảnh ngược sáng của Nhật từ 78,9\% lên 94,7\%. Vì vậy T2 vẫn là lựa chọn khi robot có GPU, còn khi robot chỉ có CPU thì T5 bản n thay cho R2.
+
+\section{Tốc độ và khả năng thay thế}
+
+Mọi mô hình trong báo cáo đều là YOLO26n, chạy khoảng 15 ms một ảnh trên GPU của MacBook. R2 xuất đúng mã lớp 0 cho bệnh nhân và 1 cho bác sĩ, cùng quy ước với v6. Do đó thay v6 bằng R2 trên robot thật chỉ là đổi đường dẫn tệp trọng số trong \path{sim_vision/python/detector.py}, không phải sửa hay huấn luyện lại chính sách.

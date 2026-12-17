@@ -1,0 +1,289 @@
+\chapter{Dựng Digital Twin từ video người thật}
+\label{ch:twin}
+
+Chương này trình bày pipeline biến hai đoạn video quay bằng điện thoại thành một nhân vật 3D có rigging xương (Digital Twin), đi lại được trong bệnh viện Godot, và cách benchmark Sim2Real trên nhân vật đó. Nhân vật Lạc được dùng làm ví dụ xuyên suốt vì có đầy đủ ảnh ở mọi bước.
+
+\section{Mục đích}
+
+Các mô hình Vision của robot nhận người bằng khuôn mặt, quần áo, dáng người và màu sắc. Nếu bệnh nhân trong mô phỏng chỉ là nhân vật Rocketbox dựng sẵn, ta không biết kết quả đo trong Godot có còn đúng khi gặp người thật hay không. Digital Twin giải quyết việc này. Một người trong nhóm vừa có ảnh thật chụp ở các khoảng cách và góc khác nhau, vừa có bản sao 3D đứng trong Godot ở đúng các khoảng cách và góc đó. Đặt hai bộ ảnh cạnh nhau, ta đo được chính xác Sim2Real gap trên cùng một danh tính. Vì đây là dữ liệu của chính các thành viên, nhóm không vướng bản quyền hay vấn đề xin phép người ngoài.
+
+\section{Môi trường thực hiện}
+
+Toàn bộ pipeline chạy trên một máy Mac mini M4 có 16 GB RAM, vì hai bước quan trọng dùng thư viện của Apple: Object Capture để dựng 3D mesh từ ảnh, và Vision để tách person mask khỏi nền. Các thành viên làm việc từ xa qua Tailscale. Riêng các bước cần cửa sổ đồ họa như Object Capture và quay video trong Godot phải chạy trong một phiên đăng nhập có màn hình, nhóm dùng RealVNC Viewer để vào phiên đó. Nếu chạy qua SSH thuần, Object Capture báo lỗi không đủ dung lượng và Godot không mở được cửa sổ render.
+
+Do RAM có hạn, mỗi lúc chỉ chạy một tác vụ Object Capture hoặc một tác vụ texture projection. Công cụ dùng gồm Godot 4.7.2, FFmpeg và môi trường Python có OpenCV, NumPy, SciPy, trimesh.
+
+\section{Cách quay video}
+\label{sec:quay}
+
+Chất lượng nhân vật phụ thuộc phần lớn vào video đầu vào. Mỗi người cần hai video, đặt tên theo quy ước \code{<tên>\_1.mp4} cho phần đầu và \code{<tên>\_2.mp4} cho toàn thân. Ngoài ra cần một bộ ảnh thật thứ ba để đánh giá, mô tả ở Mục \ref{sec:anhthat}.
+
+\subsection{Cài đặt điện thoại}
+
+\begin{itemize}
+  \item Quay 4K, 30 khung hình mỗi giây. Không dùng chế độ chân dung hay điện ảnh vì các chế độ này làm mờ nền và thay đổi tiêu cự.
+  \item Tắt HDR video. Video HDR khi tách frame thường bị bạc màu, làm texture da và quần áo sai màu.
+  \item Khóa lấy nét và phơi sáng bằng cách chạm giữ lên người được quay tới khi hiện khóa AE/AF. Nếu không khóa, độ sáng nhảy giữa các frame và texture bị loang lổ.
+  \item Không gửi video qua ứng dụng nhắn tin vì video bị nén xuống khoảng 480p. Nên chép thẳng tệp gốc.
+\end{itemize}
+
+\subsection{Người được quay}
+
+\begin{itemize}
+  \item Đứng hoặc ngồi yên hoàn toàn trong suốt thời gian quay. Chỉ cần nhúc nhích là lưới 3D bị nhòe hoặc tách đôi.
+  \item Khi quay toàn thân, đứng tư thế chữ A: hai tay hơi dang ra khỏi người, hai chân hơi tách. Tư thế này giúp phân biệt tay với thân và hai chân với nhau.
+  \item Khi quay đầu, mặt giữ trung tính, mắt mở, nhìn một điểm cố định. Buộc tóc gọn, lau bớt dầu trên mặt.
+  \item Quần áo nên là vải mờ, có hoa văn hoặc màu rõ. Đồ đen trơn, trắng trơn hay vải bóng làm phần mềm khó ghép ảnh.
+\end{itemize}
+
+\subsection{Người cầm máy}
+
+\begin{itemize}
+  \item Người cầm máy đi vòng quanh, người được quay đứng yên. Không xoay ghế hay xoay người được quay, vì nền đứng yên sẽ làm sai phép dựng 3D.
+  \item Đi chậm và đều, mỗi vòng khoảng 20 đến 30 giây. Đi nhanh làm khung hình nhòe và bị loại.
+  \item Quay ba vòng ở ba độ cao. Với video đầu: ngang mắt, cao hơn đầu chĩa xuống, thấp hơn cằm chĩa lên, khoảng cách 50 đến 70 cm. Với video toàn thân: ngang đầu, ngang bụng, ngang gối, khoảng cách đủ để thấy trọn người.
+  \item Nên thêm một vòng giơ máy cao hẳn qua đầu. Bản quét đầu tiên của nhóm bị trắng và lởm chởm ở đỉnh đầu vì camera chưa bao giờ nhìn từ trên xuống.
+  \item Ánh sáng đều, tránh nắng gắt và đèn chiếu một phía. Trời râm là tốt nhất. Bóng đổ trên người sẽ bị nướng (bake) luôn vào texture.
+\end{itemize}
+
+Trên thực tế, một số video của nhóm được quay ngoài sân vào buổi tối dưới đèn đường, như video của Lạc ở Hình \ref{fig:lac-frames}. Ánh sáng này vẫn dựng được nhân vật, nhưng gây ra bóng đổ mạnh dưới chân và làm kết quả so khớp với ảnh mô phỏng kém hơn, như sẽ thấy ở Mục \ref{sec:twin-ketqua}.
+
+\hinh{twin/lac_head_frames.jpg}{1.0}{Tám khung hình rải đều trong video quay đầu của Lạc sau khi đã lọc lấy khung nét. Video giữ lại 225 khung.}{fig:lac-head-frames}
+
+\section{Tổng quan quy trình}
+
+Quy trình gồm ba chặng, tóm tắt ở Hình \ref{fig:twin-flow}. Chặng A dựng đầu từ video thứ nhất. Chặng B dựng thân từ video thứ hai, rồi ghép đầu vào và rigging xương. Chặng C đưa Digital Twin vào Godot, xuất preview, quay video giới thiệu và chạy bộ benchmark Sim2Real. Nếu một chỉ số không đạt, ta quay lại đúng bước gây lỗi, sửa và đo lại.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw,rounded corners=2pt,font=\footnotesize,align=center,text width=2.5cm,minimum height=0.9cm,fill=white},
+  hd/.style={font=\small},
+  ar/.style={-{Stealth[length=2mm]},thick,gray!70!black}]
+\node[hd] at (0,0.9) {Chặng A: đầu};
+\node[st,fill=orange!8] (a1) at (0,0) {Tách khung nét};
+\node[st,fill=orange!8,below=0.35cm of a1] (a2) {Dựng mesh bằng Object Capture};
+\node[st,fill=orange!8,below=0.35cm of a2] (a3) {Khớp mesh chuẩn TU};
+\node[st,fill=orange!8,below=0.35cm of a3] (a4) {Vá mắt, chiếu texture 4K};
+\node[st,fill=orange!8,below=0.35cm of a4] (a5) {Xuất đầu cho Godot};
+\draw[ar] (a1)--(a2); \draw[ar] (a2)--(a3); \draw[ar] (a3)--(a4); \draw[ar] (a4)--(a5);
+
+\node[hd] at (4.2,0.9) {Chặng B: thân};
+\node[st,fill=blue!6] (b1) at (4.2,0) {Tách frame nét và person mask};
+\node[st,fill=blue!6,below=0.35cm of b1] (b2) {Dựng mesh bằng Object Capture};
+\node[st,fill=blue!6,below=0.35cm of b2] (b3) {Carve bằng Visual Hull};
+\node[st,fill=blue!6,below=0.35cm of b3] (b4) {Mở khe tay, chân ở 4,5 mm};
+\node[st,fill=blue!6,below=0.35cm of b4] (b5) {Ghép đầu, rigging, xuất thân};
+\draw[ar] (b1)--(b2); \draw[ar] (b2)--(b3); \draw[ar] (b3)--(b4); \draw[ar] (b4)--(b5);
+
+\node[hd] at (8.4,0.9) {Chặng C: Godot};
+\node[st,fill=green!7] (c1) at (8.4,0) {Nạp vào Rocketbox rig};
+\node[st,fill=green!7,below=0.35cm of c1] (c2) {Preview 10 frames};
+\node[st,fill=green!7,below=0.35cm of c2] (c3) {Quay video 15 giây};
+\node[st,fill=green!7,below=0.35cm of c3] (c4) {Chụp lưới 1 đến 5 m, 6 góc};
+\node[st,fill=green!7,below=0.35cm of c4] (c5) {So với ảnh thật};
+\draw[ar] (c1)--(c2); \draw[ar] (c2)--(c3); \draw[ar] (c3)--(c4); \draw[ar] (c4)--(c5);
+\draw[ar] (a5.east) -- (b5.west);
+\draw[ar] (b5.east) -- ++(0.35,0) |- (c1.west);
+\end{tikzpicture}
+\caption{Ba chặng dựng Digital Twin. Đầu từ chặng A được ghép vào thân ở bước cuối của chặng B.}
+\label{fig:twin-flow}
+\end{figure}
+
+\section{Chặng A: dựng đầu}
+
+\subsection{Tách khung hình nét}
+
+Script \code{extract\_frames.py} đọc video từng frame, không ghi hết ra đĩa vì mỗi frame 4K dạng PNG nặng khoảng 20 MB. Trong mỗi cửa sổ gồm 5 frame liên tiếp, script giữ lại frame nét nhất, đo bằng phương sai của bộ lọc Laplace trên vùng giữa ảnh. Frame nào có độ nét dưới 35\% trung vị bị loại hẳn. Yêu cầu là còn ít nhất 150 frame.
+
+\subsection{Dựng 3D mesh}
+
+Script \code{photogrammetry.swift} gọi Object Capture của Apple ở mức full detail, feature sensitivity cao vì da người ít vân. Đầu ra là tệp USDZ chứa 3D mesh và texture, kèm camera pose ước lượng cho từng frame. Ít nhất 70\% số frame phải được xác định pose. Với video 4K, bước này chỉ mất vài phút. Script \code{usdz\_to\_obj.py} chuyển kết quả sang OBJ với texture 4096 × 4096.
+
+\subsection{Khớp mesh chuẩn TU}
+
+Mesh từ Object Capture có topology tùy ý, số vertex mỗi lần mỗi khác. Để dùng chung một quy trình gắn mắt và gắn cổ cho mọi người, head mesh được khớp về cấu trúc chuẩn TU của bộ dữ liệu FaceScape bằng \code{scan\_to\_tu.py}. Script render ảnh mặt thẳng từ scan mesh, tìm 68 facial landmarks, fit mô hình FaceScape để có đầu thô cùng pose, rồi kéo từng vertex của lưới TU dính lên bề mặt scan mesh. Sai số trung vị trên vùng mặt phải không quá 0,2 mm, phân vị 95 không quá 0,8 mm, và không được thiếu độ sâu ở điểm nào trong 68 landmarks.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.36\linewidth}\centering
+\includegraphics[width=\linewidth]{twin/lac_head_landmarks.png}
+\caption{68 facial landmarks trên ảnh render.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.6\linewidth}\centering
+\includegraphics[width=\linewidth]{twin/lac_head_tu_views.png}
+\caption{Hàng trên: scan mesh. Hàng giữa: TU mesh sau khi khớp. Hàng dưới: TU mesh có texture.}
+\end{subfigure}
+\caption{Khớp đầu của Lạc về cấu trúc TU.}
+\label{fig:lac-tu}
+\end{figure}
+
+\subsection{Vá mắt và chiếu texture}
+
+Mắt thường là chỗ hỏng nhất của bản quét vì mắt bóng và hay chớp. Script \code{fix\_eyes.py} vá hai hốc mắt. Sau đó \code{project\_frames.py} chọn các frame nét nhất ở góc thẳng và hai góc ba phần tư, loại các frame đang chớp mắt bằng chỉ số eye openness, rồi chiếu trực tiếp ảnh gốc lên texture map 4K. Yêu cầu là texture phủ ít nhất 75\% diện tích, sai số chiếu landmarks không quá 10 pixel và vùng tóc bị lóa sáng không quá 1\%.
+
+Cuối cùng \code{make\_npc\_heads\_tu.py} xuất đầu thành hai tệp \code{npc\_heads\_scan/<tên>.json} và \code{.png}. Tệp JSON chứa vertex, tọa độ UV, tam giác, độ rộng cổ, nhãn cầu mắt 3D và kính nếu người đó đeo kính.
+
+\hinh{twin/lac_head_photoreal_check.png}{1.0}{Đầu của Lạc sau khi chiếu lại ảnh thật lên texture 4K, nhìn từ bốn góc.}{fig:lac-head-final}
+
+\section{Chặng B: dựng thân và rigging}
+
+\subsection{Frame và person mask}
+
+Video toàn thân được tách frame với cửa sổ 7 frame, giữ được 194 frame cho Lạc. Script \code{person\_masks.swift} dùng thư viện Vision của Apple để tạo person mask cho từng frame, giá trị 255 là người. Mask dùng để carve bỏ phần thừa của mesh ở bước sau. Hình \ref{fig:lac-frames} cho thấy mask đôi khi bắt cả người đi ngang phía sau, nên bước carve chỉ dùng vùng connected component liền với người chính.
+
+\hinh{twin/lac_body_frames_masks.jpg}{0.95}{Hàng trên: bốn frame trong video toàn thân của Lạc, quay ngoài sân buổi tối. Hàng dưới: person mask tương ứng.}{fig:lac-frames}
+
+\subsection{Lấy tư thế skeleton chuẩn}
+
+Song song, Godot chạy chế độ headless công cụ \code{export\_rb\_pose.gd} để xuất pose và vị trí 81 xương của nhân vật chuẩn \code{human\_m06}. Đây là skeleton mà body mesh sẽ được rig vào, để Digital Twin dùng lại được toàn bộ animation đi, đứng, ngồi của Rocketbox.
+
+\subsection{Dựng mesh và carve bằng Visual Hull}
+
+Object Capture dựng body mesh giống như với đầu, yêu cầu ít nhất 75\% số frame có camera pose. Tuy nhiên body mesh thường có màng dính lấp khe giữa tay và thân, giữa hai đùi, và dưới nách. Script \code{carve\_body.py} giải quyết bằng phương pháp Visual Hull: chiếu mesh vào từng frame, chỗ nào nằm ngoài person mask ở đủ nhiều frame thì bị carve bỏ. Thông số camera được tinh chỉnh bằng thuật toán Nelder-Mead sao cho viền mesh khớp viền mask, sai số viền phải không quá 5 pixel.
+
+\hinh{twin/lac_carve_check.png}{1.0}{Kiểm tra Visual Hull carving: các điểm xanh là vertex của mesh chiếu lại lên frame gốc. Vertex nằm khớp với người ở mọi góc chứng tỏ camera pose và mesh đúng.}{fig:lac-carve}
+
+\subsection{Mở khe bằng SDF ở độ phân giải 4,5 mm}
+
+Phiên bản đầu dùng cách dựng lại toàn bộ thân bằng voxel grid 7 mm và làm mịn. Cách này mở được khe nhưng xóa mất chi tiết như cổ áo, túi, sọc và chữ trên áo, trong khi đó chính là những đặc trưng mà model Re-ID cần. Phiên bản hiện tại dùng \code{reconstruct\_gaps.py}: chỉ tính giao giữa SDF (Signed Distance Field) của mesh gốc và Visual Hull ở độ phân giải 4,5 mm. Cách này giữ lại khoảng 95\% vertex gốc cùng texture 4K, chỉ mở ra các khe nách, hông và đùi trong. Texture ở vùng gấu áo và hai bên sườn được làm sạch để không bị lem màu nền hay màu da.
+
+\subsection{Ghép đầu và rigging}
+
+Script \code{scan\_body.py} thực hiện bước cuối:
+
+\begin{enumerate}
+  \item Ghép đầu từ chặng A vào cổ bằng thuật toán ICP, sai số phải không quá 5 mm. Đường cắt cổ và độ nghiêng của nó được chỉnh để không hở cổ và không khuyết cổ áo.
+  \item Chia thân thành năm vùng là thân, hai tay và hai chân. Xoay các xương Rocketbox cho khớp với trục tay chân thật của người được quay, vì hiếm ai đứng đúng T-pose/A-pose chuẩn.
+  \item Gán skinning weight cho 20 xương chính, không vertex nào được có weight bằng 0. Phần áo phủ xuống dưới hông được gán vào xương chậu chứ không gán vào đùi, để khi đi gấu áo không bị kéo rách.
+  \item Kiểm tra mesh chỉ có một mảnh liền, tỉ lệ đối xứng hai tay ít nhất 0,70, hai chân ít nhất 0,80, chân chạm sàn.
+\end{enumerate}
+
+Các bản về sau, như của Lạc và Nhật bản 2, còn ghép bàn tay năm ngón với 30 xương ngón và giày có xương mũi chân từ Rocketbox, vì video điện thoại không dựng được bàn tay và bàn chân đủ chi tiết.
+
+\hinh{twin/lac_body_check.png}{0.95}{Body mesh hoàn chỉnh của Lạc nhìn từ trước, ba phần tư và bên. Các chấm đỏ là vertex của nhân vật chuẩn Rocketbox human\_m06, vẽ chồng lên để kiểm tra scan mesh đã khớp với skeleton sẽ dùng.}{fig:lac-bodycheck}
+
+Đầu ra là \code{npc\_bodies\_scan/<tên>.json} và \code{.png}. Tệp JSON chứa vertex, vector pháp tuyến, tọa độ UV, tam giác, danh sách xương, skinning weight, ma trận gắn và đường nối cổ. Mỗi người tốn khoảng 30 MB, nên hai thư mục \code{npc\_heads\_scan} và \code{npc\_bodies\_scan} được loại khỏi Git và lưu trữ nội bộ ở chế độ riêng tư (private) trên Hugging Face (\code{TDV/robo-helper-hospital-npc-twins}). Hiện kho này chứa đủ 8 Digital Twin: \code{ha\_v2}, \code{human\_m06}, \code{lac}, \code{nhat\_v2}, \code{patient\_m02}, \code{thuan}, \code{tien\_v2} và \code{vuong}, mỗi nhân vật 4 tệp.
+
+\section{Chặng C: đưa vào Godot}
+
+\subsection{Nạp nhân vật}
+
+Toàn bộ việc nạp nằm trong \code{npc\_face.gd}. Hàm \code{attach\_body\_scan} đọc tệp thân, dựng mesh có rigging và gắn vào skeleton của nhân vật Rocketbox. Hàm \code{attach\_3d} đọc tệp đầu và gắn lên cổ. Mesh gốc của Rocketbox được ẩn đi, còn mọi animation có sẵn như đi bộ, ngồi chờ, nhường đường, đi theo robot đều giữ nguyên. Một điều kiện bắt buộc là nhân vật gốc phải dùng skeleton Rocketbox 81 xương, vì tên xương phải khớp.
+
+Có hai cách dùng Digital Twin:
+
+\begin{itemize}
+  \item Trong các công cụ xem, quay video và benchmark, chỉ cần truyền tên nhân vật trên dòng lệnh.
+  \item Trong bệnh viện, đặt thuộc tính \code{twin\_id} trên nút bệnh nhân. Khi khởi động, \code{main.gd} kiểm tra nếu có đủ tệp đầu và tệp thân thì tự gắn Digital Twin. Cờ \code{--no-twin} tắt toàn bộ Digital Twin để quay về Rocketbox.
+\end{itemize}
+
+\subsection{Ảnh xem trước}
+
+Công cụ \code{preview\_body.gd} đặt nhân vật trong hành lang bệnh viện và chụp mười khung: đứng và đang đi, mỗi tư thế ở bốn góc 0, 45, 90 và 180 độ, cùng hai ảnh cận đầu. Ảnh này dùng để kiểm tra bằng mắt trước khi đo.
+
+\begin{lstlisting}
+godot --path sim_vision/godot --resolution 640x480 \
+      -s tools/preview_body.gd -- lac_preview.png lac
+\end{lstlisting}
+
+\hinh{twin/lac_preview.png}{1.0}{Ảnh xem trước của Lạc trong Godot. Hàng trên đứng, hàng dưới đang đi, hai ảnh cuối là cận đầu.}{fig:lac-preview}
+
+\subsection{Quay video giới thiệu}
+
+Công cụ \code{record\_twin\_video.gd} quay một đoạn video 15 giây, 450 khung, độ phân giải 1280 × 720, 30 khung mỗi giây. Nửa đầu, từ khung 0 tới 224, nhân vật đứng giữa hành lang và xoay đủ một vòng 360 độ, góc trên bên phải có một khung nhỏ cận đầu và cổ để kiểm tra đường nối. Nửa sau, từ khung 225 tới 449, nhân vật đi dọc hành lang với vận tốc 1,1 m/s, camera bám theo. Mỗi khung được lưu thành ảnh PNG, sau đó ghép thành video bằng FFmpeg. Ví dụ lệnh chạy:
+
+\begin{lstlisting}
+godot --path sim_vision/godot --resolution 1280x720 --fixed-fps 30 \
+      -s tools/record_twin_video.gd -- lac /tmp/lac_frames
+ffmpeg -framerate 30 -i /tmp/lac_frames/frame_%04d.png \
+       -c:v libx264 -pix_fmt yuv420p lac_3d_godot.mp4
+\end{lstlisting}
+
+Video phải đủ 450 trên 450 khung. Một lỗi từng gặp là đóng cửa sổ VNC quá sớm làm video chỉ có 143 khung. Cờ \code{--fixed-fps} đảm bảo mỗi frame tương ứng đúng 1/30 giây mô phỏng, nên chuyển động trong video đều dù máy render nhanh hay chậm.
+
+\hinh{twin/lac_video_frames.jpg}{1.0}{Sáu khung trích từ video giới thiệu của Lạc. Hàng trên: xoay tại chỗ, có khung cận đầu. Hàng dưới: đi dọc hành lang bệnh viện.}{fig:lac-video}
+
+\section{Đo khoảng cách giữa mô phỏng và thực tế}
+\label{sec:anhthat}
+
+\subsection{Chụp bộ ảnh thật}
+
+Mỗi người chụp thêm một bộ ảnh thật, đặt trong thư mục \code{<tên>\_3a}. Người được chụp đứng yên ở các khoảng cách 1, 2, 3, 4, 5 mét so với điện thoại, có bộ thêm 6 mét. Ở mỗi khoảng cách, người đó xoay sáu hướng: nhìn thẳng, xoay 45 độ sang trái và phải, xoay 90 độ sang trái và phải, và quay lưng. Như vậy có 30 ảnh trong lưới chuẩn. Điện thoại đặt ngang tầm camera robot. Ảnh được thu về cạnh dài 640 điểm ảnh, và tiêu cự điện thoại được quy đổi để khớp với camera robot.
+
+\subsection{Chụp bộ ảnh mô phỏng}
+
+Script chụp trong Godot, ví dụ \code{capture\_benchmark\_lac.gd}, đặt camera robot 640 × 480, góc nhìn 70 độ, khử răng cưa 2x MSAA, rồi chụp Digital Twin ở đúng lưới khoảng cách và góc đó. Để phép đo Re-ID có ý nghĩa, script chụp thêm mười nhân vật Rocketbox khác ở cùng lưới, tạo thành một gallery 11 người, tổng 330 frame trong lưới chuẩn.
+
+\hinh{twin/lac_real_vs_sim_grid_2m.png}{1.0}{Ảnh thật của Lạc ở hàng trên và ảnh mô phỏng ở hàng dưới, cùng khoảng cách 2 m và sáu hướng.}{fig:lac-grid}
+
+\subsection{Hai tầng đánh giá}
+
+Tầng thứ nhất kiểm tra hình học: số mảnh mesh, tam giác suy biến, độ hở cổ, sai khác màu da ở cổ, đối xứng tay chân, chân chạm sàn, sai số viền Visual Hull, sai số ICP và số khung video. Đây là các hard gate, không đạt thì chưa được dùng.
+
+Tầng thứ hai benchmark bằng chính các mô hình của robot:
+
+\begin{itemize}
+  \item YOLO26n bản fine-tune và bản gốc COCO: có detect ra người ở mỗi ảnh không.
+  \item YuNet: có tìm thấy mặt không.
+  \item SFace: face embedding của ảnh mô phỏng có gần ảnh thật của chính người đó hơn người khác không.
+  \item OSNet: đăng ký người bằng ảnh ở 2 m nhìn thẳng của miền này, rồi tìm lại trong ảnh của miền kia. Rank-1 theo chiều sim-to-real nghĩa là đăng ký bằng ảnh Godot rồi nhận đúng người trong ảnh thật.
+\end{itemize}
+
+\section{Kết quả}
+\label{sec:twin-ketqua}
+
+\begin{table}[H]
+\centering\small
+\caption{Kết quả benchmark Sim2Real của bốn Digital Twin có bộ đo đầy đủ. Detection rate của YOLO tính trên ảnh thật trong lưới 1 đến 5 m.}
+\label{tab:twin-results}
+\begin{tabularx}{\linewidth}{l X X X X}
+\toprule
+Chỉ số & ha\_v2 & thuan v7 & lac & nhat\_v2 \\
+\midrule
+Điều kiện ảnh thật & Ngoài trời, ban ngày & Trong nhà & Ngoài trời, buổi tối & Ngoài trời, buổi tối \\
+YOLO26n fine-tune, ảnh thật & 3,3\% & 81,7\% & 53,3\% & 21,7\% \\
+YOLO26n gốc COCO, ảnh thật & 100\% & không đo & 96,7\% & 100\% \\
+OSNet Rank-1, sim-to-real & 100\% & không đo & 100\% & 60,0\% \\
+OSNet Rank-1, real-to-sim & 82,8\% & không đo & 100\% & 0\% \\
+OSNet false match rate & 0,33\% & không đo & 0\% & 0\% \\
+SFace Rank-1, sim-to-real & 100\% ở 3 m trở lại & 100\% & 100\% ở 1 m & cosine 0,61 ở 2 m \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Có ba nhận xét chính.
+
+Thứ nhất, mô hình body Re-ID là OSNet nhận đúng người từ ảnh mô phỏng sang ảnh thật với tỉ lệ 100\% ở ha\_v2 và Lạc, gần như không nhận nhầm. Nghĩa là quần áo, dáng và màu sắc của Digital Twin đủ giống người thật đối với mô hình này.
+
+Thứ hai, chiều ngược lại phụ thuộc mạnh vào ánh sáng của ảnh thật. Bộ ảnh của Nhật chụp buổi tối dưới đèn chiếu ngược, trong khi hành lang Godot sáng đều, nên đăng ký bằng ảnh thật rồi tìm trong ảnh mô phỏng cho kết quả 0\%. Đây là lý do Mục \ref{sec:quay} khuyên quay dưới ánh sáng đều.
+
+Thứ ba, và quan trọng nhất, YOLO26n bản fine-tune trên dữ liệu bệnh viện mô phỏng gần như không thấy người thật ngoài trời: 3,3\% với ha\_v2 và 21,7\% với Nhật, trong khi bản COCO base cùng kiến trúc đạt gần 100\%. Mô hình đã overfit nền tường gạch bệnh viện trong Godot. Phát hiện này dẫn tới thí nghiệm trộn ảnh thật vào dữ liệu huấn luyện ở Chương \ref{ch:vision}.
+
+\hinh{twin/lac_sim2real_heatmaps.png}{1.0}{Độ tương đồng giữa ảnh thật và ảnh mô phỏng của Lạc theo khoảng cách và góc, cho ba mô hình YOLO26n, SFace và OSNet.}{fig:lac-heat}
+
+\hinh{twin/lac_gap_curves_by_distance.png}{0.95}{Khoảng cách giữa mô phỏng và thực tế theo khoảng cách đứng, nhân vật Lạc.}{fig:lac-gap}
+
+\section{Vòng lặp sửa lỗi}
+
+Khi một chỉ số không đạt, nhóm làm đúng năm bước: lưu số liệu trước khi sửa, khoanh vùng nguyên nhân theo chỉ số hỏng, chỉ chạy lại chặng bị ảnh hưởng, đo lại toàn bộ để chắc không làm hỏng chỉ số khác, rồi ghi lại so sánh trước và sau. Ví dụ, nhân vật Thuần ở bản đầu hỏng 10 ngưỡng cứng: có mảnh lưới thừa trôi nổi, nhân vật lơ lửng cách sàn 2,68 cm, bàn chân trái bị cụt, tay phải xẹp, kính lọt vào trong mặt và video chỉ có 143 khung. Qua bảy phiên bản, các lỗi này được sửa hết. Bản 7 có độ hở cổ phân vị 95 chỉ 0,402 mm, kính cách mặt 12 mm, đối xứng tay 0,85 và chân 0,97.
+
+\hinh{twin/compare_v6_vs_v7_preview.png}{1.0}{Nhân vật Thuần bản 6 và bản 7. Bản 7 sửa lỗi cánh tay gãy thành hai đoạn khi đi.}{fig:thuan-v6v7}
+
+\hinh{twin/v7_walk_6phases_godot.png}{1.0}{Sáu pha của chu kỳ đi bộ, nhân vật Thuần bản 7 trong Godot.}{fig:thuan-walk}
+
+\section{Các nhân vật hiện có}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{twin/ha_v2_preview.png}\\[2pt]
+\includegraphics[width=\linewidth]{twin/nhat_v2_preview.png}\\[2pt]
+\includegraphics[width=\linewidth]{twin/tien_v2_preview.png}\\[2pt]
+\includegraphics[width=\linewidth]{twin/thuan_preview.png}
+\caption{Ảnh preview của bốn Digital Twin khác, từ trên xuống: Hà, Nhật bản 2, Tiến bản 2, Thuần.}
+\label{fig:twins-all}
+\end{figure}
+
+\section{Hạn chế}
+
+Pipeline hiện phụ thuộc vào máy Mac vì dùng Object Capture và Vision của Apple. Có thể thay bằng COLMAP hoặc OpenMVS cho bước dựng mesh và SAM2 cho bước tách person mask mà không phải đổi định dạng tệp Godot. Mỗi Digital Twin hiện vẫn cần nhiều vòng chỉnh tay, đặc biệt ở cổ, bàn tay và gấu áo. Nhân vật Tiến bản 2 và Nhật bản đầu chưa có bộ benchmark Sim2Real đầy đủ.

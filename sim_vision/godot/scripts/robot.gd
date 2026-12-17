@@ -9,6 +9,8 @@ const LIDAR_FOV_DEG: float = 200.0
 const LIDAR_MAX_RANGE: float = 6.0
 const LIDAR_HEIGHT_Y: float = 0.35
 
+@export var enable_legacy_lidar: bool = false
+
 var _v: float = 0.0
 var _omega: float = 0.0
 var _lidar_rays: Array[RayCast3D] = []
@@ -56,7 +58,8 @@ var omega: float:
 func _ready() -> void:
 	_viewport.size = Vector2i(Config.IMG_W, Config.IMG_H)
 	_rear_viewport.size = Vector2i(Config.IMG_W, Config.IMG_H)
-	_setup_lidar_fan()
+	if enable_legacy_lidar:
+		_setup_lidar_fan()
 	_setup_depth_fan()
 	_setup_arms()
 
@@ -131,10 +134,13 @@ func get_depth_readings() -> PackedFloat32Array:
 
 ## Trả mảng 17 giá trị khoảng cách LiDAR đã chuẩn hóa về [0.0, 1.0] (1.0 = không chạm trong tầm 6.0m).
 func get_lidar_readings() -> PackedFloat32Array:
-	if _lidar_rays.is_empty():
-		_setup_lidar_fan()
 	var out := PackedFloat32Array()
 	out.resize(LIDAR_NUM_RAYS)
+	if not enable_legacy_lidar:
+		out.fill(1.0)
+		return out
+	if _lidar_rays.is_empty():
+		_setup_lidar_fan()
 	for i: int in LIDAR_NUM_RAYS:
 		var ray: RayCast3D = _lidar_rays[i]
 		ray.force_raycast_update()

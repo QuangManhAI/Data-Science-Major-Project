@@ -1,0 +1,96 @@
+{
+  "source_notebook": "notebooks/04_phoasr_whisper_lora_colab_optuna.ipynb",
+  "cell_index": 8,
+  "base_model": "Qualcomm-AI-Research/PhoASR-whisper-small",
+  "lora_adapter": "models/PhoASR-whisper-small-hospital-lora",
+  "strategy": "GroupKFold(n_splits=4) on 18 non-test speakers (Train+Val pool, 0 speaker leakage to Test)",
+  "total_cv_clips": 1201,
+  "total_cv_speakers": 18,
+  "hyperparameters_trial_0": {
+    "learning_rate": 0.0005132832717148779,
+    "lora_r": 32,
+    "lora_alpha": 64,
+    "lora_dropout": 0.10865998236905419,
+    "weight_decay": 0.021775730760501457,
+    "warmup_ratio": 0.07767464729694569
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "train_clips": 901,
+      "train_speakers": 12,
+      "val_clips": 300,
+      "val_speakers": 6,
+      "val_speaker_ids": [
+        "Khac_Nam_30_M30",
+        "Le_Ha_Nam_20_A4",
+        "Le_Ha_Nam_50_M50",
+        "Le_Ha_Nu_20_B8",
+        "Phuong_Uyen_Nam_10",
+        "Phuong_Uyen_Nu_20"
+      ],
+      "wer_pct": 4.6,
+      "cer_pct": 3.1,
+      "exact_match_pct": 76.0
+    },
+    {
+      "fold": 2,
+      "train_clips": 900,
+      "train_speakers": 14,
+      "val_clips": 301,
+      "val_speakers": 4,
+      "val_speaker_ids": [
+        "Khac_Nu_30_F30",
+        "Le_Ha_Nam_30_M30",
+        "Le_Ha_Nu_19_B3",
+        "Le_Ha_Nu_20_B1"
+      ],
+      "wer_pct": 4.4,
+      "cer_pct": 2.48,
+      "exact_match_pct": 79.4
+    },
+    {
+      "fold": 3,
+      "train_clips": 901,
+      "train_speakers": 14,
+      "val_clips": 300,
+      "val_speakers": 4,
+      "val_speaker_ids": [
+        "Le_Ha_Nam_18_A2",
+        "Le_Ha_Nu_20_B2",
+        "Le_Ha_Nu_30_F30_01",
+        "Le_Ha_Nu_30_F30_03"
+      ],
+      "wer_pct": 0.9,
+      "cer_pct": 0.51,
+      "exact_match_pct": 94.3
+    },
+    {
+      "fold": 4,
+      "train_clips": 901,
+      "train_speakers": 14,
+      "val_clips": 300,
+      "val_speakers": 4,
+      "val_speaker_ids": [
+        "Hoang_Tuan_Nam_20",
+        "Le_Ha_Nam_20_A3",
+        "Le_Ha_Nu_20_B",
+        "Le_Ha_Nu_28_F30_02"
+      ],
+      "wer_pct": 7.6,
+      "cer_pct": 4.88,
+      "exact_match_pct": 71.3
+    }
+  ],
+  "summary": {
+    "mean_wer_pct": 4.38,
+    "std_wer_pct": 2.37,
+    "mean_cer_pct": 2.74,
+    "std_cer_pct": 1.56,
+    "mean_em_pct": 80.25,
+    "reported_mean_em_pct": 80.3,
+    "std_em_pct": 8.64,
+    "min_wer_pct": 0.9,
+    "max_wer_pct": 7.6
+  }
+}

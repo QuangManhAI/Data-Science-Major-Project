@@ -1,7 +1,7 @@
 """Pinhole Perspective Camera Model for Fast Python Reinforcement Learning.
 
 Accurately simulates the optical perspective projection of Godot 3D's Camera3D
-and YOLOv8 human detection bounding boxes without requiring 3D rendering.
+and YOLO26n human detection bounding boxes without requiring 3D rendering.
 
 Mathematical formulation:
 - Vertical FOV = 70.0 degrees (matches robot.tscn RobotCamera fov=70)
@@ -9,7 +9,7 @@ Mathematical formulation:
 - Horizontal FOV = 2 * atan( (4/3) * tan(35 deg) ) approx 86.4 degrees
 - Line of sight (LOS) checking against hospital obstacle layout
 - Perspective scaling: bounding box height h = f_y * H_human / D
-- Normalized outputs matching YOLOv8 inference:
+- Normalized outputs matching YOLO26n inference:
     seen: float (0.0 or 1.0)
     cx: float in [-1.0, 1.0] (0.0 = center of camera)
     cy: float in [-1.0, 1.0]
@@ -113,7 +113,7 @@ def compute_pinhole_detection(
     dy = target_center_y - CAMERA_HEIGHT_M
     norm_cy = max(-1.0, min(1.0, (dy / longitudinal) / math.tan(CAMERA_VFOV_RAD / 2.0)))
 
-    # Apply Domain Randomization to simulate real-world YOLOv8 detection fluctuations
+    # Apply Domain Randomization to simulate real-world YOLO26n detection fluctuations
     if domain_randomization and rng is not None:
         # 2% chance of frame dropout (simulating temporary occlusion or YOLO miss)
         if float(rng.random()) < 0.02:

@@ -1,0 +1,140 @@
+{
+  "stt_model": "C:\\document\\Study documents\\Robo-helper-in-Hospital\\models\\PhoASR-whisper-small-hospital-merged",
+  "nlu_model": "C:\\document\\Study documents\\Robo-helper-in-Hospital\\models\\PhoBERT-base-v2-hospital-nlu",
+  "nlu_device": "cuda",
+  "nlu_threshold": 0.35,
+  "tiers": {
+    "gt_clean": {
+      "rule": {
+        "intent_accuracy_pct": 93.58,
+        "macro_f1_19_pct": 96.48,
+        "policy_vs_gt_pct": 94.34,
+        "mean_nlu_ms": 5.1
+      },
+      "phobert_v2": {
+        "intent_accuracy_pct": 99.25,
+        "macro_f1_19_pct": 99.35,
+        "policy_vs_gt_pct": 100.0,
+        "mean_nlu_ms": 30.49
+      }
+    },
+    "asr_clean_1m": {
+      "rule": {
+        "intent_accuracy_pct": 93.21,
+        "macro_f1_19_pct": 96.45,
+        "policy_vs_gt_pct": 93.96,
+        "mean_nlu_ms": 5.19
+      },
+      "phobert_v2": {
+        "intent_accuracy_pct": 98.87,
+        "macro_f1_19_pct": 98.91,
+        "policy_vs_gt_pct": 99.62,
+        "mean_nlu_ms": 31.25
+      }
+    },
+    "asr_babble_20dB_1m": {
+      "rule": {
+        "intent_accuracy_pct": 92.83,
+        "macro_f1_19_pct": 95.89,
+        "policy_vs_gt_pct": 93.96,
+        "mean_nlu_ms": 5.3
+      },
+      "phobert_v2": {
+        "intent_accuracy_pct": 98.49,
+        "macro_f1_19_pct": 98.42,
+        "policy_vs_gt_pct": 99.62,
+        "mean_nlu_ms": 21.23
+      }
+    },
+    "asr_babble_10dB_2m": {
+      "rule": {
+        "intent_accuracy_pct": 85.66,
+        "macro_f1_19_pct": 90.47,
+        "policy_vs_gt_pct": 86.04,
+        "mean_nlu_ms": 2.12
+      },
+      "phobert_v2": {
+        "intent_accuracy_pct": 93.58,
+        "macro_f1_19_pct": 92.97,
+        "policy_vs_gt_pct": 93.21,
+        "mean_nlu_ms": 9.1
+      }
+    },
+    "asr_babble_5dB_3m": {
+      "rule": {
+        "intent_accuracy_pct": 34.34,
+        "macro_f1_19_pct": 32.79,
+        "policy_vs_gt_pct": 35.47,
+        "mean_nlu_ms": 2.24
+      },
+      "phobert_v2": {
+        "intent_accuracy_pct": 35.85,
+        "macro_f1_19_pct": 34.82,
+        "policy_vs_gt_pct": 43.77,
+        "mean_nlu_ms": 30.11
+      }
+    }
+  },
+  "live_audio_smoke_test": [
+    {
+      "sample_id": "Le_Ha_Nam_20_A__A01_n",
+      "true_intent": "dang_ky_kham",
+      "gt_text": "Chào bạn, cho mình hỏi chỗ đăng ký khám ở đâu vậy?",
+      "asr_hyp": "Chào bạn, cho mình hỏi chỗ đăng ký khám ở đâu vậy?",
+      "asr_ms": 588.5,
+      "pred_intent": "dang_ky_kham",
+      "intent_conf": 0.9395,
+      "action": "answer",
+      "target": null,
+      "response": "Dạ, quầy tiếp đón ở ngay sảnh chính, tầng 1 ạ."
+    },
+    {
+      "sample_id": "Le_Ha_Nam_20_A__A03_n",
+      "true_intent": "bao_hiem",
+      "gt_text": "Mình có thẻ bảo hiểm y tế, đưa thẻ ở quầy nào?",
+      "asr_hyp": "Mình có thẻ bảo hiểm y tế, đưa thẻ ở quầy nào?",
+      "asr_ms": 402.4,
+      "pred_intent": "bao_hiem",
+      "intent_conf": 0.951,
+      "action": "answer",
+      "target": null,
+      "response": "Dạ, quầy bảo hiểm y tế ở cạnh quầy tiếp đón, tầng 1 ạ."
+    },
+    {
+      "sample_id": "Le_Ha_Nam_20_A__A05_n",
+      "true_intent": "hoi_khoa",
+      "gt_text": "Mình bị đau bụng mấy hôm nay thì nên khám khoa nào?",
+      "asr_hyp": "Mình bị đau bụng mấy hôm nay thì nên khám khoa nào?",
+      "asr_ms": 1055.1,
+      "pred_intent": "hoi_khoa",
+      "intent_conf": 0.7727,
+      "action": "clarify",
+      "target": null,
+      "response": "Dạ, anh chị muốn đến khoa nào ạ?"
+    },
+    {
+      "sample_id": "Le_Ha_Nam_20_A__A07_n",
+      "true_intent": "hoi_phong",
+      "gt_text": "Phòng khám số hai linh năm đi đường nào?",
+      "asr_hyp": "Phòng khám số hai linh năm đi đường nào?",
+      "asr_ms": 1097.5,
+      "pred_intent": "hoi_phong",
+      "intent_conf": 0.709,
+      "action": "guide",
+      "target": "room_205",
+      "response": "Dạ, phòng 205 ở tầng 2. Mời anh chị đi theo tôi."
+    },
+    {
+      "sample_id": "Le_Ha_Nam_20_A__A10_n",
+      "true_intent": "khong_ho_tro",
+      "gt_text": "Mình phải nhịn ăn trước khi xét nghiệm không?",
+      "asr_hyp": "Mình phải nhịn ăn trước khi xét nghiệm không?",
+      "asr_ms": 1417.9,
+      "pred_intent": "khong_ho_tro",
+      "intent_conf": 0.9604,
+      "action": "refuse",
+      "target": null,
+      "response": "Dạ, câu hỏi về chuyên môn y khoa tôi không trả lời được. Anh chị vui lòng hỏi bác sĩ hoặc điều dưỡng nhé."
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "detector": "/Users/quangmanh/Project/Data-Science-Major-Project-latest/models/coco/yolo26n.pt",
+  "classifier": "experiments/vision_real_first/r1_runs/yolo26n_cls/weights/best.pt",
+  "score": "product",
+  "test_subsets": [
+    "hospital2_filtered_doctor_nurse",
+    "patient_doctor_filtered_doctor"
+  ],
+  "n_img": 35,
+  "n_gt": 111,
+  "gt_per_role": {
+    "patient": 37,
+    "doctor": 74
+  },
+  "end_to_end": {
+    "ap50_patient": 0.43528255768945323,
+    "ap50_95_patient": 0.29061250341000433,
+    "ap50_doctor": 0.7718343844484635,
+    "ap50_95_doctor": 0.5572088205133261,
+    "map50": 0.6035584710689583,
+    "map50_95": 0.42391066196166516,
+    "ci95": {
+      "map50": [
+        0.5104164629498755,
+        0.7167662125316498
+      ],
+      "map50_95": [
+        0.34335245908633205,
+        0.5240153328367979
+      ]
+    }
+  },
+  "per_subset": {
+    "hospital2_filtered_doctor_nurse": {
+      "ap50_patient": 0.4466708020681002,
+      "ap50_95_patient": 0.327415194303934,
+      "ap50_doctor": 0.8350484949679144,
+      "ap50_95_doctor": 0.6178641955894907,
+      "map50": 0.6408596485180074,
+      "map50_95": 0.4726396949467123
+    },
+    "patient_doctor_filtered_doctor": {
+      "ap50_patient": 0.437029350894273,
+      "ap50_95_patient": 0.2656098357382834,
+      "ap50_doctor": 0.661193808122508,
+      "ap50_95_doctor": 0.45441024064203417,
+      "map50": 0.5491115795083905,
+      "map50_95": 0.3600100381901588
+    }
+  },
+  "classifier_on_gt_crops": {
+    "n": 111,
+    "acc": 0.8018018018018018,
+    "recall_patient": 0.5405405405405406,
+    "recall_doctor": 0.9324324324324325,
+    "confusion[true][pred]": [
+      [
+        20,
+        17
+      ],
+      [
+        5,
+        69
+      ]
+    ]
+  }
+}

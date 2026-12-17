@@ -170,10 +170,10 @@ def generate_plots_and_report(
 
 - **Run Name**: `{run_dir.name}`
 - **Algorithm**: Proximal Policy Optimization (PPO Actor-Critic, 31-D observation $\\to$ continuous 2-D differential drive)
-- **Environment**: 24m $\\times$ 18m Floor-1 Hospital Environment ([`room.tscn`](file:///C:/document/Study%20documents/Robo-helper-in-Hospital/sim_vision/godot/scenes/room.tscn))
+- **Environment**: 24m $\\times$ 18m Floor-1 Hospital Environment ([`room.tscn`](sim_vision/godot/scenes/room.tscn))
 - **Sensor**: 17-ray horizontal 2D LiDAR fan (`200°` FOV, `6.0 m` range) + YOLO person box
 - **Curriculum**: Stage 1 (Epochs 1–10: Lobby & Corridor) $\\to$ Stage 2 (Epochs 11–25: Full 6-Room Hospital)
-- **Deliverable Figure**: [`experiments/plots/rl_training_curves.png`](file:///C:/document/Study%20documents/Robo-helper-in-Hospital/experiments/plots/rl_training_curves.png)
+- **Deliverable Figure**: [`experiments/plots/rl_training_curves.png`](experiments/plots/rl_training_curves.png)
 
 ---
 

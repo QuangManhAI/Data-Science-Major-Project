@@ -275,3 +275,24 @@ def test_server_babble_pool_falls_back_to_other_sentences(store: ClipStore) -> N
     assert store.babble_pool("A_07_r") == ["A_25_r", "A_C03_r"]
     store.manifest["B_01_r"] = {**store.manifest["A_07_r"], "clip_id": "B_01_r", "speaker": "B"}
     assert store.babble_pool("A_07_r") == ["B_01_r"]
+
+
+def test_config_resolve_stt_model_id_priority(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    merged = tmp_path / "merged"
+    ft = tmp_path / "ft"
+    base = tmp_path / "base"
+    for d in (merged, ft, base):
+        d.mkdir()
+    (base / "model.safetensors").write_bytes(b"b")
+    monkeypatch.setattr(config, "_STT_MERGED_DIR", merged)
+    monkeypatch.setattr(config, "_STT_FT_DIR", ft)
+    monkeypatch.setattr(config, "_STT_BASE_DIR", base)
+    monkeypatch.delenv("STT_MODEL_ID", raising=False)
+
+    assert config.resolve_stt_model_id() == str(base)
+    (ft / "model.safetensors").write_bytes(b"f")
+    assert config.resolve_stt_model_id() == str(ft)
+    (merged / "model.safetensors").write_bytes(b"m")
+    assert config.resolve_stt_model_id() == str(merged)
+    monkeypatch.setenv("STT_MODEL_ID", "custom/repo")
+    assert config.resolve_stt_model_id() == "custom/repo"

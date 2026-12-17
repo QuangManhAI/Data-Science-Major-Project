@@ -41,19 +41,20 @@ from src.training.train_pure_vision_rl import run_train_pure_vision
 
 
 def find_latest_checkpoint() -> Path | None:
-    """Find the best or latest pure-vision checkpoint in experiments/runs/."""
-    runs_dir = REPO_ROOT / "experiments" / "runs"
-    if not runs_dir.exists():
+    """Find the best or latest pure-vision checkpoint in experiments/train/runs/ (or experiments/runs/)."""
+    candidates: list[Path] = []
+    for runs_dir in (REPO_ROOT / "experiments" / "train" / "runs", REPO_ROOT / "experiments" / "runs"):
+        if not runs_dir.exists():
+            continue
+        found = list(runs_dir.glob("**/checkpoints/PPOHospital-PureVision_best.pt"))
+        if not found:
+            found = list(runs_dir.glob("**/checkpoints/*best.pt"))
+        candidates.extend(found)
+
+    if not candidates:
         return None
 
-    # Search for latest run containing PPOHospital-PureVision_best.pt
-    candidates = list(runs_dir.glob("**/checkpoints/PPOHospital-PureVision_best.pt"))
-    if not candidates:
-        candidates = list(runs_dir.glob("**/checkpoints/*best.pt"))
-    if not candidates:
-        return None
-
-    # Sort by directory modification time descending
+    # Sort by file modification time descending
     candidates.sort(key=lambda p: p.stat().st_mtime, reverse=True)
     return candidates[0]
 

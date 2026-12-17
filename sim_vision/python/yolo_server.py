@@ -1,6 +1,6 @@
 """YOLO server WebSocket (G2). Nhận `frame`, trả `detections` hoặc `error` (Mục 2.2).
 
-Chạy: python yolo_server.py --model yolov8n.pt [--port 8765]
+Chạy: python yolo_server.py [--model models/yolo26n_hospital_robot_v6_best/yolo26n_hospital_robot_best_map92.6.pt] [--port 8765]
 """
 
 from __future__ import annotations
@@ -97,7 +97,7 @@ async def start_server(detector: Detector, host: str = WS_HOST, port: int = WS_P
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="YOLO 17-class hospital detection WebSocket server")
-    p.add_argument("--model", default=DEFAULT_YOLO_PATH, help="đường dẫn model YOLO (mặc định: YOLOv6 17-class)")
+    p.add_argument("--model", default=DEFAULT_YOLO_PATH, help="đường dẫn model YOLO (mặc định: YOLO26n 17-class, yolo26n_hospital_robot_best_map92.6.pt)")
     p.add_argument("--port", type=int, default=WS_PORT)
     p.add_argument("--no-reid", action="store_true", help="tắt nhận diện bệnh nhân (OSNet + YuNet) cho frame có `reid`")
     return p.parse_args(argv)

@@ -5,7 +5,7 @@ same-floor clinic escorts and cross-floor elevator escort journeys.
 Enforces dynamic stagnation resets, tether maintenance, and obstacle avoidance.
 
 Warm-started from the converged full-patient checkpoint:
-    experiments/runs/20261026_214227_PPOHospital-full-patient/checkpoints/PPOHospital-full_best.pt
+    experiments/train/runs/20261026_214227_PPOHospital-full-patient/checkpoints/PPOHospital-full_best.pt
 
 Usage:
     python -m src.training.train_3floor_escort_2000ep --episodes 2000 --device cuda
@@ -31,9 +31,16 @@ from src.training.hospital_env import HospitalShiftEnv
 from src.utils.checkpoint_utils import capture_rng_state, get_git_commit, seed_everything
 
 
-DEFAULT_WARMSTART_PATH = (
-    "experiments/runs/20261026_214227_PPOHospital-full-patient/checkpoints/PPOHospital-full_best.pt"
-)
+def _default_warmstart_path() -> str:
+    rel = "20261026_214227_PPOHospital-full-patient/checkpoints/PPOHospital-full_best.pt"
+    for base in ("experiments/train/runs", "experiments/runs"):
+        cand = Path(base) / rel
+        if cand.is_file():
+            return str(cand)
+    return f"experiments/train/runs/{rel}"
+
+
+DEFAULT_WARMSTART_PATH = _default_warmstart_path()
 
 EVAL_SEED_BASE = 900_000_000  # held-out seeds, never used by training episodes
 EVAL_COLLISION_WEIGHT = 1.0   # eval score = mean R_team - weight * mean collisions

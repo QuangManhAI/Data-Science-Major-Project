@@ -18,7 +18,7 @@ from collections import OrderedDict
 
 import numpy as np
 
-from src.training.hospital_env import ELEVATOR_POSITIONS, floor_of, nav_grid
+import src.training.hospital_env as _he
 
 R_STEP = -0.005
 K_PATH = 0.20                 # shaping / m đường đi: đích dẫn, đường về sảnh
@@ -59,16 +59,29 @@ EVENT_R = {
 }
 
 _FIELDS: OrderedDict = OrderedDict()
+_FIELDS_LAYOUT: str | None = None
+
+
+def clear_field_cache() -> None:
+    """Invalidate cached Dijkstra distance fields (e.g. after switching hospital layouts)."""
+    global _FIELDS_LAYOUT
+    _FIELDS.clear()
+    _FIELDS_LAYOUT = None
 
 
 def path_dist(rx: float, rz: float, tx: float, tz: float) -> float:
     """Đường đi ngắn nhất (m) trên lưới tầng robot; đích ở tầng khác ➔ tới thang máy tầng này."""
-    fl = floor_of(rx)
-    if floor_of(tx) != fl:
-        tx, tz = ELEVATOR_POSITIONS[fl]
+    global _FIELDS_LAYOUT
+    cur_layout = str(_he.LAYOUT_PATH)
+    if _FIELDS_LAYOUT != cur_layout:
+        _FIELDS.clear()
+        _FIELDS_LAYOUT = cur_layout
+    fl = _he.floor_of(rx)
+    if _he.floor_of(tx) != fl:
+        tx, tz = _he.ELEVATOR_POSITIONS[fl]
     key = (fl, round(tx * 4) / 4, round(tz * 4) / 4)       # lưới 0.25 m: NPC đi chậm ➔ dùng lại field
     fld = _FIELDS.get(key)
-    grid = nav_grid(fl)
+    grid = _he.nav_grid(fl)
     if fld is None:
         fld = grid.field(key[1], key[2])
         _FIELDS[key] = fld
@@ -94,7 +107,7 @@ class GodotReward:
             return None
         if gt.get("busy") and "goal" in gt:
             g = gt["goal"]
-            return ("goal", str(g[2]), floor_of(rx)), path_dist(rx, rz, float(g[0]), float(g[1])), K_PATH
+            return ("goal", str(g[2]), _he.floor_of(rx)), path_dist(rx, rz, float(g[0]), float(g[1])), K_PATH
         needy = gt.get("needy") or []
         if not needy:
             return None

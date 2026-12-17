@@ -15,14 +15,26 @@ SCRIPT_MD: Path = REPO_ROOT / "docs" / "kich_ban_thu_am.md"
 STT_WS_HOST: str = "127.0.0.1"
 STT_WS_PORT: int = 8766
 STT_WS_URL: str = f"ws://{STT_WS_HOST}:{STT_WS_PORT}"
-# Mặc định: PhoASR-whisper-small đã fine-tune hospital (models_finetuned/phoasr_small_hospital_best).
-# Thiếu bản fine-tune ➔ lùi về bản gốc models/PhoASR-whisper-small.
+# Mặc định: PhoASR-whisper-small đã merge LoRA hospital (models/PhoASR-whisper-small-hospital-merged),
+# sau đó tới bản fine-tune cũ (models_finetuned/phoasr_small_hospital_best),
+# thiếu cả hai ➔ lùi về bản gốc models/PhoASR-whisper-small.
+_STT_MERGED_DIR: Path = REPO_ROOT / "models" / "PhoASR-whisper-small-hospital-merged"
 _STT_FT_DIR: Path = REPO_ROOT / "models_finetuned" / "phoasr_small_hospital_best"
 _STT_BASE_DIR: Path = REPO_ROOT / "models" / "PhoASR-whisper-small"
-STT_MODEL_ID: str = os.environ.get(
-    "STT_MODEL_ID",
-    str(_STT_FT_DIR if (_STT_FT_DIR / "model.safetensors").is_file() else _STT_BASE_DIR),
-)
+
+
+def resolve_stt_model_id(env_override: str | None = None) -> str:
+    """Resolve STT model path/ID: env STT_MODEL_ID > merged LoRA > legacy finetuned > base."""
+    override = env_override if env_override is not None else os.environ.get("STT_MODEL_ID")
+    if override:
+        return override
+    for candidate in (_STT_MERGED_DIR, _STT_FT_DIR, _STT_BASE_DIR):
+        if (candidate / "model.safetensors").is_file():
+            return str(candidate)
+    return str(_STT_BASE_DIR)
+
+
+STT_MODEL_ID: str = resolve_stt_model_id()
 SAMPLE_RATE: int = 16000
 
 TALK_TRIGGER_DIST: float = 2.0

@@ -7,8 +7,14 @@
 | **Owner** | AI Agent & Human Practitioner |
 | **Scope** | Session Status & Phase Progression |
 | **Created** | 2026-09-06T21:05:00+07:00 |
-| **Last Updated** | 2026-09-06T21:05:00+07:00 |
+| **Last Updated** | 2026-12-17T16:30:00+07:00 |
 | **Reference** | [docs/README.md](../README.md), [agents/templates/PROGRESS_STATUS_TEMPLATE.md](../../agents/templates/PROGRESS_STATUS_TEMPLATE.md) |
+
+---
+
+## Active Trackers
+
+- [`ASR_LORA_V2_INTEGRATION_STATUS.md`](ASR_LORA_V2_INTEGRATION_STATUS.md) — Porting PhoASR LoRA v2 merged runtime (`CUDA FP16`, KV cache, `resolve_stt_model_id()`) into `antigravity` + LaTeX/docs sync.
 
 ---
 

@@ -137,15 +137,23 @@ class GodotTrainer:
         self.metrics_f = (self.run_dir / "metrics.jsonl").open("a", encoding="utf-8")
 
     # ------------------------------------------------------------------ utils
+    @staticmethod
+    def _fsync_file(fh) -> None:
+        fh.flush()
+        try:
+            os.fsync(fh.fileno())
+        except OSError:
+            pass
+
     def log(self, msg: str) -> None:
         line = f"[{dt.datetime.now():%H:%M:%S}] {msg}"
         print(line, flush=True)
         self.log_f.write(line + "\n")
-        self.log_f.flush()
+        self._fsync_file(self.log_f)
 
     def metric(self, row: dict) -> None:
         self.metrics_f.write(json.dumps(row, ensure_ascii=False) + "\n")
-        self.metrics_f.flush()
+        self._fsync_file(self.metrics_f)
 
     def save(self, name: str, extra: dict) -> None:
         torch.save({"episode": len(self.train_summaries), "updates": self.updates, "steps": self.total_steps,

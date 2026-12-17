@@ -1,14 +1,19 @@
 """EXP-02 Runner: Sequential fixed-seed Godot RL evaluation across Vision detectors (v6, M2, T2b).
 
+Crash/sleep-safe by default:
+- Auto-resumes from completed eval episodes already saved in experiments/vision_rl_benchmark/<det>/runs/*/metrics.jsonl.
+- Snapshots summary.json + comparison figure after every detector completes and in finally on interruption.
+
 Usage:
     python experiments/vision_rl_benchmark/run_benchmark.py
     python experiments/vision_rl_benchmark/run_benchmark.py --detectors v6 M2 --episodes 6 --eval-envs 1
-    python experiments/vision_rl_benchmark/run_benchmark.py --download --episodes 6 --eval-envs 2
+    python experiments/vision_rl_benchmark/run_benchmark.py --download --no-resume --episodes 6
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -35,6 +40,26 @@ DETECTORS: dict[str, dict[str, str]] = {
 }
 
 
+def count_completed_episodes(det_dir: Path) -> int:
+    runs_dir = det_dir / "runs"
+    if not runs_dir.is_dir():
+        return 0
+    total = 0
+    for mp in runs_dir.glob("*/metrics.jsonl"):
+        for line in mp.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            ep = rec.get("episode")
+            if isinstance(ep, dict) and ep.get("kind") == "eval" and not ep.get("short"):
+                total += 1
+    return total
+
+
 def ensure_weights(detectors: list[str], hf_repo: str) -> None:
     from huggingface_hub import hf_hub_download
 
@@ -48,6 +73,16 @@ def ensure_weights(detectors: list[str], hf_repo: str) -> None:
         hf_hub_download(repo_id=hf_repo, filename=spec["hf_file"], local_dir=str(REPO_ROOT))
         if not dst.is_file():
             raise FileNotFoundError(f"Expected weight file not found after download: {dst}")
+
+
+def run_analyze(target_episodes: int) -> int:
+    analyze_script = OUT_ROOT / "analyze_benchmark.py"
+    if not analyze_script.is_file():
+        return 0
+    return subprocess.call(
+        [sys.executable, str(analyze_script), "--target-episodes", str(target_episodes)],
+        cwd=str(REPO_ROOT),
+    )
 
 
 def main() -> int:
@@ -65,6 +100,7 @@ def main() -> int:
     p.add_argument("--layout", default="")
     p.add_argument("--download", action="store_true", help="Download missing M2/T2b weights from HF first")
     p.add_argument("--hf-repo", default="ManhQuangAI/Robot-tics")
+    p.add_argument("--no-resume", action="store_true", help="Ignore previously completed episodes and run full count")
     p.add_argument("--skip-analyze", action="store_true")
     args = p.parse_args()
 
@@ -78,52 +114,63 @@ def main() -> int:
                 f"Missing weights for {key}: {model_path}. Re-run with --download or place weights manually."
             )
 
-    for key in args.detectors:
-        spec = DETECTORS[key]
-        out_dir = OUT_ROOT / key
-        cmd = [
-            sys.executable,
-            "-m",
-            "src.training.train_godot_v3",
-            "--eval-only",
-            "--eval-envs",
-            str(args.eval_envs),
-            "--eval-episodes",
-            str(args.episodes),
-            "--seed",
-            str(args.seed),
-            "--shift-s",
-            str(args.shift_s),
-            "--capture-hz",
-            str(args.capture_hz),
-            "--fps",
-            str(args.fps),
-            "--nlu",
-            args.nlu,
-            "--init",
-            args.init,
-            "--yolo-model",
-            spec["model"],
-            "--out",
-            str(out_dir),
-        ]
-        if args.room_scene:
-            cmd += ["--room-scene", args.room_scene]
-        if args.layout:
-            cmd += ["--layout", args.layout]
+    exit_code = 0
+    try:
+        for key in args.detectors:
+            spec = DETECTORS[key]
+            out_dir = OUT_ROOT / key
+            done = 0 if args.no_resume else count_completed_episodes(out_dir)
+            if done >= args.episodes:
+                print(f"\n[resume] {key}: already has {done}/{args.episodes} completed shifts -> skipping")
+                continue
 
-        print(f"\n=== Running {key}: {spec['label']} ===")
-        print("CMD:", " ".join(cmd))
-        rc = subprocess.call(cmd, cwd=str(REPO_ROOT))
-        if rc != 0:
-            print(f"[ERROR] Detector {key} failed with exit code {rc}")
-            return rc
+            remaining = args.episodes - done
+            run_seed = args.seed + done
+            cmd = [
+                sys.executable,
+                "-m",
+                "src.training.train_godot_v3",
+                "--eval-only",
+                "--eval-envs",
+                str(args.eval_envs),
+                "--eval-episodes",
+                str(remaining),
+                "--seed",
+                str(run_seed),
+                "--shift-s",
+                str(args.shift_s),
+                "--capture-hz",
+                str(args.capture_hz),
+                "--fps",
+                str(args.fps),
+                "--nlu",
+                args.nlu,
+                "--init",
+                args.init,
+                "--yolo-model",
+                spec["model"],
+                "--out",
+                str(out_dir),
+            ]
+            if args.room_scene:
+                cmd += ["--room-scene", args.room_scene]
+            if args.layout:
+                cmd += ["--layout", args.layout]
 
-    if not args.skip_analyze:
-        analyze_script = OUT_ROOT / "analyze_benchmark.py"
-        if analyze_script.is_file():
-            return subprocess.call([sys.executable, str(analyze_script)], cwd=str(REPO_ROOT))
-    return 0
+            print(f"\n=== Running {key}: {spec['label']} (remaining={remaining}, done={done}, seed={run_seed}) ===")
+            print("CMD:", " ".join(cmd))
+            rc = subprocess.call(cmd, cwd=str(REPO_ROOT))
+            if not args.skip_analyze:
+                run_analyze(args.episodes)
+            if rc != 0:
+                print(f"[ERROR] Detector {key} failed with exit code {rc}")
+                exit_code = rc
+                return exit_code
+    finally:
+        if not args.skip_analyze:
+            run_analyze(args.episodes)
+
+    return exit_code
 
 
 if __name__ == "__main__":

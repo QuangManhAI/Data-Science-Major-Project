@@ -1,14 +1,16 @@
 """EXP-02 Analysis: Aggregate Godot RL evaluation metrics across Vision detectors (v6, M2, T2b).
 
-Reads the latest run with valid episodes under experiments/vision_rl_benchmark/{v6,M2,T2b}/runs/,
-evaluates the pre-registered <= 15% degradation go/no-go rule vs v6 baseline, saves summary.json,
-and generates figures/fig_vision_rl_benchmark.png.
+Pools completed non-short eval episodes across resumed runs under
+experiments/vision_rl_benchmark/{v6,M2,T2b}/runs/, evaluates the pre-registered <= 15%
+degradation go/no-go rule vs v6 baseline, writes summary.json atomically, and generates
+figures/fig_vision_rl_benchmark.png.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -36,22 +38,6 @@ INFER_RE = re.compile(r"infer_ms=([0-9]+(?:\.[0-9]+)?)")
 MODEL_RE = re.compile(r"loaded model (.+?) on (\S+)")
 
 
-def find_latest_run(det_dir: Path) -> Path | None:
-    runs_dir = det_dir / "runs"
-    if not runs_dir.is_dir():
-        return None
-    candidates = sorted(
-        [d for d in runs_dir.iterdir() if d.is_dir() and (d / "metrics.jsonl").is_file()],
-        key=lambda d: d.stat().st_mtime,
-        reverse=True,
-    )
-    for c in candidates:
-        eps = load_episodes(c / "metrics.jsonl")
-        if eps:
-            return c
-    return candidates[0] if candidates else None
-
-
 def load_episodes(metrics_path: Path) -> list[dict[str, Any]]:
     eps: list[dict[str, Any]] = []
     if not metrics_path.is_file():
@@ -70,12 +56,51 @@ def load_episodes(metrics_path: Path) -> list[dict[str, Any]]:
     return eps
 
 
-def parse_yolo_log(run_dir: Path) -> dict[str, Any]:
-    logs_dir = run_dir / "logs"
+def collect_detector_runs(det_dir: Path, target_episodes: int = 6) -> tuple[list[Path], list[dict[str, Any]]]:
+    """Return contributing run directories and pooled completed non-short eval episodes."""
+    runs_dir = det_dir / "runs"
+    if not runs_dir.is_dir():
+        return [], []
+    candidates = sorted(
+        [d for d in runs_dir.iterdir() if d.is_dir() and (d / "metrics.jsonl").is_file()],
+        key=lambda d: d.stat().st_mtime,
+        reverse=True,
+    )
+    if not candidates:
+        return [], []
+
+    # Check if newest run with valid episodes already satisfies target_episodes
+    valid_runs: list[tuple[Path, list[dict[str, Any]]]] = []
+    for c in candidates:
+        eps = load_episodes(c / "metrics.jsonl")
+        if eps:
+            if not valid_runs and len(eps) >= target_episodes:
+                return [c], eps[:target_episodes]
+            valid_runs.append((c, eps))
+
+    if not valid_runs:
+        return [candidates[0]], []
+
+    # Pool chronologically across resumed runs, keeping up to the most recent target_episodes
+    valid_runs.reverse()
+    pooled: list[dict[str, Any]] = []
+    contributing: list[Path] = []
+    for c, eps in valid_runs:
+        contributing.append(c)
+        pooled.extend(eps)
+    if len(pooled) > target_episodes:
+        pooled = pooled[-target_episodes:]
+    return contributing, pooled
+
+
+def parse_yolo_logs(run_dirs: list[Path]) -> dict[str, Any]:
     infer_ms: list[float] = []
     loaded_model = ""
     device = ""
-    if logs_dir.is_dir():
+    for run_dir in run_dirs:
+        logs_dir = run_dir / "logs"
+        if not logs_dir.is_dir():
+            continue
         for lp in sorted(logs_dir.glob("yolo_*.log")):
             for line in lp.read_text(encoding="utf-8", errors="ignore").splitlines():
                 m_mod = MODEL_RE.search(line)
@@ -95,16 +120,18 @@ def parse_yolo_log(run_dir: Path) -> dict[str, Any]:
     }
 
 
-def summarize_detector(key: str, run_dir: Path | None) -> dict[str, Any]:
-    if run_dir is None:
+def summarize_detector(key: str, det_dir: Path, target_episodes: int = 6) -> dict[str, Any]:
+    run_dirs, eps = collect_detector_runs(det_dir, target_episodes=target_episodes)
+    if not run_dirs:
         return {"detector": key, "status": "missing", "n_episodes": 0}
-    eps = load_episodes(run_dir / "metrics.jsonl")
-    yolo_info = parse_yolo_log(run_dir)
+    rel_dirs = [str(d.relative_to(REPO_ROOT)) for d in run_dirs]
+    yolo_info = parse_yolo_logs(run_dirs)
     if not eps:
         return {
             "detector": key,
             "status": "no_completed_episodes",
-            "run_dir": str(run_dir.relative_to(REPO_ROOT)),
+            "run_dir": rel_dirs[-1],
+            "run_dirs": rel_dirs,
             "n_episodes": 0,
             "yolo": yolo_info,
         }
@@ -134,10 +161,13 @@ def summarize_detector(key: str, run_dir: Path | None) -> dict[str, Any]:
             "values": [round(v, 3) for v in vals],
         }
 
+    status = "ok" if len(eps) >= target_episodes else "partial"
     return {
         "detector": key,
-        "status": "ok",
-        "run_dir": str(run_dir.relative_to(REPO_ROOT)),
+        "status": status,
+        "target_episodes": target_episodes,
+        "run_dir": rel_dirs[-1],
+        "run_dirs": rel_dirs,
         "n_episodes": len(eps),
         "metrics": agg,
         "yolo": yolo_info,
@@ -150,7 +180,10 @@ def evaluate_go_nogo(
     max_drop_pct: float = 15.0,
 ) -> dict[str, Any]:
     if base.get("status") != "ok" or cand.get("status") != "ok":
-        return {"verdict": "INCOMPLETE", "reason": "Missing completed baseline or candidate episodes"}
+        return {
+            "verdict": "INCOMPLETE",
+            "reason": f"Need full target episodes (v6={base.get('status')}:{base.get('n_episodes')}, cand={cand.get('status')}:{cand.get('n_episodes')})",
+        }
 
     b_help = base["metrics"]["helped"]["mean"]
     c_help = cand["metrics"]["helped"]["mean"]
@@ -186,7 +219,7 @@ def evaluate_go_nogo(
 
 
 def make_figure(results: dict[str, dict[str, Any]], out_png: Path) -> None:
-    valid_keys = [k for k in DETECTORS if results[k].get("status") == "ok"]
+    valid_keys = [k for k in DETECTORS if results[k].get("n_episodes", 0) > 0]
     if not valid_keys:
         return
 
@@ -206,7 +239,7 @@ def make_figure(results: dict[str, dict[str, Any]], out_png: Path) -> None:
     )
 
     x = np.arange(len(valid_keys))
-    labels = [DISPLAY_NAMES[k] for k in valid_keys]
+    labels = [f"{DISPLAY_NAMES[k]}\n(n={results[k]['n_episodes']})" for k in valid_keys]
     colors = [COLORS[k] for k in valid_keys]
 
     for ax, (mk, title) in zip(axes.flat, panels):
@@ -230,34 +263,49 @@ def make_figure(results: dict[str, dict[str, Any]], out_png: Path) -> None:
 
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     out_png.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_png, bbox_inches="tight")
+    tmp_png = out_png.with_suffix(".tmp.png")
+    fig.savefig(tmp_png, bbox_inches="tight")
     plt.close(fig)
+    os.replace(tmp_png, out_png)
     print(f"[plot] Saved figure -> {out_png}")
+
+
+def atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8") as f:
+        f.write(json.dumps(payload, indent=2, ensure_ascii=False))
+        f.flush()
+        try:
+            os.fsync(f.fileno())
+        except OSError:
+            pass
+    os.replace(tmp, path)
 
 
 def main() -> int:
     p = argparse.ArgumentParser(description="Analyze EXP-02 Vision x RL benchmark results")
     p.add_argument("--root", type=Path, default=BENCH_ROOT)
+    p.add_argument("--target-episodes", type=int, default=6)
     p.add_argument("--threshold-pct", type=float, default=15.0)
     args = p.parse_args()
 
     results: dict[str, dict[str, Any]] = {}
     for key in DETECTORS:
-        run_dir = find_latest_run(args.root / key)
-        results[key] = summarize_detector(key, run_dir)
+        results[key] = summarize_detector(key, args.root / key, target_episodes=args.target_episodes)
 
     comparisons = {}
     for cand in ("M2", "T2b"):
         comparisons[f"{cand}_vs_v6"] = evaluate_go_nogo(results["v6"], results[cand], args.threshold_pct)
 
     summary = {
+        "target_episodes": args.target_episodes,
         "threshold_drop_pct": args.threshold_pct,
         "detectors": results,
         "comparisons": comparisons,
     }
     out_json = args.root / "summary.json"
-    out_json.parent.mkdir(parents=True, exist_ok=True)
-    out_json.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    atomic_write_json(out_json, summary)
     print(f"[summary] Saved -> {out_json}")
 
     make_figure(results, args.root / "figures" / "fig_vision_rl_benchmark.png")
@@ -265,13 +313,13 @@ def main() -> int:
     print("\n=== EXP-02 Summary ===")
     for key in DETECTORS:
         r = results[key]
-        if r.get("status") != "ok":
-            print(f"  {key:4s}: {r.get('status')} (n={r.get('n_episodes', 0)})")
+        if r.get("n_episodes", 0) == 0:
+            print(f"  {key:4s}: {r.get('status')} (n=0)")
             continue
         m = r["metrics"]
         y = r["yolo"]
         print(
-            f"  {key:4s} (n={r['n_episodes']}): "
+            f"  {key:4s} [{r['status']}] (n={r['n_episodes']}): "
             f"score={m['score']['mean']:+.2f}±{m['score']['std']:.2f} | "
             f"helped={m['helped']['mean']:.2f}±{m['helped']['std']:.2f} | "
             f"wasted={m['ask_wasted']['mean']:.2f} | "

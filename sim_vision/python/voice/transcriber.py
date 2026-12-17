@@ -52,25 +52,39 @@ class PhoWhisperTranscriber:
 
     def __init__(self, model_id: str = config.STT_MODEL_ID, device: str = "auto", beams: int = 1) -> None:
         import torch
-        from transformers.models.whisper.modeling_whisper import WhisperForConditionalGeneration
-        from transformers.models.whisper.processing_whisper import WhisperProcessor
+        from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
 
         if not 1 <= beams <= 5:
             raise ValueError("beams must be in 1..5")
         self._torch = torch
         self.device: str = pick_device(device)
+        self.dtype = torch.float16 if self.device == "cuda" else torch.float32
         self.beams: int = beams
         self.model_id: str = model_id
-        self.processor = WhisperProcessor.from_pretrained(model_id)
-        self.model = WhisperForConditionalGeneration.from_pretrained(model_id).to(self.device).eval()
-        # Lần chạy đầu trên MPS chậm vài giây (biên dịch kernel) ➔ chạy nháp 1 s im lặng.
+        self.processor = AutoProcessor.from_pretrained(model_id)
+        self.model = (
+            AutoModelForSpeechSeq2Seq.from_pretrained(model_id, dtype=self.dtype)
+            .to(self.device)
+            .eval()
+        )
+        # Lần chạy đầu trên MPS/CUDA chậm vài giây (biên dịch kernel) ➔ chạy nháp 1 s im lặng.
         self.transcribe(np.zeros(config.SAMPLE_RATE, dtype=np.float32), config.SAMPLE_RATE)
 
     def transcribe(self, audio: np.ndarray, sr: int, clip_id: str | None = None) -> str:
         audio = check_audio(audio, sr)
-        feats = self.processor(audio, sampling_rate=sr, return_tensors="pt").input_features.to(self.device)
+        feats = self.processor(audio, sampling_rate=sr, return_tensors="pt").input_features.to(
+            device=self.device,
+            dtype=self.dtype,
+        )
         with self._torch.no_grad():
-            ids = self.model.generate(feats, language="vi", task="transcribe", num_beams=self.beams)
+            ids = self.model.generate(
+                feats,
+                language="vi",
+                task="transcribe",
+                num_beams=self.beams,
+                max_new_tokens=64,
+                use_cache=True,
+            )
         return self.processor.batch_decode(ids, skip_special_tokens=True)[0].strip()
 
 

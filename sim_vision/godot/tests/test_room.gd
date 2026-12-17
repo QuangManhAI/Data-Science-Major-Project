@@ -355,3 +355,34 @@ func test_lagging_patient_at_corner_keeps_following_trail() -> void:
 	assert_lt(Human.flat_distance(pat.global_position, robot.global_position), gap0 - 1.5,
 			"bệnh nhân đi tiếp theo vết robot, không đứng im ở góc")
 	RLEnvBridge.reset_escort_follow()
+
+
+func test_real_visitors_are_rigged_and_walk_in_hospital() -> void:
+	var furn: Node = room.get_node(^"Furniture")
+	await wait_physics_frames(2)
+	for vname: String in ["RealVisitor_01", "RealVisitor_02", "RealVisitor_03"]:
+		var vis := furn.get_node_or_null(NodePath(vname)) as HospitalNpc
+		assert_not_null(vis, "expected %s in Furniture" % vname)
+		assert_true(vis.walks, "%s should walk" % vname)
+		assert_gte(vis.waypoints.size(), 2, "%s should have patrol waypoints" % vname)
+		assert_eq(vis.current_state, HospitalNpc.State.WALKING, "%s starts walking" % vname)
+		assert_not_null(vis._anim_player, "%s must have embedded AnimationPlayer" % vname)
+		assert_true(vis._anim_player.has_animation(&"walk"), "%s must have walk animation" % vname)
+		assert_gt(vis._anim_player.get_animation(&"walk").length, 0.9, "%s uses full Rocketbox mocap walk clip" % vname)
+		assert_true(vis._anim_player.has_animation(&"idle"), "%s must have idle animation" % vname)
+		var walk_anim: Animation = vis._anim_player.get_animation(&"walk")
+		var idle_anim: Animation = vis._anim_player.get_animation(&"idle")
+		assert_between(walk_anim.length, 0.9, 1.3, "%s walk clip matches Rocketbox mocap ~1.1s cycle" % vname)
+		assert_between(idle_anim.length, 3.5, 4.5, "%s idle clip matches Rocketbox mocap ~4.0s cycle" % vname)
+		var has_arm_track := false
+		for ti: int in walk_anim.get_track_count():
+			var tpath: String = String(walk_anim.track_get_path(ti))
+			if tpath.contains("Arm"):
+				has_arm_track = true
+				break
+		assert_true(has_arm_track, "%s walk animation must drive arm bones (no frozen arms)" % vname)
+		var p0: Vector3 = vis.global_position
+		for _i: int in 120:
+			vis._physics_process(1.0 / 30.0)
+		assert_gt(Human.flat_distance(vis.global_position, p0), 1.0, "%s must advance smoothly without deadlock" % vname)
+		assert_eq(vis._anim_player.current_animation, &"walk", "%s plays walk clip while moving" % vname)

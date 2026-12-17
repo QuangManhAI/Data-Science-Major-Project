@@ -1221,13 +1221,22 @@ waypoints = Array[Vector3]([Vector3(4.05, 0, 4.2), Vector3(4.05, 0, 2.5), Vector
 sit_duration_range = Vector2(15, 27)
 
 [node name="RealVisitor_01" parent="Furniture" unique_id=1954677690 instance=ExtResource("66")]
-transform = Transform3D(-0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, -0.819152, -2.2, 0, 6.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, 6.2)
+walks = true
+waypoints = Array[Vector3]([Vector3(-0.9, 0, 6.2), Vector3(-0.9, 0, 2.6), Vector3(-0.1, 0, 2.6), Vector3(-0.1, 0, 6.2)])
+pardon_enabled = true
 
 [node name="RealVisitor_02" parent="Furniture" unique_id=1954677691 instance=ExtResource("67")]
-transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, 1.55, 0, 6.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0, 2.6)
+walks = true
+waypoints = Array[Vector3]([Vector3(0.85, 0, 2.6), Vector3(0.85, 0, 6.2)])
+pardon_enabled = true
 
 [node name="RealVisitor_03" parent="Furniture" unique_id=1954677692 instance=ExtResource("68")]
-transform = Transform3D(-0.573576, 0, -0.819152, 0, 1, 0, 0.819152, 0, -0.573576, -1.55, 0, 1.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 0.85)
+walks = true
+waypoints = Array[Vector3]([Vector3(-6.5, 0, 0.85), Vector3(1.1, 0, 0.85), Vector3(1.1, 0, -0.15), Vector3(-6.5, 0, -0.15)])
+pardon_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1040665268]
 environment = SubResource("env")

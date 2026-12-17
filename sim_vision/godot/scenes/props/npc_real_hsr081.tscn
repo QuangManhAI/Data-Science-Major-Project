@@ -15,8 +15,9 @@ is_seated = false
 staff_role = "visitor"
 badge_text = "NGƯỜI THẬT HSRD-100
 (HSR0081)"
-walks = false
-pardon_enabled = false
+walks = true
+walk_speed = 0.55
+pardon_enabled = true
 can_speak = false
 
 [node name="Model" parent="." instance=ExtResource("2")]

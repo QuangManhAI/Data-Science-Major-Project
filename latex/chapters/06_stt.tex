@@ -231,4 +231,4 @@ Khi viết hay đọc các con số trong chương này cần lưu ý thêm ba �
 
 \section{Tình trạng tích hợp}
 
-Trên nhánh chính hiện tại, \code{stt\_server.py} vẫn dùng bản full fine-tune của Mạnh làm mặc định. LoRA v2 đã được nối vào mã nguồn trên nhánh tích hợp riêng, chạy FP16 với KV cache và giới hạn 64 tokens, cho end-to-end ASR latency từ 433 tới 663 ms trên RTX 4060. Việc merge nhánh này là bước tiếp theo.
+Trọng số \code{LoRA v2} đã được merge đầy đủ (\path{TDV/PhoASR-whisper-small-hospital-vi}) và tích hợp làm mặc định trên nhánh \code{antigravity} trong \path{sim_vision/python/voice/config.py} (\code{resolve\_stt\_model\_id()}) và \path{transcriber.py}: tự động ưu tiên thư mục \path{models/PhoASR-whisper-small-hospital-merged/} trước bản full fine-tune cũ và base model, chạy \code{FP16} trên CUDA với KV cache (\code{use\_cache=True}) và giới hạn \code{max\_new\_tokens=64}. Script \path{scripts/download_phoasr_hospital.py} hỗ trợ tải trực tiếp toàn bộ checkpoint từ Hugging Face.

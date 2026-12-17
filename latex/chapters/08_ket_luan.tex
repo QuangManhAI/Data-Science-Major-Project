@@ -29,14 +29,14 @@ NLU (PhoBERT) & PhoBERT G19 kết hợp LoRA v2 đạt 97,4\%, vượt rule-base
 
 Cách split dataset quyết định ý nghĩa của con số. Trong mảng giọng nói, cùng một baseline cho 19,05\% và 8,22\% trên hai test set khác nhau. Việc speaker overlap giữa các cách chia và việc mọi người đọc cùng kịch bản đều làm số liệu đẹp hơn thực tế nếu không kiểm soát.
 
-Tách hệ thống thành các microservice độc lập giúp nhóm làm việc song song và thay model dễ dàng, nhưng cũng sinh ra rủi ro lệch nhánh. Hiện trọng số \code{LoRA v2} (STT) và các bộ phát hiện mới (\code{M2}, \code{T2b}) vẫn chưa được tích hợp làm mặc định trên nhánh chính.
+Tách hệ thống thành các microservice độc lập giúp nhóm làm việc song song và thay model dễ dàng, nhưng cũng sinh ra rủi ro lệch nhánh. Hiện trọng số \code{LoRA v2} (STT) đã được tích hợp làm mặc định trên nhánh \code{antigravity}, trong khi các bộ phát hiện mới (\code{M2}, \code{T2b}) vẫn đang chờ đóng gói tích hợp chính thức.
 
 \section{Hướng phát triển}
 
 \begin{enumerate}
   \item Đóng gói và tích hợp trọng số \code{M2}, \code{T2b} vào \code{sim\_vision/python/detector.py}, bổ sung dữ liệu ảnh thật thiếu sáng/tầm xa có nhãn vai trò đúng góc camera robot (và mở rộng sang bộ 17 lớp \code{v4\_gold} nếu triển khai cần nhận diện thiết bị y tế ngoài đời), đồng thời áp dụng domain randomization lên đầu ra detector khi huấn luyện RL.
   \item Train RL policy trên nhiều bệnh viện cùng lúc, thêm recurrent memory hoặc bản đồ dạng topological graph hành lang.
-  \item Merge LoRA v2 vào nhánh chính, thu thêm giọng trẻ em và người cao tuổi, thu âm thật bằng micro của robot.
+  \item Thu thêm giọng trẻ em và người cao tuổi, đồng thời thu âm thật bằng micro của robot trong bệnh viện để thay cho tiếng ồn mô phỏng.
   \item Chạy lại PhoBERT G19 có word segmentation trên Gold set để so sánh công bằng với NLU v2.
   \item Thay 5-sector depth mô phỏng bằng camera RGB-D hoặc Depth Anything V2 và thử trên khung robot thật.
 \end{enumerate}

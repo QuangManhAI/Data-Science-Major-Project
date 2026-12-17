@@ -1,0 +1,53 @@
+[
+  {
+    "pose_id": "HSR0028-Body-058",
+    "height_m": 1.648,
+    "skin": "hybrid_heat_topo(arm_verts=10561)",
+    "idle": {
+      "frames": 120,
+      "fps": 30,
+      "dur_s": 4.0
+    },
+    "walk": {
+      "frames": 33,
+      "fps": 30,
+      "dur_s": 1.1
+    },
+    "glb_size_mb": 11.29,
+    "bones": 22
+  },
+  {
+    "pose_id": "HSR0081-Body-020",
+    "height_m": 1.748,
+    "skin": "hybrid_heat_topo(arm_verts=12545)",
+    "idle": {
+      "frames": 120,
+      "fps": 30,
+      "dur_s": 4.0
+    },
+    "walk": {
+      "frames": 33,
+      "fps": 30,
+      "dur_s": 1.1
+    },
+    "glb_size_mb": 12.03,
+    "bones": 22
+  },
+  {
+    "pose_id": "HSR0023-Body-029",
+    "height_m": 1.671,
+    "skin": "hybrid_heat_topo(arm_verts=11458)",
+    "idle": {
+      "frames": 120,
+      "fps": 30,
+      "dur_s": 4.0
+    },
+    "walk": {
+      "frames": 33,
+      "fps": 30,
+      "dur_s": 1.1
+    },
+    "glb_size_mb": 11.38,
+    "bones": 22
+  }
+]

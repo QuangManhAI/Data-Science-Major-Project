@@ -1,0 +1,30 @@
+{
+  "source_fbx": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbx",
+  "raw_height": 1.8028,
+  "norm_height": 1.72,
+  "norm_z_range": [
+    0.0,
+    1.72
+  ],
+  "norm_x_range": [
+    -0.8303,
+    0.8303
+  ],
+  "norm_y_range": [
+    -0.2447,
+    0.1077
+  ],
+  "bone_count": 69,
+  "has_head_bone": true,
+  "has_bip01_head": false,
+  "materials": [
+    {
+      "name": "_Body",
+      "is_hair": false,
+      "double_sided": false,
+      "roughness": 0.72
+    }
+  ],
+  "output_glb": "sim_vision\\godot\\assets\\models\\valid\\Asian_M_2_Medi\\Asian_M_2_Medi.glb",
+  "glb_size_mb": 13.0
+}

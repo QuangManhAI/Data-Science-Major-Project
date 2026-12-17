@@ -1,0 +1,3758 @@
+{
+  "model": "yolo26s.pt",
+  "conf_thresh": 0.25,
+  "imgsz": 640,
+  "iou_nms": 0.7,
+  "grid": "20_standard",
+  "face_paste": false,
+  "bone_compatibility": [
+    {
+      "avatar": "baseline_human_m06",
+      "bone_count": 81,
+      "face_paste_disabled": true,
+      "rocketbox_bones": {
+        "Bip01 Head": true,
+        "Bip01 LEye": true,
+        "Bip01 Pelvis": true,
+        "Bip01 REye": true
+      },
+      "valid_humanoid_bones": {
+        "Head": false,
+        "Hips": false,
+        "LeftEye": false,
+        "RightEye": false
+      }
+    },
+    {
+      "avatar": "Asian_M_1_Casual",
+      "bone_count": 69,
+      "face_paste_disabled": true,
+      "rocketbox_bones": {
+        "Bip01 Head": false,
+        "Bip01 LEye": false,
+        "Bip01 Pelvis": false,
+        "Bip01 REye": false
+      },
+      "valid_humanoid_bones": {
+        "Head": true,
+        "Hips": true,
+        "LeftEye": true,
+        "RightEye": true
+      }
+    },
+    {
+      "avatar": "Asian_M_2_Casual",
+      "bone_count": 69,
+      "face_paste_disabled": true,
+      "rocketbox_bones": {
+        "Bip01 Head": false,
+        "Bip01 LEye": false,
+        "Bip01 Pelvis": false,
+        "Bip01 REye": false
+      },
+      "valid_humanoid_bones": {
+        "Head": true,
+        "Hips": true,
+        "LeftEye": true,
+        "RightEye": true
+      }
+    },
+    {
+      "avatar": "Asian_M_2_Medi",
+      "bone_count": 69,
+      "face_paste_disabled": true,
+      "rocketbox_bones": {
+        "Bip01 Head": false,
+        "Bip01 LEye": false,
+        "Bip01 Pelvis": false,
+        "Bip01 REye": false
+      },
+      "valid_humanoid_bones": {
+        "Head": true,
+        "Hips": true,
+        "LeftEye": true,
+        "RightEye": true
+      }
+    },
+    {
+      "avatar": "Asian_F_1_Medi",
+      "bone_count": 69,
+      "face_paste_disabled": true,
+      "rocketbox_bones": {
+        "Bip01 Head": false,
+        "Bip01 LEye": false,
+        "Bip01 Pelvis": false,
+        "Bip01 REye": false
+      },
+      "valid_humanoid_bones": {
+        "Head": true,
+        "Hips": true,
+        "LeftEye": true,
+        "RightEye": true
+      }
+    },
+    {
+      "avatar": "Asian_F_3_Casual",
+      "bone_count": 69,
+      "face_paste_disabled": true,
+      "rocketbox_bones": {
+        "Bip01 Head": false,
+        "Bip01 LEye": false,
+        "Bip01 Pelvis": false,
+        "Bip01 REye": false
+      },
+      "valid_humanoid_bones": {
+        "Head": true,
+        "Hips": true,
+        "LeftEye": true,
+        "RightEye": true
+      }
+    }
+  ],
+  "summaries": {
+    "baseline_human_m06": {
+      "n_images": 20,
+      "recall_iou50": 1.0,
+      "recall_any_person": 1.0,
+      "recall_at_040": 1.0,
+      "recall_at_050": 1.0,
+      "mean_tp_conf": 0.9102,
+      "mean_all_conf_iou50": 0.9102,
+      "mean_all_conf_any": 0.9102,
+      "misses_iou50": [],
+      "by_distance": {
+        "2.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9287,
+          "mean_all_conf": 0.9287
+        },
+        "3.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9113,
+          "mean_all_conf": 0.9113
+        },
+        "4.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9014,
+          "mean_all_conf": 0.9014
+        },
+        "5.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8993,
+          "mean_all_conf": 0.8993
+        }
+      },
+      "by_yaw": {
+        "0.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9246,
+          "mean_all_conf": 0.9246
+        },
+        "45.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9048,
+          "mean_all_conf": 0.9048
+        },
+        "90.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8834,
+          "mean_all_conf": 0.8834
+        },
+        "135.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9115,
+          "mean_all_conf": 0.9115
+        },
+        "180.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9267,
+          "mean_all_conf": 0.9267
+        }
+      },
+      "delta_recall_pp": 0.0,
+      "delta_mean_tp_conf": 0.0,
+      "delta_mean_all_conf": 0.0,
+      "gate2_pass": true,
+      "near_threshold": false
+    },
+    "Asian_M_1_Casual": {
+      "n_images": 20,
+      "recall_iou50": 1.0,
+      "recall_any_person": 1.0,
+      "recall_at_040": 1.0,
+      "recall_at_050": 1.0,
+      "mean_tp_conf": 0.8992,
+      "mean_all_conf_iou50": 0.8992,
+      "mean_all_conf_any": 0.8992,
+      "misses_iou50": [],
+      "by_distance": {
+        "2.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9223,
+          "mean_all_conf": 0.9223
+        },
+        "3.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8902,
+          "mean_all_conf": 0.8902
+        },
+        "4.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8919,
+          "mean_all_conf": 0.8919
+        },
+        "5.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8924,
+          "mean_all_conf": 0.8924
+        }
+      },
+      "by_yaw": {
+        "0.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9076,
+          "mean_all_conf": 0.9076
+        },
+        "45.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8896,
+          "mean_all_conf": 0.8896
+        },
+        "90.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8803,
+          "mean_all_conf": 0.8803
+        },
+        "135.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9083,
+          "mean_all_conf": 0.9083
+        },
+        "180.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9102,
+          "mean_all_conf": 0.9102
+        }
+      },
+      "delta_recall_pp": 0.0,
+      "delta_mean_tp_conf": -0.011,
+      "delta_mean_all_conf": -0.011,
+      "gate2_pass": true,
+      "near_threshold": false
+    },
+    "Asian_M_2_Casual": {
+      "n_images": 20,
+      "recall_iou50": 1.0,
+      "recall_any_person": 1.0,
+      "recall_at_040": 1.0,
+      "recall_at_050": 1.0,
+      "mean_tp_conf": 0.9041,
+      "mean_all_conf_iou50": 0.9041,
+      "mean_all_conf_any": 0.9041,
+      "misses_iou50": [],
+      "by_distance": {
+        "2.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9204,
+          "mean_all_conf": 0.9204
+        },
+        "3.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8942,
+          "mean_all_conf": 0.8942
+        },
+        "4.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9043,
+          "mean_all_conf": 0.9043
+        },
+        "5.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8977,
+          "mean_all_conf": 0.8977
+        }
+      },
+      "by_yaw": {
+        "0.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9154,
+          "mean_all_conf": 0.9154
+        },
+        "45.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8947,
+          "mean_all_conf": 0.8947
+        },
+        "90.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8851,
+          "mean_all_conf": 0.8851
+        },
+        "135.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9134,
+          "mean_all_conf": 0.9134
+        },
+        "180.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9121,
+          "mean_all_conf": 0.9121
+        }
+      },
+      "delta_recall_pp": 0.0,
+      "delta_mean_tp_conf": -0.0061,
+      "delta_mean_all_conf": -0.0061,
+      "gate2_pass": true,
+      "near_threshold": false
+    },
+    "Asian_M_2_Medi": {
+      "n_images": 20,
+      "recall_iou50": 1.0,
+      "recall_any_person": 1.0,
+      "recall_at_040": 1.0,
+      "recall_at_050": 1.0,
+      "mean_tp_conf": 0.9019,
+      "mean_all_conf_iou50": 0.9019,
+      "mean_all_conf_any": 0.9019,
+      "misses_iou50": [],
+      "by_distance": {
+        "2.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.905,
+          "mean_all_conf": 0.905
+        },
+        "3.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9017,
+          "mean_all_conf": 0.9017
+        },
+        "4.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9043,
+          "mean_all_conf": 0.9043
+        },
+        "5.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8966,
+          "mean_all_conf": 0.8966
+        }
+      },
+      "by_yaw": {
+        "0.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9016,
+          "mean_all_conf": 0.9016
+        },
+        "45.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8941,
+          "mean_all_conf": 0.8941
+        },
+        "90.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9005,
+          "mean_all_conf": 0.9005
+        },
+        "135.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9062,
+          "mean_all_conf": 0.9062
+        },
+        "180.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9071,
+          "mean_all_conf": 0.9071
+        }
+      },
+      "delta_recall_pp": 0.0,
+      "delta_mean_tp_conf": -0.0083,
+      "delta_mean_all_conf": -0.0083,
+      "gate2_pass": true,
+      "near_threshold": false
+    },
+    "Asian_F_1_Medi": {
+      "n_images": 20,
+      "recall_iou50": 1.0,
+      "recall_any_person": 1.0,
+      "recall_at_040": 1.0,
+      "recall_at_050": 1.0,
+      "mean_tp_conf": 0.8992,
+      "mean_all_conf_iou50": 0.8992,
+      "mean_all_conf_any": 0.8992,
+      "misses_iou50": [],
+      "by_distance": {
+        "2.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9164,
+          "mean_all_conf": 0.9164
+        },
+        "3.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8993,
+          "mean_all_conf": 0.8993
+        },
+        "4.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8924,
+          "mean_all_conf": 0.8924
+        },
+        "5.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8888,
+          "mean_all_conf": 0.8888
+        }
+      },
+      "by_yaw": {
+        "0.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9032,
+          "mean_all_conf": 0.9032
+        },
+        "45.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8962,
+          "mean_all_conf": 0.8962
+        },
+        "90.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8762,
+          "mean_all_conf": 0.8762
+        },
+        "135.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9065,
+          "mean_all_conf": 0.9065
+        },
+        "180.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9139,
+          "mean_all_conf": 0.9139
+        }
+      },
+      "delta_recall_pp": 0.0,
+      "delta_mean_tp_conf": -0.011,
+      "delta_mean_all_conf": -0.011,
+      "gate2_pass": true,
+      "near_threshold": false
+    },
+    "Asian_F_3_Casual": {
+      "n_images": 20,
+      "recall_iou50": 1.0,
+      "recall_any_person": 1.0,
+      "recall_at_040": 1.0,
+      "recall_at_050": 1.0,
+      "mean_tp_conf": 0.8786,
+      "mean_all_conf_iou50": 0.8786,
+      "mean_all_conf_any": 0.8786,
+      "misses_iou50": [],
+      "by_distance": {
+        "2.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9168,
+          "mean_all_conf": 0.9168
+        },
+        "3.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.87,
+          "mean_all_conf": 0.87
+        },
+        "4.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8528,
+          "mean_all_conf": 0.8528
+        },
+        "5.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8749,
+          "mean_all_conf": 0.8749
+        }
+      },
+      "by_yaw": {
+        "0.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8979,
+          "mean_all_conf": 0.8979
+        },
+        "45.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8913,
+          "mean_all_conf": 0.8913
+        },
+        "90.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8048,
+          "mean_all_conf": 0.8048
+        },
+        "135.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.8897,
+          "mean_all_conf": 0.8897
+        },
+        "180.0": {
+          "recall": 1.0,
+          "mean_tp_conf": 0.9095,
+          "mean_all_conf": 0.9095
+        }
+      },
+      "delta_recall_pp": 0.0,
+      "delta_mean_tp_conf": -0.0316,
+      "delta_mean_all_conf": -0.0316,
+      "gate2_pass": true,
+      "near_threshold": false
+    }
+  },
+  "per_avatar_records": {
+    "baseline_human_m06": [
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d2.0_yaw0.0.png",
+        "gt_box": [
+          260.278686523438,
+          118.099433898926,
+          379.896697998047,
+          474.451385498047
+        ],
+        "matched_conf_iou50": 0.9390300512313843,
+        "matched_iou": 0.8523014380426351,
+        "matched_box": [
+          266.76556396484375,
+          131.3076171875,
+          373.28045654296875,
+          472.38946533203125
+        ],
+        "top_any_conf": 0.9390300512313843,
+        "top_any_iou": 0.8523014380426351,
+        "top_any_box": [
+          266.76556396484375,
+          131.3076171875,
+          373.28045654296875,
+          472.38946533203125
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d2.0_yaw45.0.png",
+        "gt_box": [
+          263.438079833984,
+          107.405891418457,
+          386.109619140625,
+          480.0
+        ],
+        "matched_conf_iou50": 0.9285796880722046,
+        "matched_iou": 0.6695364193868871,
+        "matched_box": [
+          275.09649658203125,
+          131.15029907226562,
+          362.89166259765625,
+          479.7149963378906
+        ],
+        "top_any_conf": 0.9285796880722046,
+        "top_any_iou": 0.6695364193868871,
+        "top_any_box": [
+          275.09649658203125,
+          131.15029907226562,
+          362.89166259765625,
+          479.7149963378906
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d2.0_yaw90.0.png",
+        "gt_box": [
+          292.856597900391,
+          114.287078857422,
+          370.762359619141,
+          480.0
+        ],
+        "matched_conf_iou50": 0.8974601030349731,
+        "matched_iou": 0.8664423100074159,
+        "matched_box": [
+          296.5368347167969,
+          132.32992553710938,
+          368.9068908691406,
+          473.4369201660156
+        ],
+        "top_any_conf": 0.8974601030349731,
+        "top_any_iou": 0.8664423100074159,
+        "top_any_box": [
+          296.5368347167969,
+          132.32992553710938,
+          368.9068908691406,
+          473.4369201660156
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d2.0_yaw135.0.png",
+        "gt_box": [
+          269.6044921875,
+          113.960121154785,
+          388.699249267578,
+          480.0
+        ],
+        "matched_conf_iou50": 0.9333439469337463,
+        "matched_iou": 0.7370401367476404,
+        "matched_box": [
+          279.17352294921875,
+          134.1277313232422,
+          377.94219970703125,
+          459.43438720703125
+        ],
+        "top_any_conf": 0.9333439469337463,
+        "top_any_iou": 0.7370401367476404,
+        "top_any_box": [
+          279.17352294921875,
+          134.1277313232422,
+          377.94219970703125,
+          459.43438720703125
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d2.0_yaw180.0.png",
+        "gt_box": [
+          263.186737060547,
+          125.925224304199,
+          376.071075439453,
+          459.79541015625
+        ],
+        "matched_conf_iou50": 0.9450636506080627,
+        "matched_iou": 0.9019317107642866,
+        "matched_box": [
+          266.6927795410156,
+          134.1531982421875,
+          372.4273376464844,
+          455.64361572265625
+        ],
+        "top_any_conf": 0.9450636506080627,
+        "top_any_iou": 0.9019317107642866,
+        "top_any_box": [
+          266.6927795410156,
+          134.1531982421875,
+          372.4273376464844,
+          455.64361572265625
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d3.0_yaw0.0.png",
+        "gt_box": [
+          281.993774414063,
+          162.572891235352,
+          358.673919677734,
+          389.195861816406
+        ],
+        "matched_conf_iou50": 0.9271481037139893,
+        "matched_iou": 0.9060046645671976,
+        "matched_box": [
+          284.172607421875,
+          168.17971801757812,
+          355.8858642578125,
+          387.7218322753906
+        ],
+        "top_any_conf": 0.9271481037139893,
+        "top_any_iou": 0.9060046645671976,
+        "top_any_box": [
+          284.172607421875,
+          168.17971801757812,
+          355.8858642578125,
+          387.7218322753906
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d3.0_yaw45.0.png",
+        "gt_box": [
+          283.097106933594,
+          158.335693359375,
+          364.853363037109,
+          397.366821289063
+        ],
+        "matched_conf_iou50": 0.9000040888786316,
+        "matched_iou": 0.6755511446977296,
+        "matched_box": [
+          290.5902404785156,
+          168.08155822753906,
+          349.3976135253906,
+          392.5740966796875
+        ],
+        "top_any_conf": 0.9000040888786316,
+        "top_any_iou": 0.6755511446977296,
+        "top_any_box": [
+          290.5902404785156,
+          168.08155822753906,
+          349.3976135253906,
+          392.5740966796875
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d3.0_yaw90.0.png",
+        "gt_box": [
+          303.066192626953,
+          161.04052734375,
+          352.063659667969,
+          392.160461425781
+        ],
+        "matched_conf_iou50": 0.8790463209152222,
+        "matched_iou": 0.905277667407895,
+        "matched_box": [
+          304.6185607910156,
+          169.35708618164062,
+          351.3706359863281,
+          388.6335144042969
+        ],
+        "top_any_conf": 0.8790463209152222,
+        "top_any_iou": 0.905277667407895,
+        "top_any_box": [
+          304.6185607910156,
+          169.35708618164062,
+          351.3706359863281,
+          388.6335144042969
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d3.0_yaw135.0.png",
+        "gt_box": [
+          285.45068359375,
+          160.910140991211,
+          365.386962890625,
+          392.403930664063
+        ],
+        "matched_conf_iou50": 0.918262779712677,
+        "matched_iou": 0.7636714193890682,
+        "matched_box": [
+          292.5341796875,
+          169.30810546875,
+          358.779296875,
+          382.6302490234375
+        ],
+        "top_any_conf": 0.918262779712677,
+        "top_any_iou": 0.7636714193890682,
+        "top_any_box": [
+          292.5341796875,
+          169.30810546875,
+          358.779296875,
+          382.6302490234375
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d3.0_yaw180.0.png",
+        "gt_box": [
+          282.51513671875,
+          165.778625488281,
+          356.090911865234,
+          383.01318359375
+        ],
+        "matched_conf_iou50": 0.932138204574585,
+        "matched_iou": 0.9438142392194757,
+        "matched_box": [
+          284.0374755859375,
+          169.6171875,
+          355.3109130859375,
+          381.269287109375
+        ],
+        "top_any_conf": 0.932138204574585,
+        "top_any_iou": 0.9438142392194757,
+        "top_any_box": [
+          284.0374755859375,
+          169.6171875,
+          355.3109130859375,
+          381.269287109375
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d4.0_yaw0.0.png",
+        "gt_box": [
+          292.42138671875,
+          183.188568115234,
+          348.643768310547,
+          349.451538085938
+        ],
+        "matched_conf_iou50": 0.9203813672065735,
+        "matched_iou": 0.9297065589555235,
+        "matched_box": [
+          293.42779541015625,
+          186.9425506591797,
+          347.48248291015625,
+          347.71710205078125
+        ],
+        "top_any_conf": 0.9203813672065735,
+        "top_any_iou": 0.9297065589555235,
+        "top_any_box": [
+          293.42779541015625,
+          186.9425506591797,
+          347.48248291015625,
+          347.71710205078125
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d4.0_yaw45.0.png",
+        "gt_box": [
+          293.061920166016,
+          181.000885009766,
+          353.763397216797,
+          353.615112304688
+        ],
+        "matched_conf_iou50": 0.8884627819061279,
+        "matched_iou": 0.6888692827497597,
+        "matched_box": [
+          298.62298583984375,
+          187.45538330078125,
+          342.67108154296875,
+          351.32012939453125
+        ],
+        "top_any_conf": 0.8884627819061279,
+        "top_any_iou": 0.6888692827497597,
+        "top_any_box": [
+          298.62298583984375,
+          187.45538330078125,
+          342.67108154296875,
+          351.32012939453125
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d4.0_yaw90.0.png",
+        "gt_box": [
+          308.013519287109,
+          182.41227722168,
+          343.166412353516,
+          350.881927490234
+        ],
+        "matched_conf_iou50": 0.8792494535446167,
+        "matched_iou": 0.8954979239325384,
+        "matched_box": [
+          308.72314453125,
+          186.06411743164062,
+          341.2744140625,
+          348.9859924316406
+        ],
+        "top_any_conf": 0.8792494535446167,
+        "top_any_iou": 0.8954979239325384,
+        "top_any_box": [
+          308.72314453125,
+          186.06411743164062,
+          341.2744140625,
+          348.9859924316406
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d4.0_yaw135.0.png",
+        "gt_box": [
+          294.148162841797,
+          182.363250732422,
+          353.649200439453,
+          350.971618652344
+        ],
+        "matched_conf_iou50": 0.8978584408760071,
+        "matched_iou": 0.7878544612948409,
+        "matched_box": [
+          299.16082763671875,
+          188.01690673828125,
+          349.29766845703125,
+          345.66644287109375
+        ],
+        "top_any_conf": 0.8978584408760071,
+        "top_any_iou": 0.7878544612948409,
+        "top_any_box": [
+          299.16082763671875,
+          188.01690673828125,
+          349.29766845703125,
+          345.66644287109375
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d4.0_yaw180.0.png",
+        "gt_box": [
+          292.601196289063,
+          184.956100463867,
+          346.548492431641,
+          345.97607421875
+        ],
+        "matched_conf_iou50": 0.9212371706962585,
+        "matched_iou": 0.9605833898625612,
+        "matched_box": [
+          293.0515441894531,
+          187.58172607421875,
+          345.9860534667969,
+          345.21417236328125
+        ],
+        "top_any_conf": 0.9212371706962585,
+        "top_any_iou": 0.9605833898625612,
+        "top_any_box": [
+          293.0515441894531,
+          187.58172607421875,
+          345.9860534667969,
+          345.21417236328125
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d5.0_yaw0.0.png",
+        "gt_box": [
+          298.373779296875,
+          195.140808105469,
+          342.318664550781,
+          326.362213134766
+        ],
+        "matched_conf_iou50": 0.9117656946182251,
+        "matched_iou": 0.9333174345812301,
+        "matched_box": [
+          299.3248291015625,
+          197.23065185546875,
+          341.3204345703125,
+          325.38653564453125
+        ],
+        "top_any_conf": 0.9117656946182251,
+        "top_any_iou": 0.9333174345812301,
+        "top_any_box": [
+          299.3248291015625,
+          197.23065185546875,
+          341.3204345703125,
+          325.38653564453125
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d5.0_yaw45.0.png",
+        "gt_box": [
+          298.677703857422,
+          193.788467407227,
+          346.961791992188,
+          328.956115722656
+        ],
+        "matched_conf_iou50": 0.902145504951477,
+        "matched_iou": 0.6855932567140743,
+        "matched_box": [
+          302.9454345703125,
+          197.62525939941406,
+          337.606201171875,
+          326.718994140625
+        ],
+        "top_any_conf": 0.902145504951477,
+        "top_any_iou": 0.6855932567140743,
+        "top_any_box": [
+          302.9454345703125,
+          197.62525939941406,
+          337.606201171875,
+          326.718994140625
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d5.0_yaw90.0.png",
+        "gt_box": [
+          310.524505615234,
+          194.660797119141,
+          338.29443359375,
+          327.255340576172
+        ],
+        "matched_conf_iou50": 0.8777040243148804,
+        "matched_iou": 0.9544342504025404,
+        "matched_box": [
+          310.4598388671875,
+          197.50433349609375,
+          338.689697265625,
+          326.0897216796875
+        ],
+        "top_any_conf": 0.8777040243148804,
+        "top_any_iou": 0.9544342504025404,
+        "top_any_box": [
+          310.4598388671875,
+          197.50433349609375,
+          338.689697265625,
+          326.0897216796875
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d5.0_yaw135.0.png",
+        "gt_box": [
+          299.246520996094,
+          194.609786987305,
+          346.915557861328,
+          327.342834472656
+        ],
+        "matched_conf_iou50": 0.896664559841156,
+        "matched_iou": 0.7945549947202555,
+        "matched_box": [
+          303.27801513671875,
+          197.90896606445312,
+          343.16290283203125,
+          323.9555358886719
+        ],
+        "top_any_conf": 0.896664559841156,
+        "top_any_iou": 0.7945549947202555,
+        "top_any_box": [
+          303.27801513671875,
+          197.90896606445312,
+          343.16290283203125,
+          323.9555358886719
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/baseline_human_m06/d5.0_yaw180.0.png",
+        "gt_box": [
+          298.304077148438,
+          196.218383789063,
+          341.124969482422,
+          324.231658935547
+        ],
+        "matched_conf_iou50": 0.9084014892578125,
+        "matched_iou": 0.9534889926980927,
+        "matched_box": [
+          298.94195556640625,
+          197.4684600830078,
+          340.56719970703125,
+          323.03375244140625
+        ],
+        "top_any_conf": 0.9084014892578125,
+        "top_any_iou": 0.9534889926980927,
+        "top_any_box": [
+          298.94195556640625,
+          197.4684600830078,
+          340.56719970703125,
+          323.03375244140625
+        ]
+      }
+    ],
+    "Asian_M_1_Casual": [
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d2.0_yaw0.0.png",
+        "gt_box": [
+          271.777130126953,
+          133.257934570313,
+          368.508178710938,
+          480.0
+        ],
+        "matched_conf_iou50": 0.9320879578590393,
+        "matched_iou": 0.8796800504142284,
+        "matched_box": [
+          273.52008056640625,
+          147.34124755859375,
+          362.49053955078125,
+          478.9693603515625
+        ],
+        "top_any_conf": 0.9320879578590393,
+        "top_any_iou": 0.8796800504142284,
+        "top_any_box": [
+          273.52008056640625,
+          147.34124755859375,
+          362.49053955078125,
+          478.9693603515625
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d2.0_yaw45.0.png",
+        "gt_box": [
+          276.949768066406,
+          128.227905273438,
+          385.143493652344,
+          480.0
+        ],
+        "matched_conf_iou50": 0.9260111451148987,
+        "matched_iou": 0.7130251755845772,
+        "matched_box": [
+          282.6373291015625,
+          148.08396911621094,
+          364.5250244140625,
+          479.4818115234375
+        ],
+        "top_any_conf": 0.9260111451148987,
+        "top_any_iou": 0.7130251755845772,
+        "top_any_box": [
+          282.6373291015625,
+          148.08396911621094,
+          364.5250244140625,
+          479.4818115234375
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d2.0_yaw90.0.png",
+        "gt_box": [
+          301.807006835938,
+          136.826461791992,
+          374.04833984375,
+          480.0
+        ],
+        "matched_conf_iou50": 0.8955930471420288,
+        "matched_iou": 0.8885462743849936,
+        "matched_box": [
+          303.5310974121094,
+          149.89483642578125,
+          371.6795349121094,
+          473.1337890625
+        ],
+        "top_any_conf": 0.8955930471420288,
+        "top_any_iou": 0.8885462743849936,
+        "top_any_box": [
+          303.5310974121094,
+          149.89483642578125,
+          371.6795349121094,
+          473.1337890625
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d2.0_yaw135.0.png",
+        "gt_box": [
+          281.695892333984,
+          137.236450195313,
+          380.855133056641,
+          479.980133056641
+        ],
+        "matched_conf_iou50": 0.9263014197349548,
+        "matched_iou": 0.7932797862839244,
+        "matched_box": [
+          286.048095703125,
+          150.83999633789062,
+          375.384765625,
+          452.6261291503906
+        ],
+        "top_any_conf": 0.9263014197349548,
+        "top_any_iou": 0.7932797862839244,
+        "top_any_box": [
+          286.048095703125,
+          150.83999633789062,
+          375.384765625,
+          452.6261291503906
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d2.0_yaw180.0.png",
+        "gt_box": [
+          276.263488769531,
+          145.033935546875,
+          362.798828125,
+          461.988006591797
+        ],
+        "matched_conf_iou50": 0.9317052364349365,
+        "matched_iou": 0.9270201642666037,
+        "matched_box": [
+          276.949462890625,
+          150.76931762695312,
+          362.47540283203125,
+          448.0599060058594
+        ],
+        "top_any_conf": 0.9317052364349365,
+        "top_any_iou": 0.9270201642666037,
+        "top_any_box": [
+          276.949462890625,
+          150.76931762695312,
+          362.47540283203125,
+          448.0599060058594
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d3.0_yaw0.0.png",
+        "gt_box": [
+          290.122497558594,
+          173.640747070313,
+          350.664703369141,
+          395.107238769531
+        ],
+        "matched_conf_iou50": 0.9031558036804199,
+        "matched_iou": 0.9130241589472603,
+        "matched_box": [
+          290.7950439453125,
+          178.74449157714844,
+          348.70587158203125,
+          390.1365966796875
+        ],
+        "top_any_conf": 0.9031558036804199,
+        "top_any_iou": 0.9130241589472603,
+        "top_any_box": [
+          290.7950439453125,
+          178.74449157714844,
+          348.70587158203125,
+          390.1365966796875
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d3.0_yaw45.0.png",
+        "gt_box": [
+          292.670043945313,
+          171.293640136719,
+          361.5810546875,
+          400.492065429688
+        ],
+        "matched_conf_iou50": 0.8721891641616821,
+        "matched_iou": 0.6895714454270252,
+        "matched_box": [
+          296.75384521484375,
+          179.10012817382812,
+          347.66900634765625,
+          393.0107727050781
+        ],
+        "top_any_conf": 0.8721891641616821,
+        "top_any_iou": 0.6895714454270252,
+        "top_any_box": [
+          296.75384521484375,
+          179.10012817382812,
+          347.66900634765625,
+          393.0107727050781
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d3.0_yaw90.0.png",
+        "gt_box": [
+          309.062347412109,
+          174.203811645508,
+          353.090240478516,
+          393.586090087891
+        ],
+        "matched_conf_iou50": 0.8580666780471802,
+        "matched_iou": 0.9297159462330458,
+        "matched_box": [
+          309.2602233886719,
+          179.8681182861328,
+          352.2342224121094,
+          388.83331298828125
+        ],
+        "top_any_conf": 0.8580666780471802,
+        "top_any_iou": 0.9297159462330458,
+        "top_any_box": [
+          309.2602233886719,
+          179.8681182861328,
+          352.2342224121094,
+          388.83331298828125
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d3.0_yaw135.0.png",
+        "gt_box": [
+          293.920196533203,
+          174.348358154297,
+          360.572448730469,
+          393.170257568359
+        ],
+        "matched_conf_iou50": 0.9094215631484985,
+        "matched_iou": 0.8132384938243477,
+        "matched_box": [
+          297.3841552734375,
+          179.85641479492188,
+          356.7552490234375,
+          379.6347961425781
+        ],
+        "top_any_conf": 0.9094215631484985,
+        "top_any_iou": 0.8132384938243477,
+        "top_any_box": [
+          297.3841552734375,
+          179.85641479492188,
+          356.7552490234375,
+          379.6347961425781
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d3.0_yaw180.0.png",
+        "gt_box": [
+          291.096405029297,
+          177.503143310547,
+          348.061248779297,
+          385.682342529297
+        ],
+        "matched_conf_iou50": 0.9082908034324646,
+        "matched_iou": 0.9404168892690615,
+        "matched_box": [
+          290.877685546875,
+          180.33636474609375,
+          347.9080810546875,
+          377.35272216796875
+        ],
+        "top_any_conf": 0.9082908034324646,
+        "top_any_iou": 0.9404168892690615,
+        "top_any_box": [
+          290.877685546875,
+          180.33636474609375,
+          347.9080810546875,
+          377.35272216796875
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d4.0_yaw0.0.png",
+        "gt_box": [
+          298.13720703125,
+          191.188339233398,
+          342.483245849609,
+          353.672454833984
+        ],
+        "matched_conf_iou50": 0.892907977104187,
+        "matched_iou": 0.9197854090213703,
+        "matched_box": [
+          298.3226318359375,
+          194.0518798828125,
+          340.9090576171875,
+          349.677490234375
+        ],
+        "top_any_conf": 0.892907977104187,
+        "top_any_iou": 0.9197854090213703,
+        "top_any_box": [
+          298.3226318359375,
+          194.0518798828125,
+          340.9090576171875,
+          349.677490234375
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d4.0_yaw45.0.png",
+        "gt_box": [
+          299.420745849609,
+          189.95703125,
+          351.450775146484,
+          356.480285644531
+        ],
+        "matched_conf_iou50": 0.8813347816467285,
+        "matched_iou": 0.6795552805579035,
+        "matched_box": [
+          302.673583984375,
+          193.91598510742188,
+          339.9205322265625,
+          351.9909362792969
+        ],
+        "top_any_conf": 0.8813347816467285,
+        "top_any_iou": 0.6795552805579035,
+        "top_any_box": [
+          302.673583984375,
+          193.91598510742188,
+          339.9205322265625,
+          351.9909362792969
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d4.0_yaw90.0.png",
+        "gt_box": [
+          311.52197265625,
+          191.573181152344,
+          345.033782958984,
+          352.673583984375
+        ],
+        "matched_conf_iou50": 0.8874069452285767,
+        "matched_iou": 0.9203580936008523,
+        "matched_box": [
+          311.73162841796875,
+          194.60513305664062,
+          343.897216796875,
+          349.0807189941406
+        ],
+        "top_any_conf": 0.8874069452285767,
+        "top_any_iou": 0.9203580936008523,
+        "top_any_box": [
+          311.73162841796875,
+          194.60513305664062,
+          343.897216796875,
+          349.0807189941406
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d4.0_yaw135.0.png",
+        "gt_box": [
+          300.194793701172,
+          191.607666015625,
+          351.091278076172,
+          352.555297851563
+        ],
+        "matched_conf_iou50": 0.9004180431365967,
+        "matched_iou": 0.8410154745209565,
+        "matched_box": [
+          302.4862060546875,
+          194.04603576660156,
+          348.51708984375,
+          343.71337890625
+        ],
+        "top_any_conf": 0.9004180431365967,
+        "top_any_iou": 0.8410154745209565,
+        "top_any_box": [
+          302.4862060546875,
+          194.04603576660156,
+          348.51708984375,
+          343.71337890625
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d4.0_yaw180.0.png",
+        "gt_box": [
+          298.811218261719,
+          193.340194702148,
+          340.999053955078,
+          348.456665039063
+        ],
+        "matched_conf_iou50": 0.89748215675354,
+        "matched_iou": 0.9330683680500041,
+        "matched_box": [
+          298.6535339355469,
+          195.14279174804688,
+          340.5036315917969,
+          342.1155700683594
+        ],
+        "top_any_conf": 0.89748215675354,
+        "top_any_iou": 0.9330683680500041,
+        "top_any_box": [
+          298.6535339355469,
+          195.14279174804688,
+          340.5036315917969,
+          342.1155700683594
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d5.0_yaw0.0.png",
+        "gt_box": [
+          302.601379394531,
+          201.371368408203,
+          337.517517089844,
+          329.74267578125
+        ],
+        "matched_conf_iou50": 0.9023715853691101,
+        "matched_iou": 0.9282576618654378,
+        "matched_box": [
+          302.9472961425781,
+          203.09619140625,
+          336.5228576660156,
+          327.015625
+        ],
+        "top_any_conf": 0.9023715853691101,
+        "top_any_iou": 0.9282576618654378,
+        "top_any_box": [
+          302.9472961425781,
+          203.09619140625,
+          336.5228576660156,
+          327.015625
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d5.0_yaw45.0.png",
+        "gt_box": [
+          303.399047851563,
+          200.63313293457,
+          345.515960693359,
+          331.4560546875
+        ],
+        "matched_conf_iou50": 0.879034161567688,
+        "matched_iou": 0.6947296474394681,
+        "matched_box": [
+          305.9080810546875,
+          203.5113525390625,
+          336.7252197265625,
+          327.72344970703125
+        ],
+        "top_any_conf": 0.879034161567688,
+        "top_any_iou": 0.6947296474394681,
+        "top_any_box": [
+          305.9080810546875,
+          203.5113525390625,
+          336.7252197265625,
+          327.72344970703125
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d5.0_yaw90.0.png",
+        "gt_box": [
+          313.084350585938,
+          201.694091796875,
+          340.369201660156,
+          328.969146728516
+        ],
+        "matched_conf_iou50": 0.8800238966941833,
+        "matched_iou": 0.9161788573625926,
+        "matched_box": [
+          313.7845458984375,
+          203.98458862304688,
+          339.8720703125,
+          325.9431457519531
+        ],
+        "top_any_conf": 0.8800238966941833,
+        "top_any_iou": 0.9161788573625926,
+        "top_any_box": [
+          313.7845458984375,
+          203.98458862304688,
+          339.8720703125,
+          325.9431457519531
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d5.0_yaw135.0.png",
+        "gt_box": [
+          303.929718017578,
+          201.704864501953,
+          345.25,
+          328.926483154297
+        ],
+        "matched_conf_iou50": 0.8970441818237305,
+        "matched_iou": 0.8432835793628515,
+        "matched_box": [
+          305.72064208984375,
+          203.72450256347656,
+          342.90093994140625,
+          322.954345703125
+        ],
+        "top_any_conf": 0.8970441818237305,
+        "top_any_iou": 0.8432835793628515,
+        "top_any_box": [
+          305.72064208984375,
+          203.72450256347656,
+          342.90093994140625,
+          322.954345703125
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_1_Casual/d5.0_yaw180.0.png",
+        "gt_box": [
+          303.098571777344,
+          202.807281494141,
+          336.827667236328,
+          326.344970703125
+        ],
+        "matched_conf_iou50": 0.9032944440841675,
+        "matched_iou": 0.9336893949618034,
+        "matched_box": [
+          303.2320556640625,
+          203.70152282714844,
+          336.220703125,
+          321.6363525390625
+        ],
+        "top_any_conf": 0.9032944440841675,
+        "top_any_iou": 0.9336893949618034,
+        "top_any_box": [
+          303.2320556640625,
+          203.70152282714844,
+          336.220703125,
+          321.6363525390625
+        ]
+      }
+    ],
+    "Asian_M_2_Casual": [
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d2.0_yaw0.0.png",
+        "gt_box": [
+          271.371398925781,
+          134.499893188477,
+          370.031341552734,
+          480.0
+        ],
+        "matched_conf_iou50": 0.9397938251495361,
+        "matched_iou": 0.8641397023730983,
+        "matched_box": [
+          274.65899658203125,
+          147.40464782714844,
+          363.37725830078125,
+          479.42138671875
+        ],
+        "top_any_conf": 0.9397938251495361,
+        "top_any_iou": 0.8641397023730983,
+        "top_any_box": [
+          274.65899658203125,
+          147.40464782714844,
+          363.37725830078125,
+          479.42138671875
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d2.0_yaw45.0.png",
+        "gt_box": [
+          275.843719482422,
+          129.388458251953,
+          384.618377685547,
+          480.0
+        ],
+        "matched_conf_iou50": 0.9302738904953003,
+        "matched_iou": 0.6985197913142539,
+        "matched_box": [
+          282.3371276855469,
+          148.04209899902344,
+          362.7538146972656,
+          479.3154296875
+        ],
+        "top_any_conf": 0.9302738904953003,
+        "top_any_iou": 0.6985197913142539,
+        "top_any_box": [
+          282.3371276855469,
+          148.04209899902344,
+          362.7538146972656,
+          479.3154296875
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d2.0_yaw90.0.png",
+        "gt_box": [
+          300.474639892578,
+          137.366958618164,
+          372.4150390625,
+          480.0
+        ],
+        "matched_conf_iou50": 0.8885406255722046,
+        "matched_iou": 0.8952704535116576,
+        "matched_box": [
+          301.30950927734375,
+          150.71575927734375,
+          369.81744384765625,
+          472.8341064453125
+        ],
+        "top_any_conf": 0.8885406255722046,
+        "top_any_iou": 0.8952704535116576,
+        "top_any_box": [
+          301.30950927734375,
+          150.71575927734375,
+          369.81744384765625,
+          472.8341064453125
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d2.0_yaw135.0.png",
+        "gt_box": [
+          279.875122070313,
+          137.623474121094,
+          380.869720458984,
+          480.0
+        ],
+        "matched_conf_iou50": 0.9186233878135681,
+        "matched_iou": 0.7802395174504134,
+        "matched_box": [
+          284.76568603515625,
+          151.63800048828125,
+          374.38128662109375,
+          452.69342041015625
+        ],
+        "top_any_conf": 0.9186233878135681,
+        "top_any_iou": 0.7802395174504134,
+        "top_any_box": [
+          284.76568603515625,
+          151.63800048828125,
+          374.38128662109375,
+          452.69342041015625
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d2.0_yaw180.0.png",
+        "gt_box": [
+          274.583892822266,
+          145.511764526367,
+          363.939544677734,
+          463.486663818359
+        ],
+        "matched_conf_iou50": 0.9246878027915955,
+        "matched_iou": 0.917378683741717,
+        "matched_box": [
+          275.12841796875,
+          150.89495849609375,
+          362.72491455078125,
+          448.45648193359375
+        ],
+        "top_any_conf": 0.9246878027915955,
+        "top_any_iou": 0.917378683741717,
+        "top_any_box": [
+          275.12841796875,
+          150.89495849609375,
+          362.72491455078125,
+          448.45648193359375
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d3.0_yaw0.0.png",
+        "gt_box": [
+          289.521453857422,
+          174.396026611328,
+          351.670104980469,
+          395.169006347656
+        ],
+        "matched_conf_iou50": 0.9019754528999329,
+        "matched_iou": 0.8895809904100256,
+        "matched_box": [
+          291.2520751953125,
+          178.69911193847656,
+          348.98272705078125,
+          390.124267578125
+        ],
+        "top_any_conf": 0.9019754528999329,
+        "top_any_iou": 0.8895809904100256,
+        "top_any_box": [
+          291.2520751953125,
+          178.69911193847656,
+          348.98272705078125,
+          390.124267578125
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d3.0_yaw45.0.png",
+        "gt_box": [
+          291.641937255859,
+          171.927490234375,
+          361.566680908203,
+          400.902008056641
+        ],
+        "matched_conf_iou50": 0.8793593645095825,
+        "matched_iou": 0.6933542082619198,
+        "matched_box": [
+          294.9425048828125,
+          179.03439331054688,
+          346.7862548828125,
+          393.1640319824219
+        ],
+        "top_any_conf": 0.8793593645095825,
+        "top_any_iou": 0.6933542082619198,
+        "top_any_box": [
+          294.9425048828125,
+          179.03439331054688,
+          346.7862548828125,
+          393.1640319824219
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d3.0_yaw90.0.png",
+        "gt_box": [
+          308.147094726563,
+          174.677963256836,
+          352.282592773438,
+          394.299133300781
+        ],
+        "matched_conf_iou50": 0.8710165619850159,
+        "matched_iou": 0.9031142566510193,
+        "matched_box": [
+          308.505859375,
+          179.37139892578125,
+          350.3955078125,
+          388.3482666015625
+        ],
+        "top_any_conf": 0.8710165619850159,
+        "top_any_iou": 0.9031142566510193,
+        "top_any_box": [
+          308.505859375,
+          179.37139892578125,
+          350.3955078125,
+          388.3482666015625
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d3.0_yaw135.0.png",
+        "gt_box": [
+          292.710357666016,
+          174.743301391602,
+          360.48828125,
+          394.093231201172
+        ],
+        "matched_conf_iou50": 0.9118759632110596,
+        "matched_iou": 0.8145261388912427,
+        "matched_box": [
+          295.76953125,
+          180.52606201171875,
+          356.4937744140625,
+          379.946044921875
+        ],
+        "top_any_conf": 0.9118759632110596,
+        "top_any_iou": 0.8145261388912427,
+        "top_any_box": [
+          295.76953125,
+          180.52606201171875,
+          356.4937744140625,
+          379.946044921875
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d3.0_yaw180.0.png",
+        "gt_box": [
+          290.017486572266,
+          177.91340637207,
+          348.640747070313,
+          386.489624023438
+        ],
+        "matched_conf_iou50": 0.9069200754165649,
+        "matched_iou": 0.9243002496693834,
+        "matched_box": [
+          290.6129150390625,
+          180.2856903076172,
+          347.699951171875,
+          378.26068115234375
+        ],
+        "top_any_conf": 0.9069200754165649,
+        "top_any_iou": 0.9243002496693834,
+        "top_any_box": [
+          290.6129150390625,
+          180.2856903076172,
+          347.699951171875,
+          378.26068115234375
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d4.0_yaw0.0.png",
+        "gt_box": [
+          297.76513671875,
+          191.710357666016,
+          343.231201171875,
+          353.838287353516
+        ],
+        "matched_conf_iou50": 0.9132305383682251,
+        "matched_iou": 0.919952358786357,
+        "matched_box": [
+          298.47149658203125,
+          193.70372009277344,
+          341.82232666015625,
+          350.1312255859375
+        ],
+        "top_any_conf": 0.9132305383682251,
+        "top_any_iou": 0.919952358786357,
+        "top_any_box": [
+          298.47149658203125,
+          193.70372009277344,
+          341.82232666015625,
+          350.1312255859375
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d4.0_yaw45.0.png",
+        "gt_box": [
+          298.796905517578,
+          190.456985473633,
+          351.490417480469,
+          356.762359619141
+        ],
+        "matched_conf_iou50": 0.8886339664459229,
+        "matched_iou": 0.6869886510037014,
+        "matched_box": [
+          302.1571044921875,
+          194.23081970214844,
+          340.217529296875,
+          352.4063720703125
+        ],
+        "top_any_conf": 0.8886339664459229,
+        "top_any_iou": 0.6869886510037014,
+        "top_any_box": [
+          302.1571044921875,
+          194.23081970214844,
+          340.217529296875,
+          352.4063720703125
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d4.0_yaw90.0.png",
+        "gt_box": [
+          310.827209472656,
+          192.008026123047,
+          344.433532714844,
+          353.077819824219
+        ],
+        "matched_conf_iou50": 0.8950474262237549,
+        "matched_iou": 0.9238472697471584,
+        "matched_box": [
+          310.9737548828125,
+          194.82781982421875,
+          343.352783203125,
+          349.27197265625
+        ],
+        "top_any_conf": 0.8950474262237549,
+        "top_any_iou": 0.9238472697471584,
+        "top_any_box": [
+          310.9737548828125,
+          194.82781982421875,
+          343.352783203125,
+          349.27197265625
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d4.0_yaw135.0.png",
+        "gt_box": [
+          299.260040283203,
+          191.989395141602,
+          350.777954101563,
+          353.092224121094
+        ],
+        "matched_conf_iou50": 0.9153211712837219,
+        "matched_iou": 0.8296047595057492,
+        "matched_box": [
+          301.640380859375,
+          194.83270263671875,
+          347.798095703125,
+          344.00506591796875
+        ],
+        "top_any_conf": 0.9153211712837219,
+        "top_any_iou": 0.8296047595057492,
+        "top_any_box": [
+          301.640380859375,
+          194.83270263671875,
+          347.798095703125,
+          344.00506591796875
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d4.0_yaw180.0.png",
+        "gt_box": [
+          297.981597900391,
+          193.704223632813,
+          341.192626953125,
+          348.99609375
+        ],
+        "matched_conf_iou50": 0.9091664552688599,
+        "matched_iou": 0.9269389053831149,
+        "matched_box": [
+          298.4644775390625,
+          194.66937255859375,
+          340.6368408203125,
+          342.16070556640625
+        ],
+        "top_any_conf": 0.9091664552688599,
+        "top_any_iou": 0.9269389053831149,
+        "top_any_box": [
+          298.4644775390625,
+          194.66937255859375,
+          340.6368408203125,
+          342.16070556640625
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d5.0_yaw0.0.png",
+        "gt_box": [
+          302.525024414063,
+          201.79719543457,
+          338.129425048828,
+          329.896270751953
+        ],
+        "matched_conf_iou50": 0.9065839052200317,
+        "matched_iou": 0.918422442019954,
+        "matched_box": [
+          302.85498046875,
+          203.5902099609375,
+          336.8878173828125,
+          326.67205810546875
+        ],
+        "top_any_conf": 0.9065839052200317,
+        "top_any_iou": 0.918422442019954,
+        "top_any_box": [
+          302.85498046875,
+          203.5902099609375,
+          336.8878173828125,
+          326.67205810546875
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d5.0_yaw45.0.png",
+        "gt_box": [
+          303.001007080078,
+          201.045776367188,
+          345.554504394531,
+          331.66357421875
+        ],
+        "matched_conf_iou50": 0.880402147769928,
+        "matched_iou": 0.6884256131333569,
+        "matched_box": [
+          305.6504821777344,
+          203.8562469482422,
+          336.4280700683594,
+          328.18170166015625
+        ],
+        "top_any_conf": 0.880402147769928,
+        "top_any_iou": 0.6884256131333569,
+        "top_any_box": [
+          305.6504821777344,
+          203.8562469482422,
+          336.4280700683594,
+          328.18170166015625
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d5.0_yaw90.0.png",
+        "gt_box": [
+          312.561981201172,
+          202.054870605469,
+          339.887145996094,
+          329.258819580078
+        ],
+        "matched_conf_iou50": 0.8857925534248352,
+        "matched_iou": 0.9293917310756679,
+        "matched_box": [
+          312.71807861328125,
+          203.444091796875,
+          339.07049560546875,
+          326.03033447265625
+        ],
+        "top_any_conf": 0.8857925534248352,
+        "top_any_iou": 0.9293917310756679,
+        "top_any_box": [
+          312.71807861328125,
+          203.444091796875,
+          339.07049560546875,
+          326.03033447265625
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d5.0_yaw135.0.png",
+        "gt_box": [
+          303.168212890625,
+          202.026214599609,
+          344.9453125,
+          329.300933837891
+        ],
+        "matched_conf_iou50": 0.9079196453094482,
+        "matched_iou": 0.8404262408773454,
+        "matched_box": [
+          305.4925537109375,
+          203.7069549560547,
+          342.9705810546875,
+          322.94183349609375
+        ],
+        "top_any_conf": 0.9079196453094482,
+        "top_any_iou": 0.8404262408773454,
+        "top_any_box": [
+          305.4925537109375,
+          203.7069549560547,
+          342.9705810546875,
+          322.94183349609375
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Casual/d5.0_yaw180.0.png",
+        "gt_box": [
+          302.464569091797,
+          203.106384277344,
+          336.842010498047,
+          326.7412109375
+        ],
+        "matched_conf_iou50": 0.907817542552948,
+        "matched_iou": 0.946281024360651,
+        "matched_box": [
+          302.49725341796875,
+          203.609619140625,
+          336.43218994140625,
+          322.12847900390625
+        ],
+        "top_any_conf": 0.907817542552948,
+        "top_any_iou": 0.946281024360651,
+        "top_any_box": [
+          302.49725341796875,
+          203.609619140625,
+          336.43218994140625,
+          322.12847900390625
+        ]
+      }
+    ],
+    "Asian_M_2_Medi": [
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d2.0_yaw0.0.png",
+        "gt_box": [
+          268.727752685547,
+          133.715515136719,
+          372.227935791016,
+          480.0
+        ],
+        "matched_conf_iou50": 0.8944217562675476,
+        "matched_iou": 0.8491538419900262,
+        "matched_box": [
+          272.382080078125,
+          147.6546630859375,
+          364.2479248046875,
+          478.9432373046875
+        ],
+        "top_any_conf": 0.8944217562675476,
+        "top_any_iou": 0.8491538419900262,
+        "top_any_box": [
+          272.382080078125,
+          147.6546630859375,
+          364.2479248046875,
+          478.9432373046875
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d2.0_yaw45.0.png",
+        "gt_box": [
+          274.05419921875,
+          128.016128540039,
+          386.708953857422,
+          480.0
+        ],
+        "matched_conf_iou50": 0.9200422167778015,
+        "matched_iou": 0.6968091389524909,
+        "matched_box": [
+          282.5845031738281,
+          148.50811767578125,
+          366.5693054199219,
+          477.50018310546875
+        ],
+        "top_any_conf": 0.9200422167778015,
+        "top_any_iou": 0.6968091389524909,
+        "top_any_box": [
+          282.5845031738281,
+          148.50811767578125,
+          366.5693054199219,
+          477.50018310546875
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d2.0_yaw90.0.png",
+        "gt_box": [
+          300.329437255859,
+          136.266479492188,
+          374.424926757813,
+          480.0
+        ],
+        "matched_conf_iou50": 0.8884362578392029,
+        "matched_iou": 0.9031292810478515,
+        "matched_box": [
+          301.17333984375,
+          151.3916778564453,
+          372.502685546875,
+          473.86614990234375
+        ],
+        "top_any_conf": 0.8884362578392029,
+        "top_any_iou": 0.9031292810478515,
+        "top_any_box": [
+          301.17333984375,
+          151.3916778564453,
+          372.502685546875,
+          473.86614990234375
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d2.0_yaw135.0.png",
+        "gt_box": [
+          278.868682861328,
+          136.732025146484,
+          383.435455322266,
+          480.0
+        ],
+        "matched_conf_iou50": 0.9198970198631287,
+        "matched_iou": 0.7676090218327847,
+        "matched_box": [
+          285.2984619140625,
+          150.97076416015625,
+          376.603759765625,
+          452.7373046875
+        ],
+        "top_any_conf": 0.9198970198631287,
+        "top_any_iou": 0.7676090218327847,
+        "top_any_box": [
+          285.2984619140625,
+          150.97076416015625,
+          376.603759765625,
+          452.7373046875
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d2.0_yaw180.0.png",
+        "gt_box": [
+          272.728729248047,
+          145.188919067383,
+          366.101593017578,
+          462.946319580078
+        ],
+        "matched_conf_iou50": 0.9023953080177307,
+        "matched_iou": 0.886059963148455,
+        "matched_box": [
+          274.8043518066406,
+          151.2891387939453,
+          363.8065490722656,
+          446.66754150390625
+        ],
+        "top_any_conf": 0.9023953080177307,
+        "top_any_iou": 0.886059963148455,
+        "top_any_box": [
+          274.8043518066406,
+          151.2891387939453,
+          363.8065490722656,
+          446.66754150390625
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d3.0_yaw0.0.png",
+        "gt_box": [
+          287.923919677734,
+          173.936141967773,
+          353.076843261719,
+          395.348419189453
+        ],
+        "matched_conf_iou50": 0.9036933779716492,
+        "matched_iou": 0.890240665516516,
+        "matched_box": [
+          290.19287109375,
+          178.4759063720703,
+          350.60650634765625,
+          391.04888916015625
+        ],
+        "top_any_conf": 0.9036933779716492,
+        "top_any_iou": 0.890240665516516,
+        "top_any_box": [
+          290.19287109375,
+          178.4759063720703,
+          350.60650634765625,
+          391.04888916015625
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d3.0_yaw45.0.png",
+        "gt_box": [
+          290.592254638672,
+          171.297393798828,
+          363.134735107422,
+          401.453247070313
+        ],
+        "matched_conf_iou50": 0.8946353197097778,
+        "matched_iou": 0.6999358144308753,
+        "matched_box": [
+          295.56488037109375,
+          179.15879821777344,
+          349.88519287109375,
+          394.29345703125
+        ],
+        "top_any_conf": 0.8946353197097778,
+        "top_any_iou": 0.6999358144308753,
+        "top_any_box": [
+          295.56488037109375,
+          179.15879821777344,
+          349.88519287109375,
+          394.29345703125
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d3.0_yaw90.0.png",
+        "gt_box": [
+          308.134490966797,
+          174.164199829102,
+          353.554565429688,
+          394.615661621094
+        ],
+        "matched_conf_iou50": 0.8924500942230225,
+        "matched_iou": 0.914164363868476,
+        "matched_box": [
+          308.6983642578125,
+          180.6111602783203,
+          352.27001953125,
+          390.68939208984375
+        ],
+        "top_any_conf": 0.8924500942230225,
+        "top_any_iou": 0.914164363868476,
+        "top_any_box": [
+          308.6983642578125,
+          180.6111602783203,
+          352.27001953125,
+          390.68939208984375
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d3.0_yaw135.0.png",
+        "gt_box": [
+          291.997161865234,
+          174.321762084961,
+          362.185607910156,
+          394.201385498047
+        ],
+        "matched_conf_iou50": 0.9073613286018372,
+        "matched_iou": 0.797813399115362,
+        "matched_box": [
+          295.87750244140625,
+          180.72557067871094,
+          357.60333251953125,
+          380.198974609375
+        ],
+        "top_any_conf": 0.9073613286018372,
+        "top_any_iou": 0.797813399115362,
+        "top_any_box": [
+          295.87750244140625,
+          180.72557067871094,
+          357.60333251953125,
+          380.198974609375
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d3.0_yaw180.0.png",
+        "gt_box": [
+          288.804565429688,
+          177.70930480957,
+          350.049377441406,
+          386.139373779297
+        ],
+        "matched_conf_iou50": 0.9105474948883057,
+        "matched_iou": 0.9112292954481361,
+        "matched_box": [
+          289.8900146484375,
+          180.35330200195312,
+          348.9591064453125,
+          377.2765808105469
+        ],
+        "top_any_conf": 0.9105474948883057,
+        "top_any_iou": 0.9112292954481361,
+        "top_any_box": [
+          289.8900146484375,
+          180.35330200195312,
+          348.9591064453125,
+          377.2765808105469
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d4.0_yaw0.0.png",
+        "gt_box": [
+          296.60986328125,
+          191.44514465332,
+          344.227813720703,
+          353.819274902344
+        ],
+        "matched_conf_iou50": 0.9067240357398987,
+        "matched_iou": 0.8824374791144011,
+        "matched_box": [
+          297.88189697265625,
+          194.0076446533203,
+          341.71929931640625,
+          349.64959716796875
+        ],
+        "top_any_conf": 0.9067240357398987,
+        "top_any_iou": 0.8824374791144011,
+        "top_any_box": [
+          297.88189697265625,
+          194.0076446533203,
+          341.71929931640625,
+          349.64959716796875
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d4.0_yaw45.0.png",
+        "gt_box": [
+          298.0380859375,
+          190.088226318359,
+          352.635009765625,
+          356.954650878906
+        ],
+        "matched_conf_iou50": 0.8781143426895142,
+        "matched_iou": 0.7031832831117708,
+        "matched_box": [
+          302.047119140625,
+          194.51248168945312,
+          342.7752685546875,
+          351.8060607910156
+        ],
+        "top_any_conf": 0.8781143426895142,
+        "top_any_iou": 0.7031832831117708,
+        "top_any_box": [
+          302.047119140625,
+          194.51248168945312,
+          342.7752685546875,
+          351.8060607910156
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d4.0_yaw90.0.png",
+        "gt_box": [
+          310.836822509766,
+          191.69123840332,
+          345.243621826172,
+          353.172729492188
+        ],
+        "matched_conf_iou50": 0.9229074120521545,
+        "matched_iou": 0.9535031204485682,
+        "matched_box": [
+          310.87005615234375,
+          194.76513671875,
+          345.33648681640625,
+          349.28515625
+        ],
+        "top_any_conf": 0.9229074120521545,
+        "top_any_iou": 0.9535031204485682,
+        "top_any_box": [
+          310.87005615234375,
+          194.76513671875,
+          345.33648681640625,
+          349.28515625
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d4.0_yaw135.0.png",
+        "gt_box": [
+          298.688262939453,
+          191.719573974609,
+          351.981903076172,
+          353.077667236328
+        ],
+        "matched_conf_iou50": 0.9082765579223633,
+        "matched_iou": 0.8402814883935249,
+        "matched_box": [
+          302.44952392578125,
+          194.56028747558594,
+          350.52410888671875,
+          344.865966796875
+        ],
+        "top_any_conf": 0.9082765579223633,
+        "top_any_iou": 0.8402814883935249,
+        "top_any_box": [
+          302.44952392578125,
+          194.56028747558594,
+          350.52410888671875,
+          344.865966796875
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d4.0_yaw180.0.png",
+        "gt_box": [
+          297.100036621094,
+          193.542556762695,
+          342.211791992188,
+          348.745056152344
+        ],
+        "matched_conf_iou50": 0.9053353071212769,
+        "matched_iou": 0.9090677422857216,
+        "matched_box": [
+          298.3671875,
+          195.17962646484375,
+          341.529296875,
+          342.64227294921875
+        ],
+        "top_any_conf": 0.9053353071212769,
+        "top_any_iou": 0.9090677422857216,
+        "top_any_box": [
+          298.3671875,
+          195.17962646484375,
+          341.529296875,
+          342.64227294921875
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d5.0_yaw0.0.png",
+        "gt_box": [
+          301.646270751953,
+          201.601791381836,
+          338.902679443359,
+          329.837554931641
+        ],
+        "matched_conf_iou50": 0.9013620615005493,
+        "matched_iou": 0.9108944062299096,
+        "matched_box": [
+          302.4134216308594,
+          203.5112762451172,
+          337.7711486816406,
+          326.59307861328125
+        ],
+        "top_any_conf": 0.9013620615005493,
+        "top_any_iou": 0.9108944062299096,
+        "top_any_box": [
+          302.4134216308594,
+          203.5112762451172,
+          337.7711486816406,
+          326.59307861328125
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d5.0_yaw45.0.png",
+        "gt_box": [
+          302.414489746094,
+          200.79328918457,
+          346.427612304688,
+          331.727478027344
+        ],
+        "matched_conf_iou50": 0.8837230205535889,
+        "matched_iou": 0.6941500215690749,
+        "matched_box": [
+          305.31195068359375,
+          203.42547607421875,
+          337.37982177734375,
+          328.16912841796875
+        ],
+        "top_any_conf": 0.8837230205535889,
+        "top_any_iou": 0.6941500215690749,
+        "top_any_box": [
+          305.31195068359375,
+          203.42547607421875,
+          337.37982177734375,
+          328.16912841796875
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d5.0_yaw90.0.png",
+        "gt_box": [
+          312.583465576172,
+          201.828338623047,
+          340.500061035156,
+          329.275299072266
+        ],
+        "matched_conf_iou50": 0.8983194828033447,
+        "matched_iou": 0.95582067569766,
+        "matched_box": [
+          312.4310607910156,
+          203.81459045410156,
+          340.4281311035156,
+          326.5880126953125
+        ],
+        "top_any_conf": 0.8983194828033447,
+        "top_any_iou": 0.95582067569766,
+        "top_any_box": [
+          312.4310607910156,
+          203.81459045410156,
+          340.4281311035156,
+          326.5880126953125
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d5.0_yaw135.0.png",
+        "gt_box": [
+          302.746398925781,
+          201.830123901367,
+          345.911529541016,
+          329.247894287109
+        ],
+        "matched_conf_iou50": 0.8893961906433105,
+        "matched_iou": 0.8162078090090675,
+        "matched_box": [
+          305.6810302734375,
+          203.4597930908203,
+          343.05633544921875,
+          323.56976318359375
+        ],
+        "top_any_conf": 0.8893961906433105,
+        "top_any_iou": 0.8162078090090675,
+        "top_any_box": [
+          305.6810302734375,
+          203.4597930908203,
+          343.05633544921875,
+          323.56976318359375
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_M_2_Medi/d5.0_yaw180.0.png",
+        "gt_box": [
+          301.750549316406,
+          202.982086181641,
+          337.669708251953,
+          326.530426025391
+        ],
+        "matched_conf_iou50": 0.9099662899971008,
+        "matched_iou": 0.9179472507161558,
+        "matched_box": [
+          302.54425048828125,
+          203.83807373046875,
+          337.0035400390625,
+          322.0535888671875
+        ],
+        "top_any_conf": 0.9099662899971008,
+        "top_any_iou": 0.9179472507161558,
+        "top_any_box": [
+          302.54425048828125,
+          203.83807373046875,
+          337.0035400390625,
+          322.0535888671875
+        ]
+      }
+    ],
+    "Asian_F_1_Medi": [
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d2.0_yaw0.0.png",
+        "gt_box": [
+          281.249938964844,
+          154.134048461914,
+          359.570495605469,
+          473.690673828125
+        ],
+        "matched_conf_iou50": 0.9117739796638489,
+        "matched_iou": 0.84648553387522,
+        "matched_box": [
+          284.88604736328125,
+          164.51913452148438,
+          354.23724365234375,
+          470.0036315917969
+        ],
+        "top_any_conf": 0.9117739796638489,
+        "top_any_iou": 0.84648553387522,
+        "top_any_box": [
+          284.88604736328125,
+          164.51913452148438,
+          354.23724365234375,
+          470.0036315917969
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d2.0_yaw45.0.png",
+        "gt_box": [
+          275.338073730469,
+          150.085800170898,
+          371.075561523438,
+          480.0
+        ],
+        "matched_conf_iou50": 0.9186903834342957,
+        "matched_iou": 0.7549032461498365,
+        "matched_box": [
+          281.8458251953125,
+          164.49557495117188,
+          358.6019287109375,
+          475.1384582519531
+        ],
+        "top_any_conf": 0.9186903834342957,
+        "top_any_iou": 0.7549032461498365,
+        "top_any_box": [
+          281.8458251953125,
+          164.49557495117188,
+          358.6019287109375,
+          475.1384582519531
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d2.0_yaw90.0.png",
+        "gt_box": [
+          289.197387695313,
+          154.659896850586,
+          360.766662597656,
+          472.187133789063
+        ],
+        "matched_conf_iou50": 0.901989221572876,
+        "matched_iou": 0.8616360200368797,
+        "matched_box": [
+          292.25250244140625,
+          163.30755615234375,
+          356.87066650390625,
+          466.3314208984375
+        ],
+        "top_any_conf": 0.901989221572876,
+        "top_any_iou": 0.8616360200368797,
+        "top_any_box": [
+          292.25250244140625,
+          163.30755615234375,
+          356.87066650390625,
+          466.3314208984375
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d2.0_yaw135.0.png",
+        "gt_box": [
+          276.081970214844,
+          151.934616088867,
+          370.279846191406,
+          479.579803466797
+        ],
+        "matched_conf_iou50": 0.9275239109992981,
+        "matched_iou": 0.7676294210124985,
+        "matched_box": [
+          281.71270751953125,
+          161.4093017578125,
+          363.02679443359375,
+          452.76983642578125
+        ],
+        "top_any_conf": 0.9275239109992981,
+        "top_any_iou": 0.7676294210124985,
+        "top_any_box": [
+          281.71270751953125,
+          161.4093017578125,
+          363.02679443359375,
+          452.76983642578125
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d2.0_yaw180.0.png",
+        "gt_box": [
+          281.431549072266,
+          156.523773193359,
+          357.881896972656,
+          467.052978515625
+        ],
+        "matched_conf_iou50": 0.922092080116272,
+        "matched_iou": 0.8922457040791382,
+        "matched_box": [
+          282.30645751953125,
+          160.2991943359375,
+          356.39239501953125,
+          446.21002197265625
+        ],
+        "top_any_conf": 0.922092080116272,
+        "top_any_iou": 0.8922457040791382,
+        "top_any_box": [
+          282.30645751953125,
+          160.2991943359375,
+          356.39239501953125,
+          446.21002197265625
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d3.0_yaw0.0.png",
+        "gt_box": [
+          294.930877685547,
+          184.915222167969,
+          345.442474365234,
+          389.813232421875
+        ],
+        "matched_conf_iou50": 0.9038806557655334,
+        "matched_iou": 0.8993182708916938,
+        "matched_box": [
+          296.28363037109375,
+          189.83998107910156,
+          343.36407470703125,
+          387.5377197265625
+        ],
+        "top_any_conf": 0.9038806557655334,
+        "top_any_iou": 0.8993182708916938,
+        "top_any_box": [
+          296.28363037109375,
+          189.83998107910156,
+          343.36407470703125,
+          387.5377197265625
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d3.0_yaw45.0.png",
+        "gt_box": [
+          289.836181640625,
+          183.27165222168,
+          354.019683837891,
+          394.370513916016
+        ],
+        "matched_conf_iou50": 0.8916792273521423,
+        "matched_iou": 0.770084988089248,
+        "matched_box": [
+          294.16632080078125,
+          189.68252563476562,
+          346.57940673828125,
+          388.7536315917969
+        ],
+        "top_any_conf": 0.8916792273521423,
+        "top_any_iou": 0.770084988089248,
+        "top_any_box": [
+          294.16632080078125,
+          189.68252563476562,
+          346.57940673828125,
+          388.7536315917969
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d3.0_yaw90.0.png",
+        "gt_box": [
+          299.367218017578,
+          185.151443481445,
+          346.291534423828,
+          389.371704101563
+        ],
+        "matched_conf_iou50": 0.8753039240837097,
+        "matched_iou": 0.9315089640447829,
+        "matched_box": [
+          300.6165466308594,
+          188.97618103027344,
+          345.9942321777344,
+          385.6929931640625
+        ],
+        "top_any_conf": 0.8753039240837097,
+        "top_any_iou": 0.9315089640447829,
+        "top_any_box": [
+          300.6165466308594,
+          188.97618103027344,
+          345.9942321777344,
+          385.6929931640625
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d3.0_yaw135.0.png",
+        "gt_box": [
+          289.817932128906,
+          183.967758178711,
+          353.966094970703,
+          392.718231201172
+        ],
+        "matched_conf_iou50": 0.9023556113243103,
+        "matched_iou": 0.7899241849251929,
+        "matched_box": [
+          294.047119140625,
+          188.07037353515625,
+          349.2242431640625,
+          379.77740478515625
+        ],
+        "top_any_conf": 0.9023556113243103,
+        "top_any_iou": 0.7899241849251929,
+        "top_any_box": [
+          294.047119140625,
+          188.07037353515625,
+          349.2242431640625,
+          379.77740478515625
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d3.0_yaw180.0.png",
+        "gt_box": [
+          295.153228759766,
+          185.86540222168,
+          345.077423095703,
+          387.590087890625
+        ],
+        "matched_conf_iou50": 0.9231603741645813,
+        "matched_iou": 0.9085685624154402,
+        "matched_box": [
+          295.6335754394531,
+          188.0590362548828,
+          343.9607849121094,
+          377.39630126953125
+        ],
+        "top_any_conf": 0.9231603741645813,
+        "top_any_iou": 0.9085685624154402,
+        "top_any_box": [
+          295.6335754394531,
+          188.0590362548828,
+          343.9607849121094,
+          377.39630126953125
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d4.0_yaw0.0.png",
+        "gt_box": [
+          301.27734375,
+          199.533020019531,
+          338.569122314453,
+          350.261566162109
+        ],
+        "matched_conf_iou50": 0.8980340361595154,
+        "matched_iou": 0.90975882947195,
+        "matched_box": [
+          302.2452697753906,
+          202.3642578125,
+          337.2164611816406,
+          348.5902099609375
+        ],
+        "top_any_conf": 0.8980340361595154,
+        "top_any_iou": 0.90975882947195,
+        "top_any_box": [
+          302.2452697753906,
+          202.3642578125,
+          337.2164611816406,
+          348.5902099609375
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d4.0_yaw45.0.png",
+        "gt_box": [
+          297.022857666016,
+          198.599761962891,
+          345.385223388672,
+          352.781219482422
+        ],
+        "matched_conf_iou50": 0.8836029171943665,
+        "matched_iou": 0.7335059736542815,
+        "matched_box": [
+          301.5562438964844,
+          202.1185302734375,
+          338.5000915527344,
+          350.16607666015625
+        ],
+        "top_any_conf": 0.8836029171943665,
+        "top_any_iou": 0.7335059736542815,
+        "top_any_box": [
+          301.5562438964844,
+          202.1185302734375,
+          338.5000915527344,
+          350.16607666015625
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d4.0_yaw90.0.png",
+        "gt_box": [
+          304.579833984375,
+          199.596572875977,
+          339.278564453125,
+          350.134857177734
+        ],
+        "matched_conf_iou50": 0.8644859790802002,
+        "matched_iou": 0.9322979897538552,
+        "matched_box": [
+          305.1014709472656,
+          201.90760803222656,
+          338.5118713378906,
+          347.666015625
+        ],
+        "top_any_conf": 0.8644859790802002,
+        "top_any_iou": 0.9322979897538552,
+        "top_any_box": [
+          305.1014709472656,
+          201.90760803222656,
+          338.5118713378906,
+          347.666015625
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d4.0_yaw135.0.png",
+        "gt_box": [
+          297.318145751953,
+          198.975341796875,
+          345.585845947266,
+          351.987182617188
+        ],
+        "matched_conf_iou50": 0.9082131385803223,
+        "matched_iou": 0.8392333184531354,
+        "matched_box": [
+          300.6085205078125,
+          200.9119110107422,
+          343.79022216796875,
+          344.44915771484375
+        ],
+        "top_any_conf": 0.9082131385803223,
+        "top_any_iou": 0.8392333184531354,
+        "top_any_box": [
+          300.6085205078125,
+          200.9119110107422,
+          343.79022216796875,
+          344.44915771484375
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d4.0_yaw180.0.png",
+        "gt_box": [
+          301.964050292969,
+          200.043029785156,
+          338.789703369141,
+          349.201934814453
+        ],
+        "matched_conf_iou50": 0.907475471496582,
+        "matched_iou": 0.928664361539612,
+        "matched_box": [
+          302.0460205078125,
+          200.7356414794922,
+          338.1048583984375,
+          342.19989013671875
+        ],
+        "top_any_conf": 0.907475471496582,
+        "top_any_iou": 0.928664361539612,
+        "top_any_box": [
+          302.0460205078125,
+          200.7356414794922,
+          338.1048583984375,
+          342.19989013671875
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d5.0_yaw0.0.png",
+        "gt_box": [
+          305.088745117188,
+          208.101959228516,
+          334.378387451172,
+          327.212677001953
+        ],
+        "matched_conf_iou50": 0.8990700840950012,
+        "matched_iou": 0.9330110975228869,
+        "matched_box": [
+          304.8511962890625,
+          209.5265350341797,
+          333.2822265625,
+          325.89373779296875
+        ],
+        "top_any_conf": 0.8990700840950012,
+        "top_any_iou": 0.9330110975228869,
+        "top_any_box": [
+          304.8511962890625,
+          209.5265350341797,
+          333.2822265625,
+          325.89373779296875
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d5.0_yaw45.0.png",
+        "gt_box": [
+          301.104064941406,
+          207.575668334961,
+          340.075988769531,
+          328.804077148438
+        ],
+        "matched_conf_iou50": 0.8910187482833862,
+        "matched_iou": 0.7287033721803596,
+        "matched_box": [
+          305.1544189453125,
+          209.71688842773438,
+          334.68359375,
+          326.3053894042969
+        ],
+        "top_any_conf": 0.8910187482833862,
+        "top_any_iou": 0.7287033721803596,
+        "top_any_box": [
+          305.1544189453125,
+          209.71688842773438,
+          334.68359375,
+          326.3053894042969
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d5.0_yaw90.0.png",
+        "gt_box": [
+          307.097961425781,
+          208.198257446289,
+          335.348297119141,
+          327.120727539063
+        ],
+        "matched_conf_iou50": 0.8628795742988586,
+        "matched_iou": 0.9402364746885058,
+        "matched_box": [
+          307.81732177734375,
+          209.72271728515625,
+          335.05047607421875,
+          325.71435546875
+        ],
+        "top_any_conf": 0.8628795742988586,
+        "top_any_iou": 0.9402364746885058,
+        "top_any_box": [
+          307.81732177734375,
+          209.72271728515625,
+          335.05047607421875,
+          325.71435546875
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d5.0_yaw135.0.png",
+        "gt_box": [
+          301.636077880859,
+          207.741439819336,
+          340.553100585938,
+          328.331634521484
+        ],
+        "matched_conf_iou50": 0.8878548741340637,
+        "matched_iou": 0.8110911348180473,
+        "matched_box": [
+          304.30645751953125,
+          208.7994384765625,
+          337.71990966796875,
+          322.71942138671875
+        ],
+        "top_any_conf": 0.8878548741340637,
+        "top_any_iou": 0.8110911348180473,
+        "top_any_box": [
+          304.30645751953125,
+          208.7994384765625,
+          337.71990966796875,
+          322.71942138671875
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_1_Medi/d5.0_yaw180.0.png",
+        "gt_box": [
+          305.701080322266,
+          208.367324829102,
+          334.815063476563,
+          326.543609619141
+        ],
+        "matched_conf_iou50": 0.9030693173408508,
+        "matched_iou": 0.9367943934608793,
+        "matched_box": [
+          305.3373718261719,
+          208.9543914794922,
+          334.5448913574219,
+          322.03399658203125
+        ],
+        "top_any_conf": 0.9030693173408508,
+        "top_any_iou": 0.9367943934608793,
+        "top_any_box": [
+          305.3373718261719,
+          208.9543914794922,
+          334.5448913574219,
+          322.03399658203125
+        ]
+      }
+    ],
+    "Asian_F_3_Casual": [
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d2.0_yaw0.0.png",
+        "gt_box": [
+          282.042205810547,
+          157.085739135742,
+          358.687438964844,
+          473.095184326172
+        ],
+        "matched_conf_iou50": 0.9187281131744385,
+        "matched_iou": 0.8638304425546315,
+        "matched_box": [
+          285.296875,
+          163.69818115234375,
+          354.21490478515625,
+          467.2835693359375
+        ],
+        "top_any_conf": 0.9187281131744385,
+        "top_any_iou": 0.8638304425546315,
+        "top_any_box": [
+          285.296875,
+          163.69818115234375,
+          354.21490478515625,
+          467.2835693359375
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d2.0_yaw45.0.png",
+        "gt_box": [
+          277.425689697266,
+          152.930313110352,
+          367.563415527344,
+          480.0
+        ],
+        "matched_conf_iou50": 0.913047730922699,
+        "matched_iou": 0.7132743442353565,
+        "matched_box": [
+          284.1253662109375,
+          164.08656311035156,
+          352.513671875,
+          471.5699462890625
+        ],
+        "top_any_conf": 0.913047730922699,
+        "top_any_iou": 0.7132743442353565,
+        "top_any_box": [
+          284.1253662109375,
+          164.08656311035156,
+          352.513671875,
+          471.5699462890625
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d2.0_yaw90.0.png",
+        "gt_box": [
+          285.74658203125,
+          156.54768371582,
+          356.16259765625,
+          474.583251953125
+        ],
+        "matched_conf_iou50": 0.902174711227417,
+        "matched_iou": 0.9038128010782202,
+        "matched_box": [
+          286.7001953125,
+          162.76673889160156,
+          353.42437744140625,
+          466.1156005859375
+        ],
+        "top_any_conf": 0.902174711227417,
+        "top_any_iou": 0.9038128010782202,
+        "top_any_box": [
+          286.7001953125,
+          162.76673889160156,
+          353.42437744140625,
+          466.1156005859375
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d2.0_yaw135.0.png",
+        "gt_box": [
+          278.487884521484,
+          154.46614074707,
+          367.613739013672,
+          480.0
+        ],
+        "matched_conf_iou50": 0.9220395684242249,
+        "matched_iou": 0.7659357392129617,
+        "matched_box": [
+          283.49151611328125,
+          161.06277465820312,
+          359.19244384765625,
+          454.6188049316406
+        ],
+        "top_any_conf": 0.9220395684242249,
+        "top_any_iou": 0.7659357392129617,
+        "top_any_box": [
+          283.49151611328125,
+          161.06277465820312,
+          359.19244384765625,
+          454.6188049316406
+        ]
+      },
+      {
+        "distance_m": 2.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d2.0_yaw180.0.png",
+        "gt_box": [
+          282.020538330078,
+          155.261993408203,
+          357.322814941406,
+          467.462493896484
+        ],
+        "matched_conf_iou50": 0.9280591607093811,
+        "matched_iou": 0.8813601560573668,
+        "matched_box": [
+          283.89422607421875,
+          159.5897216796875,
+          355.6619873046875,
+          448.30230712890625
+        ],
+        "top_any_conf": 0.9280591607093811,
+        "top_any_iou": 0.8813601560573668,
+        "top_any_box": [
+          283.89422607421875,
+          159.5897216796875,
+          355.6619873046875,
+          448.30230712890625
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d3.0_yaw0.0.png",
+        "gt_box": [
+          295.292755126953,
+          186.578430175781,
+          345.058837890625,
+          390.131988525391
+        ],
+        "matched_conf_iou50": 0.9004892706871033,
+        "matched_iou": 0.9030745297916597,
+        "matched_box": [
+          296.7310791015625,
+          188.9237060546875,
+          343.0350341796875,
+          386.4921875
+        ],
+        "top_any_conf": 0.9004892706871033,
+        "top_any_iou": 0.9030745297916597,
+        "top_any_box": [
+          296.7310791015625,
+          188.9237060546875,
+          343.0350341796875,
+          386.4921875
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d3.0_yaw45.0.png",
+        "gt_box": [
+          291.314208984375,
+          184.864654541016,
+          351.804901123047,
+          395.004486083984
+        ],
+        "matched_conf_iou50": 0.8945335149765015,
+        "matched_iou": 0.7158166773538076,
+        "matched_box": [
+          295.53485107421875,
+          189.2353515625,
+          341.54840087890625,
+          386.9837646484375
+        ],
+        "top_any_conf": 0.8945335149765015,
+        "top_any_iou": 0.7158166773538076,
+        "top_any_box": [
+          295.53485107421875,
+          189.2353515625,
+          341.54840087890625,
+          386.9837646484375
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d3.0_yaw90.0.png",
+        "gt_box": [
+          297.108123779297,
+          186.346374511719,
+          343.342224121094,
+          390.896545410156
+        ],
+        "matched_conf_iou50": 0.7688331007957458,
+        "matched_iou": 0.9113781174547716,
+        "matched_box": [
+          298.351806640625,
+          189.5594482421875,
+          342.28155517578125,
+          385.7608642578125
+        ],
+        "top_any_conf": 0.7688331007957458,
+        "top_any_iou": 0.9113781174547716,
+        "top_any_box": [
+          298.351806640625,
+          189.5594482421875,
+          342.28155517578125,
+          385.7608642578125
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d3.0_yaw135.0.png",
+        "gt_box": [
+          291.833831787109,
+          185.220413208008,
+          352.092895507813,
+          393.42236328125
+        ],
+        "matched_conf_iou50": 0.8775305151939392,
+        "matched_iou": 0.7780558262167449,
+        "matched_box": [
+          295.41448974609375,
+          188.01824951171875,
+          345.99932861328125,
+          380.99169921875
+        ],
+        "top_any_conf": 0.8775305151939392,
+        "top_any_iou": 0.7780558262167449,
+        "top_any_box": [
+          295.41448974609375,
+          188.01824951171875,
+          345.99932861328125,
+          380.99169921875
+        ]
+      },
+      {
+        "distance_m": 3.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d3.0_yaw180.0.png",
+        "gt_box": [
+          295.499420166016,
+          185.429916381836,
+          344.715515136719,
+          387.988677978516
+        ],
+        "matched_conf_iou50": 0.9085560441017151,
+        "matched_iou": 0.9106232292661705,
+        "matched_box": [
+          296.0137939453125,
+          187.53579711914062,
+          343.6676025390625,
+          378.0376892089844
+        ],
+        "top_any_conf": 0.9085560441017151,
+        "top_any_iou": 0.9106232292661705,
+        "top_any_box": [
+          296.0137939453125,
+          187.53579711914062,
+          343.6676025390625,
+          378.0376892089844
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d4.0_yaw0.0.png",
+        "gt_box": [
+          301.504455566406,
+          200.638916015625,
+          338.325164794922,
+          350.759429931641
+        ],
+        "matched_conf_iou50": 0.8828620314598083,
+        "matched_iou": 0.8966573212694137,
+        "matched_box": [
+          302.38507080078125,
+          201.8247833251953,
+          336.26947021484375,
+          348.09600830078125
+        ],
+        "top_any_conf": 0.8828620314598083,
+        "top_any_iou": 0.8966573212694137,
+        "top_any_box": [
+          302.38507080078125,
+          201.8247833251953,
+          336.26947021484375,
+          348.09600830078125
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d4.0_yaw45.0.png",
+        "gt_box": [
+          298.222015380859,
+          199.683212280273,
+          343.751281738281,
+          353.452117919922
+        ],
+        "matched_conf_iou50": 0.8731899857521057,
+        "matched_iou": 0.6955410845175694,
+        "matched_box": [
+          301.54315185546875,
+          202.65139770507812,
+          334.88909912109375,
+          348.6803283691406
+        ],
+        "top_any_conf": 0.8731899857521057,
+        "top_any_iou": 0.6955410845175694,
+        "top_any_box": [
+          301.54315185546875,
+          202.65139770507812,
+          334.88909912109375,
+          348.6803283691406
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d4.0_yaw90.0.png",
+        "gt_box": [
+          302.739349365234,
+          200.470581054688,
+          337.110931396484,
+          351.294860839844
+        ],
+        "matched_conf_iou50": 0.736333966255188,
+        "matched_iou": 0.787178718154915,
+        "matched_box": [
+          306.5140380859375,
+          214.18521118164062,
+          337.0904541015625,
+          347.6471862792969
+        ],
+        "top_any_conf": 0.736333966255188,
+        "top_any_iou": 0.787178718154915,
+        "top_any_box": [
+          306.5140380859375,
+          214.18521118164062,
+          337.0904541015625,
+          347.6471862792969
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d4.0_yaw135.0.png",
+        "gt_box": [
+          298.880279541016,
+          199.646545410156,
+          344.175140380859,
+          352.692016601563
+        ],
+        "matched_conf_iou50": 0.8713764548301697,
+        "matched_iou": 0.8151397534916077,
+        "matched_box": [
+          301.4029541015625,
+          200.76931762695312,
+          340.5440673828125,
+          345.1364440917969
+        ],
+        "top_any_conf": 0.8713764548301697,
+        "top_any_iou": 0.8151397534916077,
+        "top_any_box": [
+          301.4029541015625,
+          200.76931762695312,
+          340.5440673828125,
+          345.1364440917969
+        ]
+      },
+      {
+        "distance_m": 4.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d4.0_yaw180.0.png",
+        "gt_box": [
+          302.269592285156,
+          199.80126953125,
+          338.568328857422,
+          349.723510742188
+        ],
+        "matched_conf_iou50": 0.9001981616020203,
+        "matched_iou": 0.9357829738156793,
+        "matched_box": [
+          302.45587158203125,
+          200.50531005859375,
+          338.05596923828125,
+          343.55322265625
+        ],
+        "top_any_conf": 0.9001981616020203,
+        "top_any_iou": 0.9357829738156793,
+        "top_any_box": [
+          302.45587158203125,
+          200.50531005859375,
+          338.05596923828125,
+          343.55322265625
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 0.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d5.0_yaw0.0.png",
+        "gt_box": [
+          305.244903564453,
+          208.908660888672,
+          334.134002685547,
+          327.731781005859
+        ],
+        "matched_conf_iou50": 0.889473557472229,
+        "matched_iou": 0.9075893259041957,
+        "matched_box": [
+          305.6766357421875,
+          209.8140106201172,
+          332.67138671875,
+          325.22442626953125
+        ],
+        "top_any_conf": 0.889473557472229,
+        "top_any_iou": 0.9075893259041957,
+        "top_any_box": [
+          305.6766357421875,
+          209.8140106201172,
+          332.67138671875,
+          325.22442626953125
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 45.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d5.0_yaw45.0.png",
+        "gt_box": [
+          302.267242431641,
+          208.340576171875,
+          338.798400878906,
+          329.439758300781
+        ],
+        "matched_conf_iou50": 0.8842983245849609,
+        "matched_iou": 0.7194294014579612,
+        "matched_box": [
+          304.6800537109375,
+          209.23849487304688,
+          331.9493408203125,
+          325.9514465332031
+        ],
+        "top_any_conf": 0.8842983245849609,
+        "top_any_iou": 0.7194294014579612,
+        "top_any_box": [
+          304.6800537109375,
+          209.23849487304688,
+          331.9493408203125,
+          325.9514465332031
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 90.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d5.0_yaw90.0.png",
+        "gt_box": [
+          306.166961669922,
+          208.777770996094,
+          333.667358398438,
+          328.043395996094
+        ],
+        "matched_conf_iou50": 0.8117863535881042,
+        "matched_iou": 0.7637088572952329,
+        "matched_box": [
+          308.594970703125,
+          224.69705200195312,
+          333.5283203125,
+          325.1589660644531
+        ],
+        "top_any_conf": 0.8117863535881042,
+        "top_any_iou": 0.7637088572952329,
+        "top_any_box": [
+          308.594970703125,
+          224.69705200195312,
+          333.5283203125,
+          325.1589660644531
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 135.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d5.0_yaw135.0.png",
+        "gt_box": [
+          302.833953857422,
+          208.070236206055,
+          339.436431884766,
+          328.971923828125
+        ],
+        "matched_conf_iou50": 0.887740433216095,
+        "matched_iou": 0.8270747657067951,
+        "matched_box": [
+          304.516357421875,
+          208.57525634765625,
+          336.195068359375,
+          324.11199951171875
+        ],
+        "top_any_conf": 0.887740433216095,
+        "top_any_iou": 0.8270747657067951,
+        "top_any_box": [
+          304.516357421875,
+          208.57525634765625,
+          336.195068359375,
+          324.11199951171875
+        ]
+      },
+      {
+        "distance_m": 5.0,
+        "yaw_deg": 180.0,
+        "image": "D:\\notworLe\\Desktop\\gitvanhub\\Data-Science-Major-Project\\experiments\\results\\valid_gate_v1\\gate2_renders/Asian_F_3_Casual/d5.0_yaw180.0.png",
+        "gt_box": [
+          305.89111328125,
+          208.205413818359,
+          334.678070068359,
+          327.106781005859
+        ],
+        "matched_conf_iou50": 0.9011294841766357,
+        "matched_iou": 0.9280077363782667,
+        "matched_box": [
+          306.2377014160156,
+          208.63365173339844,
+          334.1099548339844,
+          322.59619140625
+        ],
+        "top_any_conf": 0.9011294841766357,
+        "top_any_iou": 0.9280077363782667,
+        "top_any_box": [
+          306.2377014160156,
+          208.63365173339844,
+          334.1099548339844,
+          322.59619140625
+        ]
+      }
+    ]
+  }
+}

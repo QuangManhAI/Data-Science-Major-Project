@@ -1,0 +1,1987 @@
+{
+  "dataset": "digitalrealitylab/HSRD-100",
+  "license": "CC BY 4.0",
+  "base_prefix": "data",
+  "subjects": [
+    {
+      "subject_id": "HSR0015",
+      "path": "data/HSR0015",
+      "person_meta": {},
+      "n_poses": 10,
+      "poses": [
+        {
+          "pose_id": "HSR0015-Body-009",
+          "path": "data/HSR0015/HSR0015-Body-009",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0015/HSR0015-Body-009/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0015/HSR0015-Body-009/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0015/HSR0015-Body-009/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0015-Body-015",
+          "path": "data/HSR0015/HSR0015-Body-015",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0015/HSR0015-Body-015/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0015/HSR0015-Body-015/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0015/HSR0015-Body-015/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0015-Body-023",
+          "path": "data/HSR0015/HSR0015-Body-023",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0015/HSR0015-Body-023/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0015/HSR0015-Body-023/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0015/HSR0015-Body-023/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0015-Body-032",
+          "path": "data/HSR0015/HSR0015-Body-032",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0015/HSR0015-Body-032/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0015/HSR0015-Body-032/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0015/HSR0015-Body-032/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0015-Body-035",
+          "path": "data/HSR0015/HSR0015-Body-035",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0015/HSR0015-Body-035/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0015/HSR0015-Body-035/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0015/HSR0015-Body-035/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0015-Body-049",
+          "path": "data/HSR0015/HSR0015-Body-049",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0015/HSR0015-Body-049/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0015/HSR0015-Body-049/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0015/HSR0015-Body-049/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0015-Body-054",
+          "path": "data/HSR0015/HSR0015-Body-054",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0015/HSR0015-Body-054/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0015/HSR0015-Body-054/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0015/HSR0015-Body-054/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0015-Body-069",
+          "path": "data/HSR0015/HSR0015-Body-069",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0015/HSR0015-Body-069/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0015/HSR0015-Body-069/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0015/HSR0015-Body-069/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0015-Body-070",
+          "path": "data/HSR0015/HSR0015-Body-070",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0015/HSR0015-Body-070/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0015/HSR0015-Body-070/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0015/HSR0015-Body-070/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0015-Body-087",
+          "path": "data/HSR0015/HSR0015-Body-087",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0015/HSR0015-Body-087/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0015/HSR0015-Body-087/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0015/HSR0015-Body-087/source",
+              "size_mb": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject_id": "HSR0023",
+      "path": "data/HSR0023",
+      "person_meta": {},
+      "n_poses": 10,
+      "poses": [
+        {
+          "pose_id": "HSR0023-Body-017",
+          "path": "data/HSR0023/HSR0023-Body-017",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0023/HSR0023-Body-017/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0023/HSR0023-Body-017/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0023/HSR0023-Body-017/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0023-Body-029",
+          "path": "data/HSR0023/HSR0023-Body-029",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0023/HSR0023-Body-029/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0023/HSR0023-Body-029/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0023/HSR0023-Body-029/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0023-Body-042",
+          "path": "data/HSR0023/HSR0023-Body-042",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0023/HSR0023-Body-042/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0023/HSR0023-Body-042/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0023/HSR0023-Body-042/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0023-Body-046",
+          "path": "data/HSR0023/HSR0023-Body-046",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0023/HSR0023-Body-046/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0023/HSR0023-Body-046/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0023/HSR0023-Body-046/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0023-Body-052",
+          "path": "data/HSR0023/HSR0023-Body-052",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0023/HSR0023-Body-052/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0023/HSR0023-Body-052/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0023/HSR0023-Body-052/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0023-Body-053",
+          "path": "data/HSR0023/HSR0023-Body-053",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0023/HSR0023-Body-053/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0023/HSR0023-Body-053/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0023/HSR0023-Body-053/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0023-Body-054",
+          "path": "data/HSR0023/HSR0023-Body-054",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0023/HSR0023-Body-054/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0023/HSR0023-Body-054/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0023/HSR0023-Body-054/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0023-Body-060",
+          "path": "data/HSR0023/HSR0023-Body-060",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0023/HSR0023-Body-060/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0023/HSR0023-Body-060/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0023/HSR0023-Body-060/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0023-Body-071",
+          "path": "data/HSR0023/HSR0023-Body-071",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0023/HSR0023-Body-071/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0023/HSR0023-Body-071/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0023/HSR0023-Body-071/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0023-Body-077",
+          "path": "data/HSR0023/HSR0023-Body-077",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0023/HSR0023-Body-077/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0023/HSR0023-Body-077/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0023/HSR0023-Body-077/source",
+              "size_mb": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject_id": "HSR0027",
+      "path": "data/HSR0027",
+      "person_meta": {},
+      "n_poses": 10,
+      "poses": [
+        {
+          "pose_id": "HSR0027-Body-004",
+          "path": "data/HSR0027/HSR0027-Body-004",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0027/HSR0027-Body-004/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0027/HSR0027-Body-004/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0027/HSR0027-Body-004/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0027-Body-006",
+          "path": "data/HSR0027/HSR0027-Body-006",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0027/HSR0027-Body-006/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0027/HSR0027-Body-006/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0027/HSR0027-Body-006/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0027-Body-015",
+          "path": "data/HSR0027/HSR0027-Body-015",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0027/HSR0027-Body-015/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0027/HSR0027-Body-015/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0027/HSR0027-Body-015/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0027-Body-025",
+          "path": "data/HSR0027/HSR0027-Body-025",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0027/HSR0027-Body-025/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0027/HSR0027-Body-025/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0027/HSR0027-Body-025/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0027-Body-029",
+          "path": "data/HSR0027/HSR0027-Body-029",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0027/HSR0027-Body-029/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0027/HSR0027-Body-029/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0027/HSR0027-Body-029/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0027-Body-038",
+          "path": "data/HSR0027/HSR0027-Body-038",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0027/HSR0027-Body-038/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0027/HSR0027-Body-038/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0027/HSR0027-Body-038/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0027-Body-039",
+          "path": "data/HSR0027/HSR0027-Body-039",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0027/HSR0027-Body-039/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0027/HSR0027-Body-039/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0027/HSR0027-Body-039/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0027-Body-048",
+          "path": "data/HSR0027/HSR0027-Body-048",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0027/HSR0027-Body-048/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0027/HSR0027-Body-048/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0027/HSR0027-Body-048/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0027-Body-053",
+          "path": "data/HSR0027/HSR0027-Body-053",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0027/HSR0027-Body-053/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0027/HSR0027-Body-053/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0027/HSR0027-Body-053/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0027-Body-068",
+          "path": "data/HSR0027/HSR0027-Body-068",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0027/HSR0027-Body-068/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0027/HSR0027-Body-068/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0027/HSR0027-Body-068/source",
+              "size_mb": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject_id": "HSR0028",
+      "path": "data/HSR0028",
+      "person_meta": {},
+      "n_poses": 10,
+      "poses": [
+        {
+          "pose_id": "HSR0028-Body-010",
+          "path": "data/HSR0028/HSR0028-Body-010",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0028/HSR0028-Body-010/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0028/HSR0028-Body-010/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0028/HSR0028-Body-010/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0028-Body-016",
+          "path": "data/HSR0028/HSR0028-Body-016",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0028/HSR0028-Body-016/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0028/HSR0028-Body-016/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0028/HSR0028-Body-016/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0028-Body-021",
+          "path": "data/HSR0028/HSR0028-Body-021",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0028/HSR0028-Body-021/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0028/HSR0028-Body-021/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0028/HSR0028-Body-021/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0028-Body-028",
+          "path": "data/HSR0028/HSR0028-Body-028",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0028/HSR0028-Body-028/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0028/HSR0028-Body-028/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0028/HSR0028-Body-028/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0028-Body-052",
+          "path": "data/HSR0028/HSR0028-Body-052",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0028/HSR0028-Body-052/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0028/HSR0028-Body-052/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0028/HSR0028-Body-052/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0028-Body-053",
+          "path": "data/HSR0028/HSR0028-Body-053",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0028/HSR0028-Body-053/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0028/HSR0028-Body-053/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0028/HSR0028-Body-053/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0028-Body-055",
+          "path": "data/HSR0028/HSR0028-Body-055",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0028/HSR0028-Body-055/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0028/HSR0028-Body-055/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0028/HSR0028-Body-055/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0028-Body-058",
+          "path": "data/HSR0028/HSR0028-Body-058",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0028/HSR0028-Body-058/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0028/HSR0028-Body-058/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0028/HSR0028-Body-058/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0028-Body-062",
+          "path": "data/HSR0028/HSR0028-Body-062",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0028/HSR0028-Body-062/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0028/HSR0028-Body-062/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0028/HSR0028-Body-062/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0028-Body-093",
+          "path": "data/HSR0028/HSR0028-Body-093",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0028/HSR0028-Body-093/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0028/HSR0028-Body-093/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0028/HSR0028-Body-093/source",
+              "size_mb": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject_id": "HSR0040",
+      "path": "data/HSR0040",
+      "person_meta": {},
+      "n_poses": 10,
+      "poses": [
+        {
+          "pose_id": "HSR0040-Body-004",
+          "path": "data/HSR0040/HSR0040-Body-004",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0040/HSR0040-Body-004/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0040/HSR0040-Body-004/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0040/HSR0040-Body-004/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0040-Body-012",
+          "path": "data/HSR0040/HSR0040-Body-012",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0040/HSR0040-Body-012/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0040/HSR0040-Body-012/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0040/HSR0040-Body-012/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0040-Body-023",
+          "path": "data/HSR0040/HSR0040-Body-023",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0040/HSR0040-Body-023/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0040/HSR0040-Body-023/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0040/HSR0040-Body-023/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0040-Body-027",
+          "path": "data/HSR0040/HSR0040-Body-027",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0040/HSR0040-Body-027/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0040/HSR0040-Body-027/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0040/HSR0040-Body-027/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0040-Body-031",
+          "path": "data/HSR0040/HSR0040-Body-031",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0040/HSR0040-Body-031/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0040/HSR0040-Body-031/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0040/HSR0040-Body-031/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0040-Body-032",
+          "path": "data/HSR0040/HSR0040-Body-032",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0040/HSR0040-Body-032/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0040/HSR0040-Body-032/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0040/HSR0040-Body-032/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0040-Body-037",
+          "path": "data/HSR0040/HSR0040-Body-037",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0040/HSR0040-Body-037/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0040/HSR0040-Body-037/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0040/HSR0040-Body-037/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0040-Body-039",
+          "path": "data/HSR0040/HSR0040-Body-039",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0040/HSR0040-Body-039/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0040/HSR0040-Body-039/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0040/HSR0040-Body-039/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0040-Body-074",
+          "path": "data/HSR0040/HSR0040-Body-074",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0040/HSR0040-Body-074/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0040/HSR0040-Body-074/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0040/HSR0040-Body-074/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0040-Body-086",
+          "path": "data/HSR0040/HSR0040-Body-086",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0040/HSR0040-Body-086/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0040/HSR0040-Body-086/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0040/HSR0040-Body-086/source",
+              "size_mb": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject_id": "HSR0042",
+      "path": "data/HSR0042",
+      "person_meta": {},
+      "n_poses": 10,
+      "poses": [
+        {
+          "pose_id": "HSR0042-Body-002",
+          "path": "data/HSR0042/HSR0042-Body-002",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0042/HSR0042-Body-002/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0042/HSR0042-Body-002/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0042/HSR0042-Body-002/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0042-Body-003",
+          "path": "data/HSR0042/HSR0042-Body-003",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0042/HSR0042-Body-003/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0042/HSR0042-Body-003/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0042/HSR0042-Body-003/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0042-Body-007",
+          "path": "data/HSR0042/HSR0042-Body-007",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0042/HSR0042-Body-007/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0042/HSR0042-Body-007/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0042/HSR0042-Body-007/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0042-Body-008",
+          "path": "data/HSR0042/HSR0042-Body-008",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0042/HSR0042-Body-008/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0042/HSR0042-Body-008/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0042/HSR0042-Body-008/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0042-Body-010",
+          "path": "data/HSR0042/HSR0042-Body-010",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0042/HSR0042-Body-010/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0042/HSR0042-Body-010/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0042/HSR0042-Body-010/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0042-Body-011",
+          "path": "data/HSR0042/HSR0042-Body-011",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0042/HSR0042-Body-011/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0042/HSR0042-Body-011/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0042/HSR0042-Body-011/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0042-Body-014",
+          "path": "data/HSR0042/HSR0042-Body-014",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0042/HSR0042-Body-014/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0042/HSR0042-Body-014/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0042/HSR0042-Body-014/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0042-Body-018",
+          "path": "data/HSR0042/HSR0042-Body-018",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0042/HSR0042-Body-018/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0042/HSR0042-Body-018/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0042/HSR0042-Body-018/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0042-Body-043",
+          "path": "data/HSR0042/HSR0042-Body-043",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0042/HSR0042-Body-043/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0042/HSR0042-Body-043/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0042/HSR0042-Body-043/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0042-Body-045",
+          "path": "data/HSR0042/HSR0042-Body-045",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0042/HSR0042-Body-045/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0042/HSR0042-Body-045/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0042/HSR0042-Body-045/source",
+              "size_mb": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject_id": "HSR0081",
+      "path": "data/HSR0081",
+      "person_meta": {},
+      "n_poses": 10,
+      "poses": [
+        {
+          "pose_id": "HSR0081-Body-004",
+          "path": "data/HSR0081/HSR0081-Body-004",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0081/HSR0081-Body-004/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0081/HSR0081-Body-004/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0081/HSR0081-Body-004/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0081-Body-010",
+          "path": "data/HSR0081/HSR0081-Body-010",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0081/HSR0081-Body-010/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0081/HSR0081-Body-010/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0081/HSR0081-Body-010/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0081-Body-011",
+          "path": "data/HSR0081/HSR0081-Body-011",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0081/HSR0081-Body-011/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0081/HSR0081-Body-011/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0081/HSR0081-Body-011/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0081-Body-014",
+          "path": "data/HSR0081/HSR0081-Body-014",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0081/HSR0081-Body-014/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0081/HSR0081-Body-014/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0081/HSR0081-Body-014/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0081-Body-020",
+          "path": "data/HSR0081/HSR0081-Body-020",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0081/HSR0081-Body-020/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0081/HSR0081-Body-020/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0081/HSR0081-Body-020/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0081-Body-033",
+          "path": "data/HSR0081/HSR0081-Body-033",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0081/HSR0081-Body-033/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0081/HSR0081-Body-033/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0081/HSR0081-Body-033/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0081-Body-034",
+          "path": "data/HSR0081/HSR0081-Body-034",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0081/HSR0081-Body-034/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0081/HSR0081-Body-034/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0081/HSR0081-Body-034/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0081-Body-050",
+          "path": "data/HSR0081/HSR0081-Body-050",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0081/HSR0081-Body-050/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0081/HSR0081-Body-050/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0081/HSR0081-Body-050/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0081-Body-054",
+          "path": "data/HSR0081/HSR0081-Body-054",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0081/HSR0081-Body-054/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0081/HSR0081-Body-054/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0081/HSR0081-Body-054/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0081-Body-074",
+          "path": "data/HSR0081/HSR0081-Body-074",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0081/HSR0081-Body-074/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0081/HSR0081-Body-074/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0081/HSR0081-Body-074/source",
+              "size_mb": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject_id": "HSR0102",
+      "path": "data/HSR0102",
+      "person_meta": {},
+      "n_poses": 10,
+      "poses": [
+        {
+          "pose_id": "HSR0102-Body-019",
+          "path": "data/HSR0102/HSR0102-Body-019",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0102/HSR0102-Body-019/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0102/HSR0102-Body-019/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0102/HSR0102-Body-019/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0102-Body-020",
+          "path": "data/HSR0102/HSR0102-Body-020",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0102/HSR0102-Body-020/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0102/HSR0102-Body-020/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0102/HSR0102-Body-020/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0102-Body-022",
+          "path": "data/HSR0102/HSR0102-Body-022",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0102/HSR0102-Body-022/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0102/HSR0102-Body-022/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0102/HSR0102-Body-022/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0102-Body-034",
+          "path": "data/HSR0102/HSR0102-Body-034",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0102/HSR0102-Body-034/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0102/HSR0102-Body-034/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0102/HSR0102-Body-034/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0102-Body-040",
+          "path": "data/HSR0102/HSR0102-Body-040",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0102/HSR0102-Body-040/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0102/HSR0102-Body-040/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0102/HSR0102-Body-040/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0102-Body-042",
+          "path": "data/HSR0102/HSR0102-Body-042",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0102/HSR0102-Body-042/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0102/HSR0102-Body-042/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0102/HSR0102-Body-042/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0102-Body-043",
+          "path": "data/HSR0102/HSR0102-Body-043",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0102/HSR0102-Body-043/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0102/HSR0102-Body-043/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0102/HSR0102-Body-043/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0102-Body-048",
+          "path": "data/HSR0102/HSR0102-Body-048",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0102/HSR0102-Body-048/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0102/HSR0102-Body-048/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0102/HSR0102-Body-048/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0102-Body-052",
+          "path": "data/HSR0102/HSR0102-Body-052",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0102/HSR0102-Body-052/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0102/HSR0102-Body-052/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0102/HSR0102-Body-052/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0102-Body-073",
+          "path": "data/HSR0102/HSR0102-Body-073",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0102/HSR0102-Body-073/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0102/HSR0102-Body-073/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0102/HSR0102-Body-073/source",
+              "size_mb": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject_id": "HSR0112",
+      "path": "data/HSR0112",
+      "person_meta": {},
+      "n_poses": 10,
+      "poses": [
+        {
+          "pose_id": "HSR0112-Body-007",
+          "path": "data/HSR0112/HSR0112-Body-007",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0112/HSR0112-Body-007/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0112/HSR0112-Body-007/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0112/HSR0112-Body-007/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0112-Body-018",
+          "path": "data/HSR0112/HSR0112-Body-018",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0112/HSR0112-Body-018/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0112/HSR0112-Body-018/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0112/HSR0112-Body-018/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0112-Body-023",
+          "path": "data/HSR0112/HSR0112-Body-023",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0112/HSR0112-Body-023/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0112/HSR0112-Body-023/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0112/HSR0112-Body-023/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0112-Body-036",
+          "path": "data/HSR0112/HSR0112-Body-036",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0112/HSR0112-Body-036/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0112/HSR0112-Body-036/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0112/HSR0112-Body-036/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0112-Body-044",
+          "path": "data/HSR0112/HSR0112-Body-044",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0112/HSR0112-Body-044/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0112/HSR0112-Body-044/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0112/HSR0112-Body-044/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0112-Body-045",
+          "path": "data/HSR0112/HSR0112-Body-045",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0112/HSR0112-Body-045/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0112/HSR0112-Body-045/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0112/HSR0112-Body-045/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0112-Body-062",
+          "path": "data/HSR0112/HSR0112-Body-062",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0112/HSR0112-Body-062/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0112/HSR0112-Body-062/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0112/HSR0112-Body-062/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0112-Body-065",
+          "path": "data/HSR0112/HSR0112-Body-065",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0112/HSR0112-Body-065/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0112/HSR0112-Body-065/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0112/HSR0112-Body-065/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0112-Body-074",
+          "path": "data/HSR0112/HSR0112-Body-074",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0112/HSR0112-Body-074/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0112/HSR0112-Body-074/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0112/HSR0112-Body-074/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0112-Body-078",
+          "path": "data/HSR0112/HSR0112-Body-078",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0112/HSR0112-Body-078/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0112/HSR0112-Body-078/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0112/HSR0112-Body-078/source",
+              "size_mb": 0.0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "subject_id": "HSR0161",
+      "path": "data/HSR0161",
+      "person_meta": {},
+      "n_poses": 10,
+      "poses": [
+        {
+          "pose_id": "HSR0161-Body-002",
+          "path": "data/HSR0161/HSR0161-Body-002",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0161/HSR0161-Body-002/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0161/HSR0161-Body-002/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0161/HSR0161-Body-002/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0161-Body-006",
+          "path": "data/HSR0161/HSR0161-Body-006",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0161/HSR0161-Body-006/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0161/HSR0161-Body-006/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0161/HSR0161-Body-006/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0161-Body-007",
+          "path": "data/HSR0161/HSR0161-Body-007",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0161/HSR0161-Body-007/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0161/HSR0161-Body-007/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0161/HSR0161-Body-007/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0161-Body-009",
+          "path": "data/HSR0161/HSR0161-Body-009",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0161/HSR0161-Body-009/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0161/HSR0161-Body-009/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0161/HSR0161-Body-009/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0161-Body-010",
+          "path": "data/HSR0161/HSR0161-Body-010",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0161/HSR0161-Body-010/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0161/HSR0161-Body-010/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0161/HSR0161-Body-010/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0161-Body-011",
+          "path": "data/HSR0161/HSR0161-Body-011",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0161/HSR0161-Body-011/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0161/HSR0161-Body-011/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0161/HSR0161-Body-011/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0161-Body-012",
+          "path": "data/HSR0161/HSR0161-Body-012",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0161/HSR0161-Body-012/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0161/HSR0161-Body-012/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0161/HSR0161-Body-012/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0161-Body-013",
+          "path": "data/HSR0161/HSR0161-Body-013",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0161/HSR0161-Body-013/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0161/HSR0161-Body-013/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0161/HSR0161-Body-013/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0161-Body-014",
+          "path": "data/HSR0161/HSR0161-Body-014",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0161/HSR0161-Body-014/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0161/HSR0161-Body-014/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0161/HSR0161-Body-014/source",
+              "size_mb": 0.0
+            }
+          }
+        },
+        {
+          "pose_id": "HSR0161-Body-015",
+          "path": "data/HSR0161/HSR0161-Body-015",
+          "pose_meta": {},
+          "files": {
+            "metadata": {
+              "path": "data/HSR0161/HSR0161-Body-015/metadata",
+              "size_mb": 0.0
+            },
+            "scans": {
+              "path": "data/HSR0161/HSR0161-Body-015/scans",
+              "size_mb": 0.0
+            },
+            "source": {
+              "path": "data/HSR0161/HSR0161-Body-015/source",
+              "size_mb": 0.0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

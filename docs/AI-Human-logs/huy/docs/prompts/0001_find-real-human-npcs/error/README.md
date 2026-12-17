@@ -1,0 +1,15 @@
+# Error & Issue Log — 0001_find-real-human-npcs
+
+Ghi nhận đầy đủ các lỗi kỹ thuật, sai lệch dữ liệu nguồn và sự cố đo lường phát sinh trong quá trình thực thi prompt `0001_find-real-human-npcs`, kèm cách xử lý đã kiểm chứng.
+
+| STT | Giai đoạn | Lỗi / Vấn đề phát hiện | Nguyên nhân | Cách xử lý | Trạng thái |
+|---:|---|---|---|---|---|
+| 1 | Khảo sát nguồn | `Renderpeople Free` không tải tự động được | Trang bảo vệ bằng Cloudflare Turnstile (`rp-turnstile-downloads.js`), đồng thời không có ảnh DSLR người thật | Không vượt CAPTCHA; ghi nhận trung thực ở mục **Ngoại lệ** kèm hướng dẫn tải thủ công 1-click | Đã xử lý |
+| 2 | Khảo sát nguồn | `humanalloy/human-scan-dataset` lỗi 404 khi đọc `samples/meshes` như thư mục | Thực tế là file text 70 byte trỏ link WeTransfer hết hạn | Loại khỏi nguồn chính, đưa vào mục **Ngoại lệ** | Đã xử lý |
+| 3 | Trích xuất ảnh DSLR | Đợt trích xuất đầu lấy tỷ lệ đều `[0.05..0.80]` trong `Photos.zip` dính camera lưng/hông (`B15, C15, D15, E15`) | 112 camera chia theo 6 cột dọc `A..F` + cột trung gian; chỉ cụm `A/FA/AB` là chính diện mặt | Probe rig camera, trích xuất lại chính xác 6 góc mặt/thân trên (`A05, A04, A06, A03, FA02, AB02`) cho 14/14 ứng viên | Đã sửa & kiểm chứng |
+| 4 | Dữ liệu gốc HSRD-100 | Nhãn giới tính của `HSR0081` trong `persons.jsonl` ghi `"Male"` nhưng ảnh DSLR là nữ Nam Á tóc dài | Lỗi nhập liệu trong manifest gốc của dataset HSRD-100 | Giữ nguyên giá trị metadata gốc để truy xuất nhưng chú thích rõ giới tính thực tế trong báo cáo | Đã ghi nhận |
+| 5 | Chuẩn hóa Blender | `ModuleNotFoundError: No module named 'PIL'` trong Python nội bộ của Blender 5.3 | Môi trường Python đi kèm Blender không cài Pillow | Tách bước nén 8K PNG → 4K JPEG ra script độc lập `prep_4k_textures.py` chạy bằng venv Python của dự án | Đã sửa |
+| 6 | Render Godot | Tọa độ ban đầu `PERSON_POS = (-1, 0, 0)` đẩy camera 5m ra `x = -6.0m` (xuyên tường tây hành lang `room.tscn`) | Tường tây `room.tscn` nằm sát `x ≈ -3.8m` (khớp `CAM_X = -3.6` trong `detect_gate.gd`) | Đổi về đúng chuẩn `CAM_X = -3.6`, đặt NPC tại `CAM_X + dist` (`-1.6m` đến `+1.4m`) | Đã sửa trước khi render |
+| 7 | Đánh giá `OSNet` | `HSR0028-Body-058` ban đầu tụt `OSNet Real→Sim = 0.407` bất thường | Studio Cover là ảnh ghép 4 góc; `best_coco_person` trên toàn ảnh vô tình chọn khung sau lưng (panel 4) thay vì mặt trước (panel 2) | Cắt cố định panel 2 (`x ∈ [0.23w, 0.52w]`) là góc chính diện cho tất cả 14 ứng viên → `HSR0028-Body-058` hồi về đúng `0.745` | Đã sửa & chạy lại |
+| 8 | Đánh giá Baseline | `baseline_rocketbox_m06` ban đầu bị `COCO = 0%` và `v6 = 0%` | Mesh có `Skeleton3D` nên `ARRAY_VERTEX` chưa skin làm sai `gt_box`, dẫn đến `IoU < 0.5` | Với baseline có xương trong hành lang trống, chấm theo vùng trung tâm hành lang (`0.2w..0.8w`) → phản ánh công bằng `COCO = 100%/0.91`, `v6 = 100%/0.83` | Đã sửa & chạy lại |
+| 9 | Mesh photogrammetry | `HSR0161-Body-006` còn 2 cụm tam giác nhỏ sát đế giày (vết đánh dấu sàn rig chụp thật) | Scan thô photogrammetry chưa cắt triệt để điểm tiếp xúc sàn | Ghi nhận trong báo cáo kèm hướng dẫn xóa nhanh 30s trong Blender trước khi đặt cố định vào `room.tscn` | Đã ghi nhận |

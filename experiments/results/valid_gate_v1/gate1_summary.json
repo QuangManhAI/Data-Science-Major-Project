@@ -1,0 +1,92 @@
+[
+  {
+    "avatar": "Asian_F_1_Medi",
+    "height_m": 1.65,
+    "aabb_min_y": 0.0,
+    "scale_pass": true,
+    "facing_pass": true,
+    "eye_ahead_head_z": 0.0583,
+    "texture_pass": true,
+    "rig_pass": true,
+    "walk_foot_stride_dz": 0.6421,
+    "has_bip01_head": false,
+    "has_head": true,
+    "blender_godot_diff": {
+      "delta_L_star": 7.39,
+      "delta_chroma_ab": 0.98,
+      "crop_mae_rgb": 20.54
+    }
+  },
+  {
+    "avatar": "Asian_F_3_Casual",
+    "height_m": 1.65,
+    "aabb_min_y": -0.0,
+    "scale_pass": true,
+    "facing_pass": true,
+    "eye_ahead_head_z": 0.0585,
+    "texture_pass": true,
+    "rig_pass": true,
+    "walk_foot_stride_dz": 0.6819,
+    "has_bip01_head": false,
+    "has_head": true,
+    "blender_godot_diff": {
+      "delta_L_star": 7.87,
+      "delta_chroma_ab": 0.87,
+      "crop_mae_rgb": 20.88
+    }
+  },
+  {
+    "avatar": "Asian_M_1_Casual",
+    "height_m": 1.72,
+    "aabb_min_y": -0.0,
+    "scale_pass": true,
+    "facing_pass": true,
+    "eye_ahead_head_z": 0.0667,
+    "texture_pass": true,
+    "rig_pass": true,
+    "walk_foot_stride_dz": 0.6821,
+    "has_bip01_head": false,
+    "has_head": true,
+    "blender_godot_diff": {
+      "delta_L_star": 7.48,
+      "delta_chroma_ab": 0.73,
+      "crop_mae_rgb": 20.08
+    }
+  },
+  {
+    "avatar": "Asian_M_2_Casual",
+    "height_m": 1.72,
+    "aabb_min_y": 0.0,
+    "scale_pass": true,
+    "facing_pass": true,
+    "eye_ahead_head_z": 0.0679,
+    "texture_pass": true,
+    "rig_pass": true,
+    "walk_foot_stride_dz": 0.7034,
+    "has_bip01_head": false,
+    "has_head": true,
+    "blender_godot_diff": {
+      "delta_L_star": 7.21,
+      "delta_chroma_ab": 0.92,
+      "crop_mae_rgb": 20.08
+    }
+  },
+  {
+    "avatar": "Asian_M_2_Medi",
+    "height_m": 1.72,
+    "aabb_min_y": 0.0,
+    "scale_pass": true,
+    "facing_pass": true,
+    "eye_ahead_head_z": 0.0676,
+    "texture_pass": true,
+    "rig_pass": true,
+    "walk_foot_stride_dz": 0.6342,
+    "has_bip01_head": false,
+    "has_head": true,
+    "blender_godot_diff": {
+      "delta_L_star": 7.2,
+      "delta_chroma_ab": 0.83,
+      "crop_mae_rgb": 20.18
+    }
+  }
+]

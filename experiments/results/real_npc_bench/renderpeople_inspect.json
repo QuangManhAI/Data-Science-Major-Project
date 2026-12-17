@@ -1,0 +1,30 @@
+{
+  "rp_names": [
+    "rp_dl",
+    "rp_freemodels_bar_english",
+    "rp_images",
+    "rp_site_images"
+  ],
+  "download_links": [
+    "https://renderpeople.com/free-3d-people/",
+    "https://renderpeople.com/free-3d-people/#breadcrumb",
+    "https://renderpeople.com/free-3d-people/#primaryimage",
+    "https://renderpeople.com/wp-content/plugins/renderpeople-turnstile/assets/rp-turnstile-downloads.js?ver=2.0.0",
+    "https://renderpeople.com/wp-content/uploads/renderpeople_free_new_posed_people.jpg",
+    "https://renderpeople.com/wp-content/uploads/renderpeople_free_posed_people_plus-1.jpg",
+    "https://renderpeople.com/wp-content/uploads/rp_images/rp_site_images/freebies_header_notredame_01.jpg);background-repeat:no-repeat;background-position:center",
+    "https://renderpeople.com/wp-content/uploads/rp_images/rp_site_images/renderpeople_free_3d_people_2025.jpg",
+    "https://renderpeople.com/wp-content/uploads/rp_images/rp_site_images/renderpeople_free_4d_people_clay_low.mp4",
+    "https://renderpeople.com/wp-content/uploads/rp_images/rp_site_images/renderpeople_free_4d_people_low.mp4",
+    "https://renderpeople.com/wp-content/uploads/rp_images/rp_site_images/renderpeople_free_animated_people_low.mp4",
+    "https://renderpeople.com/wp-content/uploads/rp_images/rp_site_images/renderpeople_free_posed_people.jpg",
+    "https://renderpeople.com/wp-content/uploads/rp_images/rp_site_images/renderpeople_free_posed_people_clay.jpg",
+    "https://renderpeople.com/wp-content/uploads/rp_images/rp_site_images/renderpeople_free_rigged_people.jpg",
+    "https://renderpeople.com/wp-content/uploads/rp_images/rp_site_images/renderpeople_free_rigged_people_clay.jpg",
+    "https://renderpeople.com/wp-content/uploads/rp_images/rp_site_images/rp_freemodels_bar_english.png",
+    "https://renderpeople.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Frenderpeople.com%2Ffree-3d-people%2F",
+    "https://renderpeople.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Frenderpeople.com%2Ffree-3d-people%2F&#038;format=xml"
+  ],
+  "has_captcha": true,
+  "has_form": true
+}

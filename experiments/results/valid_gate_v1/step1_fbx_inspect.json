@@ -1,0 +1,2944 @@
+[
+  {
+    "file": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbx",
+    "height": 1.8123480792314766,
+    "z_min": -7.107565380692904e-08,
+    "z_max": 1.8123480081558228,
+    "x_range": [
+      -0.8692809343338013,
+      0.8692815899848938
+    ],
+    "y_range": [
+      -0.25826507806777954,
+      0.09511716663837433
+    ],
+    "unit_scale": 1.0,
+    "armatures": [
+      {
+        "name": "Reference",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          0.9999997615814209,
+          0.9999997615814209
+        ],
+        "rot_euler": [
+          -1.5707966089248657,
+          0.0,
+          0.0
+        ],
+        "bone_count": 84,
+        "bones": [
+          "Hips",
+          "Spine",
+          "Spine1",
+          "Spine2",
+          "Neck",
+          "Head",
+          "HeadEnd",
+          "HeadEnd_end",
+          "RightEye",
+          "RightEye_end",
+          "LeftEye",
+          "LeftEye_end",
+          "RightShoulder",
+          "RightArm",
+          "RightForeArm",
+          "RightHand",
+          "RightFingerBase",
+          "RightHandThumb1",
+          "RightHandThumb2",
+          "RightHandThumb3",
+          "RightHandThumb4",
+          "RightHandThumb4_end",
+          "RightHandMiddle1",
+          "RightHandMiddle2",
+          "RightHandMiddle3",
+          "RightHandMiddle4",
+          "RightHandMiddle4_end",
+          "RightHandRing1",
+          "RightHandRing2",
+          "RightHandRing3",
+          "RightHandRing4",
+          "RightHandRing4_end",
+          "RightHandPinky1",
+          "RightHandPinky2",
+          "RightHandPinky3",
+          "RightHandPinky4",
+          "RightHandPinky4_end",
+          "RightHandIndex1",
+          "RightHandIndex2",
+          "RightHandIndex3",
+          "RightHandIndex4",
+          "RightHandIndex4_end",
+          "LeftShoulder",
+          "LeftArm",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftFingerBase",
+          "LeftHandThumb1",
+          "LeftHandThumb2",
+          "LeftHandThumb3",
+          "LeftHandThumb4",
+          "LeftHandThumb4_end",
+          "LeftHandMiddle1",
+          "LeftHandMiddle2",
+          "LeftHandMiddle3",
+          "LeftHandMiddle4",
+          "LeftHandMiddle4_end",
+          "LeftHandRing1",
+          "LeftHandRing2",
+          "LeftHandRing3",
+          "LeftHandRing4",
+          "LeftHandRing4_end",
+          "LeftHandPinky1",
+          "LeftHandPinky2",
+          "LeftHandPinky3",
+          "LeftHandPinky4",
+          "LeftHandPinky4_end",
+          "LeftHandIndex1",
+          "LeftHandIndex2",
+          "LeftHandIndex3",
+          "LeftHandIndex4",
+          "LeftHandIndex4_end",
+          "RightUpLeg",
+          "RightLeg",
+          "RightFoot",
+          "RightToeBase",
+          "RightToeEnd",
+          "RightToeEnd_end",
+          "LeftUpLeg",
+          "LeftLeg",
+          "LeftFoot",
+          "LeftToeBase",
+          "LeftToeEnd",
+          "LeftToeEnd_end"
+        ]
+      }
+    ],
+    "meshes": [
+      {
+        "name": "H_DDS_HighRes",
+        "verts": 20951,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_R_eye",
+        "verts": 201,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_R_gland",
+        "verts": 114,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_TeethDown",
+        "verts": 4125,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_TeethUp",
+        "verts": 3817,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_L_gland",
+        "verts": 114,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_L_eye",
+        "verts": 201,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "landmarks": {
+      "Head": {
+        "head": [
+          -0.0,
+          -0.0614,
+          1.6237
+        ],
+        "tail": [
+          -0.0,
+          -0.1149,
+          1.7383
+        ]
+      },
+      "LeftEye": {
+        "head": [
+          0.0307,
+          -0.1317,
+          1.6798
+        ],
+        "tail": [
+          0.0614,
+          -0.2019,
+          1.7358
+        ]
+      },
+      "RightEye": {
+        "head": [
+          -0.0307,
+          -0.1317,
+          1.6798
+        ],
+        "tail": [
+          -0.0614,
+          -0.2019,
+          1.7359
+        ]
+      },
+      "LeftToeBase": {
+        "head": [
+          0.0814,
+          -0.1824,
+          0.0378
+        ],
+        "tail": [
+          0.0803,
+          -0.2582,
+          0.0165
+        ]
+      },
+      "RightToeBase": {
+        "head": [
+          -0.0814,
+          -0.1824,
+          0.0378
+        ],
+        "tail": [
+          -0.0803,
+          -0.2582,
+          0.0165
+        ]
+      }
+    }
+  },
+  {
+    "file": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbx",
+    "height": 1.796771417416629,
+    "z_min": 1.0892004098650432e-07,
+    "z_max": 1.79677152633667,
+    "x_range": [
+      -0.8692972660064697,
+      0.8692986369132996
+    ],
+    "y_range": [
+      -0.2532891631126404,
+      0.09638699889183044
+    ],
+    "unit_scale": 1.0,
+    "armatures": [
+      {
+        "name": "Reference",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          0.9999997615814209,
+          0.9999997615814209
+        ],
+        "rot_euler": [
+          -1.5707966089248657,
+          0.0,
+          0.0
+        ],
+        "bone_count": 84,
+        "bones": [
+          "Hips",
+          "Spine",
+          "Spine1",
+          "Spine2",
+          "Neck",
+          "Head",
+          "HeadEnd",
+          "HeadEnd_end",
+          "RightEye",
+          "RightEye_end",
+          "LeftEye",
+          "LeftEye_end",
+          "RightShoulder",
+          "RightArm",
+          "RightForeArm",
+          "RightHand",
+          "RightFingerBase",
+          "RightHandThumb1",
+          "RightHandThumb2",
+          "RightHandThumb3",
+          "RightHandThumb4",
+          "RightHandThumb4_end",
+          "RightHandMiddle1",
+          "RightHandMiddle2",
+          "RightHandMiddle3",
+          "RightHandMiddle4",
+          "RightHandMiddle4_end",
+          "RightHandRing1",
+          "RightHandRing2",
+          "RightHandRing3",
+          "RightHandRing4",
+          "RightHandRing4_end",
+          "RightHandPinky1",
+          "RightHandPinky2",
+          "RightHandPinky3",
+          "RightHandPinky4",
+          "RightHandPinky4_end",
+          "RightHandIndex1",
+          "RightHandIndex2",
+          "RightHandIndex3",
+          "RightHandIndex4",
+          "RightHandIndex4_end",
+          "LeftShoulder",
+          "LeftArm",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftFingerBase",
+          "LeftHandThumb1",
+          "LeftHandThumb2",
+          "LeftHandThumb3",
+          "LeftHandThumb4",
+          "LeftHandThumb4_end",
+          "LeftHandMiddle1",
+          "LeftHandMiddle2",
+          "LeftHandMiddle3",
+          "LeftHandMiddle4",
+          "LeftHandMiddle4_end",
+          "LeftHandRing1",
+          "LeftHandRing2",
+          "LeftHandRing3",
+          "LeftHandRing4",
+          "LeftHandRing4_end",
+          "LeftHandPinky1",
+          "LeftHandPinky2",
+          "LeftHandPinky3",
+          "LeftHandPinky4",
+          "LeftHandPinky4_end",
+          "LeftHandIndex1",
+          "LeftHandIndex2",
+          "LeftHandIndex3",
+          "LeftHandIndex4",
+          "LeftHandIndex4_end",
+          "RightUpLeg",
+          "RightLeg",
+          "RightFoot",
+          "RightToeBase",
+          "RightToeEnd",
+          "RightToeEnd_end",
+          "LeftUpLeg",
+          "LeftLeg",
+          "LeftFoot",
+          "LeftToeBase",
+          "LeftToeEnd",
+          "LeftToeEnd_end"
+        ]
+      }
+    ],
+    "meshes": [
+      {
+        "name": "h_TeethDown",
+        "verts": 4125,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_R_eye",
+        "verts": 201,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "H_DDS_HighRes",
+        "verts": 20951,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_R_gland",
+        "verts": 114,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_TeethUp",
+        "verts": 3817,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_L_gland",
+        "verts": 114,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_L_eye",
+        "verts": 201,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Casual_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_color.jpg"
+              },
+              {
+                "name": "A_M_Casual_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "landmarks": {
+      "Head": {
+        "head": [
+          -0.0,
+          -0.0621,
+          1.6153
+        ],
+        "tail": [
+          -0.0,
+          -0.1159,
+          1.7268
+        ]
+      },
+      "LeftEye": {
+        "head": [
+          0.0305,
+          -0.1329,
+          1.6719
+        ],
+        "tail": [
+          0.0611,
+          -0.2037,
+          1.7285
+        ]
+      },
+      "RightEye": {
+        "head": [
+          -0.0305,
+          -0.1329,
+          1.6719
+        ],
+        "tail": [
+          -0.0611,
+          -0.2037,
+          1.7285
+        ]
+      },
+      "LeftToeBase": {
+        "head": [
+          0.0795,
+          -0.1789,
+          0.034
+        ],
+        "tail": [
+          0.0796,
+          -0.2525,
+          0.0153
+        ]
+      },
+      "RightToeBase": {
+        "head": [
+          -0.0795,
+          -0.1789,
+          0.034
+        ],
+        "tail": [
+          -0.0796,
+          -0.2525,
+          0.0153
+        ]
+      }
+    }
+  },
+  {
+    "file": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbx",
+    "height": 1.8028417370652718,
+    "z_min": -7.370467614009613e-08,
+    "z_max": 1.8028416633605957,
+    "x_range": [
+      -0.8702687621116638,
+      0.8702706694602966
+    ],
+    "y_range": [
+      -0.25644248723983765,
+      0.11288787424564362
+    ],
+    "unit_scale": 1.0,
+    "armatures": [
+      {
+        "name": "Reference",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          0.9999997615814209,
+          0.9999997615814209
+        ],
+        "rot_euler": [
+          -1.5707966089248657,
+          0.0,
+          0.0
+        ],
+        "bone_count": 84,
+        "bones": [
+          "Hips",
+          "Spine",
+          "Spine1",
+          "Spine2",
+          "Neck",
+          "Head",
+          "HeadEnd",
+          "HeadEnd_end",
+          "RightEye",
+          "RightEye_end",
+          "LeftEye",
+          "LeftEye_end",
+          "RightShoulder",
+          "RightArm",
+          "RightForeArm",
+          "RightHand",
+          "RightFingerBase",
+          "RightHandThumb1",
+          "RightHandThumb2",
+          "RightHandThumb3",
+          "RightHandThumb4",
+          "RightHandThumb4_end",
+          "RightHandMiddle1",
+          "RightHandMiddle2",
+          "RightHandMiddle3",
+          "RightHandMiddle4",
+          "RightHandMiddle4_end",
+          "RightHandRing1",
+          "RightHandRing2",
+          "RightHandRing3",
+          "RightHandRing4",
+          "RightHandRing4_end",
+          "RightHandPinky1",
+          "RightHandPinky2",
+          "RightHandPinky3",
+          "RightHandPinky4",
+          "RightHandPinky4_end",
+          "RightHandIndex1",
+          "RightHandIndex2",
+          "RightHandIndex3",
+          "RightHandIndex4",
+          "RightHandIndex4_end",
+          "LeftShoulder",
+          "LeftArm",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftFingerBase",
+          "LeftHandThumb1",
+          "LeftHandThumb2",
+          "LeftHandThumb3",
+          "LeftHandThumb4",
+          "LeftHandThumb4_end",
+          "LeftHandMiddle1",
+          "LeftHandMiddle2",
+          "LeftHandMiddle3",
+          "LeftHandMiddle4",
+          "LeftHandMiddle4_end",
+          "LeftHandRing1",
+          "LeftHandRing2",
+          "LeftHandRing3",
+          "LeftHandRing4",
+          "LeftHandRing4_end",
+          "LeftHandPinky1",
+          "LeftHandPinky2",
+          "LeftHandPinky3",
+          "LeftHandPinky4",
+          "LeftHandPinky4_end",
+          "LeftHandIndex1",
+          "LeftHandIndex2",
+          "LeftHandIndex3",
+          "LeftHandIndex4",
+          "LeftHandIndex4_end",
+          "RightUpLeg",
+          "RightLeg",
+          "RightFoot",
+          "RightToeBase",
+          "RightToeEnd",
+          "RightToeEnd_end",
+          "LeftUpLeg",
+          "LeftLeg",
+          "LeftFoot",
+          "LeftToeBase",
+          "LeftToeEnd",
+          "LeftToeEnd_end"
+        ]
+      }
+    ],
+    "meshes": [
+      {
+        "name": "h_R_eye",
+        "verts": 201,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Medi_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_color.jpg"
+              },
+              {
+                "name": "A_M_Medi_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_TeethDown",
+        "verts": 4125,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Medi_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_color.jpg"
+              },
+              {
+                "name": "A_M_Medi_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_R_gland",
+        "verts": 114,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Medi_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_color.jpg"
+              },
+              {
+                "name": "A_M_Medi_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "H_DDS_HighRes",
+        "verts": 20951,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Medi_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_color.jpg"
+              },
+              {
+                "name": "A_M_Medi_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_TeethUp",
+        "verts": 3817,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Medi_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_color.jpg"
+              },
+              {
+                "name": "A_M_Medi_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_L_gland",
+        "verts": 114,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Medi_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_color.jpg"
+              },
+              {
+                "name": "A_M_Medi_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_L_eye",
+        "verts": 201,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_M_Medi_2_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_color.jpg"
+              },
+              {
+                "name": "A_M_Medi_2_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "landmarks": {
+      "Head": {
+        "head": [
+          0.0,
+          -0.0621,
+          1.6214
+        ],
+        "tail": [
+          0.0,
+          -0.116,
+          1.7329
+        ]
+      },
+      "LeftEye": {
+        "head": [
+          0.0305,
+          -0.1329,
+          1.678
+        ],
+        "tail": [
+          0.0611,
+          -0.2038,
+          1.7346
+        ]
+      },
+      "RightEye": {
+        "head": [
+          -0.0305,
+          -0.1329,
+          1.678
+        ],
+        "tail": [
+          -0.0611,
+          -0.2038,
+          1.7346
+        ]
+      },
+      "LeftToeBase": {
+        "head": [
+          0.0768,
+          -0.1812,
+          0.0367
+        ],
+        "tail": [
+          0.0757,
+          -0.2561,
+          0.0161
+        ]
+      },
+      "RightToeBase": {
+        "head": [
+          -0.0768,
+          -0.1812,
+          0.0367
+        ],
+        "tail": [
+          -0.0757,
+          -0.2561,
+          0.0161
+        ]
+      }
+    }
+  },
+  {
+    "file": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbx",
+    "height": 1.7302384375145863,
+    "z_min": 1.1934729116092058e-07,
+    "z_max": 1.7302385568618774,
+    "x_range": [
+      -0.8299824595451355,
+      0.8299828767776489
+    ],
+    "y_range": [
+      -0.23299972712993622,
+      0.08273455500602722
+    ],
+    "unit_scale": 1.0,
+    "armatures": [
+      {
+        "name": "Reference",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          0.9999997615814209,
+          0.9999997615814209
+        ],
+        "rot_euler": [
+          -1.5707966089248657,
+          0.0,
+          0.0
+        ],
+        "bone_count": 114,
+        "bones": [
+          "Hips",
+          "Spine",
+          "Spine1",
+          "Spine2",
+          "Neck",
+          "Head",
+          "HeadEnd",
+          "HeadEnd_end",
+          "HeadEnd_end_end",
+          "HeadEnd_end_end_end",
+          "RightEye",
+          "RightEye_end",
+          "RightEye_end_end",
+          "RightEye_end_end_end",
+          "LeftEye",
+          "LeftEye_end",
+          "LeftEye_end_end",
+          "LeftEye_end_end_end",
+          "RightShoulder",
+          "RightArm",
+          "RightForeArm",
+          "RightHand",
+          "RightFingerBase",
+          "RightHandThumb1",
+          "RightHandThumb2",
+          "RightHandThumb3",
+          "RightHandThumb4",
+          "RightHandThumb4_end",
+          "RightHandThumb4_end_end",
+          "RightHandThumb4_end_end_end",
+          "RightHandMiddle1",
+          "RightHandMiddle2",
+          "RightHandMiddle3",
+          "RightHandMiddle4",
+          "RightHandMiddle4_end",
+          "RightHandMiddle4_end_end",
+          "RightHandMiddle4_end_end_end",
+          "RightHandRing1",
+          "RightHandRing2",
+          "RightHandRing3",
+          "RightHandRing4",
+          "RightHandRing4_end",
+          "RightHandRing4_end_end",
+          "RightHandRing4_end_end_end",
+          "RightHandPinky1",
+          "RightHandPinky2",
+          "RightHandPinky3",
+          "RightHandPinky4",
+          "RightHandPinky4_end",
+          "RightHandPinky4_end_end",
+          "RightHandPinky4_end_end_end",
+          "RightHandIndex1",
+          "RightHandIndex2",
+          "RightHandIndex3",
+          "RightHandIndex4",
+          "RightHandIndex4_end",
+          "RightHandIndex4_end_end",
+          "RightHandIndex4_end_end_end",
+          "LeftShoulder",
+          "LeftArm",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftFingerBase",
+          "LeftHandThumb1",
+          "LeftHandThumb2",
+          "LeftHandThumb3",
+          "LeftHandThumb4",
+          "LeftHandThumb4_end",
+          "LeftHandThumb4_end_end",
+          "LeftHandThumb4_end_end_end",
+          "LeftHandMiddle1",
+          "LeftHandMiddle2",
+          "LeftHandMiddle3",
+          "LeftHandMiddle4",
+          "LeftHandMiddle4_end",
+          "LeftHandMiddle4_end_end",
+          "LeftHandMiddle4_end_end_end",
+          "LeftHandRing1",
+          "LeftHandRing2",
+          "LeftHandRing3",
+          "LeftHandRing4",
+          "LeftHandRing4_end",
+          "LeftHandRing4_end_end",
+          "LeftHandRing4_end_end_end",
+          "LeftHandPinky1",
+          "LeftHandPinky2",
+          "LeftHandPinky3",
+          "LeftHandPinky4",
+          "LeftHandPinky4_end",
+          "LeftHandPinky4_end_end",
+          "LeftHandPinky4_end_end_end",
+          "LeftHandIndex1",
+          "LeftHandIndex2",
+          "LeftHandIndex3",
+          "LeftHandIndex4",
+          "LeftHandIndex4_end",
+          "LeftHandIndex4_end_end",
+          "LeftHandIndex4_end_end_end",
+          "RightUpLeg",
+          "RightLeg",
+          "RightFoot",
+          "RightToeBase",
+          "RightToeEnd",
+          "RightToeEnd_end",
+          "RightToeEnd_end_end",
+          "RightToeEnd_end_end_end",
+          "LeftUpLeg",
+          "LeftLeg",
+          "LeftFoot",
+          "LeftToeBase",
+          "LeftToeEnd",
+          "LeftToeEnd_end",
+          "LeftToeEnd_end_end",
+          "LeftToeEnd_end_end_end"
+        ]
+      }
+    ],
+    "meshes": [
+      {
+        "name": "h_R_gland",
+        "verts": 114,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Medi_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_color.jpg"
+              },
+              {
+                "name": "A_F_Medi_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_TeethUp",
+        "verts": 3817,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Medi_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_color.jpg"
+              },
+              {
+                "name": "A_F_Medi_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "H_DDS_HighRes",
+        "verts": 20951,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Medi_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_color.jpg"
+              },
+              {
+                "name": "A_F_Medi_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_R_eye",
+        "verts": 201,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Medi_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_color.jpg"
+              },
+              {
+                "name": "A_F_Medi_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_L_eye",
+        "verts": 201,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Medi_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_color.jpg"
+              },
+              {
+                "name": "A_F_Medi_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_L_gland",
+        "verts": 114,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Medi_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_color.jpg"
+              },
+              {
+                "name": "A_F_Medi_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_TeethDown",
+        "verts": 4125,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Medi_1_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_color.jpg"
+              },
+              {
+                "name": "A_F_Medi_1_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "landmarks": {
+      "Head": {
+        "head": [
+          -0.0,
+          -0.0631,
+          1.5514
+        ],
+        "tail": [
+          -0.0,
+          -0.109,
+          1.6592
+        ]
+      },
+      "LeftEye": {
+        "head": [
+          0.0295,
+          -0.1241,
+          1.6059
+        ],
+        "tail": [
+          0.1467,
+          -0.1241,
+          1.6059
+        ]
+      },
+      "RightEye": {
+        "head": [
+          -0.0295,
+          -0.1241,
+          1.6059
+        ],
+        "tail": [
+          0.0876,
+          -0.1241,
+          1.6059
+        ]
+      },
+      "LeftToeBase": {
+        "head": [
+          0.0774,
+          -0.1652,
+          0.0439
+        ],
+        "tail": [
+          0.0767,
+          -0.2319,
+          0.0221
+        ]
+      },
+      "RightToeBase": {
+        "head": [
+          -0.0774,
+          -0.1652,
+          0.0439
+        ],
+        "tail": [
+          -0.0767,
+          -0.2319,
+          0.0221
+        ]
+      }
+    }
+  },
+  {
+    "file": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbx",
+    "height": 1.7276450491463748,
+    "z_min": -1.2879725375114504e-07,
+    "z_max": 1.727644920349121,
+    "x_range": [
+      -0.831268310546875,
+      0.8312687277793884
+    ],
+    "y_range": [
+      -0.2341347485780716,
+      0.1071837767958641
+    ],
+    "unit_scale": 1.0,
+    "armatures": [
+      {
+        "name": "Reference",
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          0.9999997615814209,
+          0.9999997615814209
+        ],
+        "rot_euler": [
+          -1.5707966089248657,
+          0.0,
+          0.0
+        ],
+        "bone_count": 114,
+        "bones": [
+          "Hips",
+          "Spine",
+          "Spine1",
+          "Spine2",
+          "Neck",
+          "Head",
+          "HeadEnd",
+          "HeadEnd_end",
+          "HeadEnd_end_end",
+          "HeadEnd_end_end_end",
+          "RightEye",
+          "RightEye_end",
+          "RightEye_end_end",
+          "RightEye_end_end_end",
+          "LeftEye",
+          "LeftEye_end",
+          "LeftEye_end_end",
+          "LeftEye_end_end_end",
+          "RightShoulder",
+          "RightArm",
+          "RightForeArm",
+          "RightHand",
+          "RightFingerBase",
+          "RightHandThumb1",
+          "RightHandThumb2",
+          "RightHandThumb3",
+          "RightHandThumb4",
+          "RightHandThumb4_end",
+          "RightHandThumb4_end_end",
+          "RightHandThumb4_end_end_end",
+          "RightHandMiddle1",
+          "RightHandMiddle2",
+          "RightHandMiddle3",
+          "RightHandMiddle4",
+          "RightHandMiddle4_end",
+          "RightHandMiddle4_end_end",
+          "RightHandMiddle4_end_end_end",
+          "RightHandRing1",
+          "RightHandRing2",
+          "RightHandRing3",
+          "RightHandRing4",
+          "RightHandRing4_end",
+          "RightHandRing4_end_end",
+          "RightHandRing4_end_end_end",
+          "RightHandPinky1",
+          "RightHandPinky2",
+          "RightHandPinky3",
+          "RightHandPinky4",
+          "RightHandPinky4_end",
+          "RightHandPinky4_end_end",
+          "RightHandPinky4_end_end_end",
+          "RightHandIndex1",
+          "RightHandIndex2",
+          "RightHandIndex3",
+          "RightHandIndex4",
+          "RightHandIndex4_end",
+          "RightHandIndex4_end_end",
+          "RightHandIndex4_end_end_end",
+          "LeftShoulder",
+          "LeftArm",
+          "LeftForeArm",
+          "LeftHand",
+          "LeftFingerBase",
+          "LeftHandThumb1",
+          "LeftHandThumb2",
+          "LeftHandThumb3",
+          "LeftHandThumb4",
+          "LeftHandThumb4_end",
+          "LeftHandThumb4_end_end",
+          "LeftHandThumb4_end_end_end",
+          "LeftHandMiddle1",
+          "LeftHandMiddle2",
+          "LeftHandMiddle3",
+          "LeftHandMiddle4",
+          "LeftHandMiddle4_end",
+          "LeftHandMiddle4_end_end",
+          "LeftHandMiddle4_end_end_end",
+          "LeftHandRing1",
+          "LeftHandRing2",
+          "LeftHandRing3",
+          "LeftHandRing4",
+          "LeftHandRing4_end",
+          "LeftHandRing4_end_end",
+          "LeftHandRing4_end_end_end",
+          "LeftHandPinky1",
+          "LeftHandPinky2",
+          "LeftHandPinky3",
+          "LeftHandPinky4",
+          "LeftHandPinky4_end",
+          "LeftHandPinky4_end_end",
+          "LeftHandPinky4_end_end_end",
+          "LeftHandIndex1",
+          "LeftHandIndex2",
+          "LeftHandIndex3",
+          "LeftHandIndex4",
+          "LeftHandIndex4_end",
+          "LeftHandIndex4_end_end",
+          "LeftHandIndex4_end_end_end",
+          "RightUpLeg",
+          "RightLeg",
+          "RightFoot",
+          "RightToeBase",
+          "RightToeEnd",
+          "RightToeEnd_end",
+          "RightToeEnd_end_end",
+          "RightToeEnd_end_end_end",
+          "LeftUpLeg",
+          "LeftLeg",
+          "LeftFoot",
+          "LeftToeBase",
+          "LeftToeEnd",
+          "LeftToeEnd_end",
+          "LeftToeEnd_end_end",
+          "LeftToeEnd_end_end_end"
+        ]
+      }
+    ],
+    "meshes": [
+      {
+        "name": "H_DDS_HighRes",
+        "verts": 20951,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Casual_3_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_color.jpg"
+              },
+              {
+                "name": "A_F_Casual_3_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_L_eye",
+        "verts": 201,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Casual_3_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_color.jpg"
+              },
+              {
+                "name": "A_F_Casual_3_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_TeethDown",
+        "verts": 4125,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Casual_3_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_color.jpg"
+              },
+              {
+                "name": "A_F_Casual_3_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_L_gland",
+        "verts": 114,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Casual_3_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_color.jpg"
+              },
+              {
+                "name": "A_F_Casual_3_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_TeethUp",
+        "verts": 3817,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Casual_3_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_color.jpg"
+              },
+              {
+                "name": "A_F_Casual_3_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_R_gland",
+        "verts": 114,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Casual_3_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_color.jpg"
+              },
+              {
+                "name": "A_F_Casual_3_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_wig",
+        "verts": 2376,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "Hair",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Casual_3_wig_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_wig_color.jpg"
+              },
+              {
+                "name": "A_F_Casual_3_wig_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_wig_nm.jpg"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "h_R_eye",
+        "verts": 201,
+        "loc": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          1.5707966089248657,
+          -0.0,
+          0.0
+        ],
+        "materials": [
+          {
+            "name": "_Body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "A_F_Casual_3_color.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_color.jpg"
+              },
+              {
+                "name": "A_F_Casual_3_high_nm.jpg",
+                "size": [
+                  2048,
+                  2048
+                ],
+                "packed": true,
+                "filepath": "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_high_nm.jpg"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "landmarks": {
+      "Head": {
+        "head": [
+          0.0,
+          -0.0628,
+          1.5483
+        ],
+        "tail": [
+          0.0,
+          -0.1088,
+          1.6525
+        ]
+      },
+      "LeftEye": {
+        "head": [
+          0.0293,
+          -0.1239,
+          1.6029
+        ],
+        "tail": [
+          0.1432,
+          -0.1239,
+          1.6029
+        ]
+      },
+      "RightEye": {
+        "head": [
+          -0.0293,
+          -0.1239,
+          1.6029
+        ],
+        "tail": [
+          0.0846,
+          -0.1239,
+          1.6029
+        ]
+      },
+      "LeftToeBase": {
+        "head": [
+          0.0777,
+          -0.1658,
+          0.0347
+        ],
+        "tail": [
+          0.0768,
+          -0.234,
+          0.0157
+        ]
+      },
+      "RightToeBase": {
+        "head": [
+          -0.0777,
+          -0.1658,
+          0.0347
+        ],
+        "tail": [
+          -0.0768,
+          -0.234,
+          0.0157
+        ]
+      }
+    }
+  },
+  {
+    "file": "sim_vision\\godot\\assets\\models\\human_m06\\Male_Adult_06.fbx",
+    "height": 1.8313215194502845,
+    "z_min": -0.0008159099379554391,
+    "z_max": 1.830505609512329,
+    "x_range": [
+      -0.6741139888763428,
+      0.6741139888763428
+    ],
+    "y_range": [
+      -0.20809368789196014,
+      0.1323430985212326
+    ],
+    "unit_scale": 1.0,
+    "armatures": [
+      {
+        "name": "Bip01",
+        "loc": [
+          0.0,
+          2.7097638022333115e-10,
+          0.8951848149299622
+        ],
+        "scale": [
+          0.009999999776482582,
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        "rot_euler": [
+          -6.330712728130558e-14,
+          -4.371138828673793e-08,
+          -1.570794939994812
+        ],
+        "bone_count": 80,
+        "bones": [
+          "Bip01 Pelvis",
+          "Bip01 Spine",
+          "Bip01 Spine1",
+          "Bip01 Spine2",
+          "Bip01 Neck",
+          "Bip01 Head",
+          "Bip01 REye",
+          "Bip01 LEye",
+          "Bip01 MJaw",
+          "Bip01 MBottomLip",
+          "Bip01 MTongue",
+          "Bip01 LMouthBottom",
+          "Bip01 RMouthBottom",
+          "Bip01 RMasseter",
+          "Bip01 LMasseter",
+          "Bip01 MUpperLip",
+          "Bip01 RCaninus",
+          "Bip01 LCaninus",
+          "Bip01 REyeBlinkBottom",
+          "Bip01 LEyeBlinkBottom",
+          "Bip01 RUpperlip",
+          "Bip01 LUpperlip",
+          "Bip01 RMouthCorner",
+          "Bip01 LMouthCorner",
+          "Bip01 RCheek",
+          "Bip01 LCheek",
+          "Bip01 REyeBlinkTop",
+          "Bip01 LEyeBlinkTop",
+          "Bip01 RInnerEyebrow",
+          "Bip01 LInnerEyebrow",
+          "Bip01 MMiddleEyebrow",
+          "Bip01 ROuterEyebrow",
+          "Bip01 LOuterEyebrow",
+          "Bip01 MNose",
+          "Bip01 L Clavicle",
+          "Bip01 L UpperArm",
+          "Bip01 L Forearm",
+          "Bip01 L Hand",
+          "Bip01 L Finger0",
+          "Bip01 L Finger01",
+          "Bip01 L Finger02",
+          "Bip01 L Finger1",
+          "Bip01 L Finger11",
+          "Bip01 L Finger12",
+          "Bip01 L Finger2",
+          "Bip01 L Finger21",
+          "Bip01 L Finger22",
+          "Bip01 L Finger3",
+          "Bip01 L Finger31",
+          "Bip01 L Finger32",
+          "Bip01 L Finger4",
+          "Bip01 L Finger41",
+          "Bip01 L Finger42",
+          "Bip01 R Clavicle",
+          "Bip01 R UpperArm",
+          "Bip01 R Forearm",
+          "Bip01 R Hand",
+          "Bip01 R Finger0",
+          "Bip01 R Finger01",
+          "Bip01 R Finger02",
+          "Bip01 R Finger1",
+          "Bip01 R Finger11",
+          "Bip01 R Finger12",
+          "Bip01 R Finger2",
+          "Bip01 R Finger21",
+          "Bip01 R Finger22",
+          "Bip01 R Finger3",
+          "Bip01 R Finger31",
+          "Bip01 R Finger32",
+          "Bip01 R Finger4",
+          "Bip01 R Finger41",
+          "Bip01 R Finger42",
+          "Bip01 L Thigh",
+          "Bip01 L Calf",
+          "Bip01 L Foot",
+          "Bip01 L Toe0",
+          "Bip01 R Thigh",
+          "Bip01 R Calf",
+          "Bip01 R Foot",
+          "Bip01 R Toe0"
+        ]
+      }
+    ],
+    "meshes": [
+      {
+        "name": "m011_hipoly_81_bones_opacity",
+        "verts": 4134,
+        "loc": [
+          -3.88587977795396e-06,
+          5.388938427441925e-12,
+          -89.51848602294922
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rot_euler": [
+          0.0,
+          -0.0,
+          1.5707948207855225
+        ],
+        "materials": [
+          {
+            "name": "m011_body",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "Map #1",
+                "size": [
+                  0,
+                  0
+                ],
+                "packed": false,
+                "filepath": "sim_vision\\godot\\assets\\models\\human_m06\\..\\..\\..\\..\\..\\temp\\Humans\\with_opacity_version\\m011\\textures\\m011_body_color.tga"
+              },
+              {
+                "name": "Map #3",
+                "size": [
+                  0,
+                  0
+                ],
+                "packed": false,
+                "filepath": "sim_vision\\godot\\assets\\models\\human_m06\\..\\..\\..\\..\\..\\temp\\Humans\\with_opacity_version\\m011\\textures\\m011_body_normal.tga"
+              },
+              {
+                "name": "Bitmaptexture",
+                "size": [
+                  0,
+                  0
+                ],
+                "packed": false,
+                "filepath": "sim_vision\\godot\\assets\\models\\human_m06\\..\\..\\..\\..\\..\\temp\\Humans\\with_opacity_version\\m011\\textures\\m011_body_specular.tga"
+              }
+            ]
+          },
+          {
+            "name": "m011_head",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "Map #9",
+                "size": [
+                  0,
+                  0
+                ],
+                "packed": false,
+                "filepath": "sim_vision\\godot\\assets\\models\\human_m06\\..\\..\\..\\..\\..\\temp\\Humans\\with_opacity_version\\m011\\textures\\m011_head_color.tga"
+              },
+              {
+                "name": "Map #11",
+                "size": [
+                  0,
+                  0
+                ],
+                "packed": false,
+                "filepath": "sim_vision\\godot\\assets\\models\\human_m06\\..\\..\\..\\..\\..\\temp\\Humans\\with_opacity_version\\m011\\textures\\m011_head_normal.tga"
+              },
+              {
+                "name": "Bitmaptexture.001",
+                "size": [
+                  0,
+                  0
+                ],
+                "packed": false,
+                "filepath": "sim_vision\\godot\\assets\\models\\human_m06\\..\\..\\..\\..\\..\\temp\\Humans\\with_opacity_version\\m011\\textures\\m011_head_specular.tga"
+              }
+            ]
+          },
+          {
+            "name": "m011_opacity",
+            "blend_method": "HASHED",
+            "surface_render_method": "DITHERED",
+            "images": [
+              {
+                "name": "Map #7",
+                "size": [
+                  0,
+                  0
+                ],
+                "packed": false,
+                "filepath": "sim_vision\\godot\\assets\\models\\human_m06\\..\\..\\..\\..\\..\\temp\\Humans\\with_opacity_version\\m011\\textures\\m011_opacity_color.tga"
+              },
+              {
+                "name": "Map #7.001",
+                "size": [
+                  0,
+                  0
+                ],
+                "packed": false,
+                "filepath": "sim_vision\\godot\\assets\\models\\human_m06\\..\\..\\..\\..\\..\\temp\\Humans\\with_opacity_version\\m011\\textures\\m011_opacity_color.tga"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "landmarks": {
+      "Bip01 Head": {
+        "head": [
+          -0.0,
+          -0.0081,
+          1.5871
+        ],
+        "tail": [
+          -0.0,
+          -0.1398,
+          1.5669
+        ]
+      },
+      "Bip01 LEye": {
+        "head": [
+          0.0319,
+          -0.094,
+          1.686
+        ],
+        "tail": [
+          0.0319,
+          -0.094,
+          1.5528
+        ]
+      },
+      "Bip01 REye": {
+        "head": [
+          -0.0319,
+          -0.094,
+          1.686
+        ],
+        "tail": [
+          -0.0319,
+          -0.094,
+          1.5528
+        ]
+      },
+      "Bip01 L Toe0": {
+        "head": [
+          0.1511,
+          -0.1193,
+          0.0024
+        ],
+        "tail": [
+          0.1505,
+          -0.1163,
+          0.1724
+        ]
+      },
+      "Bip01 R Toe0": {
+        "head": [
+          -0.1511,
+          -0.1193,
+          0.0024
+        ],
+        "tail": [
+          -0.1505,
+          -0.1163,
+          0.1724
+        ]
+      }
+    }
+  }
+]

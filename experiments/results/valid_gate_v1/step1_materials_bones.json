@@ -1,0 +1,1824 @@
+{
+  "Asian_M_1_Casual": {
+    "materials": {
+      "_Body": {
+        "blend_method": "HASHED",
+        "surface_render_method": "DITHERED",
+        "nodes": [
+          {
+            "name": "Principled BSDF",
+            "type": "BSDF_PRINCIPLED",
+            "inputs": {
+              "Base Color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Metallic": 0.0,
+              "Roughness": 0.5,
+              "IOR": 1.5,
+              "Alpha": 1.0,
+              "Specular IOR Level": 0.5
+            }
+          },
+          {
+            "name": "Material Output",
+            "type": "OUTPUT_MATERIAL"
+          },
+          {
+            "name": "Normal Map",
+            "type": "NORMAL_MAP"
+          },
+          {
+            "name": "Image Texture",
+            "type": "TEX_IMAGE",
+            "image": "A_M_Casual_1_color.jpg",
+            "size": [
+              2048,
+              2048
+            ],
+            "channels": 4,
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "Image Texture.001",
+            "type": "TEX_IMAGE",
+            "image": "A_M_Casual_1_high_nm.jpg",
+            "size": [
+              2048,
+              2048
+            ],
+            "channels": 4,
+            "colorspace": "Non-Color"
+          }
+        ],
+        "links": [
+          "Principled BSDF.BSDF -> Material Output.Surface",
+          "Normal Map.Normal -> Principled BSDF.Normal",
+          "Image Texture.Color -> Principled BSDF.Base Color",
+          "Image Texture.001.Color -> Normal Map.Color"
+        ]
+      }
+    },
+    "all_images": [
+      [
+        "A_M_Casual_1_color.jpg",
+        [
+          2048,
+          2048
+        ],
+        4,
+        "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_color.jpg"
+      ],
+      [
+        "A_M_Casual_1_high_nm.jpg",
+        [
+          2048,
+          2048
+        ],
+        4,
+        "data\\external\\valid\\Avatars\\Asian\\Asian_M_1_Casual.fbm\\A_M_Casual_1_high_nm.jpg"
+      ]
+    ],
+    "actions": [],
+    "meshes_mods": [
+      [
+        "h_TeethDown",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        32
+      ],
+      [
+        "H_DDS_HighRes",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        66
+      ],
+      [
+        "h_R_eye",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_R_gland",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_TeethUp",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_L_gland",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_L_eye",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ]
+    ],
+    "bone_axes": {
+      "Hips": {
+        "head": [
+          0.0,
+          0.023,
+          0.9988
+        ],
+        "tail": [
+          0.0,
+          -0.0701,
+          0.9781
+        ],
+        "x_axis": [
+          0.01,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          -0.01,
+          -0.002
+        ],
+        "z_axis": [
+          0.0,
+          0.002,
+          -0.01
+        ]
+      },
+      "Spine": {
+        "head": [
+          0.0,
+          0.023,
+          1.0444
+        ],
+        "tail": [
+          0.0,
+          0.023,
+          1.1357
+        ],
+        "x_axis": [
+          -0.0,
+          -0.01,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          0.01
+        ],
+        "z_axis": [
+          -0.01,
+          0.0,
+          -0.0
+        ]
+      },
+      "Head": {
+        "head": [
+          -0.0,
+          -0.0614,
+          1.6237
+        ],
+        "tail": [
+          -0.0,
+          -0.1149,
+          1.7383
+        ],
+        "x_axis": [
+          -0.0,
+          -0.009,
+          -0.004
+        ],
+        "y_axis": [
+          0.0,
+          -0.004,
+          0.009
+        ],
+        "z_axis": [
+          -0.01,
+          0.0,
+          -0.0
+        ]
+      },
+      "LeftEye": {
+        "head": [
+          0.0307,
+          -0.1317,
+          1.6798
+        ],
+        "tail": [
+          0.0614,
+          -0.2019,
+          1.7358
+        ],
+        "x_axis": [
+          0.006,
+          -0.003,
+          -0.007
+        ],
+        "y_axis": [
+          0.003,
+          -0.007,
+          0.006
+        ],
+        "z_axis": [
+          -0.007,
+          -0.006,
+          -0.003
+        ]
+      },
+      "LeftArm": {
+        "head": [
+          0.1752,
+          0.0012,
+          1.4551
+        ],
+        "tail": [
+          0.4382,
+          0.0061,
+          1.478
+        ],
+        "x_axis": [
+          -0.0,
+          0.01,
+          -0.0
+        ],
+        "y_axis": [
+          0.01,
+          0.0,
+          0.001
+        ],
+        "z_axis": [
+          0.001,
+          -0.0,
+          -0.01
+        ]
+      },
+      "RightArm": {
+        "head": [
+          -0.1752,
+          0.0012,
+          1.4551
+        ],
+        "tail": [
+          -0.4382,
+          0.0061,
+          1.478
+        ],
+        "x_axis": [
+          -0.0,
+          -0.01,
+          -0.0
+        ],
+        "y_axis": [
+          -0.01,
+          0.0,
+          0.001
+        ],
+        "z_axis": [
+          -0.001,
+          0.0,
+          -0.01
+        ]
+      },
+      "LeftUpLeg": {
+        "head": [
+          0.0823,
+          -0.0549,
+          0.9587
+        ],
+        "tail": [
+          0.073,
+          -0.0524,
+          0.5334
+        ],
+        "x_axis": [
+          -0.0,
+          0.01,
+          0.0
+        ],
+        "y_axis": [
+          -0.0,
+          0.0,
+          -0.01
+        ],
+        "z_axis": [
+          -0.01,
+          -0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "Asian_M_2_Casual": {
+    "materials": {
+      "_Body": {
+        "blend_method": "HASHED",
+        "surface_render_method": "DITHERED",
+        "nodes": [
+          {
+            "name": "Principled BSDF",
+            "type": "BSDF_PRINCIPLED",
+            "inputs": {
+              "Base Color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Metallic": 0.0,
+              "Roughness": 0.5,
+              "IOR": 1.5,
+              "Alpha": 1.0,
+              "Specular IOR Level": 0.5
+            }
+          },
+          {
+            "name": "Material Output",
+            "type": "OUTPUT_MATERIAL"
+          },
+          {
+            "name": "Normal Map",
+            "type": "NORMAL_MAP"
+          },
+          {
+            "name": "Image Texture",
+            "type": "TEX_IMAGE",
+            "image": "A_M_Casual_2_color.jpg",
+            "size": [
+              2048,
+              2048
+            ],
+            "channels": 4,
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "Image Texture.001",
+            "type": "TEX_IMAGE",
+            "image": "A_M_Casual_2_high_nm.jpg",
+            "size": [
+              2048,
+              2048
+            ],
+            "channels": 4,
+            "colorspace": "Non-Color"
+          }
+        ],
+        "links": [
+          "Principled BSDF.BSDF -> Material Output.Surface",
+          "Normal Map.Normal -> Principled BSDF.Normal",
+          "Image Texture.Color -> Principled BSDF.Base Color",
+          "Image Texture.001.Color -> Normal Map.Color"
+        ]
+      }
+    },
+    "all_images": [
+      [
+        "A_M_Casual_2_color.jpg",
+        [
+          2048,
+          2048
+        ],
+        4,
+        "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_color.jpg"
+      ],
+      [
+        "A_M_Casual_2_high_nm.jpg",
+        [
+          2048,
+          2048
+        ],
+        4,
+        "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Casual.fbm\\A_M_Casual_2_high_nm.jpg"
+      ]
+    ],
+    "actions": [],
+    "meshes_mods": [
+      [
+        "h_TeethDown",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        32
+      ],
+      [
+        "h_R_eye",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "H_DDS_HighRes",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        66
+      ],
+      [
+        "h_R_gland",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_TeethUp",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_L_gland",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_L_eye",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ]
+    ],
+    "bone_axes": {
+      "Hips": {
+        "head": [
+          0.0,
+          0.0202,
+          1.0119
+        ],
+        "tail": [
+          0.0,
+          -0.07,
+          0.9828
+        ],
+        "x_axis": [
+          0.01,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          -0.01,
+          -0.003
+        ],
+        "z_axis": [
+          0.0,
+          0.003,
+          -0.01
+        ]
+      },
+      "Spine": {
+        "head": [
+          0.0,
+          0.0202,
+          1.054
+        ],
+        "tail": [
+          0.0,
+          0.0202,
+          1.1383
+        ],
+        "x_axis": [
+          -0.0,
+          -0.01,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          0.01
+        ],
+        "z_axis": [
+          -0.01,
+          0.0,
+          -0.0
+        ]
+      },
+      "Head": {
+        "head": [
+          -0.0,
+          -0.0621,
+          1.6153
+        ],
+        "tail": [
+          -0.0,
+          -0.1159,
+          1.7268
+        ],
+        "x_axis": [
+          0.0,
+          -0.009,
+          -0.004
+        ],
+        "y_axis": [
+          -0.0,
+          -0.004,
+          0.009
+        ],
+        "z_axis": [
+          -0.01,
+          -0.0,
+          -0.0
+        ]
+      },
+      "LeftEye": {
+        "head": [
+          0.0305,
+          -0.1329,
+          1.6719
+        ],
+        "tail": [
+          0.0611,
+          -0.2037,
+          1.7285
+        ],
+        "x_axis": [
+          0.006,
+          -0.003,
+          -0.007
+        ],
+        "y_axis": [
+          0.003,
+          -0.007,
+          0.006
+        ],
+        "z_axis": [
+          -0.007,
+          -0.006,
+          -0.003
+        ]
+      },
+      "LeftArm": {
+        "head": [
+          0.1858,
+          0.0034,
+          1.4617
+        ],
+        "tail": [
+          0.4404,
+          0.0094,
+          1.4722
+        ],
+        "x_axis": [
+          -0.0,
+          0.01,
+          -0.0
+        ],
+        "y_axis": [
+          0.01,
+          0.0,
+          0.0
+        ],
+        "z_axis": [
+          0.0,
+          -0.0,
+          -0.01
+        ]
+      },
+      "RightArm": {
+        "head": [
+          -0.1858,
+          0.0034,
+          1.4617
+        ],
+        "tail": [
+          -0.4404,
+          0.0094,
+          1.4722
+        ],
+        "x_axis": [
+          -0.0,
+          -0.01,
+          -0.0
+        ],
+        "y_axis": [
+          -0.01,
+          0.0,
+          0.0
+        ],
+        "z_axis": [
+          -0.0,
+          0.0,
+          -0.01
+        ]
+      },
+      "LeftUpLeg": {
+        "head": [
+          0.0826,
+          -0.0558,
+          0.9664
+        ],
+        "tail": [
+          0.0873,
+          -0.0506,
+          0.5314
+        ],
+        "x_axis": [
+          -0.0,
+          0.01,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          -0.01
+        ],
+        "z_axis": [
+          -0.01,
+          -0.0,
+          -0.0
+        ]
+      }
+    }
+  },
+  "Asian_M_2_Medi": {
+    "materials": {
+      "_Body": {
+        "blend_method": "HASHED",
+        "surface_render_method": "DITHERED",
+        "nodes": [
+          {
+            "name": "Principled BSDF",
+            "type": "BSDF_PRINCIPLED",
+            "inputs": {
+              "Base Color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Metallic": 0.0,
+              "Roughness": 0.5,
+              "IOR": 1.5,
+              "Alpha": 1.0,
+              "Specular IOR Level": 0.5
+            }
+          },
+          {
+            "name": "Material Output",
+            "type": "OUTPUT_MATERIAL"
+          },
+          {
+            "name": "Normal Map",
+            "type": "NORMAL_MAP"
+          },
+          {
+            "name": "Image Texture",
+            "type": "TEX_IMAGE",
+            "image": "A_M_Medi_2_color.jpg",
+            "size": [
+              2048,
+              2048
+            ],
+            "channels": 4,
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "Image Texture.001",
+            "type": "TEX_IMAGE",
+            "image": "A_M_Medi_2_high_nm.jpg",
+            "size": [
+              2048,
+              2048
+            ],
+            "channels": 4,
+            "colorspace": "Non-Color"
+          }
+        ],
+        "links": [
+          "Principled BSDF.BSDF -> Material Output.Surface",
+          "Normal Map.Normal -> Principled BSDF.Normal",
+          "Image Texture.Color -> Principled BSDF.Base Color",
+          "Image Texture.001.Color -> Normal Map.Color"
+        ]
+      }
+    },
+    "all_images": [
+      [
+        "A_M_Medi_2_color.jpg",
+        [
+          2048,
+          2048
+        ],
+        4,
+        "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_color.jpg"
+      ],
+      [
+        "A_M_Medi_2_high_nm.jpg",
+        [
+          2048,
+          2048
+        ],
+        4,
+        "data\\external\\valid\\Avatars\\Asian\\Asian_M_2_Medi.fbm\\A_M_Medi_2_high_nm.jpg"
+      ]
+    ],
+    "actions": [],
+    "meshes_mods": [
+      [
+        "H_DDS_HighRes",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        66
+      ],
+      [
+        "h_TeethDown",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        32
+      ],
+      [
+        "h_R_gland",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_R_eye",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_TeethUp",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_L_gland",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_L_eye",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ]
+    ],
+    "bone_axes": {
+      "Hips": {
+        "head": [
+          0.0,
+          0.0352,
+          0.9738
+        ],
+        "tail": [
+          0.0,
+          -0.0696,
+          0.8983
+        ],
+        "x_axis": [
+          0.01,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          -0.008,
+          -0.006
+        ],
+        "z_axis": [
+          0.0,
+          0.006,
+          -0.008
+        ]
+      },
+      "Spine": {
+        "head": [
+          0.0,
+          0.0352,
+          1.0312
+        ],
+        "tail": [
+          0.0,
+          0.0352,
+          1.1459
+        ],
+        "x_axis": [
+          -0.0,
+          -0.01,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          0.01
+        ],
+        "z_axis": [
+          -0.01,
+          0.0,
+          -0.0
+        ]
+      },
+      "Head": {
+        "head": [
+          0.0,
+          -0.0621,
+          1.6214
+        ],
+        "tail": [
+          0.0,
+          -0.116,
+          1.7329
+        ],
+        "x_axis": [
+          -0.0,
+          -0.009,
+          -0.004
+        ],
+        "y_axis": [
+          -0.0,
+          -0.004,
+          0.009
+        ],
+        "z_axis": [
+          -0.01,
+          0.0,
+          -0.0
+        ]
+      },
+      "LeftEye": {
+        "head": [
+          0.0305,
+          -0.1329,
+          1.678
+        ],
+        "tail": [
+          0.0611,
+          -0.2038,
+          1.7346
+        ],
+        "x_axis": [
+          0.006,
+          -0.003,
+          -0.007
+        ],
+        "y_axis": [
+          0.003,
+          -0.007,
+          0.006
+        ],
+        "z_axis": [
+          -0.007,
+          -0.006,
+          -0.003
+        ]
+      },
+      "LeftArm": {
+        "head": [
+          0.1824,
+          0.0067,
+          1.4732
+        ],
+        "tail": [
+          0.4396,
+          0.0102,
+          1.4818
+        ],
+        "x_axis": [
+          -0.0,
+          0.01,
+          -0.0
+        ],
+        "y_axis": [
+          0.01,
+          0.0,
+          0.0
+        ],
+        "z_axis": [
+          0.0,
+          -0.0,
+          -0.01
+        ]
+      },
+      "RightArm": {
+        "head": [
+          -0.1824,
+          0.0067,
+          1.4733
+        ],
+        "tail": [
+          -0.4396,
+          0.0102,
+          1.4818
+        ],
+        "x_axis": [
+          -0.0,
+          -0.01,
+          -0.0
+        ],
+        "y_axis": [
+          -0.01,
+          0.0,
+          0.0
+        ],
+        "z_axis": [
+          -0.0,
+          0.0,
+          -0.01
+        ]
+      },
+      "LeftUpLeg": {
+        "head": [
+          0.0937,
+          -0.0598,
+          0.8767
+        ],
+        "tail": [
+          0.0904,
+          -0.0497,
+          0.5334
+        ],
+        "x_axis": [
+          -0.0,
+          0.01,
+          0.0
+        ],
+        "y_axis": [
+          -0.0,
+          0.0,
+          -0.01
+        ],
+        "z_axis": [
+          -0.01,
+          -0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "Asian_F_1_Medi": {
+    "materials": {
+      "_Body": {
+        "blend_method": "HASHED",
+        "surface_render_method": "DITHERED",
+        "nodes": [
+          {
+            "name": "Principled BSDF",
+            "type": "BSDF_PRINCIPLED",
+            "inputs": {
+              "Base Color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Metallic": 0.0,
+              "Roughness": 0.5,
+              "IOR": 1.5,
+              "Alpha": 1.0,
+              "Specular IOR Level": 0.5
+            }
+          },
+          {
+            "name": "Material Output",
+            "type": "OUTPUT_MATERIAL"
+          },
+          {
+            "name": "Normal Map",
+            "type": "NORMAL_MAP"
+          },
+          {
+            "name": "Image Texture",
+            "type": "TEX_IMAGE",
+            "image": "A_F_Medi_1_color.jpg",
+            "size": [
+              2048,
+              2048
+            ],
+            "channels": 4,
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "Image Texture.001",
+            "type": "TEX_IMAGE",
+            "image": "A_F_Medi_1_high_nm.jpg",
+            "size": [
+              2048,
+              2048
+            ],
+            "channels": 4,
+            "colorspace": "Non-Color"
+          }
+        ],
+        "links": [
+          "Principled BSDF.BSDF -> Material Output.Surface",
+          "Normal Map.Normal -> Principled BSDF.Normal",
+          "Image Texture.Color -> Principled BSDF.Base Color",
+          "Image Texture.001.Color -> Normal Map.Color"
+        ]
+      }
+    },
+    "all_images": [
+      [
+        "A_F_Medi_1_color.jpg",
+        [
+          2048,
+          2048
+        ],
+        4,
+        "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_color.jpg"
+      ],
+      [
+        "A_F_Medi_1_high_nm.jpg",
+        [
+          2048,
+          2048
+        ],
+        4,
+        "data\\external\\valid\\Avatars\\Asian\\Asian_F_1_Medi.fbm\\A_F_Medi_1_high_nm.jpg"
+      ]
+    ],
+    "actions": [],
+    "meshes_mods": [
+      [
+        "h_R_eye",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_TeethUp",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "H_DDS_HighRes",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        66
+      ],
+      [
+        "h_R_gland",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_L_eye",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_L_gland",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_TeethDown",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        32
+      ]
+    ],
+    "bone_axes": {
+      "Hips": {
+        "head": [
+          0.0,
+          0.0135,
+          0.9774
+        ],
+        "tail": [
+          0.0,
+          -0.0705,
+          0.9221
+        ],
+        "x_axis": [
+          0.01,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          -0.008,
+          -0.005
+        ],
+        "z_axis": [
+          0.0,
+          0.005,
+          -0.008
+        ]
+      },
+      "Spine": {
+        "head": [
+          0.0,
+          0.0135,
+          1.0206
+        ],
+        "tail": [
+          0.0,
+          0.0135,
+          1.107
+        ],
+        "x_axis": [
+          -0.0,
+          -0.01,
+          -0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          0.01
+        ],
+        "z_axis": [
+          -0.01,
+          0.0,
+          -0.0
+        ]
+      },
+      "Head": {
+        "head": [
+          -0.0,
+          -0.0631,
+          1.5514
+        ],
+        "tail": [
+          -0.0,
+          -0.109,
+          1.6592
+        ],
+        "x_axis": [
+          0.0,
+          -0.009,
+          -0.004
+        ],
+        "y_axis": [
+          -0.0,
+          -0.004,
+          0.009
+        ],
+        "z_axis": [
+          -0.01,
+          -0.0,
+          -0.0
+        ]
+      },
+      "LeftEye": {
+        "head": [
+          0.0295,
+          -0.1241,
+          1.6059
+        ],
+        "tail": [
+          0.1467,
+          -0.1241,
+          1.6059
+        ],
+        "x_axis": [
+          -0.0,
+          -0.01,
+          -0.0
+        ],
+        "y_axis": [
+          0.01,
+          -0.0,
+          -0.0
+        ],
+        "z_axis": [
+          0.0,
+          0.0,
+          0.01
+        ]
+      },
+      "LeftArm": {
+        "head": [
+          0.1585,
+          -0.0175,
+          1.4112
+        ],
+        "tail": [
+          0.4237,
+          0.0068,
+          1.4235
+        ],
+        "x_axis": [
+          -0.001,
+          0.01,
+          -0.001
+        ],
+        "y_axis": [
+          0.01,
+          0.001,
+          0.0
+        ],
+        "z_axis": [
+          0.001,
+          -0.001,
+          -0.01
+        ]
+      },
+      "RightArm": {
+        "head": [
+          -0.1585,
+          -0.0175,
+          1.4112
+        ],
+        "tail": [
+          -0.4237,
+          0.0068,
+          1.4235
+        ],
+        "x_axis": [
+          -0.001,
+          -0.01,
+          -0.001
+        ],
+        "y_axis": [
+          -0.01,
+          0.001,
+          0.0
+        ],
+        "z_axis": [
+          -0.0,
+          0.001,
+          -0.01
+        ]
+      },
+      "LeftUpLeg": {
+        "head": [
+          0.0864,
+          -0.0556,
+          0.9103
+        ],
+        "tail": [
+          0.0905,
+          -0.0422,
+          0.5182
+        ],
+        "x_axis": [
+          -0.0,
+          0.01,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          0.0,
+          -0.01
+        ],
+        "z_axis": [
+          -0.01,
+          -0.0,
+          -0.0
+        ]
+      }
+    }
+  },
+  "Asian_F_3_Casual": {
+    "materials": {
+      "_Body": {
+        "blend_method": "HASHED",
+        "surface_render_method": "DITHERED",
+        "nodes": [
+          {
+            "name": "Principled BSDF",
+            "type": "BSDF_PRINCIPLED",
+            "inputs": {
+              "Base Color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Metallic": 0.0,
+              "Roughness": 0.5,
+              "IOR": 1.5,
+              "Alpha": 1.0,
+              "Specular IOR Level": 0.5
+            }
+          },
+          {
+            "name": "Material Output",
+            "type": "OUTPUT_MATERIAL"
+          },
+          {
+            "name": "Normal Map",
+            "type": "NORMAL_MAP"
+          },
+          {
+            "name": "Image Texture",
+            "type": "TEX_IMAGE",
+            "image": "A_F_Casual_3_color.jpg",
+            "size": [
+              2048,
+              2048
+            ],
+            "channels": 4,
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "Image Texture.001",
+            "type": "TEX_IMAGE",
+            "image": "A_F_Casual_3_high_nm.jpg",
+            "size": [
+              2048,
+              2048
+            ],
+            "channels": 4,
+            "colorspace": "Non-Color"
+          }
+        ],
+        "links": [
+          "Principled BSDF.BSDF -> Material Output.Surface",
+          "Normal Map.Normal -> Principled BSDF.Normal",
+          "Image Texture.Color -> Principled BSDF.Base Color",
+          "Image Texture.001.Color -> Normal Map.Color"
+        ]
+      },
+      "Hair": {
+        "blend_method": "HASHED",
+        "surface_render_method": "DITHERED",
+        "nodes": [
+          {
+            "name": "Principled BSDF",
+            "type": "BSDF_PRINCIPLED",
+            "inputs": {
+              "Base Color": [
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ],
+              "Metallic": 0.0,
+              "Roughness": 0.5,
+              "IOR": 1.5,
+              "Alpha": 1.0,
+              "Specular IOR Level": 0.5
+            }
+          },
+          {
+            "name": "Material Output",
+            "type": "OUTPUT_MATERIAL"
+          },
+          {
+            "name": "Normal Map",
+            "type": "NORMAL_MAP"
+          },
+          {
+            "name": "Image Texture",
+            "type": "TEX_IMAGE",
+            "image": "A_F_Casual_3_wig_color.jpg",
+            "size": [
+              2048,
+              2048
+            ],
+            "channels": 4,
+            "colorspace": "sRGB"
+          },
+          {
+            "name": "Image Texture.001",
+            "type": "TEX_IMAGE",
+            "image": "A_F_Casual_3_wig_nm.jpg",
+            "size": [
+              2048,
+              2048
+            ],
+            "channels": 4,
+            "colorspace": "Non-Color"
+          }
+        ],
+        "links": [
+          "Principled BSDF.BSDF -> Material Output.Surface",
+          "Normal Map.Normal -> Principled BSDF.Normal",
+          "Image Texture.Color -> Principled BSDF.Base Color",
+          "Image Texture.001.Color -> Normal Map.Color"
+        ]
+      }
+    },
+    "all_images": [
+      [
+        "A_F_Casual_3_color.jpg",
+        [
+          2048,
+          2048
+        ],
+        4,
+        "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_color.jpg"
+      ],
+      [
+        "A_F_Casual_3_high_nm.jpg",
+        [
+          2048,
+          2048
+        ],
+        4,
+        "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_high_nm.jpg"
+      ],
+      [
+        "A_F_Casual_3_wig_color.jpg",
+        [
+          2048,
+          2048
+        ],
+        4,
+        "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_wig_color.jpg"
+      ],
+      [
+        "A_F_Casual_3_wig_nm.jpg",
+        [
+          2048,
+          2048
+        ],
+        4,
+        "data\\external\\valid\\Avatars\\Asian\\Asian_F_3_Casual.fbm\\A_F_Casual_3_wig_nm.jpg"
+      ]
+    ],
+    "actions": [],
+    "meshes_mods": [
+      [
+        "h_TeethUp",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_L_gland",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_TeethDown",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        32
+      ],
+      [
+        "h_R_eye",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_L_eye",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "H_DDS_HighRes",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        66
+      ],
+      [
+        "h_R_gland",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ],
+      [
+        "h_wig",
+        [
+          [
+            "Reference",
+            "ARMATURE"
+          ]
+        ],
+        0
+      ]
+    ],
+    "bone_axes": {
+      "Hips": {
+        "head": [
+          0.0,
+          0.0043,
+          1.0019
+        ],
+        "tail": [
+          0.0,
+          -0.0598,
+          0.9496
+        ],
+        "x_axis": [
+          0.01,
+          0.0,
+          0.0
+        ],
+        "y_axis": [
+          0.0,
+          -0.008,
+          -0.006
+        ],
+        "z_axis": [
+          0.0,
+          0.006,
+          -0.008
+        ]
+      },
+      "Spine": {
+        "head": [
+          0.0,
+          0.0043,
+          1.0393
+        ],
+        "tail": [
+          0.0,
+          0.0043,
+          1.1142
+        ],
+        "x_axis": [
+          -0.0,
+          -0.01,
+          -0.0
+        ],
+        "y_axis": [
+          0.0,
+          -0.0,
+          0.01
+        ],
+        "z_axis": [
+          -0.01,
+          0.0,
+          0.0
+        ]
+      },
+      "Head": {
+        "head": [
+          0.0,
+          -0.0628,
+          1.5483
+        ],
+        "tail": [
+          0.0,
+          -0.1088,
+          1.6525
+        ],
+        "x_axis": [
+          -0.0,
+          -0.009,
+          -0.004
+        ],
+        "y_axis": [
+          0.0,
+          -0.004,
+          0.009
+        ],
+        "z_axis": [
+          -0.01,
+          -0.0,
+          0.0
+        ]
+      },
+      "LeftEye": {
+        "head": [
+          0.0293,
+          -0.1239,
+          1.6029
+        ],
+        "tail": [
+          0.1432,
+          -0.1239,
+          1.6029
+        ],
+        "x_axis": [
+          -0.0,
+          -0.01,
+          -0.0
+        ],
+        "y_axis": [
+          0.01,
+          -0.0,
+          -0.0
+        ],
+        "z_axis": [
+          -0.0,
+          0.0,
+          0.01
+        ]
+      },
+      "LeftArm": {
+        "head": [
+          0.1585,
+          -0.0111,
+          1.4016
+        ],
+        "tail": [
+          0.4278,
+          0.0008,
+          1.4149
+        ],
+        "x_axis": [
+          -0.0,
+          0.01,
+          -0.0
+        ],
+        "y_axis": [
+          0.01,
+          0.0,
+          0.0
+        ],
+        "z_axis": [
+          0.001,
+          -0.0,
+          -0.01
+        ]
+      },
+      "RightArm": {
+        "head": [
+          -0.1585,
+          -0.0111,
+          1.4016
+        ],
+        "tail": [
+          -0.4278,
+          0.0008,
+          1.4149
+        ],
+        "x_axis": [
+          -0.0,
+          -0.01,
+          -0.0
+        ],
+        "y_axis": [
+          -0.01,
+          0.0,
+          0.0
+        ],
+        "z_axis": [
+          -0.0,
+          0.0,
+          -0.01
+        ]
+      },
+      "LeftUpLeg": {
+        "head": [
+          0.0776,
+          -0.0406,
+          0.9465
+        ],
+        "tail": [
+          0.0886,
+          -0.0408,
+          0.5138
+        ],
+        "x_axis": [
+          0.0,
+          0.01,
+          -0.0
+        ],
+        "y_axis": [
+          0.0,
+          -0.0,
+          -0.01
+        ],
+        "z_axis": [
+          -0.01,
+          0.0,
+          -0.0
+        ]
+      }
+    }
+  }
+}

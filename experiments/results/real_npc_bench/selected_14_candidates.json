@@ -1,0 +1,548 @@
+[
+  {
+    "pose_id": "HSR0028-Body-058",
+    "person_id": "HSR0028",
+    "role_hint": "Young Asian Female (striped shirt + jeans)",
+    "variant": 1,
+    "demographics": {
+      "person_id": "HSR0028",
+      "age": "21",
+      "sex": "Female",
+      "ethnicity": "Asian",
+      "height_cm": "163",
+      "weight": "48",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0028/HSR0028-Body-058/scans/HSR0028-Body-058-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0028/HSR0028-Body-058/source/HSR0028-Body-058-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0028-Body-058-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0028-Body-058\\HSR0028-Body-058_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0028-Body-058",
+    "real_photos": [
+      "real_01_HSR0028-Body-058_A06.jpg",
+      "real_02_HSR0028-Body-058_AB04.jpg",
+      "real_03_HSR0028-Body-058_B15.jpg",
+      "real_04_HSR0028-Body-058_C15.jpg",
+      "real_05_HSR0028-Body-058_D15.jpg",
+      "real_06_HSR0028-Body-058_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0028-Body-058",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  },
+  {
+    "pose_id": "HSR0028-Body-028",
+    "person_id": "HSR0028",
+    "role_hint": "Young Asian Female (white floral blouse + black pants)",
+    "variant": 2,
+    "demographics": {
+      "person_id": "HSR0028",
+      "age": "21",
+      "sex": "Female",
+      "ethnicity": "Asian",
+      "height_cm": "163",
+      "weight": "48",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0028/HSR0028-Body-028/scans/HSR0028-Body-028-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0028/HSR0028-Body-028/source/HSR0028-Body-028-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0028-Body-028-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0028-Body-028\\HSR0028-Body-028_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0028-Body-028",
+    "real_photos": [
+      "real_01_HSR0028-Body-028_A06.jpg",
+      "real_02_HSR0028-Body-028_AB04.jpg",
+      "real_03_HSR0028-Body-028_B15.jpg",
+      "real_04_HSR0028-Body-028_C15.jpg",
+      "real_05_HSR0028-Body-028_D15.jpg",
+      "real_06_HSR0028-Body-028_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0028-Body-028",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  },
+  {
+    "pose_id": "HSR0081-Body-020",
+    "person_id": "HSR0081",
+    "role_hint": "Young Asian (floral blouse + jeans)",
+    "variant": 1,
+    "demographics": {
+      "person_id": "HSR0081",
+      "age": "25",
+      "sex": "Male",
+      "ethnicity": "Asian",
+      "height_cm": "175",
+      "weight": "55",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0081/HSR0081-Body-020/scans/HSR0081-Body-020-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0081/HSR0081-Body-020/source/HSR0081-Body-020-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0081-Body-020-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0081-Body-020\\HSR0081-Body-020_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0081-Body-020",
+    "real_photos": [
+      "real_01_HSR0081-Body-020_A06.jpg",
+      "real_02_HSR0081-Body-020_AB04.jpg",
+      "real_03_HSR0081-Body-020_B15.jpg",
+      "real_04_HSR0081-Body-020_C15.jpg",
+      "real_05_HSR0081-Body-020_D15.jpg",
+      "real_06_HSR0081-Body-020_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0081-Body-020",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  },
+  {
+    "pose_id": "HSR0015-Body-023",
+    "person_id": "HSR0015",
+    "role_hint": "Young Hispanic Female (striped sweater + jeans)",
+    "variant": 1,
+    "demographics": {
+      "person_id": "HSR0015",
+      "age": "23",
+      "sex": "Female",
+      "ethnicity": "Hispanic",
+      "height_cm": "163",
+      "weight": "50",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0015/HSR0015-Body-023/scans/HSR0015-Body-023-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0015/HSR0015-Body-023/source/HSR0015-Body-023-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0015-Body-023-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0015-Body-023\\HSR0015-Body-023_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0015-Body-023",
+    "real_photos": [
+      "real_01_HSR0015-Body-023_A06.jpg",
+      "real_02_HSR0015-Body-023_AB04.jpg",
+      "real_03_HSR0015-Body-023_B15.jpg",
+      "real_04_HSR0015-Body-023_C15.jpg",
+      "real_05_HSR0015-Body-023_D15.jpg",
+      "real_06_HSR0015-Body-023_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0015-Body-023",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  },
+  {
+    "pose_id": "HSR0023-Body-029",
+    "person_id": "HSR0023",
+    "role_hint": "Elderly Hispanic Male 62y (navy sweater + jeans)",
+    "variant": 1,
+    "demographics": {
+      "person_id": "HSR0023",
+      "age": "62",
+      "sex": "Male",
+      "ethnicity": "Hispanic",
+      "height_cm": "167",
+      "weight": "90",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0023/HSR0023-Body-029/scans/HSR0023-Body-029-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0023/HSR0023-Body-029/source/HSR0023-Body-029-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0023-Body-029-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0023-Body-029\\HSR0023-Body-029_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0023-Body-029",
+    "real_photos": [
+      "real_01_HSR0023-Body-029_A06.jpg",
+      "real_02_HSR0023-Body-029_AB04.jpg",
+      "real_03_HSR0023-Body-029_B15.jpg",
+      "real_04_HSR0023-Body-029_C15.jpg",
+      "real_05_HSR0023-Body-029_D15.jpg",
+      "real_06_HSR0023-Body-029_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0023-Body-029",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  },
+  {
+    "pose_id": "HSR0023-Body-042",
+    "person_id": "HSR0023",
+    "role_hint": "Elderly Hispanic Male 62y (striped polo + beige pants)",
+    "variant": 2,
+    "demographics": {
+      "person_id": "HSR0023",
+      "age": "62",
+      "sex": "Male",
+      "ethnicity": "Hispanic",
+      "height_cm": "167",
+      "weight": "90",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0023/HSR0023-Body-042/scans/HSR0023-Body-042-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0023/HSR0023-Body-042/source/HSR0023-Body-042-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0023-Body-042-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0023-Body-042\\HSR0023-Body-042_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0023-Body-042",
+    "real_photos": [
+      "real_01_HSR0023-Body-042_A06.jpg",
+      "real_02_HSR0023-Body-042_AB04.jpg",
+      "real_03_HSR0023-Body-042_B15.jpg",
+      "real_04_HSR0023-Body-042_C15.jpg",
+      "real_05_HSR0023-Body-042_D15.jpg",
+      "real_06_HSR0023-Body-042_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0023-Body-042",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  },
+  {
+    "pose_id": "HSR0027-Body-025",
+    "person_id": "HSR0027",
+    "role_hint": "Middle-Aged Caucasian Female 41y (denim shirt + jeans)",
+    "variant": 1,
+    "demographics": {
+      "person_id": "HSR0027",
+      "age": "41",
+      "sex": "Female",
+      "ethnicity": "Caucasian",
+      "height_cm": "164",
+      "weight": "78",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0027/HSR0027-Body-025/scans/HSR0027-Body-025-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0027/HSR0027-Body-025/source/HSR0027-Body-025-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0027-Body-025-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0027-Body-025\\HSR0027-Body-025_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0027-Body-025",
+    "real_photos": [
+      "real_01_HSR0027-Body-025_A06.jpg",
+      "real_02_HSR0027-Body-025_AB04.jpg",
+      "real_03_HSR0027-Body-025_B15.jpg",
+      "real_04_HSR0027-Body-025_C15.jpg",
+      "real_05_HSR0027-Body-025_D15.jpg",
+      "real_06_HSR0027-Body-025_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0027-Body-025",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  },
+  {
+    "pose_id": "HSR0040-Body-037",
+    "person_id": "HSR0040",
+    "role_hint": "Middle-Aged Caucasian Male 50y (grey sweater + jeans)",
+    "variant": 1,
+    "demographics": {
+      "person_id": "HSR0040",
+      "age": "50",
+      "sex": "Male",
+      "ethnicity": "Caucasian",
+      "height_cm": "180",
+      "weight": "92",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0040/HSR0040-Body-037/scans/HSR0040-Body-037-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0040/HSR0040-Body-037/source/HSR0040-Body-037-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0040-Body-037-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0040-Body-037\\HSR0040-Body-037_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0040-Body-037",
+    "real_photos": [
+      "real_01_HSR0040-Body-037_A06.jpg",
+      "real_02_HSR0040-Body-037_AB04.jpg",
+      "real_03_HSR0040-Body-037_B15.jpg",
+      "real_04_HSR0040-Body-037_C15.jpg",
+      "real_05_HSR0040-Body-037_D15.jpg",
+      "real_06_HSR0040-Body-037_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0040-Body-037",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  },
+  {
+    "pose_id": "HSR0040-Body-074",
+    "person_id": "HSR0040",
+    "role_hint": "Middle-Aged Caucasian Male 50y (navy T-shirt + shorts)",
+    "variant": 2,
+    "demographics": {
+      "person_id": "HSR0040",
+      "age": "50",
+      "sex": "Male",
+      "ethnicity": "Caucasian",
+      "height_cm": "180",
+      "weight": "92",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0040/HSR0040-Body-074/scans/HSR0040-Body-074-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0040/HSR0040-Body-074/source/HSR0040-Body-074-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0040-Body-074-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0040-Body-074\\HSR0040-Body-074_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0040-Body-074",
+    "real_photos": [
+      "real_01_HSR0040-Body-074_A06.jpg",
+      "real_02_HSR0040-Body-074_AB04.jpg",
+      "real_03_HSR0040-Body-074_B15.jpg",
+      "real_04_HSR0040-Body-074_C15.jpg",
+      "real_05_HSR0040-Body-074_D15.jpg",
+      "real_06_HSR0040-Body-074_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0040-Body-074",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  },
+  {
+    "pose_id": "HSR0042-Body-018",
+    "person_id": "HSR0042",
+    "role_hint": "Young African Male 24y (black long-sleeve + pants)",
+    "variant": 1,
+    "demographics": {
+      "person_id": "HSR0042",
+      "age": "24",
+      "sex": "Male",
+      "ethnicity": "African",
+      "height_cm": "179",
+      "weight": "112",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0042/HSR0042-Body-018/scans/HSR0042-Body-018-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0042/HSR0042-Body-018/source/HSR0042-Body-018-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0042-Body-018-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0042-Body-018\\HSR0042-Body-018_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0042-Body-018",
+    "real_photos": [
+      "real_01_HSR0042-Body-018_A06.jpg",
+      "real_02_HSR0042-Body-018_AB04.jpg",
+      "real_03_HSR0042-Body-018_B15.jpg",
+      "real_04_HSR0042-Body-018_C15.jpg",
+      "real_05_HSR0042-Body-018_D15.jpg",
+      "real_06_HSR0042-Body-018_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0042-Body-018",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  },
+  {
+    "pose_id": "HSR0102-Body-043",
+    "person_id": "HSR0102",
+    "role_hint": "Young African Female 22y (purple T-shirt + jeans)",
+    "variant": 1,
+    "demographics": {
+      "person_id": "HSR0102",
+      "age": "22",
+      "sex": "Female",
+      "ethnicity": "African",
+      "height_cm": "166",
+      "weight": "63",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0102/HSR0102-Body-043/scans/HSR0102-Body-043-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0102/HSR0102-Body-043/source/HSR0102-Body-043-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0102-Body-043-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0102-Body-043\\HSR0102-Body-043_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0102-Body-043",
+    "real_photos": [
+      "real_01_HSR0102-Body-043_A06.jpg",
+      "real_02_HSR0102-Body-043_AB04.jpg",
+      "real_03_HSR0102-Body-043_B15.jpg",
+      "real_04_HSR0102-Body-043_C15.jpg",
+      "real_05_HSR0102-Body-043_D15.jpg",
+      "real_06_HSR0102-Body-043_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0102-Body-043",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  },
+  {
+    "pose_id": "HSR0112-Body-036",
+    "person_id": "HSR0112",
+    "role_hint": "Elderly Caucasian 60y (grey cardigan + pants)",
+    "variant": 1,
+    "demographics": {
+      "person_id": "HSR0112",
+      "age": "60",
+      "sex": "Female",
+      "ethnicity": "Caucasian",
+      "height_cm": "165",
+      "weight": "60",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0112/HSR0112-Body-036/scans/HSR0112-Body-036-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0112/HSR0112-Body-036/source/HSR0112-Body-036-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0112-Body-036-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0112-Body-036\\HSR0112-Body-036_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0112-Body-036",
+    "real_photos": [
+      "real_01_HSR0112-Body-036_A06.jpg",
+      "real_02_HSR0112-Body-036_AB04.jpg",
+      "real_03_HSR0112-Body-036_B15.jpg",
+      "real_04_HSR0112-Body-036_C15.jpg",
+      "real_05_HSR0112-Body-036_D15.jpg",
+      "real_06_HSR0112-Body-036_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0112-Body-036",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  },
+  {
+    "pose_id": "HSR0112-Body-018",
+    "person_id": "HSR0112",
+    "role_hint": "Elderly Caucasian 60y (olive sweater + dark pants)",
+    "variant": 2,
+    "demographics": {
+      "person_id": "HSR0112",
+      "age": "60",
+      "sex": "Female",
+      "ethnicity": "Caucasian",
+      "height_cm": "165",
+      "weight": "60",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0112/HSR0112-Body-018/scans/HSR0112-Body-018-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0112/HSR0112-Body-018/source/HSR0112-Body-018-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0112-Body-018-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0112-Body-018\\HSR0112-Body-018_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0112-Body-018",
+    "real_photos": [
+      "real_01_HSR0112-Body-018_A06.jpg",
+      "real_02_HSR0112-Body-018_AB04.jpg",
+      "real_03_HSR0112-Body-018_B15.jpg",
+      "real_04_HSR0112-Body-018_C15.jpg",
+      "real_05_HSR0112-Body-018_D15.jpg",
+      "real_06_HSR0112-Body-018_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0112-Body-018",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  },
+  {
+    "pose_id": "HSR0161-Body-006",
+    "person_id": "HSR0161",
+    "role_hint": "Elderly African Male 64y (dark zip hoodie + trousers)",
+    "variant": 1,
+    "demographics": {
+      "person_id": "HSR0161",
+      "age": "64",
+      "sex": "Male",
+      "ethnicity": "African",
+      "height_cm": "172",
+      "weight": "72",
+      "country": "",
+      "alias": "",
+      "license": "Commercial"
+    },
+    "lod1_rel": "data/HSR0161/HSR0161-Body-006/scans/HSR0161-Body-006-Scan-LOD1.zip",
+    "photos_rel": "data/HSR0161/HSR0161-Body-006/source/HSR0161-Body-006-Photos.zip",
+    "cover_path": "data/external/hsrd100/preview/HSR0161-Body-006-Cover.jpg",
+    "obj_path": "data\\external\\hsrd100\\scans\\HSR0161-Body-006\\HSR0161-Body-006_LOD1.obj",
+    "real_photos_dir": "data\\external\\hsrd100\\real_photos_5plus\\HSR0161-Body-006",
+    "real_photos": [
+      "real_01_HSR0161-Body-006_A06.jpg",
+      "real_02_HSR0161-Body-006_AB04.jpg",
+      "real_03_HSR0161-Body-006_B15.jpg",
+      "real_04_HSR0161-Body-006_C15.jpg",
+      "real_05_HSR0161-Body-006_D15.jpg",
+      "real_06_HSR0161-Body-006_E15.jpg"
+    ],
+    "frontal_photos_dir": "data\\external\\hsrd100\\real_photos_frontal\\HSR0161-Body-006",
+    "frontal_photos": [
+      "cam_01_A05.jpg",
+      "cam_02_A04.jpg",
+      "cam_03_A06.jpg",
+      "cam_04_A03.jpg",
+      "cam_05_FA02.jpg",
+      "cam_06_AB02.jpg"
+    ]
+  }
+]

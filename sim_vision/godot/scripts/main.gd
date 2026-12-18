@@ -2393,15 +2393,22 @@ func _apply_face_paste() -> int:
 ## animation sẵn có) + đầu quét (npc_heads_scan) nối vào cổ thân. Dữ liệu sinh trắc học, gitignore ➔ thiếu file thì
 ## quay về dán mặt như cũ. Tắt bằng --no-twin.
 func _attach_twin(npc: Node3D, look: String) -> bool:
-	if not FileAccess.file_exists(NpcFace.BODIES_SCAN_DIR.path_join(look + ".json")) \
-			or not FileAccess.file_exists(NpcFace.HEADS_SCAN_DIR.path_join(look + ".json")):
+	var has_head: bool = FileAccess.file_exists(NpcFace.HEADS_SCAN_DIR.path_join(look + ".json"))
+	if not has_head:
 		return false
-	if NpcFace.attach_body_scan(npc, look) == null:
-		push_warning("[Twin] không gắn được thân quét cho %s" % look)
-		return false
+	var has_body: bool = FileAccess.file_exists(NpcFace.BODIES_SCAN_DIR.path_join(look + ".json"))
+	if has_body:
+		if NpcFace.attach_body_scan(npc, look) == null:
+			push_warning("[Twin] không gắn được thân quét cho %s" % look)
+			return false
+		if NpcFace.attach_3d(npc, look, NpcFace.HEADS_SCAN_DIR, true) == null:
+			push_warning("[Twin] không gắn được đầu quét cho %s" % look)
+		print("[Twin] %s ⇐ thân + đầu quét (digital twin)" % look)
+		return true
 	if NpcFace.attach_3d(npc, look, NpcFace.HEADS_SCAN_DIR, true) == null:
 		push_warning("[Twin] không gắn được đầu quét cho %s" % look)
-	print("[Twin] %s ⇐ thân + đầu quét (digital twin)" % look)
+		return false
+	print("[Twin] %s ⇐ đầu quét 3D trên thân chuẩn (head-only)" % look)
 	return true
 
 

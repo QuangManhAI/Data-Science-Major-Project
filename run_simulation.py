@@ -301,7 +301,7 @@ def main() -> None:
         "--yolo-model",
         type=str,
         default="",
-        help="YOLO weights preset ('m2', 't2b', 'v6') or .pt path (default: auto-select M2.pt if present, else v6)",
+        help="YOLO weights preset ('t2b', 'm2', 'v6') or .pt path (default: auto-select T2b.pt if present, else M2/v6)",
     )
     parser.add_argument(
         "--terminal-logs",
@@ -378,8 +378,9 @@ def main() -> None:
                 cleanup()
                 sys.exit(1)
         else:
-            # Auto-select hybrid M2 (best Sim+Real balance), falling back to v6 or COCO if absent.
+            # Auto-select T2b (highest EXP-02 closed-loop score + real-scanned twin accuracy), falling back to M2/v6/COCO.
             yolo_candidates = [
+                yolo_presets["t2b"],
                 yolo_presets["m2"],
                 yolo_presets["v6"],
                 PYTHON_DIR / "yolo26n_hospital_robot_best_map92.6.pt",

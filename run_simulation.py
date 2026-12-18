@@ -298,6 +298,12 @@ def main() -> None:
         help="Skip starting the YOLO server to test robot behavior under complete camera/vision disconnection",
     )
     parser.add_argument(
+        "--yolo-model",
+        type=str,
+        default="",
+        help="YOLO weights preset ('m2', 't2b', 'v6') or .pt path (default: auto-select M2.pt if present, else v6)",
+    )
+    parser.add_argument(
         "--terminal-logs",
         action="store_true",
         help="Print server and Godot stdout/stderr to terminal instead of logging to .log files in logs/",
@@ -355,15 +361,33 @@ def main() -> None:
     if not args.no_yolo:
         yolo_f, yolo_log_path = get_log_handle("yolo", enable_file_logging, log_dir)
         log_info = f" (logging to {yolo_log_path.name})" if yolo_log_path else ""
-        # Ưu tiên YOLO26n v6 hospital 17 lớp; chưa có trọng số ➔ dùng tạm YOLO26n / YOLOv8n base (COCO).
-        yolo_candidates = [
-            REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n_hospital_robot_best_map92.6.pt",
-            PYTHON_DIR / "yolo26n_hospital_robot_best_map92.6.pt",
-            REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n.pt",  # YOLO26n base COCO (tạm)
-            REPO_ROOT / "models" / "yolov8n" / "yolov8n.pt",
-            PYTHON_DIR / "yolov8n.pt",
-        ]
-        yolo_model_path = next((p for p in yolo_candidates if p.is_file()), yolo_candidates[0])
+        yolo_presets = {
+            "m2": REPO_ROOT / "models" / "vision_three_detectors" / "tradeoff_M2" / "M2.pt",
+            "t2b": REPO_ROOT / "models" / "vision_three_detectors" / "real_T2b" / "T2b.pt",
+            "v6": REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n_hospital_robot_best_map92.6.pt",
+        }
+        if args.yolo_model:
+            key = args.yolo_model.strip().lower()
+            if key in yolo_presets:
+                yolo_model_path = yolo_presets[key]
+            else:
+                cand = Path(args.yolo_model)
+                yolo_model_path = cand if cand.is_absolute() or cand.is_file() else (REPO_ROOT / cand)
+            if not yolo_model_path.is_file():
+                log(f"[Launcher] ERROR: Requested YOLO model not found: {yolo_model_path}")
+                cleanup()
+                sys.exit(1)
+        else:
+            # Auto-select hybrid M2 (best Sim+Real balance), falling back to v6 or COCO if absent.
+            yolo_candidates = [
+                yolo_presets["m2"],
+                yolo_presets["v6"],
+                PYTHON_DIR / "yolo26n_hospital_robot_best_map92.6.pt",
+                REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n.pt",  # YOLO26n base COCO (tạm)
+                REPO_ROOT / "models" / "yolov8n" / "yolov8n.pt",
+                PYTHON_DIR / "yolov8n.pt",
+            ]
+            yolo_model_path = next((p for p in yolo_candidates if p.is_file()), yolo_candidates[0])
         log(f"[Launcher] Starting YOLO server on port 8765 (model: {yolo_model_path.name}){log_info}...")
         yolo_proc = subprocess.Popen(
             [str(py_exe), "yolo_server.py", "--model", str(yolo_model_path)],

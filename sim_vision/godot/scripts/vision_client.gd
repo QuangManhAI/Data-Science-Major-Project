@@ -85,7 +85,8 @@ func _process(delta: float) -> void:
 			_render_pending = true
 		elif not SimClock.lockstep and _capture_accum >= period:
 			_capture_accum = fmod(_capture_accum, period)
-			_send_frame(now)
+			if pending_count() == 0:
+				_send_frame(now)
 	_poll()
 	_drop_expired(SimClock.now_ms())
 

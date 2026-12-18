@@ -2,9 +2,9 @@
 
 - **Motivation/Background**: Navigating a busy multi-floor hospital, approaching seated patients without false triggers, avoiding doctors and furniture without 360° LiDAR, and autonomously guiding/re-engaging lagging patients requires a tight perception-action loop. Across 4 major architectural generations and 12 Engage V3 rounds plus OOD generalization testing (`EXP-01`), every design assumption was pressure-tested.
 - **Purpose**: Provide a complete, supervisor-ready defense dossier covering the **RL Navigation & Engagement (`59-D` Engage V3 PPO)** subsystem from Phase-1 31-D LiDAR through Pure-Vision V2, Engage V3 (`round11c_59d`), Round-12 Godot direct training (`PPOHospital-EngageV3_best.pt`), and unseen-hospital `EXP-01` generalization/few-shot experiments.
-- **Overview Pipeline**: Synthesizes codebase ground truth ([`ppo_agent.py`](../../src/models/ppo_agent.py), [`hospital_env_engage_v3.py`](../../src/training/hospital_env_engage_v3.py), [`local_memory.py`](../../src/training/local_memory.py), [`train_godot_v3.py`](../../src/training/train_godot_v3.py), [`godot_reward.py`](../../src/training/godot_reward.py), [`rl_policy_server.py`](../../sim_vision/python/rl_policy_server.py)), design logs ([`RL_V3_DESIGN.md`](../RL_V3_DESIGN.md)), bug reports, and benchmark artifacts ([`experiments/results/`](../../experiments/results/README.md), [`experiments/generalization_test/`](../../experiments/generalization_test/)).
+- **Overview Pipeline**: Synthesizes codebase ground truth ([`ppo_agent.py`](../../../src/models/ppo_agent.py), [`hospital_env_engage_v3.py`](../../../src/training/hospital_env_engage_v3.py), [`local_memory.py`](../../../src/training/local_memory.py), [`train_godot_v3.py`](../../../src/training/train_godot_v3.py), [`godot_reward.py`](../../../src/training/godot_reward.py), [`rl_policy_server.py`](../../../sim_vision/python/rl_policy_server.py)), design logs ([`RL_V3_DESIGN.md`](../../RL_V3_DESIGN.md)), bug reports, and benchmark artifacts ([`experiments/results/`](../../../experiments/results/README.md), [`experiments/generalization_test/`](../../../experiments/generalization_test/)).
 - **Detailed Plan**: §1 Executive Summary; §2 Chronological Evolution; §3 Architecture & Design Rationale; §4 Formal MDP Specification & Training Setup; §5 Quantitative Results Across All Eras & EXP-01; §6 Key Bugs & Lessons Learned; §7 Supervisor Q&A; §8 Limitations & Improvement Roadmap; §9 Complete Source Index.
-- **References**: [`README.md`](README.md), [`../RL_V3_DESIGN.md`](../RL_V3_DESIGN.md), [`../RL_TRAINING_PLAN.md`](../RL_TRAINING_PLAN.md), [`../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md), [`../bugs/BUG_01_PATIENT_ENGAGEMENT_AND_5M_FALSE_ARRIVAL.md`](../bugs/BUG_01_PATIENT_ENGAGEMENT_AND_5M_FALSE_ARRIVAL.md), [`../bugs/20261103_pure_vision_multi_patient_reward_and_standup_bugs.md`](../bugs/20261103_pure_vision_multi_patient_reward_and_standup_bugs.md).
+- **References**: [`README.md`](../README.md), [`../RL_V3_DESIGN.md`](../../RL_V3_DESIGN.md), [`../RL_TRAINING_PLAN.md`](../../RL_TRAINING_PLAN.md), [`../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](../../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md), [`../bugs/BUG_01_PATIENT_ENGAGEMENT_AND_5M_FALSE_ARRIVAL.md`](../../bugs/BUG_01_PATIENT_ENGAGEMENT_AND_5M_FALSE_ARRIVAL.md), [`../bugs/20261103_pure_vision_multi_patient_reward_and_standup_bugs.md`](../../bugs/20261103_pure_vision_multi_patient_reward_and_standup_bugs.md).
 - **Created**: 2026-12-10T20:10:00+07:00
 - **Last Updated**: 2026-12-10T20:10:00+07:00
 
@@ -28,13 +28,13 @@
 
 ## 1. Executive Summary & System Role
 
-The RL policy ([`rl_policy_server.py`](../../sim_vision/python/rl_policy_server.py), `ws://127.0.0.1:8768`, `5 Hz` control rate) acts as the continuous locomotion, active-vision (camera neck pitch), and social engagement brain of **Robo-helper-in-Hospital**:
+The RL policy ([`rl_policy_server.py`](../../../sim_vision/python/rl_policy_server.py), `ws://127.0.0.1:8768`, `5 Hz` control rate) acts as the continuous locomotion, active-vision (camera neck pitch), and social engagement brain of **Robo-helper-in-Hospital**:
 
 1. **Zero-LiDAR Hardware-Realistic Perception:** Dropped the original `17-ray / 200° / 6.0 m` 2D LiDAR in favor of **5-sector front-camera depth** (`15` rays spanning `86.4°` HFOV, `4.0 m` range) paired with `YOLO26n` boxes, `YuNet` face detections, `OSNet x0.25` tether tracking, and short-horizon `local_memory.py` (`ObstacleMemory` + `RecoveryCue` + `PatientTrack`).
 2. **End-to-End Learned HRI & Navigation (`59-D → 4-D`):** Controls forward velocity $v \in [0, 0.8]\,\text{m/s}$, angular velocity $\omega \in [-1.2, 1.2]\,\text{rad/s}$, head tilt (`-15°..+30°`), and context-dependent speech initiation (`ask > 0.5`: approach / `"excuse me"` / re-engage lagging patient).
 3. **Two-Stage Sim → Godot 3D Pipeline & OOD Resilience:**
    - **Round 12 Direct Godot Lockstep Fine-Tuning** lifted Godot shift score from **`+0.4`** (`round11c_59d.pt`, Python-only) to **`+25.9`** (`PPOHospital-EngageV3_best.pt`, `2.83` helped/shift, `1.00` stagnation, `1.33` collisions).
-   - **EXP-01 Unseen Hospital Generalization ([`EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md)):** Revealed single-layout specialization (`PPO-Godot` lost `-57.1%` throughput zero-shot on unseen 3-floor `room_test.tscn` vs `75%` retention for `PPO-Sim`), and proved **`30-shot` (`65.5k` steps)** on `T4` recovers score (`-5.00 → +4.62`) while **eliminating `T0` wasted-ask loops (`27.67 → 3.00/ep`, `+51.83` positive backward transfer)** with zero catastrophic forgetting.
+   - **EXP-01 Unseen Hospital Generalization ([`EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](../../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md)):** Revealed single-layout specialization (`PPO-Godot` lost `-57.1%` throughput zero-shot on unseen 3-floor `room_test.tscn` vs `75%` retention for `PPO-Sim`), and proved **`30-shot` (`65.5k` steps)** on `T4` recovers score (`-5.00 → +4.62`) while **eliminating `T0` wasted-ask loops (`27.67 → 3.00/ep`, `+51.83` positive backward transfer)** with zero catastrophic forgetting.
 
 ---
 
@@ -42,7 +42,7 @@ The RL policy ([`rl_policy_server.py`](../../sim_vision/python/rl_policy_server.
 
 | Generation / Era | Date / Commits | Obs / Act | Sensor & Core Architectural Leap | Status |
 | :--- | :--- | :---: | :--- | :--- |
-| **Phase 1: Legacy LiDAR** | `2026-10-23` ([`RL_TRAINING_PLAN.md`](../RL_TRAINING_PLAN.md)) | `31-D` / `2-D` | `17-ray 200°` LiDAR (`6.0 m`), single floor (`24 m × 18 m`), `180 s` shift, hardcoded HRI rules. | Superseded |
+| **Phase 1: Legacy LiDAR** | `2026-10-23` ([`RL_TRAINING_PLAN.md`](../../RL_TRAINING_PLAN.md)) | `31-D` / `2-D` | `17-ray 200°` LiDAR (`6.0 m`), single floor (`24 m × 18 m`), `180 s` shift, hardcoded HRI rules. | Superseded |
 | **Hybrid 37-D & 3-Floor** | `2026-10-27–30` (`0955ad2`, `5fa7c89`, `46ff242`) | `37-D` / `2-D` | Extended hospital to 3 floors (`Floor 1`, `Floor 2 +50m`, `Floor 3 +100m`) + `4-D` door features. | Superseded |
 | **Pure-Vision V1** | `2026-11-01–06` (`4f7bb45`..`643eeba`) | `29-D` / `2-D` | Eliminated LiDAR; introduced 5-sector camera depth + pinhole YOLO `patient`/`doctor` channels. | Superseded |
 | **Pure-Vision V2** | `2026-11-09–11` (`c01249f`, `4765614`, `fe221fc`) | `21-D` / `2-D` | Pruned redundant dims (`29-D → 21-D`), unclipped sparse rewards, `GAMMA_V2 = 0.995`, `9/9` live Godot escort. | Baseline (`--policy v2`) |
@@ -60,9 +60,9 @@ The RL policy ([`rl_policy_server.py`](../../sim_vision/python/rl_policy_server.
 
 1. **Why Compact Structured State + 2-Layer MLP (`obs_dim → 128 → 128`, `Tanh`) Instead of End-to-End CNN:**
    - **Sample & Sim-to-Real Efficiency:** Raw RGB RL struggles with rendering textures, lighting, and `480×640` throughput inside lockstep Godot (`~300–400 steps/s` across 3 env instances vs millions of Atari frames). Extracting semantic `YOLO26n` detections, `YuNet` face geometry, `OSNet` tether status, and `5`-sector depth creates a **compact `59-D` bottleneck** that trains in hours (`8,192` or `4,096` steps/update) and bridges 2D Python pre-training to 3D Godot physics with identical semantics.
-   - **Orthogonal Init & Bounded Continuous Actions:** [`PPOHospitalAgent`](../../src/models/ppo_agent.py) uses two separate `128→128` Tanh MLPs (`gain=sqrt(2)` hidden, `gain=0.01` actor head with `tanh` squashing, state-independent `actor_logstd` clamped `[-2.5, 0.0]`). Warm-starting `ask` bias to `-2.0` (`tanh(-2) = -0.96`) prevents random vocal spam early in fine-tuning.
+   - **Orthogonal Init & Bounded Continuous Actions:** [`PPOHospitalAgent`](../../../src/models/ppo_agent.py) uses two separate `128→128` Tanh MLPs (`gain=sqrt(2)` hidden, `gain=0.01` actor head with `tanh` squashing, state-independent `actor_logstd` clamped `[-2.5, 0.0]`). Warm-starting `ask` bias to `-2.0` (`tanh(-2) = -0.96`) prevents random vocal spam early in fine-tuning.
 2. **Why 5-Sector Camera Depth (`86.4°`, `4.0 m`) Instead of `200°` LiDAR:**
-   - Eliminates an expensive planar LiDAR sensor dependency in favor of an RGB-D / monocular depth footprint (`15` rays grouped into `5` sectors). Side/rear awareness (`86.4°..180°`) is recovered via odometry-updated short-term `ObstacleMemory` (`MEM_KEEP_S = 8.0 s`) in [`local_memory.py`](../../src/training/local_memory.py) instead of omnidirectional rays. (Redundant Godot LiDAR raycasting in `robot.gd` was gated off in audit commit `025b523`.)
+   - Eliminates an expensive planar LiDAR sensor dependency in favor of an RGB-D / monocular depth footprint (`15` rays grouped into `5` sectors). Side/rear awareness (`86.4°..180°`) is recovered via odometry-updated short-term `ObstacleMemory` (`MEM_KEEP_S = 8.0 s`) in [`local_memory.py`](../../../src/training/local_memory.py) instead of omnidirectional rays. (Redundant Godot LiDAR raycasting in `robot.gd` was gated off in audit commit `025b523`.)
 3. **Why Dual-Stage Training (2D Python Pre-Train + DAgger Drills → Godot 3D Lockstep PPO):**
    - Pure 2D Python sim runs `~10–50×` faster for mastering long-horizon multi-floor tasks (`700 s` shifts) and rare skills via `train_engage_v3_skills.py` (walk-up speakers, narrow doorway crowd passes, `5–18 s` patient stalls, return-to-patient drills).
    - Pure Python still misses 3D camera parallax, mesh collision friction, JPEG compression lag, and real `YOLO26n` / `YuNet` / `OSNet` dropouts — hence **Stage 2 (`train_godot_v3.py`, `:8770`)** freezes Godot's clock at `SimClock` (`5 Hz` policy, `10 Hz` vision) and runs real on-policy PPO against the full live AI stack.
@@ -124,7 +124,7 @@ flowchart TB
 
 ### 4.3 PPO Hyperparameters
 
-| Hyperparameter | Python Pre-Train ([`train_engage_v3.py`](../../src/training/train_engage_v3.py)) | Godot Direct Fine-Tuning ([`train_godot_v3.py`](../../src/training/train_godot_v3.py)) |
+| Hyperparameter | Python Pre-Train ([`train_engage_v3.py`](../../../src/training/train_engage_v3.py)) | Godot Direct Fine-Tuning ([`train_godot_v3.py`](../../../src/training/train_godot_v3.py)) |
 | :--- | :---: | :---: |
 | Optimizer & LR | `AdamW` (`eps=1e-5`), `3e-4` + `CosineAnnealingLR` | `AdamW` (`eps=1e-5`), constant `5e-5` |
 | Discount / GAE | `γ = 0.995`, `λ = 0.95` | `γ = 0.995`, `λ = 0.95` |
@@ -139,9 +139,9 @@ flowchart TB
 
 ### 5.1 Historical Progression (`Phase 1` → `Pure-Vision V2` → `Engage V3`)
 
-- **Phase 1 (31-D LiDAR, 10 shifts × 180 s, [`evaluation_report.md`](../../experiments/results/rl_hospital/evaluation_report.md)):** Stage 1 (Lobby): `1.50 ± 1.69` helped, `426.90` collisions/shift, `78.7%` tether; Stage 2 (6-Room): `2.50 ± 1.36` helped, `174.20` collisions/shift, `78.4%` tether (`R_team = 64.40 ± 36.83`).
-- **Pure-Vision V2 Live Godot ([`godot_eval_20261111_052638/summary.json`](../../experiments/results/godot_eval_20261111_052638/summary.json), `24.9` sim-min):** **`9/9` (`100.0%`) escort success** (`301✓, 110✓, 302✓, 112✓, 301✓, 112✓, 315✓×3`), median duration `77.8 s` (6 elevator trips / 12 transits), `tether_mean = 0.96 m` (`0.0%` > 2 m, 0 stuck snaps), `min_clearance = 0.25 m`, `0.0%` WER and `100.0%` intent (`18/18`).
-- **Engage V3 Early vs Rules (30 shifts × 700 s, [`engage_v3_eval.md`](../../experiments/results/engage_v3_eval.md)):** Learned V3 achieved **`5.20` helped/shift, `83%` all-served, `0.00` collisions, `0.00` callers gave up, `100.57` return** vs Rule-based `3.17` helped, `30%` all-served, `12.53` collisions, `35.42` return.
+- **Phase 1 (31-D LiDAR, 10 shifts × 180 s, [`evaluation_report.md`](../../../experiments/results/rl_hospital/evaluation_report.md)):** Stage 1 (Lobby): `1.50 ± 1.69` helped, `426.90` collisions/shift, `78.7%` tether; Stage 2 (6-Room): `2.50 ± 1.36` helped, `174.20` collisions/shift, `78.4%` tether (`R_team = 64.40 ± 36.83`).
+- **Pure-Vision V2 Live Godot ([`godot_eval_20261111_052638/summary.json`](../../../experiments/results/godot_eval_20261111_052638/summary.json), `24.9` sim-min):** **`9/9` (`100.0%`) escort success** (`301✓, 110✓, 302✓, 112✓, 301✓, 112✓, 315✓×3`), median duration `77.8 s` (6 elevator trips / 12 transits), `tether_mean = 0.96 m` (`0.0%` > 2 m, 0 stuck snaps), `min_clearance = 0.25 m`, `0.0%` WER and `100.0%` intent (`18/18`).
+- **Engage V3 Early vs Rules (30 shifts × 700 s, [`engage_v3_eval.md`](../../../experiments/results/engage_v3_eval.md)):** Learned V3 achieved **`5.20` helped/shift, `83%` all-served, `0.00` collisions, `0.00` callers gave up, `100.57` return** vs Rule-based `3.17` helped, `30%` all-served, `12.53` collisions, `35.42` return.
 
 | Simulator Benchmark Progression | Helped / Shift | All-Served | Collisions / Shift | Push Time | Skill-Specific Metric |
 | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -149,9 +149,9 @@ flowchart TB
 | **Round 9 → Round 10 (`45-D` lag-wait)** (70% shifts have 5–18 s stops) | `4.85 → 4.08` | — | `2.5 →` **`1.1`** | `3.2 s →` **`0.9 s`** | Lag-drill wait **`22% → 88%`** (`max_tether 5.1 → 3.0 m`) |
 | **Round 10 → Round 11c (`59-D` re-engage)** (`round11c_59d.pt`) | `2.48 →` **`4.55`** | — | `0.55` | `0.7 s` | Return & re-ask waiting patient **`0% → 64%`** (`82%` stops ok) |
 
-![Phase 1 PPO RL Training Curves](../../experiments/plots/rl_training_curves.png)
+![Phase 1 PPO RL Training Curves](../../../experiments/plots/rl_training_curves.png)
 
-### 5.2 Round 12 Direct Godot Lockstep Fine-Tuning (`6 × 480 s` deterministic shifts, [`RL_V3_DESIGN.md`](../RL_V3_DESIGN.md))
+### 5.2 Round 12 Direct Godot Lockstep Fine-Tuning (`6 × 480 s` deterministic shifts, [`RL_V3_DESIGN.md`](../../RL_V3_DESIGN.md))
 
 | Checkpoint | Godot Score (Range) | Helped / Shift | Ask Wasted | Stagnation (`45 s`) | Collisions | Status |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -161,7 +161,7 @@ flowchart TB
 
 ### 5.3 EXP-01 Unseen 3-Floor Hospital Generalization & Few-Shot Adaptation (`--seed 100`, `6 × 480 s`, RTX 4060 8 GB)
 
-Evaluated in [`EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md) across the seen training layout (`T0`: [`room.tscn`](../../sim_vision/godot/scenes/room.tscn), lag=0.7) vs the unseen L-shaped/T-junction 3-floor test hospital (`T4`: [`room_test.tscn`](../../sim_vision/godot/scenes/room_test.tscn), `26 m × 22 m`, `lag=0.8`, 3 dynamic corridor walkers):
+Evaluated in [`EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](../../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md) across the seen training layout (`T0`: [`room.tscn`](../../../sim_vision/godot/scenes/room.tscn), lag=0.7) vs the unseen L-shaped/T-junction 3-floor test hospital (`T4`: [`room_test.tscn`](../../../sim_vision/godot/scenes/room_test.tscn), `26 m × 22 m`, `lag=0.8`, 3 dynamic corridor walkers):
 
 | Model / Checkpoint | Eval Tier | Score (Mean ± Std) | Helped / ep | Collisions / ep | Stagnation / ep | Ask Wasted / ep | Reengaged / ep |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -176,25 +176,25 @@ Evaluated in [`EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](../experiments/EXP_01
 
 *\*`H1` failed zero-shot: `PPO-Godot` specialized to `T0`, losing `-57.1%` throughput (`2.33 → 1.00`) on `T4` (43% retention vs 75% for `PPO-Sim`), and suffered ask-spam loops (`49, 67, 44` wasted asks) in 3/6 `T0` shifts under `--seed 100`. Few-shot adaptation (`30-shot`) lifted `T4` score `-5.00 → +4.62` (above `PPO-Sim` `+0.64`), halved stagnation (`5.83 → 3.33`), and produced **`+51.83` positive backward transfer** on `T0` (`-37.67 → +14.17`, clearing the ask-spam instability).*
 
-![EXP-01 Zero-Shot Generalization T0 vs T4](../../experiments/generalization_test/figures/fig1_presentation_zeroshot.png)
+![EXP-01 Zero-Shot Generalization T0 vs T4](../../../experiments/generalization_test/figures/fig1_presentation_zeroshot.png)
 
-![EXP-01 Few-Shot Adaptation Progression on Unseen T4](../../experiments/generalization_test/figures/fig2_presentation_fewshot.png)
+![EXP-01 Few-Shot Adaptation Progression on Unseen T4](../../../experiments/generalization_test/figures/fig2_presentation_fewshot.png)
 
-![EXP-01 Catastrophic Forgetting Audit on Seen T0](../../experiments/generalization_test/figures/fig3_forgetting_t0_audit.png)
+![EXP-01 Catastrophic Forgetting Audit on Seen T0](../../../experiments/generalization_test/figures/fig3_forgetting_t0_audit.png)
 
-![EXP-01 Few-Shot PPO Training Dynamics](../../experiments/generalization_test/figures/fig4_fewshot_training_dynamics.png)
+![EXP-01 Few-Shot PPO Training Dynamics](../../../experiments/generalization_test/figures/fig4_fewshot_training_dynamics.png)
 
 ---
 
 ## 6. Key Bugs & Lessons Learned
 
-1. **`BUG-01` — 5m False Arrival & Teleportation (`2026-11-02`, [`BUG_01`](../bugs/BUG_01_PATIENT_ENGAGEMENT_AND_5M_FALSE_ARRIVAL.md)):** Seated NPCs returned hallway `waypoints[1]` from `get_interaction_position()`, triggering premature dialogue `3.5–5 m` away, warping on standup, and multi-NPC `ARRIVED` broadcast crosstalk. Fixed to `global_position` (`PATIENT_ENGAGE_DIST_M = 1.85 m`), `0.6 m` standup step, and single-target signal scoping (`164/164` GUT + `7/7` pytest).
-2. **Phantom `+3,485` Reward Leak & Furniture Trap (`2026-11-03`, [`20261103_bugs.md`](../bugs/20261103_pure_vision_multi_patient_reward_and_standup_bugs.md)):** Sentinel `patient_x = -999.0` leaked `+3,485` superclass shaping (`0/6` helped with `+1900` reward), seated NPCs clipped inside bench collision boxes (`is_blocked == True`) freezing them forever, and Floor-1 `thang_may` waypoints triggered premature room delivery. Fixed via superclass guards, legal NavGrid snap on standup, and `resolve_final_target()`.
-3. **Engage V3 Alignment & Training Stability Bugs ([`RL_V3_DESIGN.md`](../RL_V3_DESIGN.md)):**
+1. **`BUG-01` — 5m False Arrival & Teleportation (`2026-11-02`, [`BUG_01`](../../bugs/BUG_01_PATIENT_ENGAGEMENT_AND_5M_FALSE_ARRIVAL.md)):** Seated NPCs returned hallway `waypoints[1]` from `get_interaction_position()`, triggering premature dialogue `3.5–5 m` away, warping on standup, and multi-NPC `ARRIVED` broadcast crosstalk. Fixed to `global_position` (`PATIENT_ENGAGE_DIST_M = 1.85 m`), `0.6 m` standup step, and single-target signal scoping (`164/164` GUT + `7/7` pytest).
+2. **Phantom `+3,485` Reward Leak & Furniture Trap (`2026-11-03`, [`20261103_bugs.md`](../../bugs/20261103_pure_vision_multi_patient_reward_and_standup_bugs.md)):** Sentinel `patient_x = -999.0` leaked `+3,485` superclass shaping (`0/6` helped with `+1900` reward), seated NPCs clipped inside bench collision boxes (`is_blocked == True`) freezing them forever, and Floor-1 `thang_may` waypoints triggered premature room delivery. Fixed via superclass guards, legal NavGrid snap on standup, and `resolve_final_target()`.
+3. **Engage V3 Alignment & Training Stability Bugs ([`RL_V3_DESIGN.md`](../../RL_V3_DESIGN.md)):**
    - *Round 2–3:* Robot spun left indefinitely because turning toward callers lacked potential shaping (`R_TURN_TO_SPEAKER = 0.3` + `ω` std reset to `0.3` fixed it).
    - *Round 9–10:* `robot.depth_ignore` masked delivered patients in Godot; `cx` scaling differed (`-0.5..0.5` vs `-1..1`); off-policy DAgger/teacher steps inside PPO updates caused ratio explosions (`median KL 0.16`, `max 36`, `5.9 col/ep`) until excluded from policy gradients + `KL <= 0.03` early stop.
    - *Round 12:* `"start guiding"` TTS interruptions left `dialogue_manager.gd` hung in `RESPOND` until cleared properly.
-4. **Codebase Audit Fixes (`2026-12-10`, Commit `025b523`):** Fixed drifted Floor 2 & 3 `DOORS` in [`rl_controller.gd`](../../sim_vision/godot/scripts/rl_controller.gd) (`±0.35 m` to `+0.925 m`), resolved `obs_dim=31` routing collision in [`rl_policy_server.py`](../../sim_vision/python/rl_policy_server.py), and gated unused 17-ray LiDAR raycasting off by default (`robot.gd`).
+4. **Codebase Audit Fixes (`2026-12-10`, Commit `025b523`):** Fixed drifted Floor 2 & 3 `DOORS` in [`rl_controller.gd`](../../../sim_vision/godot/scripts/rl_controller.gd) (`±0.35 m` to `+0.925 m`), resolved `obs_dim=31` routing collision in [`rl_policy_server.py`](../../../sim_vision/python/rl_policy_server.py), and gated unused 17-ray LiDAR raycasting off by default (`robot.gd`).
 
 ---
 
@@ -257,8 +257,8 @@ Evaluated in [`EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](../experiments/EXP_01
 
 ## 9. Complete Source Index
 
-- **Models, Env & Training Code:** [`src/models/ppo_agent.py`](../../src/models/ppo_agent.py), [`src/training/hospital_env.py`](../../src/training/hospital_env.py), [`src/training/hospital_env_pure_vision_v2.py`](../../src/training/hospital_env_pure_vision_v2.py), [`src/training/hospital_env_engage_v3.py`](../../src/training/hospital_env_engage_v3.py), [`src/training/local_memory.py`](../../src/training/local_memory.py), [`src/training/train_engage_v3.py`](../../src/training/train_engage_v3.py), [`src/training/train_engage_v3_skills.py`](../../src/training/train_engage_v3_skills.py), [`src/training/train_godot_v3.py`](../../src/training/train_godot_v3.py), [`src/training/godot_reward.py`](../../src/training/godot_reward.py)
-- **Inference & Godot Control:** [`sim_vision/python/rl_policy_server.py`](../../sim_vision/python/rl_policy_server.py), [`sim_vision/godot/scripts/rl_controller.gd`](../../sim_vision/godot/scripts/rl_controller.gd), [`sim_vision/godot/scripts/robot.gd`](../../sim_vision/godot/scripts/robot.gd), [`sim_vision/godot/scripts/main.gd`](../../sim_vision/godot/scripts/main.gd)
-- **Checkpoints (`experiments/checkpoints/`):** [`PPOHospital-EngageV3_best.pt`](../../experiments/checkpoints/PPOHospital-EngageV3_best.pt), [`PPOHospital-EngageV3_round11c_59d.pt`](../../experiments/checkpoints/PPOHospital-EngageV3_round11c_59d.pt), [`PPOHospital-EngageV3_round12_godot_u83.pt`](../../experiments/checkpoints/PPOHospital-EngageV3_round12_godot_u83.pt), [`PPOHospital-PureVisionV2_best.pt`](../../experiments/checkpoints/PPOHospital-PureVisionV2_best.pt)
-- **Results, CSVs & JSONs:** [`experiments/results/rl_hospital/evaluation_report.md`](../../experiments/results/rl_hospital/evaluation_report.md), [`experiments/results/godot_eval_20261111_052638/summary.json`](../../experiments/results/godot_eval_20261111_052638/summary.json), [`experiments/results/engage_v3_eval.md`](../../experiments/results/engage_v3_eval.md), [`zeroshot_summary.json`](../../experiments/generalization_test/zeroshot_summary.json), [`fewshot_summary.json`](../../experiments/generalization_test/fewshot_summary.json), [`exp01_all_results.csv`](../../experiments/generalization_test/exp01_all_results.csv), [`fewshot_train_curve.csv`](../../experiments/generalization_test/fewshot_train_curve.csv)
-- **Design Docs & Bug Post-Mortems:** [`../RL_V3_DESIGN.md`](../RL_V3_DESIGN.md), [`../RL_TRAINING_PLAN.md`](../RL_TRAINING_PLAN.md), [`../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md), [`../bugs/BUG_01_PATIENT_ENGAGEMENT_AND_5M_FALSE_ARRIVAL.md`](../bugs/BUG_01_PATIENT_ENGAGEMENT_AND_5M_FALSE_ARRIVAL.md), [`../bugs/20261103_pure_vision_multi_patient_reward_and_standup_bugs.md`](../bugs/20261103_pure_vision_multi_patient_reward_and_standup_bugs.md)
+- **Models, Env & Training Code:** [`src/models/ppo_agent.py`](../../../src/models/ppo_agent.py), [`src/training/hospital_env.py`](../../../src/training/hospital_env.py), [`src/training/hospital_env_pure_vision_v2.py`](../../../src/training/hospital_env_pure_vision_v2.py), [`src/training/hospital_env_engage_v3.py`](../../../src/training/hospital_env_engage_v3.py), [`src/training/local_memory.py`](../../../src/training/local_memory.py), [`src/training/train_engage_v3.py`](../../../src/training/train_engage_v3.py), [`src/training/train_engage_v3_skills.py`](../../../src/training/train_engage_v3_skills.py), [`src/training/train_godot_v3.py`](../../../src/training/train_godot_v3.py), [`src/training/godot_reward.py`](../../../src/training/godot_reward.py)
+- **Inference & Godot Control:** [`sim_vision/python/rl_policy_server.py`](../../../sim_vision/python/rl_policy_server.py), [`sim_vision/godot/scripts/rl_controller.gd`](../../../sim_vision/godot/scripts/rl_controller.gd), [`sim_vision/godot/scripts/robot.gd`](../../../sim_vision/godot/scripts/robot.gd), [`sim_vision/godot/scripts/main.gd`](../../../sim_vision/godot/scripts/main.gd)
+- **Checkpoints (`experiments/checkpoints/`):** [`PPOHospital-EngageV3_best.pt`](../../../experiments/checkpoints/PPOHospital-EngageV3_best.pt), [`PPOHospital-EngageV3_round11c_59d.pt`](../../../experiments/checkpoints/PPOHospital-EngageV3_round11c_59d.pt), [`PPOHospital-EngageV3_round12_godot_u83.pt`](../../../experiments/checkpoints/PPOHospital-EngageV3_round12_godot_u83.pt), [`PPOHospital-PureVisionV2_best.pt`](../../../experiments/checkpoints/PPOHospital-PureVisionV2_best.pt)
+- **Results, CSVs & JSONs:** [`experiments/results/rl_hospital/evaluation_report.md`](../../../experiments/results/rl_hospital/evaluation_report.md), [`experiments/results/godot_eval_20261111_052638/summary.json`](../../../experiments/results/godot_eval_20261111_052638/summary.json), [`experiments/results/engage_v3_eval.md`](../../../experiments/results/engage_v3_eval.md), [`zeroshot_summary.json`](../../../experiments/generalization_test/zeroshot_summary.json), [`fewshot_summary.json`](../../../experiments/generalization_test/fewshot_summary.json), [`exp01_all_results.csv`](../../../experiments/generalization_test/exp01_all_results.csv), [`fewshot_train_curve.csv`](../../../experiments/generalization_test/fewshot_train_curve.csv)
+- **Design Docs & Bug Post-Mortems:** [`../RL_V3_DESIGN.md`](../../RL_V3_DESIGN.md), [`../RL_TRAINING_PLAN.md`](../../RL_TRAINING_PLAN.md), [`../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](../../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md), [`../bugs/BUG_01_PATIENT_ENGAGEMENT_AND_5M_FALSE_ARRIVAL.md`](../../bugs/BUG_01_PATIENT_ENGAGEMENT_AND_5M_FALSE_ARRIVAL.md), [`../bugs/20261103_pure_vision_multi_patient_reward_and_standup_bugs.md`](../../bugs/20261103_pure_vision_multi_patient_reward_and_standup_bugs.md)

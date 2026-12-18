@@ -4,7 +4,7 @@
 - **Purpose**: Provide the master end-to-end synthesis of **Robo-helper-in-Hospital**, uniting the runtime microservice loop, single-patient interaction sequence, offline training/reconstruction pipelines, cross-domain KPI scorecard, trade-offs, and holistic defense Q&A.
 - **Overview Pipeline**: Synthesizes verified architecture contracts and metrics across [`01_VISION_AND_IDENTITY.md`](01_VISION_AND_IDENTITY.md), [`02_RL_NAVIGATION_AND_ENGAGEMENT.md`](02_RL_NAVIGATION_AND_ENGAGEMENT.md), [`03_ASR_AND_NLU.md`](03_ASR_AND_NLU.md), [`04_TTS_AND_DIALOGUE.md`](04_TTS_AND_DIALOGUE.md), and [`05_DIGITAL_TWIN_3D_SIM.md`](05_DIGITAL_TWIN_3D_SIM.md).
 - **Detailed Plan**: §1 Executive Summary & System Scope; §2 Master Project Timeline; §3 Unified Runtime Architecture & Port Map; §4 End-to-End Single-Patient Runtime Sequence; §5 Offline Data, Training & Sim-to-Real Pipeline; §6 Cross-Domain KPI Scorecard; §7 Cross-Cutting Trade-Offs & Integration Gaps; §8 System-Level Supervisor Q&A; §9 Master Navigation Index.
-- **References**: [`README.md`](README.md), [`01_VISION_AND_IDENTITY.md`](01_VISION_AND_IDENTITY.md), [`02_RL_NAVIGATION_AND_ENGAGEMENT.md`](02_RL_NAVIGATION_AND_ENGAGEMENT.md), [`03_ASR_AND_NLU.md`](03_ASR_AND_NLU.md), [`04_TTS_AND_DIALOGUE.md`](04_TTS_AND_DIALOGUE.md), [`05_DIGITAL_TWIN_3D_SIM.md`](05_DIGITAL_TWIN_3D_SIM.md), [`../shared/AUDIT_FULL_CODEBASE.md`](../shared/AUDIT_FULL_CODEBASE.md).
+- **References**: [`README.md`](../README.md), [`01_VISION_AND_IDENTITY.md`](01_VISION_AND_IDENTITY.md), [`02_RL_NAVIGATION_AND_ENGAGEMENT.md`](02_RL_NAVIGATION_AND_ENGAGEMENT.md), [`03_ASR_AND_NLU.md`](03_ASR_AND_NLU.md), [`04_TTS_AND_DIALOGUE.md`](04_TTS_AND_DIALOGUE.md), [`05_DIGITAL_TWIN_3D_SIM.md`](05_DIGITAL_TWIN_3D_SIM.md), [`../shared/AUDIT_FULL_CODEBASE.md`](../../shared/AUDIT_FULL_CODEBASE.md).
 - **Created**: 2026-12-11T08:48:00+07:00
 - **Last Updated**: 2026-12-11T08:48:00+07:00
 
@@ -28,10 +28,10 @@
 
 ## 1. Executive Summary & System Scope
 
-**Robo-helper-in-Hospital** is an autonomous Vietnamese-speaking hospital assistant robot built on a **modular, localhost WebSocket microservice architecture** orchestrated by [`run_simulation.py`](../../run_simulation.py) around a **Godot `4.7.2` Forward+ 3D multi-floor hospital**:
+**Robo-helper-in-Hospital** is an autonomous Vietnamese-speaking hospital assistant robot built on a **modular, localhost WebSocket microservice architecture** orchestrated by [`run_simulation.py`](../../../run_simulation.py) around a **Godot `4.7.2` Forward+ 3D multi-floor hospital**:
 
-- **Zero-LiDAR, Zero-Hallucination Design:** Instead of relying on an expensive 360° planar LiDAR or an unconstrained generative LLM, the robot fuses **`YOLO26n` (17 hospital classes)** + **`YuNet` + `OSNet x0.25`** + **5-sector front-camera depth (`86.4°` HFOV, `4.0 m`)** with **`PhoASR-whisper-small`**, **`PhoBERT-base-v2-hospital-nlu` + rule safety override**, and **`VieNeu-TTS v3 Turbo` ONNX** backed by a grounded **83-response closed template policy** ([`hospital_map.json`](../../sim_vision/python/voice/hospital_map.json)) and **`59-D → 4-D` Engage V3 PPO** navigation.
-- **Full-Stack Determinism & Privacy:** Godot's [`SimClock`](../../sim_vision/godot/scripts/sim_clock.gd) (`hold/release` lockstep) synchronizes variable-latency Python AI microservices, while patient `512-D` Re-ID embeddings exist strictly in Godot session RAM (`MAX_TEMPLATES = 8`) and wipe cleanly on `reset()`.
+- **Zero-LiDAR, Zero-Hallucination Design:** Instead of relying on an expensive 360° planar LiDAR or an unconstrained generative LLM, the robot fuses **`YOLO26n` (17 hospital classes)** + **`YuNet` + `OSNet x0.25`** + **5-sector front-camera depth (`86.4°` HFOV, `4.0 m`)** with **`PhoASR-whisper-small`**, **`PhoBERT-base-v2-hospital-nlu` + rule safety override**, and **`VieNeu-TTS v3 Turbo` ONNX** backed by a grounded **83-response closed template policy** ([`hospital_map.json`](../../../sim_vision/python/voice/hospital_map.json)) and **`59-D → 4-D` Engage V3 PPO** navigation.
+- **Full-Stack Determinism & Privacy:** Godot's [`SimClock`](../../../sim_vision/godot/scripts/sim_clock.gd) (`hold/release` lockstep) synchronizes variable-latency Python AI microservices, while patient `512-D` Re-ID embeddings exist strictly in Godot session RAM (`MAX_TEMPLATES = 8`) and wipe cleanly on `reset()`.
 - **Rigorous Cross-Domain Stress Testing:** Evaluated both synthetically (10 Rocketbox NPCs, 40-ep dialogue batch, `480 s` 3-floor lockstep shifts) and out-of-distribution via **5 real-human 3D Digital Twins** (`patient_m02`, `human_m06`, `tien_v2`, `thuan`, `ha_v2`), a **4-condition acoustic noise testbench (`N=265`)**, and an **unseen 3-floor L-shaped/T-junction hospital (`EXP-01`)**.
 
 ---
@@ -44,7 +44,7 @@
 | **Oct 27–Nov 11** | **Phase 2: 17-Class Pure Vision & Full-FT Voice** | Switched to **`YOLO26n` v6 (`92.63% mAP@50`)** + fixed `BUG-02`; pruned `37-D → 29-D → 21-D` Pure-Vision V2 (`9/9 = 100%` live 3-floor Godot escort); fixed `BUG-01` & `+3,485` reward leak; 1,726-clip EDA + Full-FT ASR (`9.44%` test WER); HRI Arms/Announcer/EscortMonitor (`147` escort lines). | [`01`](01_VISION_AND_IDENTITY.md), [`02`](02_RL_NAVIGATION_AND_ENGAGEMENT.md), [`03`](03_ASR_AND_NLU.md), [`04`](04_TTS_AND_DIALOGUE.md) |
 | **Nov 12–16** | **Phase 3A: Identity Re-ID & Engage V3 (`59-D`)** | Added `YuNet + OSNet x0.25` + `10 Hz` rear camera (`PatientIdentity`); evolved PPO `31-D → 45-D → 59-D` (`4-D` continuous `[v, ω, tilt, ask]`, `local_memory.py`); Round 12 Godot direct lockstep fine-tuning (`+0.4 → +25.9` score, `PPOHospital-EngageV3_best.pt`); fixed `225 s` TTS interruption hang. | [`01`](01_VISION_AND_IDENTITY.md), [`02`](02_RL_NAVIGATION_AND_ENGAGEMENT.md), [`04`](04_TTS_AND_DIALOGUE.md) |
 | **Dec 01–09** | **Phase 3B: Medallion Voice & 3D Digital Twins** | Cleaned `1,466` Medallion Gold audio clips (`23` speakers); **PhoASR LoRA v1/v2** (`1.87%` clean / `11.05%` 10dB babble WER) & **PhoBERT NLU v2** (`99.25%` GT / `93.21%` 10dB); built `4.5 mm` SDF∩VH 3D twin pipeline & wired `Nhat_sgod`, `Thuan v7`, `Tien v2`, `Huy`. | [`03`](03_ASR_AND_NLU.md), [`05`](05_DIGITAL_TWIN_3D_SIM.md) |
-| **Dec 09–11** | **Phase 4: `EXP-01` OOD Eval, `ha_v2` & Codebase Audit** | Built unseen 3-floor [`room_test.tscn`](../../sim_vision/godot/scenes/room_test.tscn) (`EXP-01`: `30-shot` adaptation `-5.00 → +4.62` + `+51.83` `T0` backward transfer); benchmarked `ha_v2` (`100%` OSNet `S→R`, exposed YOLO FT `3.3%` outdoor domain overfit) & wired `Patient_09`; fixed 20 audit findings (`425/426` pytest pass, `0` failures). | [`01`](01_VISION_AND_IDENTITY.md), [`02`](02_RL_NAVIGATION_AND_ENGAGEMENT.md), [`05`](05_DIGITAL_TWIN_3D_SIM.md), [`AUDIT`](../shared/AUDIT_FULL_CODEBASE.md) |
+| **Dec 09–11** | **Phase 4: `EXP-01` OOD Eval, `ha_v2` & Codebase Audit** | Built unseen 3-floor [`room_test.tscn`](../../../sim_vision/godot/scenes/room_test.tscn) (`EXP-01`: `30-shot` adaptation `-5.00 → +4.62` + `+51.83` `T0` backward transfer); benchmarked `ha_v2` (`100%` OSNet `S→R`, exposed YOLO FT `3.3%` outdoor domain overfit) & wired `Patient_09`; fixed 20 audit findings (`425/426` pytest pass, `0` failures). | [`01`](01_VISION_AND_IDENTITY.md), [`02`](02_RL_NAVIGATION_AND_ENGAGEMENT.md), [`05`](05_DIGITAL_TWIN_3D_SIM.md), [`AUDIT`](../../shared/AUDIT_FULL_CODEBASE.md) |
 
 ---
 
@@ -54,12 +54,12 @@ Every subsystem binds strictly to `127.0.0.1` (`0` port conflicts, `0` external 
 
 | Port | Service / Script | Protocol & Payload | Latency / Rate Target | Connected Godot Node / Client |
 | :--- | :--- | :--- | :--- | :--- |
-| **`8765`** (`8781+` train) | [`yolo_server.py`](../../sim_vision/python/yolo_server.py) | WS JPEG (`640×480`) ↔ 17-class boxes + `emb_b64` (`512-D`) + `face` (`enroll`/`track`) | `5–30 Hz` front, `10 Hz` rear (`~5.4 ms` YOLO + `~9 ms` OSNet) | [`vision_client.gd`](../../sim_vision/godot/scripts/vision_client.gd) → [`patient_identity.gd`](../../sim_vision/godot/scripts/patient_identity.gd) |
-| **`8766`** | [`stt_server.py`](../../sim_vision/python/voice/stt_server.py) | WS clip/audio (`16 kHz`) ↔ transcript + `intent` + `slots` + `action` + `response` | `~0.5–1.1 s` STT + `9–31 ms` NLU | `SttClient` → [`dialogue_manager.gd`](../../sim_vision/godot/scripts/dialogue_manager.gd) |
-| **`8767`** | [`tts_server.py`](../../sim_vision/python/tts/tts_server.py) | WS text (`Ngọc Huyền`, `≤300` chars) ↔ `24 kHz` mono PCM16 + `cache_hit` | `1–3 ms` cache hit (`~2 s` cold CPU miss) | [`tts_client.gd`](../../sim_vision/godot/scripts/tts_client.gd) → [`robot_voice.gd`](../../sim_vision/godot/scripts/robot_voice.gd) & [`robot_announcer.gd`](../../sim_vision/godot/scripts/robot_announcer.gd) |
-| **`8768`** | [`rl_policy_server.py`](../../sim_vision/python/rl_policy_server.py) | WS `59-D` state ↔ `4-D` `[v, ω, head_pitch, ask]` (also supports `21-D` V2 / `31-D` Legacy) | `5 Hz` (`STEP_DT_S = 0.2 s`, `< 1 ms` MLP) | [`rl_policy_client.gd`](../../sim_vision/godot/scripts/rl_policy_client.gd) → [`rl_controller.gd`](../../sim_vision/godot/scripts/rl_controller.gd) |
-| **`8770`** | [`train_godot_v3.py`](../../src/training/train_godot_v3.py) | WS lockstep trainer step metrics (`480 s` episodes, `3` train + `1` eval envs) | `4,096` rollout steps / update | [`train_env.gd`](../../sim_vision/godot/scripts/train_env.gd) & [`sim_clock.gd`](../../sim_vision/godot/scripts/sim_clock.gd) |
-| **`7860`** | [`rl_dashboard.py`](../../src/ui/rl_dashboard.py) | Localhost Gradio UI (`--share`/`0.0.0.0` guarded by unauth warning) | On-demand live monitoring | Reads `experiments/train/runs/`, `experiments/generalization_test/**/runs/` |
+| **`8765`** (`8781+` train) | [`yolo_server.py`](../../../sim_vision/python/yolo_server.py) | WS JPEG (`640×480`) ↔ 17-class boxes + `emb_b64` (`512-D`) + `face` (`enroll`/`track`) | `5–30 Hz` front, `10 Hz` rear (`~5.4 ms` YOLO + `~9 ms` OSNet) | [`vision_client.gd`](../../../sim_vision/godot/scripts/vision_client.gd) → [`patient_identity.gd`](../../../sim_vision/godot/scripts/patient_identity.gd) |
+| **`8766`** | [`stt_server.py`](../../../sim_vision/python/voice/stt_server.py) | WS clip/audio (`16 kHz`) ↔ transcript + `intent` + `slots` + `action` + `response` | `~0.5–1.1 s` STT + `9–31 ms` NLU | `SttClient` → [`dialogue_manager.gd`](../../../sim_vision/godot/scripts/dialogue_manager.gd) |
+| **`8767`** | [`tts_server.py`](../../../sim_vision/python/tts/tts_server.py) | WS text (`Ngọc Huyền`, `≤300` chars) ↔ `24 kHz` mono PCM16 + `cache_hit` | `1–3 ms` cache hit (`~2 s` cold CPU miss) | [`tts_client.gd`](../../../sim_vision/godot/scripts/tts_client.gd) → [`robot_voice.gd`](../../../sim_vision/godot/scripts/robot_voice.gd) & [`robot_announcer.gd`](../../../sim_vision/godot/scripts/robot_announcer.gd) |
+| **`8768`** | [`rl_policy_server.py`](../../../sim_vision/python/rl_policy_server.py) | WS `59-D` state ↔ `4-D` `[v, ω, head_pitch, ask]` (also supports `21-D` V2 / `31-D` Legacy) | `5 Hz` (`STEP_DT_S = 0.2 s`, `< 1 ms` MLP) | [`rl_policy_client.gd`](../../../sim_vision/godot/scripts/rl_policy_client.gd) → [`rl_controller.gd`](../../../sim_vision/godot/scripts/rl_controller.gd) |
+| **`8770`** | [`train_godot_v3.py`](../../../src/training/train_godot_v3.py) | WS lockstep trainer step metrics (`480 s` episodes, `3` train + `1` eval envs) | `4,096` rollout steps / update | [`train_env.gd`](../../../sim_vision/godot/scripts/train_env.gd) & [`sim_clock.gd`](../../../sim_vision/godot/scripts/sim_clock.gd) |
+| **`7860`** | [`rl_dashboard.py`](../../../src/ui/rl_dashboard.py) | Localhost Gradio UI (`--share`/`0.0.0.0` guarded by unauth warning) | On-demand live monitoring | Reads `experiments/train/runs/`, `experiments/generalization_test/**/runs/` |
 
 ```mermaid
 flowchart LR
@@ -201,8 +201,8 @@ Every number below is directly verified in the domain reports [`01`](01_VISION_A
 3. **Single-Building RL Over-Specialization & Rapid Recovery (`02` + `05`):**
    - Stage-2 Godot fine-tuning on `room.tscn` alone (`T0`) produced `+25.9` in-distribution score but caused `-57.1%` zero-shot throughput loss on unseen `room_test.tscn` (`T4`), whereas **just 30-shot adaptation (`65.5k` steps)** on `T4` both beat `PPO-Sim` (`+4.62 vs +0.64`) and repaired `T0` wasted-ask loops (`27.67 → 3.00`).
 4. **Repository Branch & Asset Integration Status (`03` + `05`):**
-   - **ASR branch gap:** `antigravity` already has `PhoBERT NLU v2` wired (`d04e61f`) and `models/PhoASR-whisper-small-hospital-merged/` (`967 MB`) on local disk, but [`sim_vision/python/voice/transcriber.py`](../../sim_vision/python/voice/transcriber.py) still awaits merging the CUDA FP16 LoRA-v2 defaults from `feat/asr-v1-integration`.
-   - **Layout JSON gap:** [`room.tscn`](../../sim_vision/godot/scenes/room.tscn) now holds `Patient_07..09` (`Nhat_sgod`, `Thuan`, `Ha`), whereas [`hospital_layout.json`](../../src/training/hospital_layout.json) still reflects `Patient_01..06` until `export_nav_layout.gd` is re-run.
+   - **ASR branch gap:** `antigravity` already has `PhoBERT NLU v2` wired (`d04e61f`) and `models/PhoASR-whisper-small-hospital-merged/` (`967 MB`) on local disk, but [`sim_vision/python/voice/transcriber.py`](../../../sim_vision/python/voice/transcriber.py) still awaits merging the CUDA FP16 LoRA-v2 defaults from `feat/asr-v1-integration`.
+   - **Layout JSON gap:** [`room.tscn`](../../../sim_vision/godot/scenes/room.tscn) now holds `Patient_07..09` (`Nhat_sgod`, `Thuan`, `Ha`), whereas [`hospital_layout.json`](../../../src/training/hospital_layout.json) still reflects `Patient_01..06` until `export_nav_layout.gd` is re-run.
 
 ---
 
@@ -219,14 +219,14 @@ Every number below is directly verified in the domain reports [`01`](01_VISION_A
 <details>
 <summary><strong>Q2: What happens if any single microservice crashes or lags during a live hospital run?</strong></summary>
 
-- **Deterministic Lockstep & Graceful Fallbacks:** In lockstep training/eval, [`SimClock`](../../sim_vision/godot/scripts/sim_clock.gd) holds ticks up to `30 s` so slow frames never cause timing drift. At inference time: (1) If `YOLO` is disconnected or `depth` fails, safety penalties/zero boxes hold conservatively; (2) If `STT` times out (`10 s`), `DialogueManager` displays `Subtitle.SORRY` and unlocks; (3) If `TTS` fails (`8 s`), `_speak_failed()` displays a `4.0 s` subtitle fallback (`LINE_SUBTITLE_S = 3.5 s` for announcer) so escorting never freezes; (4) If `train_godot_v3.py` child instances crash, respawns are bounded by `--max-restarts 8` with clean `wait/kill` teardown.
+- **Deterministic Lockstep & Graceful Fallbacks:** In lockstep training/eval, [`SimClock`](../../../sim_vision/godot/scripts/sim_clock.gd) holds ticks up to `30 s` so slow frames never cause timing drift. At inference time: (1) If `YOLO` is disconnected or `depth` fails, safety penalties/zero boxes hold conservatively; (2) If `STT` times out (`10 s`), `DialogueManager` displays `Subtitle.SORRY` and unlocks; (3) If `TTS` fails (`8 s`), `_speak_failed()` displays a `4.0 s` subtitle fallback (`LINE_SUBTITLE_S = 3.5 s` for announcer) so escorting never freezes; (4) If `train_godot_v3.py` child instances crash, respawns are bounded by `--max-restarts 8` with clean `wait/kill` teardown.
 
 </details>
 
 <details>
 <summary><strong>Q3: How do you prove the robot does not cheat with ground-truth simulator coordinates?</strong></summary>
 
-- Verified by [`tests/test_disconnection_pure_vision.py`](../../tests/test_disconnection_pure_vision.py) and [`train_env.gd`](../../sim_vision/godot/scripts/train_env.gd): the `gt` dictionary sent by `train_env.gd` is consumed **strictly server-side by [`godot_reward.py`](../../src/training/godot_reward.py)** for training rewards and eval logging. `rl_policy_server.py` (`59-D`) receives only camera YOLO/YuNet/OSNet detections, `15`-ray `86.4°` depth, odometry velocity, and STT voice signals.
+- Verified by [`tests/test_disconnection_pure_vision.py`](../../../tests/test_disconnection_pure_vision.py) and [`train_env.gd`](../../../sim_vision/godot/scripts/train_env.gd): the `gt` dictionary sent by `train_env.gd` is consumed **strictly server-side by [`godot_reward.py`](../../../src/training/godot_reward.py)** for training rewards and eval logging. `rl_policy_server.py` (`59-D`) receives only camera YOLO/YuNet/OSNet detections, `15`-ray `86.4°` depth, odometry velocity, and STT voice signals.
 
 </details>
 
@@ -250,13 +250,13 @@ Every number below is directly verified in the domain reports [`01`](01_VISION_A
 
 ## 9. Master Navigation Index
 
-- **Domain Reports Catalog:** [`docs/reports/README.md`](README.md)
+- **Domain Reports Catalog:** [`docs/reports/README.md`](../README.md)
   - [`01_VISION_AND_IDENTITY.md`](01_VISION_AND_IDENTITY.md) — `YOLO26n` 17-class, `YuNet + OSNet x0.25`, `SFace` (eval-only), `PatientIdentity`, `BUG-02`
   - [`02_RL_NAVIGATION_AND_ENGAGEMENT.md`](02_RL_NAVIGATION_AND_ENGAGEMENT.md) — PPO `31-D → 59-D`, `local_memory.py`, Round 12 Godot, `EXP-01` generalization, `BUG-01`
   - [`03_ASR_AND_NLU.md`](03_ASR_AND_NLU.md) — `PhoASR-whisper-small` LoRA v1/v2, `PhoBERT-base-v2`, `emergency_rule`, 20-intent CV & Optuna
   - [`04_TTS_AND_DIALOGUE.md`](04_TTS_AND_DIALOGUE.md) — `VieNeu-TTS v3` ONNX, `MOSS` codec, 83-response policy, `hospital_map.json`, Godot HRI FSMs
   - [`05_DIGITAL_TWIN_3D_SIM.md`](05_DIGITAL_TWIN_3D_SIM.md) — 4-tier NPCs, smartphone carving/skinning, 5 wired twins, `SimClock`, `room.tscn` vs `room_test.tscn`
 - **Project Governance, Audit & Entrypoints:**
-  - [`run_simulation.py`](../../run_simulation.py), [`run_dashboard.py`](../../run_dashboard.py), [`src/training/train_godot_v3.py`](../../src/training/train_godot_v3.py)
-  - [`../shared/AUDIT_FULL_CODEBASE.md`](../shared/AUDIT_FULL_CODEBASE.md), [`../README.md`](../README.md), [`../PURPOSE.md`](../PURPOSE.md), [`../OVERVIEW.md`](../OVERVIEW.md)
-  - [`../../experiments/results/README.md`](../../experiments/results/README.md), [`../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md), [`../bugs/README.md`](../bugs/README.md)
+  - [`run_simulation.py`](../../../run_simulation.py), [`run_dashboard.py`](../../../run_dashboard.py), [`src/training/train_godot_v3.py`](../../../src/training/train_godot_v3.py)
+  - [`../shared/AUDIT_FULL_CODEBASE.md`](../../shared/AUDIT_FULL_CODEBASE.md), [`../README.md`](../../README.md), [`../PURPOSE.md`](../../PURPOSE.md), [`../OVERVIEW.md`](../../OVERVIEW.md)
+  - [`../../experiments/results/README.md`](../../../experiments/results/README.md), [`../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](../../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md), [`../bugs/README.md`](../../bugs/README.md)

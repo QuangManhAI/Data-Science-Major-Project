@@ -428,7 +428,126 @@ Khởi tạo từ \code{v6} thua ở mọi mốc dữ liệu, chênh từ 21,4 �
 
 Khi đối chiếu lại bản trộn cũ \code{E4} theo cùng quy trình trên 32 ảnh gán tay hoàn toàn sạch chưa bị rò rỉ trong tập test (loại 69 ảnh đã lọt vào train của \code{E4} và 38 ảnh \code{giam\_sat} khác quy ước nhãn), \code{E4} đạt 84,0, tương đương \code{R2} (85,0), nhưng trên lưới ảnh thật chỉ đạt 90,5\% và ở 6 m còn 64,6\%, kém rõ \code{R2} (96,9\% và 90,8\%).
 
-\subsection{Phân công triển khai, độ trễ hệ thống và tình trạng tích hợp}
+\subsection{Hiệu năng thời gian chạy và đánh đổi giữa các phiên bản Sim, lai và Real}
+\label{sec:vision-runtime}
+
+Độ chính xác chỉ là một nửa của bài toán chọn mô hình: bộ phát hiện còn phải chạy kịp camera trước (5--30 Hz) và camera sau (10 Hz) trên cùng một tiến trình \code{yolo\_server.py}, đồng thời chia tài nguyên với ASR, NLU và RL policy. Nhóm đo lại toàn bộ năm bộ phát hiện \code{v6} (Sim), \code{M2} (lai), \code{R2}, \code{T2}, \code{T2b} (Real) bằng script \path{scripts/bench_vision_runtime.py} với cùng một quy trình:
+
+\begin{itemize}
+  \item \emph{Dữ liệu:} 100 ảnh của tập test thật 139 ảnh và 100 ảnh rải đều từ tập test Godot 884 ảnh, mỗi ảnh chạy 2 lượt sau 20 khung khởi động; \code{imgsz=640}, \code{batch=1}, ngưỡng tin cậy giống hệt \code{YoloDetector} khi triển khai.
+  \item \emph{Phần cứng:} Apple M4 (10 lõi CPU, 16 GB, PyTorch 2.15, Ultralytics 8.4) ở ba cấu hình: GPU qua MPS; CPU 8 luồng (mặc định của Ultralytics); CPU 4 luồng làm proxy cho máy tính nhúng không có GPU. Khi chạy CPU, OSNet cũng bị ép chạy CPU để mô phỏng đúng robot không có GPU.
+  \item \emph{Thước đo:} độ trễ end-to-end của hàm \code{detect()} (tiền xử lý, suy luận, hậu xử lý, chuyển kết quả về CPU) theo trung vị p50 và phân vị p95; thông lượng (FPS); bộ nhớ RSS và bộ nhớ GPU (\code{torch.mps.driver\_allocated\_memory}); mức dùng CPU (thời gian CPU của tiến trình chia cho thời gian thực); độ trễ toàn stack (detector + OSNet ở chế độ \code{track} + YuNet) và thời gian khứ hồi (RTT) qua WebSocket thật.
+  \item \emph{Cách ly:} mỗi cặp (mô hình, phần cứng) chạy trong một tiến trình riêng để số đo bộ nhớ không lẫn nhau. Số liệu gốc nằm ở \path{experiments/vision_real_first/eval/runtime_bench.json}.
+\end{itemize}
+
+\paragraph{Chi phí tính toán và độ trễ bộ phát hiện.}
+Bảng~\ref{tab:runtime-detector} cho thấy cả ba mô hình \code{v6}, \code{M2}, \code{R2} dùng chung kiến trúc \code{YOLO26n} nên chi phí gần như bằng nhau, khác biệt duy nhất đến từ trọng số. Dòng \code{T2}/\code{T2b} dùng \code{YOLO26s} nặng hơn khoảng 3,7--3,9 lần về tham số, GFLOPs và dung lượng tệp. Tuy vậy độ trễ không tăng tuyến tính theo GFLOPs: trên GPU, \code{T2b} chỉ chậm hơn \code{M2} 1,6 lần (16,0 so với 9,9 ms) vì phần lớn thời gian rơi vào chi phí cố định (đồng bộ GPU, hậu xử lý, chuyển dữ liệu về CPU); trên CPU, khoảng cách tăng lên 2,2 lần (49,8 so với 22,6 ms ở 4 luồng).
+
+\begin{table}[H]
+\centering\small
+\caption{Chi phí tính toán và độ trễ end-to-end của bộ phát hiện trên 100 ảnh thật (p50 / p95, ms). FPS là thông lượng nối tiếp trên ảnh thật; cột cuối là độ trễ p50 trên ảnh Godot ở CPU 4 luồng (số của \code{T2b} cao hơn \code{T2} cùng kiến trúc do nhiễu của tác vụ nền trong lượt đo, p95 lên 104 ms).}
+\label{tab:runtime-detector}
+\setlength{\tabcolsep}{3.6pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l l r r r r r r r r}
+\toprule
+Mô hình & Kiến trúc & Tham số & GFLOPs & Tệp & GPU MPS & CPU 8 luồng & CPU 4 luồng & FPS 4 luồng & Godot \\
+\midrule
+v6 (Sim) & YOLO26n, 17 lớp & 2,54M & 6,1 & 5,2 MB & 6,4 / 7,7 & 25,3 / 27,7 & 22,6 / 24,6 & 44 & 17,4 \\
+M2 (lai) & YOLO26n, 17 lớp & 2,54M & 6,1 & 5,2 MB & 9,9 / 10,6 & 25,3 / 26,5 & 22,6 / 24,8 & 43 & 17,5 \\
+R2 (Real) & YOLO26n, 2 lớp & 2,53M & 6,0 & 5,2 MB & 9,2 / 10,7 & 25,2 / 26,9 & 22,8 / 24,9 & 43 & 17,1 \\
+T2 (Real) & YOLO26s, 2 lớp & 9,95M & 22,7 & 19,4 MB & 16,0 / 16,5 & 49,7 / 51,1 & 48,8 / 53,2 & 20 & 36,5 \\
+T2b (Real) & YOLO26s, 2 lớp & 9,95M & 22,7 & 19,4 MB & 16,0 / 16,4 & 50,0 / 52,1 & 49,8 / 56,1 & 20 & 42,1 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\hinh{vision/runtime_latency.png}{1.0}{Độ trễ end-to-end của năm bộ phát hiện trên ảnh thật theo ba cấu hình phần cứng (cùng thang trục tung). Cột là trung vị p50, vạch ngang là p95. Dòng \code{YOLO26n} (v6, M2, R2) gần như cùng chi phí, dòng \code{YOLO26s} (T2, T2b) chậm hơn 1,6 lần trên GPU và 2,2 lần trên CPU.}{fig:runtime-latency}
+
+Ba quan sát đáng chú ý từ số đo:
+\begin{enumerate}
+  \item \emph{Trên GPU, \code{v6} nhanh hơn \code{M2} trên ảnh thật (6,4 so với 9,9 ms) chỉ vì nó gần như không phát hiện được ai} (trung bình 0,17 hộp/ảnh so với 2,89 của \code{M2}), nên hậu xử lý và chuyển kết quả rẻ hơn. Trên ảnh Godot hai mô hình có cùng số hộp và cùng độ trễ. Như vậy chọn \code{M2} thay cho \code{v6} trong Godot không phải trả thêm chi phí thời gian chạy nào.
+  \item \emph{Trên CPU, ảnh Godot nhanh hơn ảnh thật 15--25\%} vì ảnh Godot nhỏ hơn và ít hộp hơn, nên số đo trong mô phỏng đánh giá lạc quan độ trễ thật. Mọi kết luận về robot bên dưới vì vậy dùng số đo trên ảnh thật.
+  \item \emph{Nhiều luồng hơn không nhanh hơn:} trên M4, chạy 4 luồng nhanh hơn 8 luồng mặc định khoảng 10\% với \code{YOLO26n} (gần như không đổi với \code{YOLO26s}) và nhanh hơn 36\% với OSNet (32,8 so với 51,5 ms cho một người) vì các luồng thừa bị xếp lên lõi tiết kiệm điện và tranh chấp bộ nhớ đệm. Khi triển khai trên CPU nên cố định số luồng bằng số lõi hiệu năng thay vì để mặc định.
+\end{enumerate}
+
+\paragraph{Tiêu tốn tài nguyên.}
+Bảng~\ref{tab:runtime-resource} tổng hợp bộ nhớ và mức dùng CPU. Bộ nhớ chủ yếu do PyTorch, Ultralytics và hai mô hình Re-ID chiếm; phần riêng của bộ phát hiện chỉ chênh khoảng 60--100 MB giữa \code{n} và \code{s}. Điểm khác biệt quan trọng hơn là CPU: khi có GPU, tiến trình chỉ dùng 37--69\% của một lõi (CPU chủ yếu chờ GPU), còn khi chạy thuần CPU, bộ phát hiện chiếm liên tục khoảng 2,3 lõi trong lúc xử lý khung hình, tức phần lớn khả năng của một máy tính nhúng 4 lõi.
+
+\begin{table}[H]
+\centering\small
+\caption{Tiêu tốn tài nguyên của tiến trình bộ phát hiện kèm Re-ID. RSS nạp là phần RAM tăng thêm khi nạp bộ phát hiện; RSS đỉnh tính cả OSNet, YuNet, ảnh và WebSocket; CPU là phần trăm của một lõi khi xử lý ảnh thật liên tục.}
+\label{tab:runtime-resource}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{l r r r r r r}
+\toprule
+& \multicolumn{4}{c}{GPU (MPS)} & \multicolumn{2}{c}{CPU 4 luồng} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Mô hình & RSS nạp & RSS đỉnh & Bộ nhớ GPU & CPU & RSS đỉnh & CPU \\
+\midrule
+v6 & 332 MB & 875 MB & 100 MB & 69\% & 638 MB & 234\% \\
+M2 & 332 MB & 979 MB & 108 MB & 49\% & 714 MB & 232\% \\
+R2 & 331 MB & 975 MB & 100 MB & 51\% & 707 MB & 232\% \\
+T2 & 392 MB & 1.022 MB & 182 MB & 37\% & 771 MB & 227\% \\
+T2b & 389 MB & 1.019 MB & 182 MB & 37\% & 777 MB & 225\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Toàn stack Vision và Re-ID, tốc độ phản hồi.}
+Trên robot, mỗi khung hình của camera sau còn phải qua OSNet (mã hóa từng bệnh nhân) và đôi khi YuNet (khi ghi nhớ mặt). Bảng~\ref{tab:runtime-stack} cho thấy Re-ID là phần chi phí lớn nhất khi không có GPU: OSNet mất khoảng 8--9 ms cho 1--3 người trên GPU nhưng 33 ms cho một người và 76 ms cho ba người trên CPU 4 luồng, trong khi YuNet (OpenCV) ổn định khoảng 8 ms ở mọi cấu hình. Cột RTT đo thời gian Godot thực sự chờ: nén JPEG 640$\times$480, gửi qua WebSocket, giải mã, suy luận và nhận JSON trả về; phần nén ảnh và giao thức chỉ thêm khoảng 0,3--5 ms so với độ trễ \code{detect()}.
+
+\begin{table}[H]
+\centering\small
+\caption{Độ trễ toàn stack trên ảnh thật (detector + OSNet \code{track} + YuNet, p50 / p95, ms) và RTT qua WebSocket trên GPU. Số của \code{v6} thấp giả tạo vì nó gần như không phát hiện được người thật nên OSNet không phải chạy.}
+\label{tab:runtime-stack}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l r r r r}
+\toprule
+Mô hình & Stack GPU & Stack CPU 4 luồng & RTT chỉ phát hiện & RTT kèm Re-ID \\
+\midrule
+v6 & 17,9 / 24,1 & 31,7 / 37,6 & 11,4 / 13,0 & 11,0 / 19,6 \\
+M2 & 28,4 / 36,8 & 64,5 / 120,1 & 12,4 / 13,5 & 20,7 / 23,0 \\
+R2 & 29,0 / 49,8 & 61,9 / 120,7 & 11,3 / 13,3 & 21,1 / 23,6 \\
+T2 & 33,2 / 43,4 & 91,1 / 173,2 & 16,3 / 17,0 & 25,0 / 28,3 \\
+T2b & 33,7 / 43,2 & 94,7 / 178,6 & 16,3 / 17,2 & 24,9 / 28,2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Ngân sách thời gian thực.}
+Vì camera trước và camera sau dùng chung một mô hình được khóa tuần tự, tải tính toán mỗi giây bằng tổng (tần số $\times$ độ trễ) của hai camera. Bảng~\ref{tab:runtime-budget} ước tính tải này từ số p50 trên ảnh thật, với camera sau tính thêm chi phí OSNet trung bình đo được; tải trên 100\% nghĩa là \code{latest-frame queue} sẽ bỏ khung và tần số thực tế tụt xuống. Ước tính chưa tính các dịch vụ khác (ASR Whisper, NLU, TTS, RL policy) chạy cùng máy, nên trên robot cần chừa thêm biên.
+
+\begin{table}[H]
+\centering\small
+\caption{Tải của \code{yolo\_server.py} theo tần số camera (phần trăm thời gian một giây bị chiếm). Camera sau luôn ở chế độ \code{track} có OSNet.}
+\label{tab:runtime-budget}
+\begin{tabular}{l l r r r}
+\toprule
+Phần cứng & Mô hình & Trước 30 + sau 10 Hz & Trước 10 + sau 10 Hz & Trước 5 + sau 5 Hz \\
+\midrule
+GPU (MPS) & M2 & 49\% & 29\% & 15\% \\
+GPU (MPS) & T2b & 73\% & 41\% & 20\% \\
+CPU 4 luồng & M2 / R2 & 123\% & 77\% & 39\% \\
+CPU 4 luồng & T2b & 237\% & 138\% & 69\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Đánh đổi độ chính xác và chi phí.}
+Hình~\ref{fig:runtime-tradeoff} đặt độ chính xác cạnh độ trễ trên CPU, nơi chênh lệch chi phí lớn nhất. Đổi từ \code{M2} sang \code{T2b} tốn thêm khoảng 27 ms mỗi khung trên CPU (2,2 lần) và 6 ms trên GPU (1,6 lần), đổi lại +4,7 điểm trên Hale485, +8,5 điểm trên \code{bushle v4} và +26,2 điểm tỉ lệ phát hiện ở cự ly 6 m (95,4\% so với 69,2\%). Ở chiều ngược lại, \code{R2} có cùng chi phí với \code{M2} nhưng đạt 92,6\% trên Hale485 và 90,8\% ở 6 m; điểm yếu của nó là \code{bushle v4} (62,5\%) do chưa được huấn luyện với dữ liệu này. Không có mô hình nào ở góc trên bên trái của cả hai biểu đồ: nhanh nhất và tốt trên cả hai miền là điều kiến trúc \code{n} hiện tại không đạt được.
+
+\hinh{vision/runtime_tradeoff.png}{1.0}{Đánh đổi giữa độ chính xác và độ trễ p50 trên CPU 4 luồng. Trái: ảnh thật Hale485 (đường nét đứt 85\%); phải: mô phỏng Godot (đường nét đứt 90\%). Ở biểu đồ phải, điểm \code{v6} (93,9\%) nằm gần như trùng với \code{M2} (94,3\%).}{fig:runtime-tradeoff}
+
+\paragraph{Kết luận về đánh đổi.}
+\begin{enumerate}
+  \item \emph{Trong Godot và khi huấn luyện RL:} dùng \code{M2}. Mô hình này có cùng chi phí với \code{v6} (cùng kiến trúc, cùng độ trễ trên ảnh Godot, 17,5 ms CPU, 7 ms GPU), giữ điểm mô phỏng tương đương và phân bố lỗi gần bộ phát hiện thật hơn. Máy huấn luyện có GPU nên tải \code{yolo\_server.py} dưới 50\% kể cả ở 30 Hz.
+  \item \emph{Trên robot có GPU hoặc NPU:} dùng \code{T2b}. Chi phí thêm 6 ms mỗi khung là không đáng kể so với 33 ms toàn stack và tải 41--73\%, trong khi lợi ích về độ chính xác ngoài đời và ở cự ly xa là lớn nhất trong mọi phương án.
+  \item \emph{Trên robot chỉ có CPU:} \code{T2b} vẫn dùng được nhưng phải hạ tần số camera xuống khoảng 5 Hz cho mỗi camera (tải 69\%) và cố định 4 luồng; ở 10 Hz cho cả hai camera tải đã vượt 100\%. Nếu cần 10 Hz, phương án hợp lý là một bộ phát hiện \code{YOLO26n} huấn luyện theo đúng công thức \code{T2b} (2 lớp, khởi tạo COCO, thêm \code{bushle v4}): mô hình này chưa được chạy, nhưng \code{R2} cho thấy dòng \code{n} chỉ kém dòng \code{s} 2--4 điểm trên cùng dữ liệu với một nửa chi phí. Chi phí lớn tiếp theo là OSNet trên CPU, có thể giảm bằng cách chỉ chạy Re-ID 5 Hz hoặc chỉ khi số bệnh nhân trong khung thay đổi.
+  \item \emph{Giới hạn của phép đo:} M4 mạnh hơn nhiều so với máy tính nhúng thường gặp trên robot, nên các con số CPU 4 luồng là cận dưới của độ trễ thật; nhóm chưa đo trên phần cứng robot, chưa thử định dạng tối ưu như ONNX, CoreML hay TensorRT, và chưa đo điện năng. Đây là các bước cần làm trước khi chốt cấu hình phần cứng.
+\end{enumerate}
+
+\subsection{Phân công triển khai và tình trạng tích hợp}
 
 \begin{table}[H]
 \centering\small
@@ -445,24 +564,7 @@ T2b & Trên robot thật & Tốt nhất trên hai tập ảnh thật, ổn đị
 \end{tabularx}
 \end{table}
 
-Để đánh giá khả năng vận hành thời gian thực ở tần số 10--30 Hz trên cùng một nền tảng phần cứng, Bảng~\ref{tab:vision-latency} tổng hợp độ trễ từng khối trong stack Vision và Re-ID. Trên Apple M4 (MPS), tổng độ trễ cho một khung hình có 1--3 người (Detector + YuNet + OSNet) đạt khoảng 21--23 ms ($\ge 40$ FPS) với \code{YOLO26n} và khoảng 29 ms thuần suy luận (35 ms E2E, $\sim$29--34 FPS) với \code{YOLO26s}; trên máy chỉ có CPU, tổng độ trễ tăng lên khoảng 60--100 ms với \code{YOLO26n} và 85--125 ms với \code{YOLO26s} ($\sim$8--16 FPS), do đó robot không có GPU nên dùng dòng \code{YOLO26n} (nhanh gấp đôi \code{YOLO26s}) và giảm tần suất Re-ID xuống 5--10 Hz.
-
-\begin{table}[H]
-\centering\small
-\caption{Tổng hợp độ trễ suy luận của từng mô-đun Vision và Re-ID theo phần cứng.}
-\label{tab:vision-latency}
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{l c c c}
-\toprule
-Thành phần & Apple M4 (MPS) & CPU (M4) & RTX 3050 (CUDA) \\
-\midrule
-YOLO26n (v6 / M2 / R2, 640) & $\sim$8--10 ms & $\sim$26 ms & 3,50 ms (5,38 ms @ 800) \\
-YOLO26s (T2 / T2b, 640) & $\sim$16 ms (22 ms E2E) & $\sim$51 ms & -- \\
-YuNet (phát hiện mặt) & $\sim$4 ms & $\sim$4 ms & -- \\
-OSNet x0.25 (1--3 người) & $\sim$9 ms & $\sim$30--70 ms & -- \\
-\bottomrule
-\end{tabular}
-\end{table}
+Số liệu thời gian chạy hỗ trợ phân công này được trình bày ở Mục~\ref{sec:vision-runtime}.
 
 Cả ba bộ phát hiện đều dùng chung hợp đồng lớp 0 và lớp 1 nên việc chuyển đổi chỉ cần thay đường dẫn trọng số trong \code{sim\_vision/python/detector.py}, không phải huấn luyện lại RL policy.
 

@@ -285,6 +285,18 @@ def main() -> None:
              "when sim_vision/godot/assets/textures/npc_faces/ exists",
     )
     parser.add_argument(
+        "--yolo-model",
+        default=None,
+        help="YOLO weights for yolo_server.py (default: models/yolo26n_hospital_robot_v6_best/"
+             "yolo26n_hospital_robot_best_map92.6.pt, Sim v6)",
+    )
+    parser.add_argument(
+        "--depth-legacy",
+        action="store_true",
+        help="RL depth from the old single 0.35 m LiDAR plane only (default: LiDAR plane + front camera frustum, "
+             "sim_vision/godot/scripts/robot.gd get_depth_readings); for A/B evaluation",
+    )
+    parser.add_argument(
         "--capture-hz",
         type=float,
         default=10.0,
@@ -363,6 +375,8 @@ def main() -> None:
             REPO_ROOT / "models" / "yolov8n" / "yolov8n.pt",
             PYTHON_DIR / "yolov8n.pt",
         ]
+        if args.yolo_model:
+            yolo_candidates.insert(0, Path(args.yolo_model).expanduser().resolve())
         yolo_model_path = next((p for p in yolo_candidates if p.is_file()), yolo_candidates[0])
         log(f"[Launcher] Starting YOLO server on port 8765 (model: {yolo_model_path.name}){log_info}...")
         yolo_proc = subprocess.Popen(
@@ -489,6 +503,8 @@ def main() -> None:
         log("[Launcher] Escort Only Mode active: Patients strictly request escort to clinic rooms across Floors 1-3.")
     if args.no_face_paste:
         extra_godot_args.append("--no-face-paste")
+    if args.depth_legacy:
+        extra_godot_args.append("--depth-legacy")
     if args.lag_prob is not None:
         extra_godot_args.append(f"--lag-prob={args.lag_prob}")
     if args.controller == "rl" and args.capture_hz > 0:

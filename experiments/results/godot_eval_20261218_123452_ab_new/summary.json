@@ -1,0 +1,56 @@
+{
+  "sim_minutes": 24.8,
+  "escort": {
+    "started": 4,
+    "finished_or_abandoned": 3,
+    "arrived": 3,
+    "success_rate": 1.0,
+    "duration_s_median": 103.7,
+    "duration_s_max": 126.9,
+    "with_elevator": 3,
+    "elevator_transits": 6,
+    "stall_events_45s": 20,
+    "targets": [
+      "205✓",
+      "315✓",
+      "301✓",
+      "315…"
+    ]
+  },
+  "safety": {
+    "seconds_logged": 1411,
+    "close_calls_s_lt_0.40m": 0,
+    "min_clearance_m": null,
+    "wall_bump_s": 0,
+    "blocked_s_cmd_but_still": 0
+  },
+  "patient_follow": {
+    "tether_mean_m": 1.32,
+    "tether_p90_m": 1.62,
+    "tether_max_m": 3.55,
+    "pct_time_over_2m": 3.7,
+    "stuck_snaps": 0
+  },
+  "steering": {
+    "GUIDE_ESCORT": {
+      "n": 5978,
+      "mean_abs_dw": 0.051,
+      "flip_rate": 0.039
+    }
+  },
+  "voice": {
+    "turns": 9,
+    "errors": 0,
+    "wer": 0.02,
+    "wer_by_gender": {
+      "male": 0.02
+    },
+    "intent_acc": 1.0,
+    "n_intent": 9,
+    "guide_correct": 0.8,
+    "n_guide": 5,
+    "wrong_guides": [
+      "M02_C01_r: 'Cho tôi hỏi khoa tim mạch ở đâu?' ➔ nghe 'Cho tôi hỏi khoa sinh mạch ở đâu?' ➔ hoi_khoa/clarify/- (đúng: dept_tim_mach)"
+    ]
+  }
+}

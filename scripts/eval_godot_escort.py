@@ -29,7 +29,8 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PY = ROOT / "sim_vision" / "python" / ".venv" / "bin" / "python"
+PY = next((c for c in (ROOT / "sim_vision" / "python" / ".venv" / "bin" / "python", ROOT / ".venv" / "bin" / "python")
+           if c.exists()), Path(sys.executable))
 COLLISION_M = 0.40
 TETHER_FAR_M = 2.0
 
@@ -44,9 +45,10 @@ STEP_RE = re.compile(r"step=\s*(\d+)\s+phase=(\w+).*?w=([+-][\d.]+)")
 
 
 # ----------------------------------------------------------------------------- run
-def run_sim(minutes: float, out: Path) -> None:
+def run_sim(minutes: float, out: Path, extra: list[str] | None = None) -> None:
     started = time.time()
-    proc = subprocess.Popen([str(PY), "run_simulation.py", "--controller", "rl", "--nlu", "phobert", "--escort-only"],
+    proc = subprocess.Popen([str(PY), "run_simulation.py", "--controller", "rl", "--nlu", "phobert", "--escort-only",
+                             *(extra or [])],
                             cwd=ROOT, stdout=open(out / "launcher.log", "w"), stderr=subprocess.STDOUT)
     print(f"[eval] sim chạy {minutes:.0f} phút (pid {proc.pid}) — đừng đóng cửa sổ Godot", flush=True)
     try:
@@ -220,13 +222,16 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--minutes", type=float, default=25.0)
     p.add_argument("--analyze-only", type=Path, default=None, help="thư mục kết quả đã có log, chỉ phân tích lại")
+    p.add_argument("--depth-legacy", action="store_true", help="A/B: depth cũ chỉ một lát LiDAR 0.35 m")
+    p.add_argument("--tag", default="", help="hậu tố tên thư mục kết quả")
+    p.add_argument("--launcher-args", default="", help="tham số thêm cho run_simulation.py, ví dụ '--policy v3'")
     args = p.parse_args(sys.argv[1:] if argv is None else argv)
     if args.analyze_only:
         out = args.analyze_only
     else:
-        out = ROOT / "experiments" / "results" / f"godot_eval_{datetime.now():%Y%m%d_%H%M%S}"
+        out = ROOT / "experiments" / "results" / f"godot_eval_{datetime.now():%Y%m%d_%H%M%S}{'_' + args.tag if args.tag else ''}"
         out.mkdir(parents=True, exist_ok=True)
-        run_sim(args.minutes, out)
+        run_sim(args.minutes, out, (["--depth-legacy"] if args.depth_legacy else []) + args.launcher_args.split())
     res = summarize(out)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     print(f"[eval] ➔ {out / 'summary.json'}")

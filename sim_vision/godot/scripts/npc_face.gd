@@ -26,6 +26,11 @@ const HEADS_TU_DIR: String = "res://assets/textures/npc_heads_tu"
 const HEADS_SCAN_DIR: String = "res://assets/textures/npc_heads_scan"   # bản quét điện thoại (dữ liệu sinh trắc, .gitignore)
 
 
+## Có bản quét đầu người thật (digital twin) cho look này không.
+static func has_scan_head(look: String) -> bool:
+	return look != "" and FileAccess.file_exists(HEADS_SCAN_DIR.path_join(look + ".json"))
+
+
 static func face3d_paths(look: String, dir: String = FACES3D_DIR) -> Array[String]:
 	var j: String = ProjectSettings.globalize_path("%s/%s.json" % [dir, look])
 	var t: String = ProjectSettings.globalize_path("%s/%s.png" % [dir, look])

@@ -391,7 +391,7 @@ func _on_canvas_draw() -> void:
 	var lx: float = fr.end.x - PAD - 118.0
 	var ly: float = fr.position.y + 28.0
 	_canvas.draw_rect(Rect2(lx, ly, 12.0, 10.0), BOX_COLOR_PATIENT, false, 1.5)
-	_canvas.draw_string(font, Vector2(lx + 16.0, ly + 9.0), "vật thể", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MUTED_COLOR)
+	_canvas.draw_string(font, Vector2(lx + 16.0, ly + 9.0), "người", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MUTED_COLOR)
 	for seg: Array in ViewOverlay.rect_edges(Rect2(lx + 64.0, ly, 12.0, 10.0)):
 		_canvas.draw_dashed_line(seg[0], seg[1], FACE_COLOR, 1.5, 3.0)
 	_canvas.draw_string(font, Vector2(lx + 80.0, ly + 9.0), "mặt", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, MUTED_COLOR)
@@ -411,11 +411,9 @@ func _draw_header(font: Font, r: Rect2, title: String, right_text: String, right
 
 func _draw_dets(font: Font, dets: Array, area: Rect2, tracked: Dictionary, tracking: bool) -> void:
 	var placed: Array[Rect2] = []
-	# Vật cản trước, người sau (người nằm trên cùng); bệnh nhân đang dẫn vẽ cuối.
+	# Chỉ vẽ patient / doctor: policy chỉ dùng 2 lớp này, vật cản do depth (LiDAR + camera) lo.
+	# Bệnh nhân đang dẫn vẽ cuối (nằm trên cùng).
 	var order: Array = []
-	for dv: Variant in dets:
-		if not ViewOverlay.is_person(dv):
-			order.append(dv)
 	for dv: Variant in dets:
 		if ViewOverlay.is_person(dv) and not is_same(dv, tracked):
 			order.append(dv)

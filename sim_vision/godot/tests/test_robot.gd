@@ -193,6 +193,59 @@ func test_depth_readings_see_wall_and_respect_ignore() -> void:
 	assert_almost_eq(robot.get_depth_readings()[7], Robot.DEPTH_MAX_RANGE, 1e-3)
 
 
+func _add_box(at: Vector3, size: Vector3) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	cs.shape = box
+	body.add_child(cs)
+	add_child_autofree(body)
+	body.position = at
+	return body
+
+
+func test_depth_camera_sees_table_top_lidar_slice_misses() -> void:
+	# Mặt bàn cao 0.7-0.8 m, mép gần cách tâm robot 1.8 m: lát LiDAR 0.35 m đi lọt bên dưới, camera thấy.
+	var robot := RobotScene.instantiate() as Robot
+	robot.position = Vector3(120, 0, 0)
+	add_child_autofree(robot)
+	_add_box(Vector3(120, 0.75, -2.3), Vector3(1.2, 0.1, 1.0))
+	await wait_physics_frames(3)
+	robot.depth_use_camera = false
+	assert_almost_eq(robot.get_depth_readings()[7], Robot.DEPTH_MAX_RANGE, 1e-3, "lát LiDAR không thấy mặt bàn")
+	robot.depth_use_camera = true
+	assert_almost_eq(robot.get_depth_readings()[7], 1.8, 0.1, "camera thấy mép bàn")
+
+
+func test_depth_camera_sees_low_object_ahead_and_ignores_floor() -> void:
+	# Vật thấp 0.25 m (dưới lát LiDAR) cách 2.5 m: chỉ camera thấy. Sàn không bị tính là vật cản.
+	var robot := RobotScene.instantiate() as Robot
+	robot.position = Vector3(140, 0, 0)
+	add_child_autofree(robot)
+	_add_box(Vector3(140, -0.05, -2.0), Vector3(20, 0.1, 20))  # sàn
+	_add_box(Vector3(140, 0.125, -2.6), Vector3(0.6, 0.25, 0.2))  # mặt gần ở z = -2.5
+	await wait_physics_frames(3)
+	var d: PackedFloat32Array = robot.get_depth_readings()
+	assert_almost_eq(d[7], 2.5, 0.1)
+	assert_almost_eq(d[0], Robot.DEPTH_MAX_RANGE, 1e-3, "sàn trống không phải vật cản")
+	assert_almost_eq(d[14], Robot.DEPTH_MAX_RANGE, 1e-3)
+
+
+func test_depth_camera_follows_head_tilt() -> void:
+	# Vật thấp 0.25 m cách 1.3 m: nhìn ngang thì nằm dưới khung hình camera (điểm mù), cúi đầu 15° thì thấy.
+	var robot := RobotScene.instantiate() as Robot
+	robot.position = Vector3(160, 0, 0)
+	add_child_autofree(robot)
+	_add_box(Vector3(160, 0.125, -1.4), Vector3(0.6, 0.25, 0.2))  # mặt gần ở z = -1.3
+	await wait_physics_frames(3)
+	assert_almost_eq(robot.get_depth_readings()[7], Robot.DEPTH_MAX_RANGE, 1e-3, "nhìn ngang: ngoài khung hình")
+	robot.head_tilt = -Robot.HEAD_TILT_DOWN
+	robot.get_node(^"CameraMount").rotation.x = robot.head_tilt
+	await wait_physics_frames(1)
+	assert_almost_eq(robot.get_depth_readings()[7], 1.3, 0.1, "cúi đầu: thấy")
+
+
 func test_no_hardcoded_escape_when_blocked() -> void:
 	# Bỏ D-071: kẹt vào tường thì robot KHÔNG tự lùi/xoay; chỉ chạy theo lệnh (v, omega).
 	var robot := RobotScene.instantiate() as Robot

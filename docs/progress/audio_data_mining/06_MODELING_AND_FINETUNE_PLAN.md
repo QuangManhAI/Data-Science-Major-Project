@@ -6,11 +6,11 @@
 - **Detailed Plan**: §1 So sánh Trước vs. Sau Làm sạch (Tín hiệu & Nhãn); §2 Thiết kế Chia Gold Tách Người nói (Chống Rò rỉ & Xử lý `95` Mẫu Con người); §3 Điểm chuẩn Baseline Zero-Shot `PhoASR-whisper-small` (RTX 4060); §4 Kế hoạch Fine-Tune LoRA + Optuna HPO + Early Stopping (Google Colab + Drive); §5 Hướng dẫn Tải lên / Tải về Google Drive & Bước tiếp theo.
 - **References**: [MD_CONVENTION.md](../../../agents/rules/MD_CONVENTION.md), [03_DATA_PREPARATION.md](03_DATA_PREPARATION.md), [05_GEMINI_SILVER_RELABELING.md](05_GEMINI_SILVER_RELABELING.md), [build_gold_splits_and_colab_bundle.py](../../../src/data/stt/build_gold_splits_and_colab_bundle.py), [evaluate_gold_baseline.py](../../../src/data/stt/evaluate_gold_baseline.py), [generate_before_after_viz.py](../../../src/data/stt/generate_before_after_viz.py), [validate_dataset.py](../../../src/data/stt/validate_dataset.py), [phoasr_baseline_gold_val_test.json](../../../data/audio/artifacts/evaluation/phoasr_baseline_gold_val_test.json), [04_phoasr_whisper_lora_colab_optuna.ipynb](../../../notebooks/04_phoasr_whisper_lora_colab_optuna.ipynb).
 - **Created**: 2026-12-01T22:38:00+07:00
-- **Last Updated**: 2026-12-01T22:38:00+07:00
+- **Last Updated**: 2026-12-21T09:30:00+07:00
 
 ---
 
-[STATUS: ACTIVE]
+[STATUS: COMPLETED]
 
 ## Mục lục
 

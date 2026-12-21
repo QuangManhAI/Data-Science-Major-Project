@@ -1,5 +1,7 @@
 # Đánh giá STT (PhoASR-whisper-small, beams=1)
 
+[STATUS: ARCHIVED]
+
 - Thời điểm: 20261021_224132; file chi tiết: `stt_eval_20261021_224132.csv`; seed 0; lưới `default`.
 - 70 clip, 40 clip đã xác minh transcript (WER chỉ tính trên các clip này), 2520 dòng, 0 dòng lỗi.
 - WER, CER gộp theo corpus (tổng lỗi / tổng từ). KTC 95%: bootstrap theo clip, 1000 lần. `number_mismatch`: tỉ lệ câu có số trong ref mà hyp viết khác dạng.

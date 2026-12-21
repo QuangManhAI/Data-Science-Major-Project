@@ -1,5 +1,7 @@
 # So sánh: STT cũ + PhoBERT vs STT mới (`TDV/PhoASR-whisper-small-hospital-vi`) + PhoBERT
 
+[STATUS: ARCHIVED]
+
 - Tập test: **1,440 mẫu** (40 clip `ref_verified=True` × 36 điều kiện khoảng cách/SNR/ồn, cùng `seed=0`).
 - PhoBERT: `models_finetuned/phobert-intent` (v2, 2026-11-14, ngưỡng 0.6).
 - Trên `test_ref.csv` sạch (95 câu): PhoBERT Acc = **98.9%**, Macro-F1 = **0.994**.

@@ -6,11 +6,11 @@
 - **Detailed Plan**: §1 Problem Diagnosis & ZAIC 2026 Transfers; §2 Speaker-Disjoint Dataset Partition & Governance; §3 Phase 1 Architecture (Repair, DL Jury & HTML v2); §4 Phase 2 Controlled Experiment Matrix (`EXP-01` – `EXP-05`); §5 Execution Checklist, Reproduction & Risk Mitigation.
 - **References**: [AUDIO_DATA_STATE_SUMMARY.md](../AUDIO_DATA_STATE_SUMMARY.md), [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](../ASR_LABEL_HUMAN_FIX_WORKFLOW.md), [STT_FINETUNING_READINESS_REPORT.md](../../src/data/stt/STT_FINETUNING_READINESS_REPORT.md), [NATURAL_SPEECH_GT_REPORT.md](../../src/data/stt/NATURAL_SPEECH_GT_REPORT.md), [validate_dataset.py](../../src/data/stt/finetuning/scripts/validate_dataset.py), [MD_CONVENTION.md](../../agents/rules/MD_CONVENTION.md), [NAMING_CONVENTION.md](../../agents/rules/NAMING_CONVENTION.md), [RESULTS_REPORTING.md](../../agents/rules/RESULTS_REPORTING.md), [LOGGING_CHECKPOINT_RULES.md](../../agents/rules/LOGGING_CHECKPOINT_RULES.md), [EXPERIMENT_TEMPLATE.md](../../agents/templates/EXPERIMENT_TEMPLATE.md), [README.md](README.md).
 - **Created**: 2026-12-01T06:53:00+07:00
-- **Last Updated**: 2026-12-01T06:53:00+07:00
+- **Last Updated**: 2026-12-21T09:30:00+07:00
 
 ---
 
-[STATUS: ACTIVE]
+[STATUS: ARCHIVED]
 
 ## Table of Contents
 

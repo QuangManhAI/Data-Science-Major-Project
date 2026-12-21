@@ -1,5 +1,7 @@
 # Thống kê dữ liệu intent (G18)
 
+[STATUS: ARCHIVED]
+
 seed=42, per_intent=120, leak_removed=8, stt_csv=stt_eval_20261021_224132.csv
 
 | intent | train | val | test_ref | test_stt |

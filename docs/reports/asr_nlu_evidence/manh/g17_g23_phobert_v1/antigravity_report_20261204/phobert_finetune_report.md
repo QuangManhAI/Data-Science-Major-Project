@@ -13,6 +13,8 @@
 
 ---
 
+[STATUS: ARCHIVED]
+
 ## 2. Kiến trúc tổng thể: Dữ liệu ➔ Huấn luyện ➔ Suy luận
 
 ```mermaid

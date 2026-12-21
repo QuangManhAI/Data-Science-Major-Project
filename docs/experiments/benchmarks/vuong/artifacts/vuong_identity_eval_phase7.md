@@ -1,5 +1,7 @@
 # Đo nhận diện đúng người trên camera robot (Godot)
 
+[STATUS: COMPLETED]
+
 Ghi nhớ từ 1 frame / người (lúc nói chuyện: đứng, nhìn thẳng, 2.0 m). 10 người, 1232 frame, 1218 frame thử. Đúng = giống người đã ghi nhớ hơn 9 người còn lại.
 
 ## Phát hiện (YOLO của robot, lớp patient/doctor) và mặt (YuNet) theo khoảng cách

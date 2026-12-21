@@ -1,5 +1,7 @@
 # Đề cương đồ án: Robot trợ lý dẫn đường bệnh viện
 
+[STATUS: COMPLETED]
+
 Oct 21, 2026 · @Manh
 
 ## Bối cảnh và vấn đề

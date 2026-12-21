@@ -5,6 +5,8 @@
 
 ---
 
+[STATUS: ACTIVE]
+
 ## 1. Đầu vào cần kiểm tra
 
 | Thành phần | Kiểm tra cái gì | Thiếu thì làm gì |

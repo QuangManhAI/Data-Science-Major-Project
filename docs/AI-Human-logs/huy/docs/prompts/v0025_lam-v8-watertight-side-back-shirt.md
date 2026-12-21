@@ -13,6 +13,8 @@
 
 ---
 
+[STATUS: COMPLETED]
+
 ## 1. Xử lý Gốc 3 Lỗi Mạn Áo Sau Lưng (`lam v7 → lam v8`)
 
 1. **Xóa vách cũ đâm ra lưng & bịt kín 100% lỗ hở dưới nách 2 bên:**

@@ -7,10 +7,12 @@
 | **Owner** | AI Agent & Human Practitioner |
 | **Scope** | Global Deep Learning Methodology |
 | **Created** | 2026-07-24T09:00:00+07:00 |
-| **Last Updated** | 2026-09-06T21:05:00+07:00 |
+| **Last Updated** | 2026-12-21T09:30:00+07:00 |
 | **Reference** | [docs/README.md](../README.md), [agents/rules/PYTORCH_FRAMEWORK_RULES.md](../../agents/rules/PYTORCH_FRAMEWORK_RULES.md) |
 
 ---
+
+[STATUS: SUPERSEDED by ML_PIPELINE_REFERENCE_v4.md]
 
 # ML Pipeline Reference
 

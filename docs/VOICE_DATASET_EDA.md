@@ -13,6 +13,8 @@ python3 scripts/eda_voice_dataset.py       # biểu đồ + docs/figures/voice_e
 
 ---
 
+[STATUS: SUPERSEDED by progress/audio_data_mining/02_DATA_UNDERSTANDING.md]
+
 ## 1. Tóm tắt
 
 | Chỉ số | Giá trị |

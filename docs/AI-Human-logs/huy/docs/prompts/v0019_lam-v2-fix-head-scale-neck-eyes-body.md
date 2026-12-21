@@ -9,6 +9,8 @@
 
 ---
 
+[STATUS: COMPLETED]
+
 ## 1. Nguyên nhân Gốc & Sửa Phẫu thuật `lam v1 → lam v2`
 
 1. **Sửa tỉ lệ đầu ("Quả đầu cơ bản to quá"):**

@@ -8,6 +8,8 @@ Mỗi kịch bản có 30 câu riêng và 10 câu chung (cả hai cùng đọc �
 
 ---
 
+[STATUS: COMPLETED]
+
 ## 1. Hướng dẫn thu âm (gửi kèm cho bạn)
 
 **Trước khi thu**

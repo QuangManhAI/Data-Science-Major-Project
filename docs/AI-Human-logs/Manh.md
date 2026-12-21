@@ -1,3 +1,5 @@
+[STATUS: ACTIVE]
+
 ### D-032 — Main Entrance + Robot Dock, Grid Path Planner, Polite NPCs, and the Strongest Full-Mode PPO Policy
 - **Status:** accepted
 - **When:** 2026-10-26T17:30:00+07:00

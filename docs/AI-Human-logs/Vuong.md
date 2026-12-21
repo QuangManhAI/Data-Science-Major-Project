@@ -6,9 +6,11 @@
 - **Detailed Plan**: §1 Decision Index Table; §2 Decision Log Entries (D-001 to D-039).
 - **References**: [agents/templates/DECISION_LOG_TEMPLATE.md](../../agents/templates/DECISION_LOG_TEMPLATE.md), [agents/rules/MD_CONVENTION.md](../../agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-10-21T21:25:00+07:00
-- **Last Updated**: 2026-10-31T12:15:00+07:00
+- **Last Updated**: 2026-12-21T09:30:00+07:00
 
 ---
+
+[STATUS: ACTIVE]
 
 ## 1. Decision Index
 

@@ -7,10 +7,12 @@
 | **Owner** | AI Agent & Human Practitioner |
 | **Scope** | Experiments & Hypotheses |
 | **Created** | 2026-09-06T21:05:00+07:00 |
-| **Last Updated** | 2026-12-10T16:52:00+07:00 |
+| **Last Updated** | 2026-12-21T09:30:00+07:00 |
 | **Reference** | [docs/README.md](../README.md), [agents/templates/EXPERIMENT_TEMPLATE.md](../../agents/templates/EXPERIMENT_TEMPLATE.md) |
 
 ---
+
+[STATUS: ACTIVE]
 
 ## Experiment Registry
 

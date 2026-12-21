@@ -6,11 +6,11 @@
 - **Detailed Plan**: §1 Tổng quan 7 Tầng Khuyết tật & Phễu Làm sạch; §2 Tầng C1 — Pháp lý, Trung lập Hóa & Khử Trùng lặp; §3 Tầng C2 — Chuẩn hóa Container, Cứu hộ ADTS & Resampling; §4 Tầng C3 — Xử lý Biên Thời gian (Collar VAD & Cắt cụt); §5 Tầng C4 — Chuẩn hóa Biên độ, Clipping, AGC & Nhiễu Phổ; §6 Tầng C5 — Làm sạch Metadata & Hợp nhất Danh tính Người nói; §7 Tầng C6 — Sửa Nhãn Xác định, Chính tả Kép & Duyệt HTML; §8 Tầng C7 — Chia Tập Chống Lệch, Trọng số & Cổng Kiểm định 10 Chốt.
 - **References**: [MD_CONVENTION.md](../../../agents/rules/MD_CONVENTION.md), [00_CRISP_DM_PLAN_AND_FALLBACK.md](00_CRISP_DM_PLAN_AND_FALLBACK.md), [01_BUSINESS_UNDERSTANDING.md](01_BUSINESS_UNDERSTANDING.md), [02_DATA_UNDERSTANDING.md](02_DATA_UNDERSTANDING.md), [02_data_understanding_eda.ipynb](02_data_understanding_eda.ipynb), [collection_phase_audit_1553.csv](cache/collection_phase_audit_1553.csv), [AUDIO_DATA_STATE_SUMMARY.md](../../../docs/AUDIO_DATA_STATE_SUMMARY.md), [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](../../../docs/ASR_LABEL_HUMAN_FIX_WORKFLOW.md), [validate_dataset.py](../../../src/data/stt/validate_dataset.py), [data/audio/README.md](../../../data/audio/README.md), [PLAN_ASR_LABEL_AUDIT_AND_FINETUNE.md](../../experiments/PLAN_ASR_LABEL_AUDIT_AND_FINETUNE.md).
 - **Created**: 2026-12-01T08:08:00+07:00
-- **Last Updated**: 2026-12-01T08:42:00+07:00
+- **Last Updated**: 2026-12-21T09:30:00+07:00
 
 ---
 
-[STATUS: ACTIVE]
+[STATUS: COMPLETED]
 
 ## Mục lục
 

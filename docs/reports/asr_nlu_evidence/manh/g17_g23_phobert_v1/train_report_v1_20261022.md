@@ -1,5 +1,7 @@
 # Báo cáo fine-tune PhoBERT-base-v2 (G19)
 
+[STATUS: ARCHIVED]
+
 Ngày: 2026-10-22 01:16. Thiết bị: mps. Dữ liệu: train 2642 câu, val 360 câu (`data/nlu`). Không dùng tập test.
 
 ## Siêu tham số

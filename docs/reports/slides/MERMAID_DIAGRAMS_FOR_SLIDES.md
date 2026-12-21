@@ -5,6 +5,8 @@
 
 ---
 
+[STATUS: ACTIVE]
+
 ## 1. Slide 02 — Microservice Architecture & `SimClock` Lockstep (`00_END_TO_END_PROJECT_FLOW.md`)
 
 ```mermaid

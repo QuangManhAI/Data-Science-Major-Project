@@ -7,10 +7,12 @@
 | **Owner** | AI Agent & Human Practitioner |
 | **Scope** | Hyperparameter Optimization & Study Persistence |
 | **Created** | 2026-08-09T19:40:00+07:00 |
-| **Last Updated** | 2026-09-06T21:05:00+07:00 |
+| **Last Updated** | 2026-12-21T09:30:00+07:00 |
 | **Reference** | [docs/references/README.md](README.md), [agents/rules/LOGGING_CHECKPOINT_RULES.md](../../agents/rules/LOGGING_CHECKPOINT_RULES.md) |
 
 ---
+
+[STATUS: ACTIVE]
 
 Quick reference for loading, analyzing, and exporting an Optuna SQLite study.
 Read on demand when doing HPO analysis — not part of always-on rules.

@@ -6,11 +6,11 @@
 - **Detailed Plan**: §1 Bối cảnh & Đối chiếu Tổng số Lượng Mẫu (`1,553 -> 1,466`); §2 Benchmark 20 Mẫu & Phát hiện Lỗi Cắt Đuôi EOF (`+1.0s` Pad); §3 Quy trình Gán nhãn Phân tầng Neon -> Carbon (`486` Mẫu); §4 Kiểm định Mù 50 Mẫu Phân tầng & Cập nhật Silver Manifest; §5 Hoàn tất Quét `250` Mẫu `wer > 0`, Kiểm định `30` Mẫu `WER = 0` & Chốt `1,466/1,466` Silver; §6 Sơ đồ Luồng Làm sạch Hoàn chỉnh (`1,553 -> 1,466`, `100%` Đã Phủ Nhãn).
 - **References**: [MD_CONVENTION.md](../../../agents/rules/MD_CONVENTION.md), [03_DATA_PREPARATION.md](03_DATA_PREPARATION.md), [04_GEMINI_BENCHMARK_SUBAGENT_PROMPT.md](04_GEMINI_BENCHMARK_SUBAGENT_PROMPT.md), [finalize_gemini_relabel_486.py](../../../src/data/stt/finalize_gemini_relabel_486.py), [apply_human_qa_50.py](../../../src/data/stt/apply_human_qa_50.py), [finalize_gemini_relabel_280.py](../../../src/data/stt/finalize_gemini_relabel_280.py), [finalize_silver_consensus_1466.py](../../../src/data/stt/finalize_silver_consensus_1466.py), [validate_dataset.py](../../../src/data/stt/validate_dataset.py), [gemini_relabel_486.json](../../../data/audio/artifacts/triage/gemini_relabel_486.json), [gemini_relabel_280.json](../../../data/audio/artifacts/triage/gemini_relabel_280.json), [verify_relabel_50_manifest.csv](../../../data/audio/artifacts/triage/verify_relabel_50_manifest.csv), [human_qa_50.json](../../../data/audio/artifacts/triage/human_qa_50.json), [verify_relabel_50.html](../../../data/audio/artifacts/triage/verify_relabel_50.html), [spotcheck_zero_wer_30.html](../../../data/audio/artifacts/triage/spotcheck_zero_wer_30.html), [human_spotcheck_30.json](../../../data/audio/artifacts/triage/human_spotcheck_30.json), [silver_master_manifest.csv](../../../data/audio/silver/manifests/silver_master_manifest.csv).
 - **Created**: 2026-12-01T21:46:00+07:00
-- **Last Updated**: 2026-12-01T22:10:00+07:00
+- **Last Updated**: 2026-12-21T09:30:00+07:00
 
 ---
 
-[STATUS: ACTIVE]
+[STATUS: ARCHIVED]
 
 ## Mục lục
 

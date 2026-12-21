@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot trợ lý dẫn đường bệnh viện · Nhóm 1 · Robot-tics (bản 10 phút)</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+/* ---------- bản 10 phút: thành phần bổ sung ---------- */
+.dia{display:block}
+.dia text{font-family:var(--body);fill:var(--ink-2)}
+.dia .t1{font-family:var(--display);font-weight:700;font-size:23px;fill:var(--ink)}
+.dia .t2{font-size:16px;fill:var(--ink-2)}
+.dia .pt{font-family:var(--mono);font-size:14px;fill:var(--teal-ink)}
+.dia .hd{font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:.12em;fill:var(--ink-3)}
+.dia .lb{font-family:var(--mono);font-size:14px;fill:var(--ink)}
+.dia .box{fill:#fff;stroke:var(--line);stroke-width:1.5}
+.dia .box.hot{fill:var(--teal-wash);stroke:var(--teal);stroke-width:2.5}
+.dia .box.ink{fill:var(--ink);stroke:var(--ink)}
+.dia .box.dash{fill:none;stroke:var(--steel);stroke-dasharray:6 6}
+.dia .ar{fill:none;stroke:var(--ink-2);stroke-width:2.2}
+.dia .ar.t{stroke:var(--teal)}
+.dia .ar.a{stroke:var(--amber)}
+.dia .ar.d{stroke-dasharray:6 5}
+
+.tasks{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.tasks div{background:var(--shell);border:1px solid var(--line);border-radius:10px;padding:14px 18px;font-size:21px;line-height:1.3;color:var(--ink);font-weight:600}
+.tasks div b{display:block;font-family:var(--mono);font-weight:500;font-size:15px;color:var(--teal-ink);margin-bottom:4px}
+
+.vs.big .r{font-size:30px;grid-template-columns:200px 1fr;padding:20px 0}
+.vs.big .r span{font-size:22px}
+.vs.big h3{font-size:44px;margin-bottom:18px}
+.vs.big > div{padding:40px 48px}
+
+.sar{background:var(--shell);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sar > header{display:flex;gap:18px;align-items:baseline;padding:14px 22px;background:var(--ink)}
+.sar > header b{font-family:var(--display);font-size:30px;font-weight:700;color:#fff;letter-spacing:.04em}
+.sar > header span{font-family:var(--mono);font-size:19px;color:#7fe0d8}
+.sar > header em{margin-left:auto;font-style:normal;font-size:18px;color:#aab7c0}
+.sar table{border:0;border-radius:0}
+.sar td,.sar th{padding:9px 18px}
+.sar td:first-child{white-space:nowrap}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:10px;vertical-align:-1px;background:var(--k)}
+.seg{display:flex;gap:3px;padding:16px 22px 6px}
+.seg div{height:34px;border-radius:4px;background:var(--k);color:#fff;font-family:var(--mono);font-size:15px;display:flex;align-items:center;justify-content:center}
+
+.rw{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--shell)}
+.rw > div{padding:20px 26px}
+.rw > div + div{border-left:1px solid var(--line-2)}
+.rw h3{font-size:26px;margin-bottom:10px}
+.rw .it{display:grid;grid-template-columns:1fr auto;gap:12px;padding:9px 0;border-top:1px solid var(--line-2);font-size:22px;color:var(--ink-2)}
+.rw .it b{font-family:var(--mono);font-weight:500;font-size:22px}
+.rw .pos b{color:var(--teal-ink)} .rw .neg b{color:var(--amber-ink)}
+
+.def{background:var(--ink);border-radius:14px;padding:30px 36px;color:#fff}
+.def .f{font-family:var(--display);font-size:46px;font-weight:700;color:#fff;margin:6px 0 14px}
+.def .f i{color:#7fe0d8;font-style:normal}
+.def p{color:#c9d3da;font-size:24px}
+.def strong{color:#fff}
+.evo{display:flex;align-items:stretch;gap:0;margin-top:16px}
+.evo div{flex:1;background:var(--shell);border:1px solid var(--line);padding:12px 16px;font-size:19px;line-height:1.35;color:var(--ink-2)}
+.evo div + div{border-left:0}
+.evo div:first-child{border-radius:10px 0 0 10px}
+.evo div:last-child{border-radius:0 10px 10px 0;background:var(--teal-wash);border-color:#a9d6d1;color:var(--ink)}
+.evo b{display:block;font-family:var(--display);font-size:22px;color:var(--ink)}
+
+.kpi{display:grid;gap:18px}
+.kpi .fig{font-size:76px}
+.kpi4{grid-template-columns:repeat(4,1fr)}
+.kpi3{grid-template-columns:repeat(3,1fr)}
+
+/* căn giữa: đặt vị trí bằng JS, không phụ thuộc grid */
+#viewport{display:block;overflow:hidden}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+@media print{#stage{position:static;left:0!important;top:0!important}}
+
+/* lightbox */
+.slide img.zoomable{cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:3vh 3vw;background:rgba(10,15,20,.93);cursor:zoom-out}
+#lb.on{display:flex}
+#lb img{max-width:94vw;max-height:87vh;object-fit:contain;border-radius:6px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#lb p{color:#cfd8de;font-size:16px;max-width:90vw;text-align:center;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- ============================ MỞ ĐẦU ============================ -->
+
+<section class="slide cover" data-sec="intro">
+  <div class="head rv">
+    <img src="assets/img/uth_logo.png" alt="Logo Trường Đại học Giao thông vận tải TP.HCM">
+    <div>Trường Đại học Giao thông vận tải TP. Hồ Chí Minh<br>Viện Công nghệ Thông tin và Điện, Điện tử</div>
+  </div>
+  <div class="rv" style="max-width:820px">
+    <h1>Robot trợ lý <span>dẫn đường</span> bệnh viện</h1>
+  </div>
+  <figure class="shot viewport-frame rv">
+    <img src="assets/img/demo_corridor_escort.jpg" alt="Robot đang dẫn một bệnh nhân tới thang máy trong mô phỏng Godot">
+    <figcaption class="tag"><i></i>Godot 4.7.2 · robot đang dẫn bệnh nhân tới thang máy</figcaption>
+  </figure>
+  <dl class="meta rv">
+    <dt>Môn học</dt><dd>Đồ án thực tế Khoa học dữ liệu</dd>
+    <dt>Giảng viên hướng dẫn</dt><dd>TS. Trần Thế Vinh</dd>
+    <dt>Thực hiện</dt><dd>Nhóm 1 · Robot-tics</dd>
+    <dt>Thời gian</dt><dd>TP. Hồ Chí Minh, tháng 12/2026</dd>
+  </dl>
+</section>
+
+<section class="slide" data-sec="intro">
+  <h2 class="rv">Nhóm thực hiện</h2>
+  <div class="row rv mt">
+    <div class="w60">
+      <table class="roster">
+        <thead><tr><th>#</th><th>Họ và tên</th><th>MSSV</th><th>Phụ trách chính</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td><span class="ph">[Họ và tên 1]</span></td><td><span class="ph">[MSSV]</span></td><td><span class="ph">[Mảng phụ trách]</span></td></tr>
+          <tr><td>02</td><td><span class="ph">[Họ và tên 2]</span></td><td><span class="ph">[MSSV]</span></td><td><span class="ph">[Mảng phụ trách]</span></td></tr>
+          <tr><td>03</td><td><span class="ph">[Họ và tên 3]</span></td><td><span class="ph">[MSSV]</span></td><td><span class="ph">[Mảng phụ trách]</span></td></tr>
+          <tr><td>04</td><td><span class="ph">[Họ và tên 4]</span></td><td><span class="ph">[MSSV]</span></td><td><span class="ph">[Mảng phụ trách]</span></td></tr>
+          <tr><td>05</td><td><span class="ph">[Họ và tên 5]</span></td><td><span class="ph">[MSSV]</span></td><td><span class="ph">[Mảng phụ trách]</span></td></tr>
+          <tr><td>06</td><td><span class="ph">[Họ và tên 6]</span></td><td><span class="ph">[MSSV]</span></td><td><span class="ph">[Mảng phụ trách]</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col">
+      <div class="panel">
+        <h3>Thông tin học phần</h3>
+        <ul class="dash">
+          <li><strong>Môn:</strong> Đồ án thực tế Khoa học dữ liệu</li>
+          <li><strong>GVHD:</strong> TS. Trần Thế Vinh</li>
+          <li><strong>Mã nguồn:</strong> <code>github.com/QuangManhAI/Data-Science-Major-Project</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="intro">
+  <h2 class="rv">Lý do chọn đề tài</h2>
+  <div class="vs big rv mt2">
+    <div>
+      <h3>Kiosk hiện nay</h3>
+      <div class="r"><span>Vị trí</span>Đứng yên ở sảnh, người bệnh phải tự tìm tới</div>
+      <div class="r"><span>Giao tiếp</span>Chạm màn hình, đọc chữ</div>
+      <div class="r"><span>Chỉ đường</span>Hiện số phòng, người bệnh tự đi</div>
+      <div class="r"><span>Nhiều tầng</span>Không hỗ trợ</div>
+      <div class="r"><span>Khẩn cấp</span>Không phát hiện được</div>
+    </div>
+    <div>
+      <h3>Robot của nhóm</h3>
+      <div class="r"><span>Vị trí</span>Đi tuần, tự tìm và tiếp cận người cần giúp</div>
+      <div class="r"><span>Giao tiếp</span>Nói chuyện tiếng Việt giữa môi trường ồn</div>
+      <div class="r"><span>Chỉ đường</span>Dẫn tận nơi, Re-ID để bám đúng người</div>
+      <div class="r"><span>Nhiều tầng</span>Tự đi thang máy cùng bệnh nhân</div>
+      <div class="r"><span>Khẩn cấp</span>Luật ưu tiên, gọi nhân viên gần nhất</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="intro">
+  <h2 class="rv">Bài toán và kiến trúc hệ thống</h2>
+  <div class="tasks rv">
+    <div><b>01</b>Chủ động tìm người cần giúp</div>
+    <div><b>02</b>Hỏi đáp tiếng Việt giữa ồn</div>
+    <div><b>03</b>Dẫn đường đa tầng qua thang máy</div>
+    <div><b>04</b>Gọi nhân viên y tế gần nhất</div>
+    <div><b>05</b>Xử lý ca khẩn cấp</div>
+  </div>
+  <svg class="dia rv" viewBox="0 0 1700 690" style="height:650px;width:auto;margin:26px auto 0" role="img" aria-label="Sơ đồ kiến trúc: cảm biến trong Godot, các dịch vụ AI, khối quyết định và cơ cấu chấp hành, nối với nhau thành vòng kín">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3F4D59"/></marker>
+      <marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0A7C77"/></marker>
+    </defs>
+    <!-- column headers -->
+    <text class="hd" x="160" y="40" text-anchor="middle">CẢM BIẾN · GODOT</text>
+    <text class="hd" x="570" y="40" text-anchor="middle">NHẬN THỨC</text>
+    <text class="hd" x="1060" y="40" text-anchor="middle">QUYẾT ĐỊNH</text>
+    <text class="hd" x="1515" y="40" text-anchor="middle">HÀNH ĐỘNG · GODOT</text>
+
+    <!-- C1 sensors -->
+    <rect class="box" x="20" y="80" width="280" height="84" rx="10"/>
+    <text class="t1" x="40" y="114">Camera trước</text><text class="t2" x="40" y="142">640×480 · FOV 70°</text>
+    <rect class="box" x="20" y="192" width="280" height="84" rx="10"/>
+    <text class="t1" x="40" y="226">Camera sau</text><text class="t2" x="40" y="254">bám bệnh nhân khi dẫn</text>
+    <rect class="box" x="20" y="304" width="280" height="84" rx="10"/>
+    <text class="t1" x="40" y="338">LiDAR 2D + camera</text><text class="t2" x="40" y="366">khoảng cách vật cản ≤ 4 m</text>
+    <rect class="box" x="20" y="416" width="280" height="84" rx="10"/>
+    <text class="t1" x="40" y="450">Micro</text><text class="t2" x="40" y="478">giọng nói · VAD · hướng giọng</text>
+
+    <!-- C2 perception -->
+    <rect class="box" x="410" y="80" width="320" height="196" rx="10"/>
+    <text class="pt" x="430" y="108">VISION · :8765</text>
+    <text class="t1" x="430" y="142">YOLO26</text><text class="t2" x="430" y="168">phát hiện bệnh nhân, bác sĩ</text>
+    <text class="t1" x="430" y="208">YuNet + OSNet</text><text class="t2" x="430" y="234">khuôn mặt · Re-ID thân người</text>
+    <text class="t2" x="430" y="260" style="fill:#55636E">trước 5–30 Hz · sau 10 Hz</text>
+    <rect class="box" x="410" y="416" width="320" height="84" rx="10"/>
+    <text class="pt" x="430" y="442">ASR · :8766</text>
+    <text class="t1" x="430" y="476">PhoASR LoRA v2</text>
+    <rect class="box" x="410" y="528" width="320" height="84" rx="10"/>
+    <text class="pt" x="430" y="554">NLU</text>
+    <text class="t1" x="430" y="588">PhoBERT + luật cấp cứu</text>
+
+    <!-- C3 decision -->
+    <rect class="box hot" x="900" y="80" width="320" height="300" rx="12"/>
+    <text class="pt" x="922" y="110">RL POLICY · :8768</text>
+    <text class="t1" x="922" y="148" style="font-size:30px">PPO Actor-Critic</text>
+    <text class="t2" x="922" y="190">State 59 chiều</text>
+    <text class="t2" x="922" y="216">→ Action 4 chiều</text>
+    <text class="t2" x="922" y="258">lái · đầu camera · lên tiếng</text>
+    <text class="t2" x="922" y="300">5 Hz · suy luận &lt; 1 ms</text>
+    <rect class="box" x="900" y="472" width="320" height="140" rx="12"/>
+    <text class="pt" x="922" y="500">DIALOGUE POLICY</text>
+    <text class="t1" x="922" y="536">8 hành động</text>
+    <text class="t2" x="922" y="564">83 câu mẫu đã duyệt</text>
+    <text class="t2" x="922" y="590">không LLM sinh tự do</text>
+
+    <!-- C4 actuators -->
+    <rect class="box" x="1350" y="80" width="330" height="84" rx="10"/>
+    <text class="t1" x="1370" y="114">Bánh xe</text><text class="t2" x="1370" y="142">v ≤ 0,8 m/s · ω ±1,2 rad/s</text>
+    <rect class="box" x="1350" y="192" width="330" height="84" rx="10"/>
+    <text class="t1" x="1370" y="226">Đầu camera</text><text class="t2" x="1370" y="254">cúi 15° … ngẩng 30°</text>
+    <rect class="box" x="1350" y="472" width="330" height="140" rx="12"/>
+    <text class="pt" x="1370" y="500">TTS · :8767</text>
+    <text class="t1" x="1370" y="536">VieNeu-TTS → Loa</text>
+    <text class="t2" x="1370" y="564">cache SHA-1 · 1–3 ms</text>
+    <text class="t2" x="1370" y="590">+ đèn cảnh báo khẩn cấp</text>
+
+    <!-- arrows -->
+    <path class="ar" d="M300 122H404" marker-end="url(#ah)"/>
+    <path class="ar" d="M300 234H404" marker-end="url(#ah)"/>
+    <path class="ar" d="M300 346H894" marker-end="url(#ah)"/>
+    <text class="lb" x="600" y="336" text-anchor="middle">depth 5 vùng</text>
+    <path class="ar" d="M300 458H404" marker-end="url(#ah)"/>
+    <path class="ar" d="M730 178H894" marker-end="url(#ah)"/>
+    <text class="lb" x="815" y="166" text-anchor="middle">hộp người</text>
+    <text class="lb" x="815" y="200" text-anchor="middle">Re-ID</text>
+    <path class="ar" d="M570 500V522" marker-end="url(#ah)"/>
+    <path class="ar" d="M730 570H894" marker-end="url(#ah)"/>
+    <text class="lb" x="815" y="558" text-anchor="middle">intent + slot</text>
+    <path class="ar t" d="M1010 472V386" marker-end="url(#aht)"/>
+    <text class="lb" x="1000" y="436" text-anchor="end">đích phòng</text>
+    <path class="ar t" d="M1110 380V466" marker-end="url(#aht)"/>
+    <text class="lb" x="1120" y="436">ask</text>
+    <path class="ar t" d="M1220 122H1344" marker-end="url(#aht)"/>
+    <text class="lb" x="1285" y="110" text-anchor="middle">v, ω</text>
+    <path class="ar t" d="M1220 234H1344" marker-end="url(#aht)"/>
+    <text class="lb" x="1285" y="222" text-anchor="middle">pitch</text>
+    <path class="ar" d="M1220 542H1344" marker-end="url(#ah)"/>
+    <text class="lb" x="1285" y="530" text-anchor="middle">câu đáp</text>
+
+    <!-- closed loop -->
+    <path class="ar d" d="M1515 612V662H160V506" marker-end="url(#ah)"/>
+    <rect x="470" y="644" width="760" height="36" rx="6" fill="#E8ECEE"/>
+    <text class="lb" x="850" y="668" text-anchor="middle" style="font-size:16px">môi trường thay đổi · WebSocket 127.0.0.1 · SimClock lockstep</text>
+  </svg>
+</section>
+
+<!-- ============================ RL ============================ -->
+
+<section class="slide" data-sec="rl">
+  <h2 class="rv">Bài toán RL: State và Action</h2>
+  <div class="row rv" style="gap:44px">
+    <div style="flex:0 0 34%">
+      <svg class="dia" viewBox="0 0 620 600" style="width:100%" role="img" aria-label="Vòng lặp agent và môi trường: agent nhận state và reward, trả về action">
+        <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0A7C77"/></marker></defs>
+        <rect class="box ink" x="110" y="20" width="400" height="160" rx="16"/>
+        <text x="310" y="62" text-anchor="middle" class="pt" style="fill:#7fe0d8;font-size:17px">AGENT · ROBOT</text>
+        <text x="310" y="112" text-anchor="middle" class="t1" style="fill:#fff;font-size:36px">Policy π<tspan font-size="22" dy="8">θ</tspan><tspan dy="-8">(a | s)</tspan></text>
+        <text x="310" y="152" text-anchor="middle" class="t2" style="fill:#aab7c0;font-size:19px">mạng nơ-ron, học bằng PPO</text>
+        <rect class="box" x="110" y="400" width="400" height="160" rx="16"/>
+        <text x="310" y="442" text-anchor="middle" class="pt" style="font-size:17px">MÔI TRƯỜNG</text>
+        <text x="310" y="490" text-anchor="middle" class="t1" style="font-size:30px">Bệnh viện mô phỏng</text>
+        <text x="310" y="530" text-anchor="middle" class="t2" style="font-size:19px">Python 2D → Godot 3D</text>
+        <path class="ar t" d="M510 100H585V480H518" marker-end="url(#ah2)" style="stroke-width:3"/>
+        <path class="ar t" d="M110 480H35V100H102" marker-end="url(#ah2)" style="stroke-width:3"/>
+        <text x="570" y="270" text-anchor="end" class="t1" style="font-size:28px">Action a<tspan font-size="18" dy="6">t</tspan></text>
+        <text x="570" y="300" text-anchor="end" class="t2">4 lệnh điều khiển</text>
+        <text x="52" y="270" class="t1" style="font-size:28px">State s<tspan font-size="18" dy="6">t+1</tspan></text>
+        <text x="52" y="306" class="t1" style="font-size:28px">Reward r<tspan font-size="18" dy="6">t+1</tspan></text>
+      </svg>
+      <table class="tight mt">
+        <tbody>
+          <tr><td>Một bước</td><td class="n">0,2 s (5 Hz)</td></tr>
+          <tr><td>Một episode</td><td class="n">một ca trực 480–700 s</td></tr>
+          <tr><td>Hệ số chiết khấu γ</td><td class="n">0,995</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col">
+      <div class="sar">
+        <header><b>STATE</b><span>s<sub>t</sub> ∈ ℝ<sup>59</sup></span><em>vector ngữ nghĩa, không phải ảnh thô</em></header>
+        <div class="seg">
+          <div style="flex:12;--k:var(--amber);color:var(--ink)">12</div>
+          <div style="flex:25;--k:var(--teal)">25</div>
+          <div style="flex:10;--k:var(--ink-2)">10</div>
+          <div style="flex:6;--k:var(--steel);color:var(--ink)">6</div>
+          <div style="flex:6;--k:#5FA8A2;color:var(--ink)">6</div>
+        </div>
+        <table class="tight">
+          <thead><tr><th>Nhóm</th><th class="n">Chiều</th><th>Gồm</th></tr></thead>
+          <tbody>
+            <tr><td><i class="sw" style="--k:var(--amber)"></i>Vật cản</td><td class="n">12</td><td>Depth 5 vùng phía trước; nhớ vật cản 8 s, gợi ý thoát kẹt</td></tr>
+            <tr><td><i class="sw" style="--k:var(--teal)"></i>Con người</td><td class="n">25</td><td>Hộp bệnh nhân mục tiêu, khuôn mặt, 3 người gần nhất, vết bệnh nhân (hướng, khoảng cách)</td></tr>
+            <tr><td><i class="sw" style="--k:var(--ink-2)"></i>Nhiệm vụ</td><td class="n">10</td><td>Pha (tìm, tiếp cận, dẫn, gọi nhân viên); quãng đường và góc tới đích; độ bám bệnh nhân</td></tr>
+            <tr><td><i class="sw" style="--k:var(--steel)"></i>Giọng nói</td><td class="n">6</td><td>Có người nói không, hướng giọng; nhớ hướng giọng 10 s</td></tr>
+            <tr><td><i class="sw" style="--k:#5FA8A2"></i>Bản thân robot</td><td class="n">6</td><td>v, ω hiện tại; góc đầu camera; thời gian từ lần hỏi trước</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sar mt">
+        <header><b>ACTION</b><span>a<sub>t</sub> ∈ [−1, 1]<sup>4</sup></span><em>liên tục, ánh xạ ra lệnh thật</em></header>
+        <table class="tight">
+          <tbody>
+            <tr><td><strong>v</strong> tốc độ tiến</td><td>0 … 0,8 m/s (chỉ đi tiến, depth chỉ có ở phía trước)</td></tr>
+            <tr><td><strong>ω</strong> tốc độ quay</td><td>−1,2 … +1,2 rad/s</td></tr>
+            <tr><td><strong>pitch</strong> đầu camera</td><td>cúi 15° … ngẩng 30°, để nhìn mặt người đối diện</td></tr>
+            <tr><td><strong>ask</strong> lên tiếng</td><td>&gt; 0,5 thì nói: hỏi “cần giúp gì không?”, xin đường, hỏi bệnh nhân có đi tiếp không</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="rl">
+  <h2 class="rv">Reward và mạng nơ-ron</h2>
+  <div class="row rv" style="gap:48px">
+    <div class="w45">
+      <div class="rw">
+        <div class="pos">
+          <h3 style="color:var(--teal-ink)">Thưởng</h3>
+          <div class="it">Dẫn bệnh nhân tới nơi<b>+10</b></div>
+          <div class="it">Gọi được nhân viên<b>+10</b></div>
+          <div class="it">Quay lại hỏi bệnh nhân bị tụt lại<b>+3</b></div>
+          <div class="it">Bắt đầu nhiệm vụ / trả lời<b>+2</b></div>
+          <div class="it">Tiến gần đích, mỗi mét<b>+0,2</b></div>
+        </div>
+        <div class="neg">
+          <h3 style="color:var(--amber-ink)">Phạt</h3>
+          <div class="it">Bỏ cuộc giữa đường<b>−3</b></div>
+          <div class="it">Đứng yên quá lâu<b>−2</b></div>
+          <div class="it">Hỏi thừa người không cần<b>−1,5</b></div>
+          <div class="it">Va chạm / cắt ngang<b>−1</b></div>
+          <div class="it">Đẩy vào người, mỗi bước<b>−0,2</b></div>
+        </div>
+      </div>
+      <p class="note mt">Reward mỗi bước được clip trong [−20, 20]. Mục tiêu học: tối đa tổng reward chiết khấu <strong>E[Σ γ<sup>t</sup> r<sub>t</sub>]</strong> của cả ca trực.</p>
+      <div class="panel amber mt">
+        <h3>Thiết kế reward là phần khó nhất</h3>
+        <p>Bản đầu trả thưởng theo từng bước khi dẫn → policy học cách <strong>đi chậm 0,27 m/s để ăn điểm</strong> (reward hacking). Sửa reward: phục vụ đủ 6/6 người ở cả 50 ca, 0 va chạm.</p>
+      </div>
+    </div>
+    <div class="col">
+      <svg class="dia" viewBox="0 0 860 440" style="width:100%" role="img" aria-label="Mạng Actor-Critic: input 59 chiều, hai lớp ẩn 128 tanh cho mỗi nhánh; actor ra trung bình mu 4 chiều và sigma, critic ra giá trị V(s)">
+        <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3F4D59"/></marker></defs>
+        <text class="hd" x="190" y="40">ACTOR = POLICY π(a | s)</text>
+        <text class="hd" x="190" y="282">CRITIC = GIÁ TRỊ V(s) · CHỈ DÙNG KHI HỌC</text>
+        <rect class="box ink" x="0" y="170" width="130" height="110" rx="10"/>
+        <text x="65" y="212" text-anchor="middle" class="t1" style="fill:#fff">State</text>
+        <text x="65" y="246" text-anchor="middle" class="pt" style="fill:#7fe0d8;font-size:18px">59</text>
+        <!-- actor -->
+        <rect class="box hot" x="190" y="60" width="130" height="90" rx="10"/>
+        <text x="255" y="100" text-anchor="middle" class="t1">FC 128</text><text x="255" y="128" text-anchor="middle" class="t2">tanh</text>
+        <rect class="box hot" x="360" y="60" width="130" height="90" rx="10"/>
+        <text x="425" y="100" text-anchor="middle" class="t1">FC 128</text><text x="425" y="128" text-anchor="middle" class="t2">tanh</text>
+        <rect class="box hot" x="530" y="60" width="110" height="90" rx="10"/>
+        <text x="585" y="100" text-anchor="middle" class="t1">μ</text><text x="585" y="128" text-anchor="middle" class="t2">4 chiều</text>
+        <rect class="box ink" x="680" y="50" width="180" height="110" rx="10"/>
+        <text x="770" y="92" text-anchor="middle" class="t1" style="fill:#fff">a ~ 𝒩(μ, σ)</text>
+        <text x="770" y="120" text-anchor="middle" class="t2" style="fill:#aab7c0">σ học được</text>
+        <text x="770" y="144" text-anchor="middle" class="t2" style="fill:#7fe0d8">chạy thật: a = tanh(μ)</text>
+        <!-- critic -->
+        <rect class="box" x="190" y="300" width="130" height="90" rx="10"/>
+        <text x="255" y="340" text-anchor="middle" class="t1">FC 128</text><text x="255" y="368" text-anchor="middle" class="t2">tanh</text>
+        <rect class="box" x="360" y="300" width="130" height="90" rx="10"/>
+        <text x="425" y="340" text-anchor="middle" class="t1">FC 128</text><text x="425" y="368" text-anchor="middle" class="t2">tanh</text>
+        <rect class="box" x="530" y="300" width="110" height="90" rx="10"/>
+        <text x="585" y="340" text-anchor="middle" class="t1">V(s)</text><text x="585" y="368" text-anchor="middle" class="t2">1 số</text>
+        <text x="680" y="340" class="t2">→ advantage (GAE)</text>
+        <text x="680" y="366" class="t2">để cập nhật actor</text>
+        <!-- edges -->
+        <path class="ar" d="M130 205C160 205 160 105 184 105" marker-end="url(#ah3)"/>
+        <path class="ar" d="M130 245C160 245 160 345 184 345" marker-end="url(#ah3)"/>
+        <path class="ar" d="M320 105H354" marker-end="url(#ah3)"/>
+        <path class="ar" d="M490 105H524" marker-end="url(#ah3)"/>
+        <path class="ar" d="M640 105H674" marker-end="url(#ah3)"/>
+        <path class="ar" d="M320 345H354" marker-end="url(#ah3)"/>
+        <path class="ar" d="M490 345H524" marker-end="url(#ah3)"/>
+      </svg>
+      <table class="tight mt">
+        <tbody>
+          <tr><td>Kiến trúc</td><td>Actor-Critic, MLP 2 × 128 tanh, ~49 nghìn tham số · suy luận &lt; 1 ms</td></tr>
+          <tr><td>Thuật toán</td><td><strong>PPO</strong>: thu 4.096–8.192 bước → GAE (γ 0,995, λ 0,95) → cập nhật có clip 0,15–0,2</td></tr>
+          <tr><td>Vì sao không CNN / LSTM</td><td>Vision đã nén ảnh thành vector; thông tin cần nhớ (vật cản, hướng giọng) đã nằm sẵn trong state</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="rl">
+  <h2 class="rv">Policy đang dùng và cách huấn luyện</h2>
+  <div class="row rv" style="gap:48px">
+    <div class="w45">
+      <div class="def">
+        <div class="pt" style="font-family:var(--mono);color:#7fe0d8;font-size:18px">POLICY LÀ GÌ</div>
+        <div class="f">π<sub style="font-size:.55em;color:#7fe0d8">θ</sub>(a | s)</div>
+        <p>Là <strong>“bộ não” ra quyết định</strong> của robot: mỗi 0,2 s nhận State 59 chiều, trả về Action (v, ω, pitch, ask). Chính là mạng Actor ở slide trước; huấn luyện là chỉnh trọng số θ sao cho tổng reward của ca trực lớn nhất.</p>
+        <p class="mt">Một policy duy nhất vừa <strong>lái xe</strong>, vừa <strong>điều khiển đầu camera</strong>, vừa quyết định <strong>khi nào lên tiếng</strong>.</p>
+      </div>
+      <div class="evo">
+        <div><b>31 chiều</b>LiDAR 17 tia, 2 action</div>
+        <div><b>21 chiều</b>chỉ camera, 2 action</div>
+        <div><b>59 chiều · Engage V3</b>4 action, đang dùng</div>
+      </div>
+      <p class="note mt">Trong Python, Engage V3 giúp <strong>5,20 người/ca</strong>, 0 va chạm; controller viết bằng luật chỉ 3,17 người và 12,53 va chạm/ca.</p>
+    </div>
+    <div class="col">
+      <figure class="plate"><img src="assets/img/rl_2d_vs_godot.jpg" alt="Môi trường Python 2D và Godot 3D dùng để huấn luyện"><figcaption><b>2 giai đoạn</b>Học nhiệm vụ dài trong Python 2D (nhanh hơn 10–50 lần) → tinh chỉnh trong Godot 3D với camera, YOLO, Re-ID, giọng nói thật.</figcaption></figure>
+      <div class="row mt" style="align-items:flex-end;gap:10px">
+        <div><div class="fig amber">0,4</div><div class="figlabel">score khi đem policy Python vào Godot</div></div>
+        <div class="arrow">→</div>
+        <div><div class="fig teal">25,9</div><div class="figlabel">sau 52 lần cập nhật trong Godot (~6 giờ, 340k bước)</div></div>
+      </div>
+      <table class="tight mt">
+        <thead><tr><th>6 ca × 480 s trong Godot</th><th class="n">Giúp được / ca</th><th class="n">Hỏi thừa</th><th class="n">Va chạm</th></tr></thead>
+        <tbody>
+          <tr><td>Chỉ học trong Python</td><td class="n">1,50</td><td class="n">3,67</td><td class="n">3,50</td></tr>
+          <tr class="hl"><td>Tinh chỉnh thêm trong Godot</td><td class="n">2,83</td><td class="n">2,00</td><td class="n">1,33</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="rl">
+  <h2 class="rv">Thả policy vào bệnh viện chưa từng thấy</h2>
+  <p class="lede rv">Bệnh viện kiểm tra T4: hành lang chữ L, ngã ba T, thang máy đổi chỗ, vật liệu khác. T0 là bệnh viện huấn luyện.</p>
+  <div class="row rv">
+    <div class="w40">
+      <figure class="plate"><img src="assets/img/view_3d_godot_test_topdown.jpg" alt="Mặt bằng bệnh viện kiểm tra nhìn từ trên xuống"><figcaption><b>T4</b>Mặt bằng tầng một bệnh viện kiểm tra, 26 × 22 m.</figcaption></figure>
+    </div>
+    <div class="col">
+      <div class="kpi kpi3">
+        <div><div class="fig amber">−57%</div><div class="figlabel">số người giúp được khi thả thẳng vào T4 (zero-shot)</div></div>
+        <div><div class="fig teal">30 ca</div><div class="figlabel">few-shot (~65.500 bước) là thích nghi lại được</div></div>
+        <div><div class="fig teal">+51,8</div><div class="figlabel">score khi quay về T0: không quên, còn tốt hơn</div></div>
+      </div>
+      <table class="tight mt2">
+        <thead><tr><th>Policy</th><th>Bệnh viện</th><th class="n">Score</th><th class="n">Hỏi thừa / ca</th></tr></thead>
+        <tbody>
+          <tr class="warn"><td>Zero-shot</td><td>T4</td><td class="n">−5,00</td><td class="n">1,17</td></tr>
+          <tr class="hl"><td>Few-shot 30 ca</td><td>T4</td><td class="n">4,62</td><td class="n">1,50</td></tr>
+          <tr><td>Trước few-shot</td><td>T0</td><td class="n">−37,67</td><td class="n">27,67</td></tr>
+          <tr class="hl"><td>Sau few-shot</td><td>T0</td><td class="n">14,17</td><td class="n">3,00</td></tr>
+        </tbody>
+      </table>
+      <p class="note mt">Học thêm ở bệnh viện đa dạng hơn còn xóa được vòng lặp “hỏi liên tục người không cần giúp” ở T0.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ DIGITAL TWIN ============================ -->
+
+<section class="slide" data-sec="twin">
+  <h2 class="rv">Digital Twin: đưa người Việt thật vào bệnh viện ảo</h2>
+  <p class="lede rv">Nhân vật có sẵn mang khuôn mặt, trang phục phương Tây → không đo được Sim2Real. Nhóm tự dựng bản sao 3D của chính mình từ <strong>hai video điện thoại</strong>.</p>
+  <div class="grid3 rv">
+    <div class="stage">
+      <header>A · Dựng đầu <span>video 1</span></header>
+      <img src="assets/img/lac_head_tu_views.jpg" alt="Đầu Lạc: scan mesh, lưới TU sau khi khớp và có texture">
+      <ol>
+        <li>Object Capture → mesh + texture 4K</li>
+        <li>Khớp lưới chuẩn qua 68 landmark, sai số ≤ 0,2 mm</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <header>B · Dựng thân, gắn xương <span>video 2</span></header>
+      <img src="assets/img/lac_carve_check.jpg" alt="Kiểm tra Visual Hull carving trên thân Lạc">
+      <ol>
+        <li>Mask người từng khung, carve Visual Hull ≤ 5 px</li>
+        <li>Ghép đầu (ICP ≤ 5 mm), skin 20 xương</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <header>C · Vào Godot <span>đi bộ được</span></header>
+      <img src="assets/img/lac_preview.jpg" alt="Ảnh xem trước Lạc trong hành lang Godot, đứng và đang đi">
+      <ol>
+        <li>Skeleton 81 xương, giữ mọi animation</li>
+        <li>Qua cổng kiểm tra tự động trước khi dùng</li>
+      </ol>
+    </div>
+  </div>
+  <div class="grid3 mt rv">
+    <div class="panel"><div class="fig teal">8</div><div class="figlabel">Digital Twin của thành viên nhóm đứng trong bệnh viện ảo</div></div>
+    <div class="panel"><div class="fig">v1 → v7</div><div class="figlabel">vòng sửa lỗi của một nhân vật: lơ lửng, cụt chân, tay xẹp, hở cổ</div></div>
+    <div class="panel"><div class="fig teal">30</div><div class="figlabel">ảnh thật mỗi người (1–5 m × 6 hướng), có cặp ảnh Godot tương ứng</div></div>
+  </div>
+</section>
+
+<section class="slide" data-sec="twin">
+  <h2 class="rv">Twin đo được điều trước đây không thấy</h2>
+  <div class="row rv">
+    <div class="w55">
+      <figure class="plate"><img src="assets/img/lac_real_vs_sim_grid_2m.jpg" alt="Ảnh thật và ảnh mô phỏng của Lạc ở 2 m, sáu hướng"><figcaption><b>Cùng một người</b>Hàng trên: ảnh thật. Hàng dưới: Digital Twin trong Godot, cùng 2 m, sáu hướng.</figcaption></figure>
+      <p class="note mt">Hạn chế còn lại: ánh sáng. Ảnh chụp tối, ngược sáng khác xa hành lang Godot sáng đều.</p>
+    </div>
+    <div class="col">
+      <div class="panel teal">
+        <h3>Re-ID chuyển được sang người thật</h3>
+        <p>Đăng ký bằng ảnh Twin trong Godot, nhận người thật: OSNet đúng <strong>100%</strong> với Hà và Lạc. Chỉ 3 khung Godot mỗi người → Rank-1 <strong>86,4%</strong> trên 5 người (ngẫu nhiên 20%).</p>
+      </div>
+      <div class="panel amber mt">
+        <h3>Detector học trên sim bị “mù” ngoài đời</h3>
+        <p>YOLO fine-tune trên Godot chỉ bắt được Hà ở <strong>3,3%</strong> ảnh, trong khi bản COCO cùng kiến trúc đạt ~100%. Không có Twin, lỗi này chỉ lộ ra khi đã lên robot thật.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px" class="mt">
+        <div class="strip" style="grid-template-columns:80px 1fr"><span>Hà</span><img src="assets/img/ha_v2_preview.jpg" alt="Digital Twin Hà"></div>
+        <div class="strip" style="grid-template-columns:80px 1fr"><span>Nhật</span><img src="assets/img/nhat_v2_preview.jpg" alt="Digital Twin Nhật"></div>
+        <div class="strip" style="grid-template-columns:80px 1fr"><span>Thuần</span><img src="assets/img/thuan_preview.jpg" alt="Digital Twin Thuần"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ VISION ============================ -->
+
+<section class="slide" data-sec="vision">
+  <h2 class="rv">Vision: phát hiện người và bám đúng bệnh nhân</h2>
+  <div class="row rv">
+    <div class="col">
+      <h3>Detector YOLO26n, 17 lớp bệnh viện</h3>
+      <div class="kpi kpi3">
+        <div><div class="fig teal">92,6<small>%</small></div><div class="figlabel">mAP@50 trên 884 ảnh test Godot</div></div>
+        <div><div class="fig">5,4<small>ms</small></div><div class="figlabel">mỗi ảnh, RTX 3050 (~186 FPS)</div></div>
+        <div><div class="fig">10.800</div><div class="figlabel">khung tự chụp trong Godot, gán nhãn CVAT</div></div>
+      </div>
+      <p class="mt">Chọn YOLO26n thay YOLOv8n, YOLO11n, SSD: không cần NMS, tách người trong đám đông, sai góc lái nhỏ nhất. SSD bị loại vì <strong>6,6% báo động giả</strong> (xe lăn trống thành người).</p>
+      <figure class="plate cap mt" style="--mh:330px"><img src="assets/img/demo_lobby_listen.jpg" alt="Robot ở sảnh tìm bệnh nhân, camera trước có bounding box"><figcaption><b>HUD</b>Camera trước có hộp bệnh nhân và bác sĩ.</figcaption></figure>
+    </div>
+    <div class="col">
+      <h3>Re-ID: nhận lại bệnh nhân bằng thân người</h3>
+      <p>Ở 4–6 m, mặt chỉ còn 10–20 px: nhận mặt rơi từ 100% xuống <strong>0%</strong>. Bệnh nhân lại hay quay lưng khi đi theo → dùng <strong>OSNet</strong> trên toàn thân.</p>
+      <table class="tight mt">
+        <thead><tr><th>Bệnh nhân quay lưng, 1–3 m</th><th class="n">Rank-1</th></tr></thead>
+        <tbody>
+          <tr><td>Nhận diện khuôn mặt</td><td class="n">0–1%</td></tr>
+          <tr class="hl"><td>OSNet, đăng ký trước + sau</td><td class="n">99%</td></tr>
+        </tbody>
+      </table>
+      <div class="grid2 mt">
+        <div class="panel"><div class="fig teal" style="font-size:64px">60–91%</div><div class="figlabel">thời gian còn thấy bệnh nhân nhờ camera sau (trước đó 31–60%)</div></div>
+        <div class="panel"><div class="fig teal" style="font-size:64px">0–9%</div><div class="figlabel">bám nhầm người khi có Re-ID (không có: 1–49%)</div></div>
+      </div>
+      <p class="note mt">Dữ liệu sinh trắc chỉ nằm trong RAM, tối đa 8 mẫu, xóa ngay khi bàn giao bệnh nhân.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="vision">
+  <h2 class="rv">Sim2Real: ba detector cho ba trường hợp</h2>
+  <div class="row rv">
+    <div class="w55">
+      <div class="legend"><span style="--k:var(--steel)">v6 · chỉ học sim</span><span style="--k:var(--teal)">M2 · lai sim + thật</span><span style="--k:var(--amber)">T2b · chỉ học ảnh thật</span></div>
+      <div class="chart">
+        <div class="grp"><span>Ảnh thật Hale485<br><small>139 ảnh, mAP@50</small></span><div class="bars">
+          <div class="bar c-steel" style="--w:5.8%"><i></i><em>5,8</em></div><div class="bar c-teal" style="--w:88.7%"><i></i><em>88,7</em></div><div class="bar c-amber" style="--w:93.4%"><i></i><em>93,4</em></div></div></div>
+        <div class="grp"><span>bushle v4 (nhóm tự xây)<br><small>663 ảnh, mAP@50</small></span><div class="bars">
+          <div class="bar c-steel" style="--w:19.8%"><i></i><em>19,8</em></div><div class="bar c-teal" style="--w:74.2%"><i></i><em>74,2</em></div><div class="bar c-amber" style="--w:82.7%"><i></i><em>82,7</em></div></div></div>
+        <div class="grp"><span>Mô phỏng Godot<br><small>884 ảnh, mAP@50</small></span><div class="bars">
+          <div class="bar c-steel" style="--w:93.9%"><i></i><em>93,9</em></div><div class="bar c-teal" style="--w:94.3%"><i></i><em>94,3</em></div><div class="bar c-amber" style="--w:52%"><i></i><em>52,0</em></div></div></div>
+        <div class="grp"><span>Ảnh thật nhóm ở 6 m<br><small>bắt được người</small></span><div class="bars">
+          <div class="bar c-steel" style="--w:56.9%"><i></i><em>56,9</em></div><div class="bar c-teal" style="--w:69.2%"><i></i><em>69,2</em></div><div class="bar c-amber" style="--w:95.4%"><i></i><em>95,4</em></div></div></div>
+      </div>
+      <div class="panel mt2">
+        <h3>Dữ liệu thật làm sạch, không rò rỉ</h3>
+        <p>Hale485: 1.031 tệp thực chất chỉ 623 ảnh gốc → khử trùng bằng dHash, chia theo cụm. <strong>bushle v4</strong>: nhóm tự lọc từ 886 video bệnh viện, gán nhãn đồng thuận 3 mô hình. Test chấm đúng một lần, CI 95% bootstrap.</p>
+      </div>
+    </div>
+    <div class="col">
+      <figure class="plate"><img src="assets/img/three_models_gallery.jpg" alt="Dự đoán của ba detector trên bốn ảnh ví dụ"><figcaption><b>Gallery</b>Ảnh 5 m buổi tối: chỉ T2b bắt được người.</figcaption></figure>
+      <div class="panel amber mt">
+        <h3>Pretrain trên sim có giúp ảnh thật?</h3>
+        <p><strong>Không.</strong> Khởi tạo từ v6 thua COCO ở mọi lượng ảnh thật (thua 21,4 điểm với 10% dữ liệu, 8,7 điểm với 100%).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="vision">
+  <h2 class="rv">Kiểm chứng vòng kín: detector nào giúp RL tốt nhất?</h2>
+  <p class="lede rv">Cùng một policy, cùng seed, bệnh nhân là 8 Digital Twin, chỉ đổi detector. Đo cả hệ thống chứ không chỉ mAP.</p>
+  <div class="row rv">
+    <div class="w55">
+      <table>
+        <thead><tr><th>Detector</th><th class="n">Score / ca</th><th class="n">Giúp / ca</th><th class="n">Ca giúp 0 người</th><th class="n">Va chạm / ca</th></tr></thead>
+        <tbody>
+          <tr><td>v6 · sim</td><td class="n">−7,2</td><td class="n">0,80</td><td class="n">6/10</td><td class="n">4,5</td></tr>
+          <tr><td>M2 · lai</td><td class="n">−6,6</td><td class="n">0,56</td><td class="n">5/9</td><td class="n">4,0</td></tr>
+          <tr class="hl"><td>T2b · thật</td><td class="n">+15,9</td><td class="n">2,11</td><td class="n">0/9</td><td class="n">2,4</td></tr>
+        </tbody>
+      </table>
+      <p class="note mt">Kiểm định hoán vị hai phía, 20.000 lần: T2b − v6 = +23,1 (p = 0,002); T2b − M2 = +22,5 (p = 0,004).</p>
+    </div>
+    <div class="col">
+      <div class="kpi kpi3" style="grid-template-columns:1fr 1fr">
+        <div><div class="fig teal">+23</div><div class="figlabel">điểm score so với v6, có ý nghĩa thống kê</div></div>
+        <div><div class="fig teal">2,6×</div><div class="figlabel">số người giúp được mỗi ca</div></div>
+      </div>
+      <div class="panel ink mt2">
+        <h3>Kết luận</h3>
+        <p>Twin trông như người thật, nên detector học ảnh thật cũng tốt nhất trong Godot. <strong>Một detector T2b dùng chung cho cả mô phỏng và robot thật</strong>, đổi detector không cần huấn luyện lại RL.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ VOICE ============================ -->
+
+<section class="slide" data-sec="voice">
+  <h2 class="rv">Giọng nói tiếng Việt: chuỗi xử lý và dữ liệu</h2>
+  <div class="chain rv">
+    <div class="node hot"><span class="port">ASR · :8766</span><h3>PhoASR-whisper-small</h3><p>242M tham số, LoRA v2, FP16.</p></div>
+    <div class="node"><span class="port">NLU</span><h3>PhoBERT-base-v2</h3><p>20 intent + slot phòng, khoa. Luật cấp cứu chạy trước.</p></div>
+    <div class="node"><span class="port">Dialogue</span><h3>8 hành động</h3><p>dẫn đường, trả lời, cấp cứu, gọi nhân viên…</p></div>
+    <div class="node"><span class="port">TTS · :8767</span><h3>VieNeu-TTS v3</h3><p>ONNX trên CPU, 83 câu mẫu cache sẵn.</p></div>
+  </div>
+  <h3 class="mt2 rv">Dữ liệu tự thu: chuẩn Medallion, không trùng người nói</h3>
+  <div class="medal rv">
+    <div><div class="k">Bronze</div><div class="v">1.553</div><p>bản ghi thô từ ứng dụng web, 29 người, đọc kịch bản và nói tự nhiên.</p></div>
+    <div><div class="k">Silver</div><div class="v">1.466</div><p>Khử trùng, cắt lặng, chuẩn âm lượng −23 dBFS, loại giọng tổng hợp.</p></div>
+    <div><div class="k">Gold</div><div class="v">946 / 255 / 265</div><p>train / val / test, <strong>speaker-disjoint 100%</strong>. 486 nhãn nghi ngờ được gán lại, audit mù 50 mẫu khớp 100%.</p></div>
+  </div>
+  <p class="note mt rv">Âm thanh tới micro robot được mô phỏng: suy hao theo khoảng cách + ồn (white, babble) ở SNR cho trước, tất định để so cặp hai mô hình trên đúng cùng một tín hiệu.</p>
+</section>
+
+<section class="slide" data-sec="voice">
+  <h2 class="rv">Kết quả: nút thắt nằm ở tai, không ở não</h2>
+  <div class="row rv">
+    <div class="col">
+      <h3>ASR · WER trên Gold test (5 người chưa gặp)</h3>
+      <div class="legend"><span style="--k:var(--steel)">Baseline</span><span style="--k:var(--ink)">LoRA v1</span><span style="--k:var(--teal)">LoRA v2 chống ồn</span></div>
+      <div class="chart">
+        <div class="grp"><span>Sạch, 1 m</span><div class="bars">
+          <div class="bar c-steel" style="--w:8.81%"><i></i><em>8,81%</em></div><div class="bar c-ink" style="--w:1.96%"><i></i><em>1,96%</em></div><div class="bar c-teal" style="--w:1.87%"><i></i><em>1,87%</em></div></div></div>
+        <div class="grp"><span>Babble 20 dB, 1 m</span><div class="bars">
+          <div class="bar c-steel" style="--w:11.05%"><i></i><em>11,05%</em></div><div class="bar c-ink" style="--w:3.47%"><i></i><em>3,47%</em></div><div class="bar c-teal" style="--w:2.28%"><i></i><em>2,28%</em></div></div></div>
+        <div class="grp"><span>Babble 10 dB, 2 m</span><div class="bars">
+          <div class="bar c-steel" style="--w:40.78%"><i></i><em>40,78%</em></div><div class="bar c-ink" style="--w:33.7%"><i></i><em>33,70%</em></div><div class="bar c-teal" style="--w:11.05%"><i></i><em>11,05%</em></div></div></div>
+      </div>
+      <p class="note mt">LoRA r = 32 trên q, k, v, out (&lt; 2% tham số), adapter ~27 MB. Giai đoạn 2 thêm babble, khoảng cách, đổi cao độ cho giọng trẻ em. Đã công khai trên Hugging Face.</p>
+      <div class="panel teal mt">
+        <h3>TTS không bao giờ bịa</h3>
+        <p>83 câu mẫu đã duyệt, phòng được kiểm tra với bản đồ bệnh viện. WER vòng tròn TTS → ASR <strong>2,2%</strong>; trúng cache <strong>1–3 ms</strong>.</p>
+      </div>
+    </div>
+    <div class="col">
+      <h3>NLU · cùng 1.440 câu, đổi từng khối</h3>
+      <table class="tight">
+        <thead><tr><th>Tổ hợp</th><th class="n">Hiểu đúng</th><th class="n">Cấp cứu</th></tr></thead>
+        <tbody>
+          <tr><td>ASR baseline + luật</td><td class="n">86,3%</td><td class="n">76,4%</td></tr>
+          <tr><td>ASR baseline + PhoBERT</td><td class="n">88,6%</td><td class="n">79,2%</td></tr>
+          <tr class="hl"><td>ASR LoRA v2 + PhoBERT</td><td class="n">97,4%</td><td class="n">97,2%</td></tr>
+        </tbody>
+      </table>
+      <p class="mt">Đổi NLU chỉ thêm 2 điểm; <strong>đổi ASR thêm 9 điểm</strong>. Luật vẫn giữ làm lớp bảo vệ cho câu cấp cứu.</p>
+      <h3 class="mt2">Đầu cuối: nói → robot chọn đúng hành động + đích</h3>
+      <div class="kpi kpi3" style="grid-template-columns:1fr 1fr">
+        <div><div class="fig teal">99,6<small>%</small></div><div class="figlabel">khi sạch, 1 m · 563 ms</div></div>
+        <div><div class="fig">93,2<small>%</small></div><div class="figlabel">babble 10 dB, 2 m · 672 ms</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ĐÁNH GIÁ ============================ -->
+
+<section class="slide" data-sec="eval">
+  <h2 class="rv">Robot chạy đầu cuối trong bệnh viện ảo</h2>
+  <div class="row rv">
+    <div class="w55">
+      <figure class="viewport-frame"><img src="assets/img/demo_corridor_escort.jpg" alt="Robot dẫn bệnh nhân trong hành lang Godot, camera sau Re-ID"><figcaption class="tag"><i></i>ESCORT → thang máy · Vision, ASR, TTS, RL chạy cùng lúc</figcaption></figure>
+    </div>
+    <div class="col">
+      <div class="kpi" style="grid-template-columns:1fr 1fr;gap:34px 28px">
+        <div><div class="fig teal">9/9</div><div class="figlabel">bệnh nhân dẫn đúng phòng, trung vị 77,8 s kể cả thang máy</div></div>
+        <div><div class="fig teal">0,96<small>m</small></div><div class="figlabel">khoảng cách trung bình tới bệnh nhân khi dẫn</div></div>
+        <div><div class="fig teal">38/40</div><div class="figlabel">lượt hội thoại hoàn thành; 3/3 câu cấp cứu nhận đúng</div></div>
+        <div><div class="fig">6</div><div class="figlabel">dịch vụ chạy cùng mô phỏng, đồng bộ SimClock</div></div>
+      </div>
+      <div class="panel mt2">
+        <p>Kịch bản khó: dẫn tới phòng 303, bệnh nhân tụt lại. Robot phát hiện, quay lại hỏi, nghe “Được rồi, đi tiếp đi” rồi dẫn tiếp tới nơi.</p>
+      </div>
+      <p class="note mt">Kiểm thử: 168 test Godot, 425/426 test Python.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="eval">
+  <h2 class="rv">Kết luận và hướng phát triển</h2>
+  <div class="grid3 rv">
+    <div class="panel teal"><h3>Một hệ thống hoàn chỉnh</h3><p>RL, Vision, Re-ID, ASR, NLU, TTS và Digital Twin chạy cùng nhau trong bệnh viện 3 tầng, đo đầu cuối, tái lập được.</p></div>
+    <div class="panel"><h3>Dữ liệu thật đổi kết luận</h3><p>YOLO &gt; 90% trong sim nhưng mù ngoài đời; pretrain sim không giúp; RL mất 57% ở bệnh viện lạ. Twin giúp lộ ra sớm.</p></div>
+    <div class="panel"><h3>Đo đúng chỗ nghẽn</h3><p>Thay ASR thêm 9 điểm, thay NLU chỉ 2. Detector chọn bằng vòng kín RL, không chỉ bằng mAP.</p></div>
+  </div>
+  <div class="grid2 mt2 rv">
+    <div>
+      <h3>Hạn chế</h3>
+      <ul class="dash amber">
+        <li>Chưa có robot thật; RL mới học trên một bệnh viện, còn kẹt ở ngã ba chữ T</li>
+        <li>Ảnh tối, ngược sáng và người ở xa vẫn khó</li>
+        <li>Babble 5 dB, 3 m: mô hình giọng nói chưa dùng được; ít giọng trẻ em, người già</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Hướng tiếp theo</h3>
+      <ul class="dash">
+        <li>Đưa T2b + LiDAR 2D/camera lên khung robot thật</li>
+        <li>Huấn luyện RL trên nhiều bệnh viện, layout sinh ngẫu nhiên</li>
+        <li>Thu âm thật bằng micro robot trong bệnh viện</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide opener" data-sec="eval">
+  <div class="modno">Nhóm 1 · Robot-tics</div>
+  <div class="thanks rv">Cảm ơn thầy<br>đã lắng nghe</div>
+  <p class="q rv">Nhóm rất mong nhận được góp ý của TS. Trần Thế Vinh.<br>Mã nguồn: github.com/QuangManhAI/Data-Science-Major-Project</p>
+  <div class="band"></div>
+</section>
+
+<nav id="rail" aria-label="Tiến độ trình bày"></nav>
+<div id="progress"></div>
+</div></div>
+
+<div id="lb" role="dialog" aria-label="Ảnh phóng to"><img alt=""><p></p></div>
+
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const stage = document.getElementById('stage');
+  const rail = document.getElementById('rail');
+  const progress = document.getElementById('progress');
+  const lb = document.getElementById('lb');
+  const lbImg = lb.querySelector('img');
+  const lbCap = lb.querySelector('p');
+  const SECS = [['intro','Mở đầu'],['rl','Reinforcement Learning'],['twin','Digital Twin'],['vision','Vision'],['voice','Giọng nói'],['eval','Đánh giá']];
+  rail.innerHTML = SECS.map(([k,n]) => `<span class="mod" data-k="${k}"><b></b>${n}</span>`).join('') + '<span class="count"></span>';
+  const mods = [...rail.querySelectorAll('.mod')];
+  const count = rail.querySelector('.count');
+  let i = 0;
+
+  // ảnh trong slide: click để phóng to (trừ logo)
+  document.querySelectorAll('.slide img').forEach(img => {
+    if (img.closest('.head')) return;
+    img.classList.add('zoomable');
+    img.addEventListener('click', e => {
+      e.stopPropagation();
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt;
+      const cap = img.closest('figure')?.querySelector('figcaption');
+      lbCap.textContent = cap ? cap.textContent.trim() : img.alt;
+      lb.classList.add('on');
+    });
+  });
+  const closeLb = () => lb.classList.remove('on');
+  lb.addEventListener('click', e => { e.stopPropagation(); closeLb(); });
+
+  function fit(){
+    const W = document.documentElement.clientWidth, H = document.documentElement.clientHeight;
+    const s = Math.min(W/1920, H/1080);
+    stage.style.left = ((W - 1920*s)/2) + 'px';
+    stage.style.top = ((H - 1080*s)/2) + 'px';
+    stage.style.transform = `scale(${s})`;
+  }
+  function go(n){
+    i = Math.max(0, Math.min(slides.length-1, n));
+    slides.forEach((s,k) => s.classList.toggle('active', k===i));
+    const sec = slides[i].dataset.sec;
+    const idx = SECS.findIndex(([k]) => k===sec);
+    mods.forEach((m,k) => { m.classList.toggle('on', k===idx); m.classList.toggle('done', k<idx); });
+    const dark = slides[i].classList.contains('opener');
+    rail.style.color = dark ? '#8d9ba6' : '';
+    mods.forEach(m => m.style.color = dark && m.classList.contains('on') ? '#fff' : '');
+    count.style.color = dark ? '#8d9ba6' : '';
+    count.textContent = String(i+1).padStart(2,'0') + ' / ' + slides.length;
+    rail.classList.toggle('hide', slides[i].classList.contains('cover'));
+    history.replaceState(null,'','#'+(i+1));
+    progress.style.width = (100*(i+1)/slides.length) + '%';
+  }
+  addEventListener('keydown', e => {
+    if (lb.classList.contains('on')) { if (['Escape',' ','Enter'].includes(e.key)) { e.preventDefault(); closeLb(); } return; }
+    if (['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(e.key)) { e.preventDefault(); go(i+1); }
+    else if (['ArrowLeft','PageUp','Backspace','ArrowUp'].includes(e.key)) { e.preventDefault(); go(i-1); }
+    else if (e.key==='Home') go(0);
+    else if (e.key==='End') go(slides.length-1);
+    else if (e.key==='f' || e.key==='F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  });
+  addEventListener('click', e => { if (e.target.closest('a')) return; go(e.clientX > innerWidth*0.3 ? i+1 : i-1); });
+  addEventListener('resize', fit);
+  document.addEventListener('fullscreenchange', fit);
+  addEventListener('load', fit);
+  const start = parseInt(location.hash.slice(1),10);
+  fit(); go(Number.isFinite(start) ? start-1 : 0);
+})();
+</script>
+</body>
+</html>

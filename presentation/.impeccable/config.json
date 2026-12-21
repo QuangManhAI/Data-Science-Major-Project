@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "wide-tracking",
+        "value": "*",
+        "files": [
+          "presentation/slides_10p.html"
+        ],
+        "createdAt": "2026-12-20T15:26:10.883Z",
+        "reason": "Only short uppercase SVG column/branch labels (.hd) use wide tracking"
+      }
+    ]
+  }
+}

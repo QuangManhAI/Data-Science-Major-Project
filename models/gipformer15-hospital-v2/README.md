@@ -1,6 +1,8 @@
 # Gipformer-1.5-Hospital v2 (`Zipformer RNN-T`, ONNX INT8 / FP32)
 
-Fine-tuned Vietnamese hospital ASR model trained from [`g-group-ai-lab/gipformer1.5-68M-rnnt`](https://huggingface.co/g-group-ai-lab/gipformer1.5-68M-rnnt) on speaker-disjoint Gold data (`TDV/robo-helper-hospital-vi-asr`, `946 Train / 255 Val / 265 Test`, 0 speaker overlap) using the `v2` augmentation recipe (`35% Clean / 45% Train-Only Babble + Distance / 20% Child` + SpecAugment) via [`notebooks/07_gipformer15_hospital_v2_colab.ipynb`](../../notebooks/07_gipformer15_hospital_v2_colab.ipynb).
+Fine-tuned Vietnamese hospital ASR model trained from [`g-group-ai-lab/gipformer1.5-68M-rnnt`](https://huggingface.co/g-group-ai-lab/gipformer1.5-68M-rnnt) on speaker-disjoint Gold data ([`notworLe/robo-helper-hospital-vi-asr`](https://huggingface.co/datasets/notworLe/robo-helper-hospital-vi-asr), `946 Train / 255 Val / 265 Test`, 0 speaker overlap) using the `v2` augmentation recipe (`35% Clean / 45% Train-Only Babble + Distance / 20% Child` + SpecAugment) via [`notebooks/07_gipformer15_hospital_v2_colab.ipynb`](../../notebooks/07_gipformer15_hospital_v2_colab.ipynb).
+
+- **Hugging Face:** [`TDV/gipformer1.5-hospital-vi`](https://huggingface.co/TDV/gipformer1.5-hospital-vi) (public — hosts both INT8 & FP32 ONNX weights + benchmark plots)
 
 - **Architecture:** `Zipformer2` RNN-T (`68.6M` params, 16 kHz, 80-dim Fbank, UPPERCASE 2,000-token BPE)
 - **License:** `CC-BY-NC-4.0` (inherited from `g-group-ai-lab/gipformer1.5-68M-rnnt`)
@@ -11,8 +13,8 @@ Fine-tuned Vietnamese hospital ASR model trained from [`g-group-ai-lab/gipformer
 - **Tracked in Git (recommended CPU edge deployment, `71.77 MB` total, `< 100 MB` per file):**
   - `encoder.int8.onnx` (`~72.8 MB`), `decoder.int8.onnx` (`~1.3 MB`), `joiner.int8.onnx` (`~1.0 MB`)
   - `tokens.txt`, `bpe.model`, `bpe.vocab`, `config.json`, `SHA256SUMS.txt`
-- **Local / Colab Drive only (ignored by `.gitignore` due to GitHub's 100 MB file limit):**
-  - `encoder.onnx` FP32 (`263.1 MB`), `decoder.onnx` (`5.17 MB`), `joiner.onnx` (`4.10 MB`), and PyTorch `best.pt` (`274.9 MB`).
+- **Hugging Face / Local only (ignored by `.gitignore` due to GitHub's 100 MB file limit):**
+  - FP32 ONNX (`encoder.onnx` `250.92 MiB`, `decoder.onnx` `4.93 MiB`, `joiner.onnx` `3.91 MiB`) are hosted on [`TDV/gipformer1.5-hospital-vi`](https://huggingface.co/TDV/gipformer1.5-hospital-vi); PyTorch `best.pt` (`262.14 MiB`) remains local / Colab Drive only.
 
 ## Benchmark Summary (`Test N=265 x 4`, Plain `modified_beam_search beam=4`)
 

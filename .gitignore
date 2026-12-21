@@ -163,3 +163,5 @@ voices_quangbinh_nhatrang.zip
 /data/audio/
 /models/PhoASR-whisper-small-hospital-merged/
 /models/PhoBERT-base-v2-hospital-nlu/
+
+!/docs/progress/**/*.png

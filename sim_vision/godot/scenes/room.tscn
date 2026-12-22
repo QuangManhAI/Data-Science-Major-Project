@@ -1215,10 +1215,14 @@ sit_duration_range = Vector2(14, 28)
 
 [node name="Patient_11" parent="Furniture" unique_id=1954677694 instance=ExtResource("70")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 3.2)
+is_seated = false
+walks = true
 waypoints = Array[Vector3]([Vector3(-1.5, 0, 3.2), Vector3(-1.5, 0, 5.2), Vector3(1.5, 0, 5.2), Vector3(1.5, 0, 3.2), Vector3(-1.5, 0, 3.2)])
 
 [node name="Patient_12" parent="Furniture" unique_id=1954677695 instance=ExtResource("71")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 3.2)
+is_seated = false
+walks = true
 waypoints = Array[Vector3]([Vector3(1.5, 0, 3.2), Vector3(1.5, 0, 5.2), Vector3(-1.5, 0, 5.2), Vector3(-1.5, 0, 3.2), Vector3(1.5, 0, 3.2)])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1040665268]

@@ -163,5 +163,9 @@ voices_quangbinh_nhatrang.zip
 /data/audio/
 /models/PhoASR-whisper-small-hospital-merged/
 /models/PhoBERT-base-v2-hospital-nlu/
+/experiments/vision_rl_benchmark/*/runs/
+/models/gipformer-v3-vi-zac2026/
+/models/gipformer1.5-68M-rnnt/
+/models/vision_three_detectors/
 
 !/docs/progress/**/*.png

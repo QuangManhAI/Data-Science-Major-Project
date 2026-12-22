@@ -3,10 +3,10 @@
 - **Motivation/Background**: Captures architectural, toolchain, and model selection choices made during AI-assisted development to ensure long-term auditability and prevent unrecorded drift.
 - **Purpose**: Maintain an immutable, attributable provenance log of decisions for the hospital navigation robot project.
 - **Overview Pipeline**: Follows the decision log convention defined in `agents/templates/DECISION_LOG_TEMPLATE.md` and metadata header rules in `agents/rules/MD_CONVENTION.md`.
-- **Detailed Plan**: §1 Decision Index Table; §2 Decision Log Entries (D-001 to D-039).
+- **Detailed Plan**: §1 Decision Index Table; §2 Decision Log Entries (D-001 to D-084).
 - **References**: [agents/templates/DECISION_LOG_TEMPLATE.md](../../agents/templates/DECISION_LOG_TEMPLATE.md), [agents/rules/MD_CONVENTION.md](../../agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-10-21T21:25:00+07:00
-- **Last Updated**: 2026-12-21T09:30:00+07:00
+- **Last Updated**: 2026-12-22T11:25:00+07:00
 
 ---
 
@@ -76,6 +76,17 @@
 | [D-061](#decision-d-061-2000-episode-fine-tuning-execution-on-real-world-sim-to-real-rules) | 2,000-Episode Fine-Tuning Execution on Real-World Sim-to-Real Rules | human-directed | accepted |
 | [D-062](#decision-d-062-interactive-non-headless-visual-renderer-and-mock-training-pipeline) | Interactive Non-Headless Visual Renderer and Mock-Training Pipeline | human-directed | accepted |
 | [D-063](#decision-d-063-continuous-multi-patient-pure-vision-shift-architecture-and-anti-farming-contract) | Continuous Multi-Patient Pure-Vision Shift Architecture and Anti-Farming Contract | human-aligned via /grill-me | accepted |
+| [D-074](#decision-d-074-cuda-yoloreid-underthesea-nlu-and-8-scanned-digital-twin-npcs-in-godot) | CUDA YOLO/ReID, pure-Python underthesea NLU, and 8 scanned digital-twin NPCs in Godot | human + Antigravity | accepted |
+| [D-075](#decision-d-075-exp-01-unseen-3-floor-test-hospital-generalization-study) | EXP-01 unseen 3-floor test hospital generalization study | human + Antigravity | accepted |
+| [D-076](#decision-d-076-full-codebase-audit-and-hygiene-remediation) | Full codebase audit and hygiene remediation | human + Antigravity | accepted |
+| [D-077](#decision-d-077-hri-call_staff-handoff-5s-beacon-domain-dossiers-slides-and-latex-report) | HRI CALL_STAFF handoff, 5s emergency beacon, domain dossiers, slides, and LaTeX report | human + Antigravity | accepted |
+| [D-078](#decision-d-078-merged-phoasr-lora-v2-cuda-fp16--kv-cache-integration) | Merged PhoASR LoRA v2 CUDA FP16 + KV cache integration | human + Antigravity | accepted |
+| [D-079](#decision-d-079-exp-02-vision--rl-detector-benchmark-and-default-switch-to-t2b) | EXP-02 Vision x RL detector sensitivity benchmark and default switch to T2b | human + Antigravity | accepted |
+| [D-080](#decision-d-080-gipformer-15-hospital-v2-fine-tuning-cpu-vs-gpu-benchmark-and-phobert-nlu-v3-plan) | Gipformer-1.5-Hospital v2 fine-tuning, INT8 model commit, CPU vs GPU benchmark, and PhoBERT NLU v3 plan | human + Antigravity | accepted |
+| [D-081](#decision-d-081-dependency-manifest-sync-and-public-hugging-face-publish-for-gipformer) | Dependency manifest sync and public Hugging Face publish (TDV/gipformer1.5-hospital-vi) | human + Antigravity | accepted |
+| [D-082](#decision-d-082-full-documentation-status-lifecycle-audit-and-docsreadmemd-sync) | Full documentation status lifecycle audit across all 110 docs and docs/README.md sync | human-aligned via /grill-me | accepted |
+| [D-083](#decision-d-083-hf-backed-zero-leakage-phobert-nlu-v3-colab-notebook-for-gipformer) | HF-backed, zero-leakage PhoBERT NLU v3 Colab notebook for Gipformer inputs | human + Antigravity | accepted |
+| [D-084](#decision-d-084-phobert-nlu-v31-gipformer-matched-results-plots-report-and-hf-release) | PhoBERT NLU v3.1 Gipformer-matched results, 7 plots, report 12_, and public HF release | human + Antigravity | accepted |
 
 ---
 
@@ -1169,14 +1180,69 @@ av_remaining frozen after dialogue engagement.
   - **Teacher Guidance Annealing:** Successfully transitioned from 6.0% down to 2.0% floor across 500 episodes with zero policy collapse.
   - **Checkpoints:** [`PPOHospital-PureVision_best.pt`](file:///C:/document/Study%20documents/Robo-helper-in-Hospital/experiments/runs/20261106_075341_PPOHospital-PureVision/checkpoints/PPOHospital-PureVision_best.pt) and [`PPOHospital-PureVision_ep4609.pt`](file:///C:/document/Study%20documents/Robo-helper-in-Hospital/experiments/runs/20261106_075341_PPOHospital-PureVision/checkpoints/PPOHospital-PureVision_ep4609.pt).
 
+### Decision D-074: CUDA YOLO/ReID, Underthesea NLU, and 8 Scanned Digital-Twin NPCs in Godot
+- **Status:** accepted
+- **When:** 2026-12-09 to 2026-12-18 (`d04e61f`, `09ff331`, `f001a1b`, `2f383fa`, `c87aeae`, `b5df13d`)
+- **Decided by:** human + Antigravity
+- **Summary:** Enabled CUDA execution for YOLO/ReID and pure-Python `underthesea` segmentation for PhoBERT NLU (`sim_vision/python/nlu/segment.py`), wired scanned 3D digital-twin patients (`Huy`, `Tien`, `Thuan`, `Ha`, `Vuong`, `Nhat v2`, `Lac`, plus `_attach_twin` head-only scan support) into `room.tscn`, and standardized on keeping 8 scanned digital-twin patients in the lobby.
 
+### Decision D-075: EXP-01 Unseen 3-Floor Test Hospital Generalization Study
+- **Status:** accepted
+- **When:** 2026-12-10 (`73abe02`)
+- **Decided by:** human + Antigravity
+- **Summary:** Added unseen 3-floor OOD test hospital generalization experiments, zero/few-shot results, and presentation figures documented in [EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md](../experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md).
 
+### Decision D-076: Full Codebase Audit and Hygiene Remediation
+- **Status:** accepted
+- **When:** 2026-12-10 (`025b523`)
+- **Decided by:** human + Antigravity
+- **Summary:** Completed full-repo audit [AUDIT_FULL_CODEBASE.md](../shared/AUDIT_FULL_CODEBASE.md), reconciled `pyproject.toml`, `requirements/`, Godot door/LiDAR hygiene, `weights_only=True` checkpoint loads, and project docs (`README.md`, [SETUP_FROM_HF.md](../../SETUP_FROM_HF.md)).
 
+### Decision D-077: HRI CALL_STAFF Handoff, 5s Beacon, Domain Dossiers, Slides, and LaTeX Report
+- **Status:** accepted
+- **When:** 2026-12-12 to 2026-12-18 (`8f13bf9`, `34043f1`, `58681db`, `9868443`, `5c6c53b`, `c15b5c9`, `d6b7715`, `6cf11fd`)
+- **Decided by:** human + Antigravity
+- **Summary:** Implemented spoken `CALL_STAFF` location handoff with 5s emergency alert beacon in HRI dialogue, authored the 6 domain defense dossiers ([docs/reports/domains/](../reports/domains/)), EN/VI HTML monographs, 10-slide intro deck and 13-slide technical deep-dive deck, and compiled the thesis LaTeX report clarifying private HF datasets and real speech data provenance.
 
+### Decision D-078: Merged PhoASR LoRA v2 CUDA FP16 + KV Cache Integration
+- **Status:** accepted
+- **When:** 2026-12-17 (`14e114b`, `6783a26`)
+- **Decided by:** human + Antigravity
+- **Summary:** Integrated standalone merged `PhoASR LoRA v2` (`TDV/PhoASR-whisper-small-hospital-vi`) with CUDA FP16 and KV cache into `sim_vision/python/voice/transcriber.py`, and synced README/setup/LaTeX tracking ([ASR_LORA_V2_INTEGRATION_STATUS.md](../progress/ASR_LORA_V2_INTEGRATION_STATUS.md)).
 
+### Decision D-079: EXP-02 Vision x RL Detector Benchmark and Default Switch to T2b
+- **Status:** accepted
+- **When:** 2026-12-17 to 2026-12-18 (`e599678`, `afefa11`, `57a9f99`, `b5df13d`)
+- **Decided by:** human + Antigravity
+- **Summary:** Built EXP-02 Vision x RL benchmark runner/analyzer with fsync persistence and auto-resume, fixed live-mode RAM backpressure, switched `--yolo-model` default detector to `T2b`, and recorded results in [EXP_02_RL_VISION_DETECTOR_BENCHMARK.md](../experiments/EXP_02_RL_VISION_DETECTOR_BENCHMARK.md) and [VISION_DETECTOR_BENCHMARK_AND_INTEGRATION.md](../progress/VISION_DETECTOR_BENCHMARK_AND_INTEGRATION.md).
 
+### Decision D-080: Gipformer-1.5-Hospital v2 Fine-Tuning, CPU vs GPU Benchmark, and PhoBERT NLU v3 Plan
+- **Status:** accepted
+- **When:** 2026-12-21T08:45:00+07:00 (`f4df410`)
+- **Decided by:** human + Antigravity
+- **Summary:** Fine-tuned `g-group-ai-lab/gipformer1.5-68M-rnnt` via [07_gipformer15_hospital_v2_colab.ipynb](../../notebooks/07_gipformer15_hospital_v2_colab.ipynb) on speaker-disjoint Gold splits (`946 Train / 255 Val / 265 Test`), committed deployable INT8 ONNX (`~71.8 MB`) under [models/gipformer15-hospital-v2/](../../models/gipformer15-hospital-v2/README.md) with `sim_vision/python/voice/gipformer_transcriber.py`, benchmarked CPU (`59–78 ms` P50, `0 MB` VRAM) vs RTX 4060 GPU (`280–362 ms`, `783 MB` VRAM) alongside 4-condition PhoASR LoRA v2 comparison plots (`babble_10dB_2m`: `5.34%` FP32 / `6.07%` INT8 WER & `98.11%` PhoBERT Intent vs `11.05%` WER / `93.58%` Intent), archived full report in [10_GIPFORMER_VS_PHOASR_RESULTS.md](../progress/audio_data_mining/10_GIPFORMER_VS_PHOASR_RESULTS.md), and authored the active PhoBERT NLU v3 adaptation plan [11_PHOBERT_NLU_FINETUNE_FOR_GIPFORMER_PLAN.md](../progress/audio_data_mining/11_PHOBERT_NLU_FINETUNE_FOR_GIPFORMER_PLAN.md).
 
+### Decision D-081: Dependency Manifest Sync and Public Hugging Face Publish (`TDV/gipformer1.5-hospital-vi`)
+- **Status:** accepted
+- **When:** 2026-12-21T09:25:00+07:00 (`cad0bce`)
+- **Decided by:** human + Antigravity
+- **Summary:** Updated [requirements.txt](../../requirements.txt), [requirements/base.txt](../../requirements/base.txt), [sim_vision/python/requirements.txt](../../sim_vision/python/requirements.txt), and [pyproject.toml](../../pyproject.toml) with CPU/CI-safe `sherpa-onnx>=1.12.0` and `datasets>=3.0.0` (plus optional `pillow-heif>=0.18.0` and CUDA wheel notes), and published both INT8 + FP32 ONNX weights, config/tokenizer, and all 5 comparison charts publicly to [`TDV/gipformer1.5-hospital-vi`](https://huggingface.co/TDV/gipformer1.5-hospital-vi).
 
+### Decision D-082: Full Documentation Status Lifecycle Audit and `docs/README.md` Sync
+- **Status:** accepted
+- **When:** 2026-12-21T09:33:00+07:00 (`15c6cfd`)
+- **Decided by:** human-aligned via `/grill-me`
+- **Summary:** Normalized `[STATUS: ...]` tracking across all `110 / 110` `.md` files in `docs/` (`34 ACTIVE`, `48 COMPLETED`, `21 ARCHIVED`, `4 SUPERSEDED`, `2 DRAFT`, `1 PARTIALLY SUPERSEDED`), flipped finished audio plans `03`/`05`/`06` to `COMPLETED` and frozen `reports/asr_nlu_evidence/vuong/` copies to `ARCHIVED`, kept `Uyen.md` and `AUDIT_FULL_CODEBASE.md` `ACTIVE`, and synced [docs/README.md](../README.md) with zero broken links.
 
+### Decision D-083: HF-Backed, Zero-Leakage PhoBERT NLU v3 Colab Notebook for Gipformer
+- **Status:** accepted
+- **When:** 2026-12-21T09:45:00+07:00
+- **Decided by:** human + Antigravity
+- **Summary:** Built [08_phobert_nlu_v3_gipformer_colab.ipynb](../../notebooks/08_phobert_nlu_v3_gipformer_colab.ipynb) implementing [11_PHOBERT_NLU_FINETUNE_FOR_GIPFORMER_PLAN.md](../progress/audio_data_mining/11_PHOBERT_NLU_FINETUNE_FOR_GIPFORMER_PLAN.md) with 100% HF input loading (`notworLe/robo-helper-hospital-vi-asr`, `TDV/gipformer1.5-hospital-vi`, `g-group-ai-lab/gipformer1.5-68M-rnnt`, `vinai/phobert-base-v2`, `TDV/PhoBERT-base-v2-hospital-nlu-vi`), Google Drive reserved strictly for saving outputs/checkpoints/plots, 3 anti-leakage gates, Weighted CE + Clean-to-Gipformer R-Drop KL loss, 12-trial Optuna HPO (`7/7 cap_cuu` safety gate), Temperature + `threshold.json` calibration, 5-fold speaker-grouped CV, single-shot 5-tier held-out Gold Test comparison, and ONNX INT8 export.
 
+### Decision D-084: PhoBERT NLU v3.1 Gipformer-Matched Results, Plots, Report, and HF Release
+- **Status:** accepted
+- **When:** 2026-12-22T11:25:00+07:00
+- **Decided by:** human + Antigravity
+- **Summary:** Upgraded [08_phobert_nlu_v3_gipformer_colab.ipynb](../../notebooks/08_phobert_nlu_v3_gipformer_colab.ipynb) to **v3.1** (added `946` real spoken `train_real_clean` transcripts + capped `conf_threshold <= 0.65`, fixing v3.0's `0.85` threshold), achieving 5-Fold Speaker CV **`99.58% ± 0.45%` Clean / `99.18% ± 1.23%` `10dB_2m`**, Gold Test **`240/240 (100%)` adults**, **`100% cap_cuu`**, `97.74%` / `97.86%` F1 at `babble_10dB_2m` (`+4.53 pp` vs `PhoASR+v2`), `46.04%` at `babble_5dB_3m` (`+9.81 pp`), and **`71.43%` OOD rejection** (`+19.05 pp`). Archived report [12_PHOBERT_NLU_V3_GIPFORMER_RESULTS.md](../progress/audio_data_mining/12_PHOBERT_NLU_V3_GIPFORMER_RESULTS.md) + 7 plots + JSONs, flipped `11_` to `[STATUS: COMPLETED]`, updated `00_` & `docs/README.md`, and published PyTorch + `onnx/model.int8.onnx` (`129.56 MiB`) publicly to [`TDV/PhoBERT-base-v2-hospital-nlu-v3`](https://huggingface.co/TDV/PhoBERT-base-v2-hospital-nlu-v3).
 

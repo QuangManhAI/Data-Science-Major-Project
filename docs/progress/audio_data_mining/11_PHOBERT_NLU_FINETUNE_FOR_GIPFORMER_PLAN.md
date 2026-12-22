@@ -6,11 +6,11 @@
 - **Detailed Plan**: §1 Phân tích Khoảng trống NLU khi chuyển PhoASR -> Gipformer; §2 Thiết kế Dữ liệu 3 Tầng Khớp Lỗi Zipformer (Chống Rò rỉ); §3 Kiến trúc Huấn luyện, Clean-Gipformer R-Drop & Tối ưu Optuna; §4 Ma trận Đánh giá, 5-Fold CV & KPIs Nghiệm thu; §5 Lộ trình Thực thi, Sản phẩm Bàn giao & Quản trị Rủi ro.
 - **References**: [MD_CONVENTION.md](../../../agents/rules/MD_CONVENTION.md), [00_CRISP_DM_PLAN_AND_FALLBACK.md](00_CRISP_DM_PLAN_AND_FALLBACK.md), [09_GIPFORMER_BENCHMARK_FINETUNE_AND_COMPARE_PLAN.md](09_GIPFORMER_BENCHMARK_FINETUNE_AND_COMPARE_PLAN.md), [10_GIPFORMER_VS_PHOASR_RESULTS.md](10_GIPFORMER_VS_PHOASR_RESULTS.md), [01_NLU_PLAN_AND_BASELINES.md](../nlu_finetune/01_NLU_PLAN_AND_BASELINES.md), [02_PHOBERT_NLU_V2_RESULTS.md](../nlu_finetune/02_PHOBERT_NLU_V2_RESULTS.md), [config.py](../../../sim_vision/python/nlu/config.py), [nlu.py](../../../sim_vision/python/nlu/nlu.py), [phobert_intent.py](../../../sim_vision/python/nlu/phobert_intent.py), [train_phobert.py](../../../sim_vision/python/nlu/train_phobert.py), [policy.py](../../../sim_vision/python/nlu/policy.py), [text_norm.py](../../../sim_vision/python/voice/text_norm.py), [audio_sim.py](../../../sim_vision/python/voice/audio_sim.py), [gipformer_transcriber.py](../../../sim_vision/python/voice/gipformer_transcriber.py), [gipformer_stage_b_benchmark.json](../../../experiments/results/gipformer_stage_b_benchmark.json).
 - **Created**: 2026-12-21T09:20:00+07:00
-- **Last Updated**: 2026-12-21T09:20:00+07:00
+- **Last Updated**: 2026-12-22T11:25:00+07:00
 
 ---
 
-[STATUS: ACTIVE]
+[STATUS: COMPLETED] *(Đã hoàn tất thực thi qua v3.0 & v3.1; xem kết quả tại [12_PHOBERT_NLU_V3_GIPFORMER_RESULTS.md](12_PHOBERT_NLU_V3_GIPFORMER_RESULTS.md) và model HF [`TDV/PhoBERT-base-v2-hospital-nlu-v3`](https://huggingface.co/TDV/PhoBERT-base-v2-hospital-nlu-v3))*
 
 ## Mục lục
 

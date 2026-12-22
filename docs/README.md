@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Documentation Architecture; §2 Active & Superseded Document Index; §3 Research & Engineering Lifecycle; §4 Document Lifecycle & Timestamp Standard.
 - **References**: [`../agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md`](../agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md), [`../agents/rules/MD_CONVENTION.md`](../agents/rules/MD_CONVENTION.md), [`shared/AUDIT_FULL_CODEBASE.md`](shared/AUDIT_FULL_CODEBASE.md).
 - **Created**: 2026-07-25T00:00:00+07:00
-- **Last Updated**: 2026-12-21T09:30:00+07:00
+- **Last Updated**: 2026-12-22T11:25:00+07:00
 
 ---
 
@@ -74,7 +74,8 @@ docs/
 | [`reports/README.md`](reports/README.md) | Active | Supervisor defense dossiers ([End-to-End Flow](reports/domains/00_END_TO_END_PROJECT_FLOW.md), [Vision](reports/domains/01_VISION_AND_IDENTITY.md), [RL](reports/domains/02_RL_NAVIGATION_AND_ENGAGEMENT.md), [ASR & NLU](reports/domains/03_ASR_AND_NLU.md), [TTS & Dialogue](reports/domains/04_TTS_AND_DIALOGUE.md), [3D Twins & Godot Sim](reports/domains/05_DIGITAL_TWIN_3D_SIM.md)) |
 | [`RL_V3_DESIGN.md`](RL_V3_DESIGN.md) | Active | Engage V3 `59-D` obs / `4-D` action RL spec, Rounds 1–12 & Godot lockstep training |
 | [`progress/audio_data_mining/00_CRISP_DM_PLAN_AND_FALLBACK.md`](progress/audio_data_mining/00_CRISP_DM_PLAN_AND_FALLBACK.md) | Active | Audio CRISP-DM master plan (PhoASR LoRA v2 & Gipformer v2 tracks) |
-| [`progress/audio_data_mining/11_PHOBERT_NLU_FINETUNE_FOR_GIPFORMER_PLAN.md`](progress/audio_data_mining/11_PHOBERT_NLU_FINETUNE_FOR_GIPFORMER_PLAN.md) | Active | PhoBERT NLU v3 fine-tuning plan for Gipformer-1.5-Hospital v2 deployment |
+| [`progress/audio_data_mining/11_PHOBERT_NLU_FINETUNE_FOR_GIPFORMER_PLAN.md`](progress/audio_data_mining/11_PHOBERT_NLU_FINETUNE_FOR_GIPFORMER_PLAN.md) | Completed | PhoBERT NLU v3 fine-tuning plan for Gipformer-1.5-Hospital v2 deployment |
+| [`progress/audio_data_mining/12_PHOBERT_NLU_V3_GIPFORMER_RESULTS.md`](progress/audio_data_mining/12_PHOBERT_NLU_V3_GIPFORMER_RESULTS.md) | Completed | PhoBERT NLU v3.1 results vs PhoASR+v2 (`99.18%` 10dB CV, `71.43%` OOD, ONNX INT8 `0 MB` VRAM) |
 | [`progress/audio_data_mining/10_GIPFORMER_VS_PHOASR_RESULTS.md`](progress/audio_data_mining/10_GIPFORMER_VS_PHOASR_RESULTS.md) | Completed | Gipformer-1.5-Hospital v2 (`INT8`/`FP32`) vs PhoASR LoRA v2 benchmark & CPU/GPU Pareto |
 | [`VISION_UPGRADE_PLAN.md`](VISION_UPGRADE_PLAN.md) | Draft | Sim-to-Real Vision/Tracking/ReID/Face upgrade plan |
 | [`VISION_REAL_FIRST_PLAN.md`](VISION_REAL_FIRST_PLAN.md) | Draft | Real-photo-first YOLO26n + ReID plan |

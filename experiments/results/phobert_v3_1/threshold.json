@@ -1,0 +1,17 @@
+{
+  "conf_threshold": 0.5,
+  "temperature": 0.7415,
+  "val_macro_f1_with_threshold": 0.946,
+  "val_macro_f1_no_threshold": 0.9389,
+  "val_ood_unknown_recall": 0.5238,
+  "best_trial_number": 0,
+  "hparams": {
+    "lr": 3.470119032934774e-05,
+    "weight_decay": 0.015403596595019236,
+    "warmup_ratio": 0.11587945476302647,
+    "label_smoothing": 0.06789267873576293,
+    "rdrop_alpha": 0.1624074561769746,
+    "t2_ratio": 0.3967983561008608,
+    "batch_size": 16
+  }
+}

@@ -15,6 +15,7 @@ import math
 import sys
 import time
 import zlib
+from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,6 +32,7 @@ from voice.transcriber import Transcriber
 log = logging.getLogger("stt_server")
 
 QUEUE_MAX: int = 4
+CLIP_CACHE_MAX: int = 32
 
 # classify(text) ➔ (intent, intent_conf, slots); build(intent, slots) ➔ response.
 Classify = Callable[[str], tuple[str, float, dict[str, str]]]
@@ -117,22 +119,34 @@ def read_manifest(path: Path) -> dict[str, dict[str, str]]:
 
 
 class ClipStore:
-    """Đọc wav đã xử lý (có cache) và tạo nguồn ồn cho từng clip."""
+    """Đọc wav đã xử lý (có cache LRU giới hạn dung lượng) và tạo nguồn ồn cho từng clip."""
 
-    def __init__(self, manifest: dict[str, dict[str, str]], wav_dir: Path, noise_dir: Path) -> None:
+    def __init__(
+        self,
+        manifest: dict[str, dict[str, str]],
+        wav_dir: Path,
+        noise_dir: Path,
+        max_cache: int = CLIP_CACHE_MAX,
+    ) -> None:
         self.manifest = manifest
         self.wav_dir = wav_dir
         self.noise_dir = noise_dir
-        self._cache: dict[str, np.ndarray] = {}
+        self._max_cache = max(int(max_cache), 1)
+        self._cache: OrderedDict[str, np.ndarray] = OrderedDict()
 
     def _load(self, path: Path) -> np.ndarray:
         key = str(path)
-        if key not in self._cache:
-            audio, sr = sf.read(key, dtype="float32", always_2d=True)
-            if sr != config.SAMPLE_RATE:
-                raise ValueError(f"{path.name}: sample rate {sr} != {config.SAMPLE_RATE}")
-            self._cache[key] = audio.mean(axis=1).astype(np.float32)
-        return self._cache[key]
+        if key in self._cache:
+            self._cache.move_to_end(key)
+            return self._cache[key]
+        audio, sr = sf.read(key, dtype="float32", always_2d=True)
+        if sr != config.SAMPLE_RATE:
+            raise ValueError(f"{path.name}: sample rate {sr} != {config.SAMPLE_RATE}")
+        wav = audio.mean(axis=1).astype(np.float32)
+        self._cache[key] = wav
+        while len(self._cache) > self._max_cache:
+            self._cache.popitem(last=False)
+        return wav
 
     def speech(self, clip_id: str) -> np.ndarray:
         return self._load(self.wav_dir / f"{clip_id}.wav")
@@ -275,14 +289,58 @@ class SttServer:
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="PhoASR-whisper-small STT WebSocket server")
-    p.add_argument("--model", default=config.STT_MODEL_ID)
+    p = argparse.ArgumentParser(description="Hospital ASR (Gipformer / PhoASR) WebSocket server")
+    p.add_argument(
+        "--engine",
+        default=config.STT_ENGINE_DEFAULT,
+        choices=["gipformer", "phoasr"],
+        help="ASR engine: gipformer (INT8 CPU default, 0 MB VRAM) or phoasr (Whisper GPU/CPU)",
+    )
+    p.add_argument("--model", default=None, help="Override model directory (defaults per --engine)")
     p.add_argument("--device", default="auto", choices=["auto", "mps", "cuda", "cpu"])
-    p.add_argument("--beams", type=int, default=1, choices=range(1, 6))
+    p.add_argument(
+        "--beams",
+        type=int,
+        default=None,
+        choices=range(1, 13),
+        help="Beam width / max_active_paths (default: 4 for gipformer, 1 for phoasr)",
+    )
+    p.add_argument("--fp32", action="store_true", help="Use FP32 ONNX weights instead of INT8 for gipformer")
+    p.add_argument("--threads", type=int, default=4, help="CPU threads for sherpa-onnx gipformer (default: 4)")
     p.add_argument("--port", type=int, default=config.STT_WS_PORT)
     p.add_argument("--data-dir", type=Path, default=config.DATA_DIR)
     p.add_argument("--nlu", default="rule", choices=["rule", "phobert"], help="G20: luật G14 hoặc PhoBERT (G19)")
     return p.parse_args(argv)
+
+
+def build_transcriber(args: argparse.Namespace) -> tuple[Transcriber, str, str]:
+    """Instantiate the selected ASR engine. Returns (transcriber, model_name, detail)."""
+    if args.engine == "gipformer":
+        from voice.gipformer_transcriber import GipformerTranscriber
+
+        model_dir = Path(args.model) if args.model else config.GIPFORMER_MODEL_DIR
+        # On auto, prefer CPU because unloaded CPU ORT (59-78 ms) beats RTX 4060 CUDA (280-362 ms).
+        provider = "cuda" if args.device == "cuda" else "cpu"
+        quantized = not args.fp32
+        beams = args.beams if args.beams is not None else 4
+        tr = GipformerTranscriber(
+            model_dir=model_dir,
+            quantized=quantized,
+            num_threads=args.threads,
+            max_active_paths=beams,
+            provider=provider,
+            lowercase=True,
+        )
+        detail = f"engine=gipformer quant={'int8' if quantized else 'fp32'} device={provider} threads={args.threads} beams={beams}"
+        return tr, model_dir.name, detail
+
+    from voice.transcriber import PhoWhisperTranscriber
+
+    model_id = args.model or config.STT_MODEL_ID
+    beams = args.beams if args.beams is not None else 1
+    tr_w = PhoWhisperTranscriber(model_id, args.device, beams)
+    detail = f"engine=phoasr device={tr_w.device} beams={beams}"
+    return tr_w, Path(model_id).name, detail
 
 
 async def _serve_forever(server: SttServer, port: int) -> None:
@@ -298,16 +356,17 @@ def main(argv: list[str] | None = None) -> int:
     if not manifest_path.is_file():
         print(f"ERROR: {manifest_path} not found: run `python -m voice.prepare_data` (G11) first", file=sys.stderr)
         return 1
-    if not Path(args.model).is_dir():
-        print(f"ERROR: model directory not found: {args.model}", file=sys.stderr)
+    model_path = Path(args.model) if args.model else (
+        config.GIPFORMER_MODEL_DIR if args.engine == "gipformer" else Path(config.STT_MODEL_ID)
+    )
+    if not model_path.is_dir():
+        print(f"ERROR: model directory not found: {model_path}", file=sys.stderr)
         return 1
-    from voice.transcriber import PhoWhisperTranscriber
 
-    log.info("Loading STT model (%s)...", Path(args.model).name)
+    log.info("Loading STT model (%s, engine=%s)...", model_path.name, args.engine)
     store = ClipStore(read_manifest(manifest_path), config.wav_dir(args.data_dir), args.data_dir / "noise")
-    transcriber = PhoWhisperTranscriber(args.model, args.device, args.beams)
-    log.info("model %s on device=%s beams=%d, %d clips", Path(args.model).name, transcriber.device,
-             args.beams, len(store.manifest))
+    transcriber, model_name, detail = build_transcriber(args)
+    log.info("model %s (%s), %d clips", model_name, detail, len(store.manifest))
     nlu = load_nlu(args.nlu, args.device)
     log.info("nlu=%s", args.nlu if not isinstance(nlu, tuple) else "rule (G14, no policy)")
     if nlu is None:

@@ -21,6 +21,7 @@ STT_WS_URL: str = f"ws://{STT_WS_HOST}:{STT_WS_PORT}"
 _STT_MERGED_DIR: Path = REPO_ROOT / "models" / "PhoASR-whisper-small-hospital-merged"
 _STT_FT_DIR: Path = REPO_ROOT / "models_finetuned" / "phoasr_small_hospital_best"
 _STT_BASE_DIR: Path = REPO_ROOT / "models" / "PhoASR-whisper-small"
+_GIPFORMER_FT_DIR: Path = REPO_ROOT / "models" / "gipformer15-hospital-v2"
 
 
 def resolve_stt_model_id(env_override: str | None = None) -> str:
@@ -34,7 +35,20 @@ def resolve_stt_model_id(env_override: str | None = None) -> str:
     return str(_STT_BASE_DIR)
 
 
+def resolve_gipformer_model_dir(env_override: str | None = None) -> Path:
+    """Resolve Gipformer ONNX model dir: env GIPFORMER_MODEL_DIR > repo INT8/FP32 dir."""
+    override = env_override if env_override is not None else os.environ.get("GIPFORMER_MODEL_DIR")
+    if override:
+        return Path(override)
+    return _GIPFORMER_FT_DIR
+
+
 STT_MODEL_ID: str = resolve_stt_model_id()
+GIPFORMER_MODEL_DIR: Path = resolve_gipformer_model_dir()
+STT_ENGINE_DEFAULT: str = os.environ.get(
+    "STT_ENGINE",
+    "gipformer" if (_GIPFORMER_FT_DIR / "encoder.int8.onnx").is_file() else "phoasr",
+)
 SAMPLE_RATE: int = 16000
 
 TALK_TRIGGER_DIST: float = 2.0

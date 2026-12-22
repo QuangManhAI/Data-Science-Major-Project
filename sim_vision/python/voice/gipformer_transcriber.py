@@ -119,6 +119,7 @@ class GipformerTranscriber:
         hotwords_score: float = 2.5,
         blank_penalty: float = 0.0,
         provider: str = "cpu",
+        lowercase: bool = False,
     ) -> None:
         if provider == "cuda":
             _register_windows_cuda_dlls()
@@ -130,6 +131,8 @@ class GipformerTranscriber:
         self.decoding_method = decoding_method
         self.max_active_paths = max_active_paths
         self.hotwords_score = hotwords_score
+        self.device = provider
+        self.lowercase = lowercase
 
         suffix = ".int8.onnx" if quantized else ".onnx"
         encoder = self.model_dir / f"encoder{suffix}"
@@ -190,7 +193,8 @@ class GipformerTranscriber:
         stream = self.recognizer.create_stream()
         stream.accept_waveform(sr, audio)
         self.recognizer.decode_streams([stream])
-        return stream.result.text.strip()
+        text = stream.result.text.strip()
+        return text.lower() if self.lowercase else text
 
     def transcribe_batch(self, audios: list[np.ndarray], sr: int) -> list[str]:
         """Batch-decode a list of 16 kHz waveforms through `sherpa-onnx`."""
@@ -201,4 +205,4 @@ class GipformerTranscriber:
             st.accept_waveform(sr, clean_wav)
             streams.append(st)
         self.recognizer.decode_streams(streams)
-        return [st.result.text.strip() for st in streams]
+        return [st.result.text.strip().lower() if self.lowercase else st.result.text.strip() for st in streams]

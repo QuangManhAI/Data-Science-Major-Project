@@ -106,23 +106,51 @@ def find_tts_python(default: Path) -> Path:
     return default
 
 
+def _pick_godot_in_dir(directory: Path) -> Optional[Path]:
+    """Pick a Godot executable inside a directory, preferring *_console.exe on Windows."""
+    if not directory.is_dir():
+        return None
+    exes = [p for p in directory.glob("Godot*.exe") if p.is_file()]
+    if not exes:
+        return None
+    for c in sorted(exes, key=lambda x: "console" not in x.name.lower()):
+        return c
+    return None
+
+
+def _resolve_godot_candidate(raw: str) -> Optional[Path]:
+    cleaned = raw.strip().strip('"').strip("'")
+    if not cleaned:
+        return None
+    p = Path(cleaned)
+    if p.is_file():
+        return p
+    if p.is_dir():
+        return _pick_godot_in_dir(p)
+    return None
+
+
 def find_godot(explicit_path: Optional[str] = None) -> Optional[Path]:
     """Find the Godot binary across Windows, macOS, and Linux."""
-    if explicit_path and Path(explicit_path).is_file():
-        return Path(explicit_path)
+    if explicit_path:
+        found = _resolve_godot_candidate(explicit_path)
+        if found:
+            return found
 
     for env_name in ("GODOT_BIN", "GODOT"):
         env_path = os.environ.get(env_name)
-        if env_path and Path(env_path).is_file():
-            return Path(env_path)
+        if env_path:
+            found = _resolve_godot_candidate(env_path)
+            if found:
+                return found
 
     import shutil
 
     # 1. System PATH lookup (works on Linux, macOS with brew, Windows)
     for name in ["godot", "godot4", "godot-bin", "godot.exe", "godot4.exe"]:
-        found = shutil.which(name)
-        if found:
-            return Path(found)
+        found_str = shutil.which(name)
+        if found_str:
+            return Path(found_str)
 
     # 2. macOS common application bundles and paths
     if sys.platform == "darwin":
@@ -137,14 +165,32 @@ def find_godot(explicit_path: Optional[str] = None) -> Optional[Path]:
             if c.is_file():
                 return c
 
-    # 3. Windows Downloads folder search
+    # 3. Windows common install folders (Program Files, LocalAppData, Downloads)
     if sys.platform == "win32":
+        win_roots = [
+            Path(os.environ.get("ProgramFiles", r"C:\Program Files")),
+            Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")),
+        ]
+        local_app = os.environ.get("LOCALAPPDATA", "")
+        if local_app:
+            win_roots.append(Path(local_app) / "Programs")
+        for root in win_roots:
+            if not root.is_dir():
+                continue
+            direct = _pick_godot_in_dir(root)
+            if direct:
+                return direct
+            nested = [p for p in root.glob("Godot*/Godot*.exe") if p.is_file()]
+            if nested:
+                return sorted(nested, key=lambda x: "console" not in x.name.lower())[0]
+        known_default = Path(r"C:\Program Files\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe")
+        if known_default.is_file():
+            return known_default
+
         downloads_dir = Path.home() / "Downloads"
-        download_candidates = list(downloads_dir.glob("**/Godot*.exe"))
-        # Prefer console executable if available (outputs logs to terminal)
-        for c in sorted(download_candidates, key=lambda x: "console" not in x.name.lower()):
-            if c.is_file():
-                return c
+        download_candidates = [p for p in downloads_dir.glob("**/Godot*.exe") if p.is_file()]
+        if download_candidates:
+            return sorted(download_candidates, key=lambda x: "console" not in x.name.lower())[0]
 
     # 4. Linux common user paths & Flatpak
     if sys.platform.startswith("linux"):
@@ -203,6 +249,17 @@ def main() -> None:
         choices=["rule", "phobert"],
         default="rule",
         help="NLU engine to use ('rule' or 'phobert', default: rule)",
+    )
+    parser.add_argument(
+        "--stt-engine",
+        choices=["gipformer", "phoasr"],
+        default=None,
+        help="STT engine ('gipformer' INT8 CPU or 'phoasr' Whisper; default: auto = gipformer if INT8 present)",
+    )
+    parser.add_argument(
+        "--stt-fp32",
+        action="store_true",
+        help="Use FP32 ONNX weights instead of INT8 for Gipformer STT",
     )
     parser.add_argument(
         "--with-tts",
@@ -339,6 +396,26 @@ def main() -> None:
     if args.controller is None:
         args.controller = "rl" if (args.rl_checkpoint or args.policy) else "fsm"
 
+    # Resolve (or interactively prompt for) Godot executable upfront before launching servers
+    godot_exe: Optional[Path] = None
+    if not args.no_godot:
+        godot_exe = find_godot(args.godot)
+        if not godot_exe and sys.stdin.isatty():
+            try:
+                user_path = input(
+                    "[Launcher] Godot executable not found. "
+                    "Enter path to Godot executable (or leave blank to abort): "
+                )
+            except EOFError:
+                user_path = ""
+            if user_path.strip():
+                godot_exe = find_godot(user_path)
+        if not godot_exe:
+            log("[Launcher] ERROR: Could not find Godot executable.")
+            log("          Please specify it using --godot <path_to_godot_exe>")
+            log("          or set the GODOT_BIN or GODOT environment variable.")
+            sys.exit(1)
+
     # Register exit hooks
     atexit.register(cleanup)
     signal.signal(signal.SIGINT, handle_signal)
@@ -404,9 +481,14 @@ def main() -> None:
     # 2. Start STT + NLU server (Port 8766)
     stt_f, stt_log_path = get_log_handle("stt", enable_file_logging, log_dir)
     log_info = f" (logging to {stt_log_path.name})" if stt_log_path else ""
-    log(f"[Launcher] Starting STT + NLU server on port 8766 (NLU mode: {args.nlu}){log_info}...")
+    stt_cmd = [str(py_exe), "-m", "voice.stt_server", "--nlu", args.nlu]
+    if args.stt_engine:
+        stt_cmd += ["--engine", args.stt_engine]
+    if args.stt_fp32:
+        stt_cmd.append("--fp32")
+    log(f"[Launcher] Starting STT + NLU server on port 8766 (STT: {args.stt_engine or 'auto'}, NLU: {args.nlu}){log_info}...")
     stt_proc = subprocess.Popen(
-        [str(py_exe), "-m", "voice.stt_server", "--nlu", args.nlu],
+        stt_cmd,
         cwd=PYTHON_DIR,
         env=sub_env,
         stdout=stt_f if stt_f else None,
@@ -488,14 +570,8 @@ def main() -> None:
             pass
         return
 
-    # Find and launch Godot
-    godot_exe = find_godot(args.godot)
-    if not godot_exe:
-        log("[Launcher] ERROR: Could not find Godot executable.")
-        log("          Please specify it using --godot <path_to_godot_exe>")
-        log("          or set the GODOT_BIN or GODOT environment variable.")
-        cleanup()
-        sys.exit(1)
+    # Launch pre-resolved Godot executable
+    assert godot_exe is not None
 
     godot_f, godot_log_path = get_log_handle("godot", enable_file_logging, log_dir)
     log_info = f" (logging to {godot_log_path.name})" if godot_log_path else ""

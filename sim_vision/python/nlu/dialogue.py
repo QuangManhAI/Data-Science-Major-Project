@@ -43,4 +43,5 @@ def build_engine(mode: str, device: str = "auto") -> DialogueEngine:
     from nlu.segment import segment
 
     model = PhoBertIntent(config.PHOBERT_FT_DIR, device)
+    segment("xin chào")  # warmup RDRSegmenter/JVM during server startup instead of Turn 1
     return DialogueEngine(Nlu("phobert", model, segment), model.threshold)

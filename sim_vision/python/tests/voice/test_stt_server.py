@@ -296,3 +296,63 @@ def test_config_resolve_stt_model_id_priority(tmp_path: Path, monkeypatch: pytes
     assert config.resolve_stt_model_id() == str(merged)
     monkeypatch.setenv("STT_MODEL_ID", "custom/repo")
     assert config.resolve_stt_model_id() == "custom/repo"
+
+
+def test_stt_server_parse_args_engines() -> None:
+    from voice.stt_server import parse_args
+
+    g = parse_args(["--engine", "gipformer", "--threads", "6", "--fp32"])
+    assert g.engine == "gipformer" and g.threads == 6 and g.fp32 is True and g.beams is None
+    w = parse_args(["--engine", "phoasr", "--beams", "2"])
+    assert w.engine == "phoasr" and w.beams == 2 and w.fp32 is False
+
+
+def test_gipformer_transcriber_lowercase_and_device(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+    import types
+    from voice.gipformer_transcriber import GipformerTranscriber
+
+    for name in ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt"):
+        (tmp_path / name).write_bytes(b"x")
+
+    class _FakeStream:
+        def __init__(self) -> None:
+            self.result = types.SimpleNamespace(text="  KHOA TIM MẠCH Ở ĐÂU  ")
+
+        def accept_waveform(self, sr: int, audio: np.ndarray) -> None:
+            pass
+
+    class _FakeRecognizer:
+        def create_stream(self) -> _FakeStream:
+            return _FakeStream()
+
+        def decode_streams(self, streams: list[_FakeStream]) -> None:
+            pass
+
+    fake_mod = types.SimpleNamespace(
+        OfflineRecognizer=types.SimpleNamespace(from_transducer=lambda **kw: _FakeRecognizer())
+    )
+    monkeypatch.setitem(sys.modules, "sherpa_onnx", fake_mod)
+
+    tr = GipformerTranscriber(tmp_path, quantized=True, provider="cpu", lowercase=True)
+    assert tr.device == "cpu"
+    assert tr.transcribe(np.zeros(SR, np.float32), SR) == "khoa tim mạch ở đâu"
+    assert tr.transcribe_batch([np.zeros(SR, np.float32)], SR) == ["khoa tim mạch ở đâu"]
+
+
+def test_clip_store_lru_eviction(data_dir: Path, script_md: Path) -> None:  # noqa: F811
+    prepare(data_dir, script_md)
+    store = ClipStore(
+        read_manifest(config.manifest_path(data_dir)),
+        config.wav_dir(data_dir),
+        data_dir / "noise",
+        max_cache=2,
+    )
+    store.speech("A_07_r")
+    store.speech("A_25_r")
+    assert len(store._cache) == 2
+    # Touch A_07_r so A_25_r becomes the least recently used entry.
+    store.speech("A_07_r")
+    store.speech("A_C03_r")
+    keys = [Path(k).stem for k in store._cache]
+    assert keys == ["A_07_r", "A_C03_r"]

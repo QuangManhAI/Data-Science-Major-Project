@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Architecture & Service Map; §2 Repository Layout; §3 Setup & Models; §4 Running Simulation, Dashboard & RL Training; §5 Speech-to-Text (ASR) & NLU Pipeline; §6 Testing & Verification; §7 Governance.
 - **References**: [`agents/README.md`](agents/README.md), [`docs/README.md`](docs/README.md), [`SETUP.md`](SETUP.md), [`SETUP_FROM_HF.md`](SETUP_FROM_HF.md), [`pyproject.toml`](pyproject.toml), [`requirements.txt`](requirements.txt).
 - **Created**: 2026-07-25T00:00:00+07:00
-- **Last Updated**: 2026-12-10T18:05:00+07:00
+- **Last Updated**: 2026-12-23T11:30:00+07:00
 
 ---
 
@@ -25,7 +25,7 @@ flowchart LR
     end
 
     subgraph VIS["Vision & Identity Server (:8765)"]
-        Y["YOLO26n 17-Class<br/>(yolo26n_hospital_robot_best_map92.6.pt)"]
+        Y["YOLO26 Detector<br/>(T2b -> M2 -> v6 auto-resolve)"]
         ID["YuNet Face + OSNet x0.25 ReID<br/>(SFace eval-only)"]
         Y --> ID
     end
@@ -47,8 +47,8 @@ flowchart LR
     end
 
     CAM -->|"RGB frames"| VIS
-    VIS -->|"17-class boxes + ReID + YuNet"| POL
-    CAM -->|"5-sector depth + state"| POL
+    VIS -->|"person boxes (cls 0-1) + ReID + YuNet"| POL
+    CAM -->|"5-sector depth + 6-sector mem + state"| POL
     NPC -->|"audio / DOA"| VOICE
     VOICE -->|"intent + reply"| CTRL
     CTRL -->|"speak request"| TTS
@@ -61,10 +61,10 @@ flowchart LR
 
 | Component | Active Models / Specs | Entry Point | Port |
 | :--- | :--- | :--- | :---: |
-| **Vision & ReID** | `YOLO26n` 17-class ([`classes_17.json`](sim_vision/python/classes_17.json), `yolo26n_hospital_robot_best_map92.6.pt`) + `YuNet` face detection + `OSNet x0.25` ReID (`SFace` eval-only) | [`sim_vision/python/yolo_server.py`](sim_vision/python/yolo_server.py) | `8765` |
-| **Speech & NLU** | Fine-tuned `PhoASR-whisper-small` LoRA v2 merged ([`models/PhoASR-whisper-small-hospital-merged/`](models/PhoASR-whisper-small-hospital-merged), [`TDV/PhoASR-whisper-small-hospital-vi`](https://huggingface.co/TDV/PhoASR-whisper-small-hospital-vi), fallback `models_finetuned/phoasr_small_hospital_best/`) + `PhoBERT-base-v2-hospital-nlu` (`--nlu phobert`, with `VnCoreNLP`/`underthesea`) or rule-based NLU (`--nlu rule`, default) | [`sim_vision/python/voice/stt_server.py`](sim_vision/python/voice/stt_server.py) | `8766` |
-| **Speech Synthesis** | `VieNeu-TTS v3 Turbo` ONNX (`onnx_update/`) + `MOSS-Audio-Tokenizer-Nano-ONNX` (with [`data/tts_cache/`](data/tts_cache)) | [`sim_vision/python/tts/tts_server.py`](sim_vision/python/tts/tts_server.py) | `8767` |
-| **RL Inference** | Engage V3 PPO (`59-D` obs using 5-sector front-camera depth `86.4°` HFOV / `4.0 m`, `4-D` continuous action `[v, omega, head_pitch, ask]`; checkpoint `PPOHospital-EngageV3_best.pt`) | [`sim_vision/python/rl_policy_server.py`](sim_vision/python/rl_policy_server.py) | `8768` |
+| **Vision & ReID** | YOLO26 three-detector suite from [`ManhQuangAI/Robot-tics`](https://huggingface.co/ManhQuangAI/Robot-tics/tree/main/models/vision_three_detectors) (`detector.py` auto-resolves `T2b.pt` 2-cls real → `M2.pt` 17-cls hybrid → `v6` 17-cls sim [`classes_17.json`](sim_vision/python/classes_17.json); override via `--yolo-model t2b\|m2\|v6`) + `YuNet` face detection + `OSNet x0.25` ReID (`SFace` eval-only) | [`sim_vision/python/yolo_server.py`](sim_vision/python/yolo_server.py) | `8765` |
+| **Speech & NLU** | Default auto-discovery: `Gipformer-1.5 INT8` (`models/gipformer15-hospital-v2/`) if present, else `PhoASR-whisper-small` LoRA v2 merged (`models/PhoASR-whisper-small-hospital-merged/`, [`TDV/PhoASR-whisper-small-hospital-vi`](https://huggingface.co/TDV/PhoASR-whisper-small-hospital-vi), fallback `models_finetuned/phoasr_small_hospital_best/`) + `PhoBERT` NLU (`models/PhoBERT-base-v2-hospital-nlu-v3/` → `models/PhoBERT-base-v2-hospital-nlu/` → legacy, `--nlu phobert` with `VnCoreNLP`/`underthesea`) or rule-based NLU (`--nlu rule`, default) | [`sim_vision/python/voice/stt_server.py`](sim_vision/python/voice/stt_server.py) | `8766` |
+| **Speech Synthesis** | `VieNeu-TTS v3 Turbo` ONNX (`onnx_update/`) + `MOSS-Audio-Tokenizer-Nano-ONNX` (with `data/tts_cache/`) | [`sim_vision/python/tts/tts_server.py`](sim_vision/python/tts/tts_server.py) | `8767` |
+| **RL Inference** | Engage V3 PPO (`59-D` obs using 5-sector front-camera depth `86.4°` HFOV / `4.0 m` + 6-sector `ObstacleMemory` from 15 depth rays, `4-D` continuous action `[v, omega, head_pitch, ask]`; checkpoint `PPOHospital-EngageV3_best.pt`) | [`sim_vision/python/rl_policy_server.py`](sim_vision/python/rl_policy_server.py) | `8768` |
 | **Godot RL Trainer** | Lockstep multi-env PPO training directly in Godot (spawns per-env YOLO servers on `8781+`) | [`src/training/train_godot_v3.py`](src/training/train_godot_v3.py) | `8770` |
 | **Telemetry UI** | Gradio dashboard for training curves, checkpoint inspection, and 3D launch | [`run_dashboard.py`](run_dashboard.py) ([`src/ui/rl_dashboard.py`](src/ui/rl_dashboard.py)) | `7860` |
 
@@ -152,7 +152,7 @@ All runtime models execute **100% offline** (downloaded via `hf download` per [`
 
 | Subsystem | Expected Local Path | Notes |
 | :--- | :--- | :--- |
-| **YOLO26n (17-class)** | `models/yolo26n_hospital_robot_v6_best/yolo26n_hospital_robot_best_map92.6.pt` | Class list in [`sim_vision/python/classes_17.json`](sim_vision/python/classes_17.json) |
+| **YOLO26 Detectors (`v6`/`M2`/`T2b`)** | `models/vision_three_detectors/{real_T2b/T2b.pt,tradeoff_M2/M2.pt,sim_v6/sim_v6.pt}` and `models/yolo26n_hospital_robot_v6_best/yolo26n_hospital_robot_best_map92.6.pt` | `detector.py` prioritizes `T2b.pt → M2.pt → v6`; `M2`/`T2b` trained on `bushle v4` (academic, non-commercial use only). See [`EXP_02_RL_VISION_DETECTOR_BENCHMARK.md`](docs/experiments/EXP_02_RL_VISION_DETECTOR_BENCHMARK.md) & [`01_VISION_AND_IDENTITY.md`](docs/reports/domains/01_VISION_AND_IDENTITY.md) |
 | **Patient Identity** | `models/identity/` | `YuNet` + `OSNet x0.25` (`SFace` eval-only; download via `python -m identity.download_models`) |
 | **STT (Vietnamese)** | `models_finetuned/phoasr_small_hospital_best/` | Falls back to `models/PhoASR-whisper-small/` (`python scripts/download_phoasr.py`) |
 | **NLU (Intent + Slot)** | `models/PhoBERT-base-v2-hospital-nlu/` + `models/VnCoreNLP/` | Used with `--nlu phobert` (requires JDK ≥ 8 & `JAVA_HOME`); `--nlu rule` is default |
@@ -176,6 +176,7 @@ python run_simulation.py --controller rl --policy v3 --nlu phobert
 run.bat --controller rl --policy v3 --nlu phobert
 
 # Useful flags:
+#   --yolo-model t2b|m2|v6   # Detector preset (default: auto T2b.pt -> M2.pt -> v6)
 #   --nlu rule | phobert     # Rule-based NLU (default) vs fine-tuned PhoBERT
 #   --policy v2 | v3         # Pure-Vision V2 (21-D) vs Engage V3 (59-D)
 #   --with-tts / --no-tts    # Force or disable VieNeu-TTS server (:8767)
@@ -197,7 +198,8 @@ First-time Godot asset import (use your local Godot `4.7.2` console executable v
 # Initialize Godot project (first clone only)
 & $env:GODOT_BIN --headless --editor --quit --path sim_vision/godot
 
-# Terminal 1: YOLO26n + YuNet/OSNet ReID server (:8765)
+# Terminal 1: YOLO26 + YuNet/OSNet ReID server (:8765)
+# (omit --model to auto-resolve T2b.pt -> M2.pt -> v6; flag below explicitly loads sim-only v6)
 python sim_vision/python/yolo_server.py --model models/yolo26n_hospital_robot_v6_best/yolo26n_hospital_robot_best_map92.6.pt
 
 # Terminal 2: STT + NLU server (:8766)

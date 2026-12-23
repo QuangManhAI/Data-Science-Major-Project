@@ -170,3 +170,5 @@ voices_quangbinh_nhatrang.zip
 /models/vision_three_detectors/
 
 !/docs/progress/**/*.png
+!/latex/figures/vision/*.png
+!/latex/figures/vision/*.jpg

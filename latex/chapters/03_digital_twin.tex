@@ -235,26 +235,26 @@ Tầng thứ hai benchmark bằng chính các mô hình của robot:
 
 \begin{table}[H]
 \centering\small
-\caption{Kết quả benchmark Sim2Real của bốn Digital Twin có bộ đo đầy đủ. Detection rate của YOLO tính trên ảnh thật trong lưới 1 đến 5 m.}
+\caption{Kết quả benchmark Sim2Real của bốn Digital Twin có bộ đo \code{metrics.json} đầy đủ (riêng \code{nhat\_sgod v48} và \code{vuong} có báo cáo Markdown tách rời, xem Chương~\ref{ch:vision}). Detection rate của YOLO tính trên ảnh thật trong lưới chuẩn 1 đến 5~m; điểm \code{OSNet Rank-1} là \emph{có điều kiện} trên các khung \code{v6} phát hiện được.}
 \label{tab:twin-results}
-\begin{tabularx}{\linewidth}{l X X X X}
+\begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
 \toprule
 Chỉ số & ha\_v2 & thuan v7 & lac & nhat\_v2 \\
 \midrule
 Điều kiện ảnh thật & Ngoài trời, ban ngày & Trong nhà & Ngoài trời, buổi tối & Ngoài trời, buổi tối \\
-YOLO26n fine-tune, ảnh thật & 3,3\% & 81,7\% & 53,3\% & 21,7\% \\
+YOLO26n fine-tune, ảnh thật & 3,3\% (2/60) & 81,7\% & 53,3\% (16/30) & 21,7\% (10/46) \\
 YOLO26n gốc COCO, ảnh thật & 100\% & không đo & 96,7\% & 100\% \\
-OSNet Rank-1, sim-to-real & 100\% & không đo & 100\% & 60,0\% \\
+OSNet Rank-1, sim-to-real & 100\% (chỉ 2/58 khung; 3,4\% E2E) & không đo & 100\% (16/30 khung) & 60,0\% (6/10 khung) \\
 OSNet Rank-1, real-to-sim & 82,8\% & không đo & 100\% & 0\% \\
 OSNet false match rate & 0,33\% & không đo & 0\% & 0\% \\
-SFace Rank-1, sim-to-real & 100\% ở 3 m trở lại & 100\% & 100\% ở 1 m & cosine 0,61 ở 2 m \\
+SFace Rank-1, sim-to-real & 100\% ở 3~m trở lại & 100\% (\code{FAR\_sim} 7,78\%) & 100\% ở 1~m (42,9\% ở 1--3~m) & 20,0\% ở 1--3~m (cos 0,61 ở 2~m) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 Có ba nhận xét chính.
 
-Thứ nhất, mô hình body Re-ID là OSNet nhận đúng người từ ảnh mô phỏng sang ảnh thật với tỉ lệ 100\% ở ha\_v2 và Lạc, gần như không nhận nhầm. Nghĩa là quần áo, dáng và màu sắc của Digital Twin đủ giống người thật đối với mô hình này.
+Thứ nhất, mô hình body Re-ID là OSNet nhận đúng người từ ảnh mô phỏng sang ảnh thật với tỉ lệ 100\% có điều kiện ở ha\_v2 (nhưng chỉ trên 2/58 khung ngoài enroll được \code{v6} phát hiện, tức 3,4\% E2E) và Lạc (16/30 khung lưới chuẩn), gần như không nhận nhầm. Nghĩa là quần áo, dáng và màu sắc của Digital Twin đủ giống người thật đối với mô hình này.
 
 Thứ hai, chiều ngược lại phụ thuộc mạnh vào ánh sáng của ảnh thật. Bộ ảnh của Nhật chụp buổi tối dưới đèn chiếu ngược, trong khi hành lang Godot sáng đều, nên đăng ký bằng ảnh thật rồi tìm trong ảnh mô phỏng cho kết quả 0\%. Đây là lý do Mục \ref{sec:quay} khuyên quay dưới ánh sáng đều.
 
@@ -286,4 +286,4 @@ Khi một chỉ số không đạt, nhóm làm đúng năm bước: lưu số li
 
 \section{Hạn chế}
 
-Pipeline hiện phụ thuộc vào máy Mac vì dùng Object Capture và Vision của Apple. Có thể thay bằng COLMAP hoặc OpenMVS cho bước dựng mesh và SAM2 cho bước tách person mask mà không phải đổi định dạng tệp Godot. Mỗi Digital Twin hiện vẫn cần nhiều vòng chỉnh tay, đặc biệt ở cổ, bàn tay và gấu áo. Nhân vật Tiến bản 2 và Nhật bản đầu chưa có bộ benchmark Sim2Real đầy đủ.
+Pipeline hiện phụ thuộc vào máy Mac vì dùng Object Capture và Vision của Apple. Có thể thay bằng COLMAP hoặc OpenMVS cho bước dựng mesh và SAM2 cho bước tách person mask mà không phải đổi định dạng tệp Godot. Mỗi Digital Twin hiện vẫn cần nhiều vòng chỉnh tay, đặc biệt ở cổ, bàn tay và gấu áo. Các nhân vật Tiến bản 2 (\code{tien\_v2}), Huy (\code{patient\_m02}), Lâm (\code{lam v8}) và Mạnh (\code{manh ref}) hiện chưa có bộ \code{metrics.json} Sim-to-Real độc lập đầy đủ; Nhật bản đầu (\code{nhat\_sgod v48}) đã có báo cáo Markdown (không kèm tệp \code{v48\_metrics.json} trong repo), còn Vương (\code{vuong}) hiện mới đo mô phỏng bằng \code{yolov8n} fallback (xem Chương~\ref{ch:vision}).

@@ -99,13 +99,13 @@ Recall & 87,57\% & 85,89\% \\
 \end{tabular}
 \end{table}
 
-Ở độ phân giải 640$\times$640, các lớp chủ chốt đạt độ chính xác cao gồm \code{doctor} 96,8\%, \code{patient} 92,4\%, \code{wheelchair} 96,5\%, \code{queue\_kiosk} 97,6\%, \code{pccc\_station} 98,0\% và \code{wc\_station} 98,4\%; các lớp mảnh hoặc ít xuất hiện hơn như \code{stretcher\_cart} đạt 69,2\%, \code{water\_dispenser} đạt 70,9\% và \code{elevator\_doors} đạt 84,1\%. Để ngăn nạp nhầm trọng số COCO gốc khi triển khai, bộ phát hiện ánh xạ an toàn \code{person} sang lớp~0, \code{bed} sang lớp~11, \code{chair}/\code{bench}/\code{couch} sang lớp~16 và cộng độ lệch \code{COCO\_OFFSET = 100} cho các lớp còn lại. Chi tiết đối chiếu biến thể \code{v7-Boost} và lịch sử mở rộng tập kiểm thử từ 531 lên 884 ảnh xem tại Phụ lục~\ref{sec:app-vision-models}.
+Ở độ phân giải 640$\times$640, các lớp chủ chốt đạt độ chính xác cao gồm \code{doctor} 96,8\%, \code{patient} 92,4\%, \code{wheelchair} 96,5\%, \code{queue\_kiosk} 97,6\%, \code{pccc\_station} 98,0\% và \code{wc\_station} 98,4\%; các lớp mảnh hoặc ít xuất hiện hơn như \code{stretcher\_cart} đạt 69,2\%, \code{water\_dispenser} đạt 70,9\% và \code{elevator\_doors} đạt 84,1\%. Để ngăn nạp nhầm trọng số COCO gốc khi triển khai, bộ phát hiện ánh xạ an toàn \code{person} sang lớp~0, \code{bed} sang lớp~11, \code{chair}/\code{bench}/\code{couch} sang lớp~16 và cộng độ lệch \code{COCO\_OFFSET = 100} cho các lớp còn lại. Biến thể tăng cường dữ liệu \code{v7-Boost} đạt 89,94\% mAP@50 (17 lớp) và 93,7\% (2 lớp người) ở 640$\times$640, không vượt được \code{v6}.
 
 \section{Nhận lại bệnh nhân (Patient Re-ID)}
 
 \subsection{Lựa chọn mô hình}
 
-Bảng~\ref{tab:id-models} tóm tắt ba mô hình nhận diện khuôn mặt và tái nhận diện cơ thể được khảo sát. Thông số chi tiết của \code{OSNet x0.25} và ngưỡng vận hành Re-ID được trình bày bổ sung tại Phụ lục~\ref{sec:app-vision-eval}.
+Bảng~\ref{tab:id-models} tóm tắt ba mô hình nhận diện khuôn mặt và tái nhận diện cơ thể được khảo sát.
 
 \begin{table}[H]
 \centering\small
@@ -160,7 +160,7 @@ Quay lưng 1--3~m, tỉ lệ chấp nhận ở FAR $\le 1\%$ & 62\% & 88\% \\
 \end{tabularx}
 \end{table}
 
-Việc bổ sung một mẫu góc lưng nâng tỉ lệ chấp nhận ở ngưỡng chặt FAR $\le 1\%$ thêm 26 điểm phần trăm, từ 62\% lên 88\%, và tính trên toàn bộ các góc nhìn tăng từ 67\% lên 81\%, khẳng định giá trị của cơ chế cập nhật mẫu trực tuyến. Trong các lượt dẫn đường đầy đủ trên kiến trúc cũ V2 kết hợp \code{EscortMonitor}, việc bật camera sau 10~Hz nâng thời gian quan sát thấy bệnh nhân từ 31--60\% lên 60--91\% ở giai đoạn tích hợp đầu. Sau đợt sửa lỗi, 5 lượt chạy đạt tỉ lệ quan sát 51--94\%, đồng thời Re-ID giảm tỉ lệ bám nhầm từ 1--49\% xuống còn 0--9\% so với chiến lược chọn bounding box có độ tin cậy cao nhất.
+Việc bổ sung một mẫu góc lưng nâng tỉ lệ chấp nhận ở ngưỡng chặt FAR $\le 1\%$ (tại ngưỡng cosine $\ge 0{,}78$ cho 1 ảnh và $\ge 0{,}79$ cho 2 ảnh) thêm 26 điểm phần trăm, từ 62\% lên 88\%, và tính trên toàn bộ các góc nhìn tăng từ 67\% lên 81\%, khẳng định giá trị của cơ chế cập nhật mẫu trực tuyến. Trong các lượt dẫn đường đầy đủ trên kiến trúc cũ V2 kết hợp \code{EscortMonitor}, việc bật camera sau 10~Hz nâng thời gian quan sát thấy bệnh nhân từ 31--60\% lên 60--91\% ở giai đoạn tích hợp đầu. Sau đợt sửa lỗi, 5 lượt chạy đạt tỉ lệ quan sát 51--94\%, đồng thời Re-ID giảm tỉ lệ bám nhầm từ 1--49\% xuống còn 0--9\% so với chiến lược chọn bounding box có độ tin cậy cao nhất.
 
 \section{Khoảng cách mô phỏng -- thực tế (Sim-to-Real Gap)}
 
@@ -184,7 +184,7 @@ Nhân vật & Tập đánh giá & YOLO v6 & YOLO COCO & OSNet R-1 & Ghi chú \\
 \bottomrule
 \end{tabular}
 \par\vspace{4pt}
-{\footnotesize\raggedright\textit{Ghi chú: \textsuperscript{*}Rank-1 Sim$\rightarrow$Real có điều kiện trên tập khung \code{v6} phát hiện được (FAR 0,00--0,33\%). \textsuperscript{\dag}Đo trên dải 1--6~m (ở 1--5~m cả ba bộ đạt 96,7--100\%). \textsuperscript{\ddag}Đo bằng \code{yolov8n} COCO dự phòng ở ngưỡng 0,25 cho 1--5~m và 6~m; xem ghi chú đánh giá ở Phụ lục~\ref{sec:app-vision-eval}.}\par}
+{\footnotesize\raggedright\textit{Ghi chú: \textsuperscript{*}Rank-1 Sim$\rightarrow$Real có điều kiện trên tập khung \code{v6} phát hiện được (FAR 0,00--0,33\%). \textsuperscript{\dag}Đo trên dải 1--6~m (ở 1--5~m cả ba bộ đạt 96,7--100\%). \textsuperscript{\ddag}Đo bằng \code{yolov8n} COCO dự phòng ở ngưỡng 0,25 cho 1--5~m và 6~m.}\par}
 \end{table}
 
 Trong khi \code{OSNet x0.25} chuyển giao ổn định ở điều kiện ánh sáng tốt khi có hộp bao người đầu vào, bộ phát hiện \code{YOLO26n v6} suy giảm nghiêm trọng trước bối cảnh ngoài trời và khác biệt ánh sáng, chỉ đạt 3,3\% trên \code{ha\_v2} và 21,7\% trên \code{nhat\_v2} trong khi bản tiền huấn luyện COCO cùng kiến trúc đạt 96,7--100\%. Hình~\ref{fig:yolo-diag} đối chiếu sáu khung hình lỗi của \code{v6} với bản COCO trên ảnh thật của Hà, và Hình~\ref{fig:ha-heat} thể hiện bản đồ nhiệt chẩn đoán chi tiết.
@@ -195,9 +195,9 @@ Trong khi \code{OSNet x0.25} chuyển giao ổn định ở điều kiện ánh 
 
 \hinh{vision/ha_v2_sim2real_heatmaps.png}{1.0}{Bản đồ nhiệt chẩn đoán \code{YOLO26n}, \code{SFace} và \code{OSNet x0.25} giữa ảnh thật và ảnh mô phỏng của Hà (\code{ha\_v2}).}{fig:ha-heat}
 
-Hình~\ref{fig:ha-heat} minh họa rõ sự sụt giảm của \code{v6} ở mọi cự ly và góc quay trong đồ thị trái, giới hạn góc trước mặt của \code{SFace} trong đồ thị giữa, cùng độ tương đồng cao của \code{OSNet} khi được cung cấp hộp bao chuẩn trong đồ thị phải; giải thích chi tiết từng ô số liệu xem ở Phụ lục~\ref{sec:app-vision-eval}.
+Hình~\ref{fig:ha-heat} minh họa rõ sự sụt giảm của \code{v6} ở mọi cự ly và góc quay trong đồ thị trái, giới hạn góc trước mặt của \code{SFace} trong đồ thị giữa, cùng độ tương đồng cao của \code{OSNet} khi được cung cấp hộp bao chuẩn trong đồ thị phải.
 
-Trong kịch bản nhận diện xuyên miền nhiều người, nhóm đăng ký 5 thành viên bằng 3 khung Digital Twin rồi thử nghiệm trên 257 ảnh thật ở cự ly 1--6~m kèm 8 nhân vật nhiễu và 379 ảnh người lạ. Kết quả đạt Rank-1 86,4\% ở bài toán 5 người và 86,0\% khi thêm nhiễu (so với 97,7\% khi đăng ký bằng ảnh thật), cùng chỉ số AUC 0,895 so với 0,960. Tuy nhiên, khả năng loại trừ người ngoài danh sách còn hạn chế với TAR@FAR~5\% đạt 61,5\% và TAR@FAR~1\% đạt 45,5\%, đồng thời năm hướng cải thiện hậu xử lý và tăng cường dữ liệu đều không tạo bước đột phá rõ rệt. Nguyên nhân chính là \code{OSNet} vốn đã tiền huấn luyện trên ảnh người thật MSMT17, còn \code{YOLO26n v6} được fine-tune trực tiếp trên điểm ảnh Godot nên quá khớp nền mô phỏng. Kết quả chi tiết năm phương án cải thiện được tóm tắt tại Phụ lục~\ref{sec:app-vision-eval}.
+Trong kịch bản nhận diện xuyên miền nhiều người, nhóm đăng ký 5 thành viên bằng 3 khung Digital Twin rồi thử nghiệm trên 257 ảnh thật ở cự ly 1--6~m kèm 8 nhân vật nhiễu và 379 ảnh người lạ. Kết quả đạt Rank-1 86,4\% ở bài toán 5 người và 86,0\% khi thêm nhiễu (so với 97,7\% khi đăng ký bằng ảnh thật), cùng chỉ số AUC 0,895 so với 0,960. Tuy nhiên, khả năng loại trừ người ngoài danh sách còn hạn chế với TAR@FAR~5\% đạt 61,5\% và TAR@FAR~1\% đạt 45,5\%, đồng thời năm hướng cải thiện hậu xử lý và tăng cường dữ liệu đều không tạo bước đột phá rõ rệt (đăng ký khớp cự ly 79,8\%, S-norm 80,2\%, z-norm 86,4\%, tăng cường dữ liệu 86,5\% và hợp nhất mặt--thân 87,9\% so với mức cơ sở 86,4\%). Nguyên nhân chính là \code{OSNet} vốn đã tiền huấn luyện trên ảnh người thật MSMT17, còn \code{YOLO26n v6} được fine-tune trực tiếp trên điểm ảnh Godot nên quá khớp nền mô phỏng.
 
 \section{Khắc phục Sim-to-Real cho bộ phát hiện đối tượng}
 \label{sec:three-models}
@@ -225,10 +225,10 @@ E7 + WiSE-FT + Reranker & 800 & 68,34\% & 82,16\% & 90,03\% & 0 & 93,28\% / 52,3
 \bottomrule
 \end{tabular}
 \par\vspace{4pt}
-{\footnotesize\raggedright\textit{Ghi chú: \code{Test\_V1\_Frozen} gồm 42 ảnh thật và 884 ảnh mô phỏng; Val chính thức Ultralytics cho \code{Sim 17} đạt 85,60\% ở \code{E6} và 89,74\% ở \code{E7}. \textsuperscript{*}Eq. FP tính trên 42 ảnh thật. \textsuperscript{\dag}Tập \code{giam\_sat} không tính 243/369 GT bác sĩ chiếm 65,9\% nên không so trực tiếp với HP; xem thêm tại Phụ lục~\ref{sec:app-vision-models}.}\par}
+{\footnotesize\raggedright\textit{Ghi chú: \code{Test\_V1\_Frozen} gồm 42 ảnh thật và 884 ảnh mô phỏng; Val chính thức Ultralytics cho \code{Sim 17} đạt 85,60\% ở \code{E6} và 89,74\% ở \code{E7}. \textsuperscript{*}Eq. FP tính trên 42 ảnh thật. \textsuperscript{\dag}Tập \code{giam\_sat} không tính 243/369 GT bác sĩ chiếm 65,9\% nên không so trực tiếp với HP.}\par}
 \end{table}
 
-Dù \code{E7 + WiSE-FT} khử được dương tính giả thiết bị trên 42 ảnh kiểm thử sạch và giữ Sim 17 lớp trên 90\%, tập huấn luyện ảnh thật sạch của \code{v3\_clean\_hf} quá nhỏ (chỉ 269 ảnh với 253 hộp bệnh nhân) nên lớp \code{patient} chỉ dừng quanh 51,7--54,2\%. Hơn nữa, trên tập CCTV ngoại vi \code{hospital\_person}, \code{E6} và \code{E7} vẫn phát sinh lần lượt 10 và 9 dương tính giả thiết bị. Thông số bổ sung của chuỗi \code{E6}/\code{E7} và \code{WiSE-FT} được ghi tại Phụ lục~\ref{sec:app-vision-models}.
+Dù \code{E7 + WiSE-FT} khử được dương tính giả thiết bị trên 42 ảnh kiểm thử sạch và giữ Sim 17 lớp trên 90\%, tập huấn luyện ảnh thật sạch của \code{v3\_clean\_hf} quá nhỏ (chỉ 269 ảnh với 253 hộp bệnh nhân) nên lớp \code{patient} chỉ dừng quanh 51,7--54,2\%. Hơn nữa, trên tập CCTV ngoại vi \code{hospital\_person}, \code{E6} và \code{E7} vẫn phát sinh lần lượt 10 và 9 dương tính giả thiết bị.
 
 \paragraph{Hướng 2 -- Mở rộng dữ liệu thật và kiến trúc tách ba bộ phát hiện:}
 Từ thực nghiệm trên, nhóm xây dựng bộ ảnh thật quy mô lớn \code{bushle v4} và tách riêng ba bộ phát hiện theo môi trường sử dụng, tuân thủ cùng hợp đồng đầu ra gồm lớp~0 là bệnh nhân và lớp~1 là bác sĩ hoặc nhân viên y tế (Bảng~\ref{tab:three-models}).
@@ -273,7 +273,7 @@ Lưới Godot & 1.252 (test) & 14 nhân vật; chấm phân vai trên 1.008 khun
 
 Để chống rò rỉ dữ liệu, tập Hale485 gốc (1.031 tệp từ 623 ảnh gốc) được gom cụm bằng \emph{perceptual hash} dHash 256 bit và thuật toán Union-Find với khoảng cách Hamming $\le 20$. Quá trình này loại bỏ 80 bản tăng cường trùng và chia thành 744 ảnh huấn luyện, 68 ảnh kiểm định cùng 139 ảnh kiểm thử (101 ảnh gán tay \code{human} và 38 ảnh tự động \code{giam\_sat}).
 
-Song song, tập ảnh thật \code{bushle v4} được nhóm xây dựng từ 886 video bệnh viện qua bảy cổng chất lượng theo góc nhìn robot, gán nhãn tự động theo cơ chế \emph{Dual-Consensus Set-of-Mark} kết hợp \code{YOLO26x}, \code{SigLIP} và \code{Qwen2.5-VL-7B}, rồi phân chia theo nhóm video để thu 3.563 ảnh thô. Kiểm toán độc lập xác nhận không có lỗi định dạng hay rò rỉ nội bộ, đồng thời loại bỏ 102 ảnh trùng hoặc có tiền tố nguồn với Hale485 và \code{real\_v3\_extra} để giữ lại 3.461 ảnh sạch. Tỉ lệ thiếu nhãn của tập đạt 3,9--5,0\%, thấp hơn mức tham chiếu 7,5\% của \code{hospital2}; đối chiếu trực quan 40 ca lệch nhãn cũng cho thấy \code{bushle v4} chính xác hơn rõ rệt ở nhóm điều dưỡng áo xanh. Chi tiết quy trình lọc 7 cổng chất lượng và kiểm toán rò rỉ dữ liệu được tóm tắt tại Phụ lục~\ref{sec:app-vision-data}.
+Song song, tập ảnh thật \code{bushle v4} được nhóm xây dựng từ 886 video bệnh viện qua bảy cổng chất lượng theo góc nhìn robot, gán nhãn tự động theo cơ chế \emph{Dual-Consensus Set-of-Mark} kết hợp \code{YOLO26x}, \code{SigLIP} và \code{Qwen2.5-VL-7B}, rồi phân chia theo nhóm video để thu 3.563 ảnh thô (2.363 huấn luyện, 500 kiểm định, 700 kiểm thử). Kiểm toán độc lập xác nhận không có lỗi định dạng hay rò rỉ nội bộ, đồng thời loại bỏ 102 ảnh trùng (86 ảnh dHash trùng Hale485, 12 ảnh tiền tố \code{hf\_hale} và 4 ảnh trùng \code{real\_v3\_extra}) để giữ lại 3.461 ảnh sạch. Tỉ lệ thiếu nhãn của tập đạt 3,9--5,0\%, thấp hơn mức tham chiếu 7,5\% của \code{hospital2}; đối chiếu trực quan 40 ca lệch nhãn cũng cho thấy \code{bushle v4} chính xác hơn rõ rệt ở nhóm điều dưỡng áo xanh.
 
 \subsection{Quy trình đánh giá}
 
@@ -336,7 +336,7 @@ M2 & N1 thêm bushle, mở khóa toàn bộ & 77,2 & 79,7 & 96,1 & 95,6 \\
 
 \subsection{Pipeline huấn luyện}
 
-Hình~\ref{fig:three-models-flow} và Bảng~\ref{tab:train-setup} tóm tắt quy trình huấn luyện ba bộ phát hiện: \code{v6} chạy trên RTX~3050, còn chuỗi tinh chỉnh \code{N1}, \code{M2}, \code{R2}, \code{T2} và \code{T2b} chạy bằng Ultralytics 8.4 trên Apple M4 (MPS) với \code{imgsz=640} và \code{batch=16}. Thông số tái lập trên Hugging Face được tổng hợp tại Phụ lục~\ref{sec:app-vision-models}.
+Hình~\ref{fig:three-models-flow} và Bảng~\ref{tab:train-setup} tóm tắt quy trình huấn luyện ba bộ phát hiện: \code{v6} chạy trên RTX~3050, còn chuỗi tinh chỉnh \code{N1}, \code{M2}, \code{R2}, \code{T2} và \code{T2b} chạy bằng Ultralytics 8.4 trên Apple M4 (MPS) với \code{imgsz=640} và \code{batch=16}.
 
 \begin{figure}[H]
 \centering\small
@@ -384,7 +384,7 @@ T2b & YOLO26s COCO & 10 & 40 & 20 & auto & 3.068 & M4 MPS, 1,777 giờ \\
 
 \subsection{Kết quả tổng hợp và phân tích}
 
-Bảng~\ref{tab:three-models-test} tổng hợp kết quả trên toàn bộ các tập kiểm thử độc lập; bảng thông số chi tiết từng lớp và CI95 công bố trên Hugging Face được lưu tại Bảng~\ref{tab:hf-card-detail}, Phụ lục~\ref{sec:app-vision-models}.
+Bảng~\ref{tab:three-models-test} tổng hợp kết quả trên toàn bộ các tập kiểm thử độc lập.
 
 \begin{table}[H]
 \centering\small
@@ -408,7 +408,7 @@ T2b & 93,4 & 67,3 & 92,3 & 82,7 & 52,0 & 98,1 & 95,4 & 83,1 \\
 {\footnotesize\raggedright\textit{Ghi chú: năm cột đầu là mAP hai lớp (``50--95'' trên Hale485), hai cột kế là tỉ lệ phát hiện người trên lưới thật, cột cuối là độ chính xác phân loại vai trò trên lưới Godot ($n = 1.008$ khung / 9 nhân vật có nhãn vai trò).}\par}
 \end{table}
 
-Thứ hạng không thay đổi khi loại 38 ảnh tự động \code{giam\_sat} theo cột \code{Human 101}. Trên tập mô phỏng 884 ảnh, \code{T2b} vẫn phát hiện người gộp tốt nhưng suy giảm rõ rệt ở lớp bác sĩ (34,5\% so với 96,6\% của \code{v6} và 97,3\% của \code{M2}), lý giải trực tiếp việc tăng \code{ask\_wasted} trong đánh giá vòng lặp kín RL$\times$Vision (Mục~\ref{sec:exp02}). Các Hình~\ref{fig:three-models-overview}, \ref{fig:tradeoff-real-sim}, \ref{fig:real-grid-dist} và~\ref{fig:three-models-gallery} trực quan hóa kết quả so sánh.
+Thứ hạng không thay đổi khi loại 38 ảnh tự động \code{giam\_sat} theo cột \code{Human 101}. Trên tập mô phỏng 884 ảnh, \code{T2b} vẫn phát hiện người gộp tốt nhưng suy giảm rõ rệt ở lớp bác sĩ (34,5\% so với 96,6\% của \code{v6} và 97,3\% của \code{M2}), lý giải trực tiếp việc tăng \code{ask\_wasted} trong đánh giá vòng lặp kín RL$\times$Vision (Mục~\ref{sec:exp02}). Theo khoảng tin cậy 95\% \emph{bootstrap}, \code{M2} đạt $[85{,}0;\,92{,}4]\%$ trên Hale485 và $[92{,}1;\,96{,}0]\%$ trên tập mô phỏng, còn \code{T2b} đạt $[90{,}5;\,96{,}0]\%$ trên Hale485 và $[47{,}6;\,57{,}4]\%$ trên tập mô phỏng (dung lượng tệp lần lượt 5,45~MB cho \code{v6}/\code{M2} và 20,31~MB cho \code{T2b}). Trên các lát cắt khó của lưới ảnh thật, tỉ lệ phát hiện ở góc quay lưng 180\textdegree{} đạt 44,8\% (\code{v6}), 84,5\% (\code{M2}) và 94,8\% (\code{T2b}), còn ở cảnh đêm ngược sáng đạt lần lượt 15,8\%, 43,9\% và 77,2\%. Các Hình~\ref{fig:three-models-overview}, \ref{fig:tradeoff-real-sim}, \ref{fig:real-grid-dist} và~\ref{fig:three-models-gallery} trực quan hóa kết quả so sánh.
 
 \hinh{vision/three_models_overview.png}{0.85}{So sánh ba bộ phát hiện được chọn (\code{v6}, \code{M2}, \code{T2b}) trên năm thước đo chính.}{fig:three-models-overview}
 
@@ -448,7 +448,7 @@ Trên thang logarit của Hình~\ref{fig:data-curve}, khởi tạo từ \code{v6
 
 Sau khi xác lập năng lực ngoại tuyến của từng bộ phát hiện, nhóm đánh giá khả năng thay thế trực tiếp bộ phát hiện trong vòng lặp kín RL$\times$Vision (6 ca $\times$ 480~s mỗi mô hình trong \code{room.tscn} trên RTX~4060 Laptop bằng chính sách \code{PPOHospital-EngageV3\_best.pt} giữ nguyên trọng số). Tiêu chí đạt đặt trước để vận hành không cần huấn luyện lại chính sách RL là không suy giảm quá 15\% về số bệnh nhân được hỗ trợ và điểm ca trực so với mốc cơ sở \code{v6}, đồng thời không tăng đột biến số va chạm ($\le \max(1{,}5\times\text{mốc},\, \text{mốc}+5{,}0)$) hay số lượt hỏi thừa ($\le \max(1{,}5\times\text{mốc},\, \text{mốc}+2{,}0)$).
 
-Kết quả ở Bảng~\ref{tab:exp02-closedloop} xác nhận cả \code{M2} và \code{T2b} đều vượt qua đầy đủ các tiêu chí trên mà không cần huấn luyện lại chính sách điều khiển. Nguyên nhân \code{v6} đạt điểm âm ($-20{,}51$, không hỗ trợ được bệnh nhân nào trong 5/6 ca và chỉ ghi nhận 97 lượt khớp camera sau) là vì 8 bệnh nhân trong \code{room.tscn} là các Digital Twin quét từ ảnh thật, nằm ngoài phân phối nhân vật tổng hợp mà \code{v6} từng huấn luyện, khiến mô hình chịu trực tiếp khoảng cách Sim-to-Real ngay trong vòng lặp kín. Đúng theo kết quả phân loại vai trò ngoại tuyến tại Bảng~\ref{tab:three-models-test}, \code{T2b} làm tăng lượt hỏi thừa lên 1,67 lượt/ca nhưng vẫn nằm trong ngưỡng cho phép và không làm tăng tỉ lệ bỏ dở lượt dẫn với \code{escort\_given\_up} $= 0{,}00$. Hai lưu ý thực nghiệm gồm lệch \emph{seed} ở \code{M2} và dao động công suất GPU laptop được ghi nhận tại Phụ lục~\ref{sec:app-vision-eval}.
+Kết quả ở Bảng~\ref{tab:exp02-closedloop} xác nhận cả \code{M2} và \code{T2b} đều vượt qua đầy đủ các tiêu chí trên mà không cần huấn luyện lại chính sách điều khiển. Nguyên nhân \code{v6} đạt điểm âm ($-20{,}51$, không hỗ trợ được bệnh nhân nào trong 5/6 ca và chỉ ghi nhận 97 lượt khớp camera sau) là vì 8 bệnh nhân trong \code{room.tscn} là các Digital Twin quét từ ảnh thật, nằm ngoài phân phối nhân vật tổng hợp mà \code{v6} từng huấn luyện, khiến mô hình chịu trực tiếp khoảng cách Sim-to-Real ngay trong vòng lặp kín. Đúng theo kết quả phân loại vai trò ngoại tuyến tại Bảng~\ref{tab:three-models-test}, \code{T2b} làm tăng lượt hỏi thừa lên 1,67 lượt/ca nhưng vẫn nằm trong ngưỡng cho phép và không làm tăng tỉ lệ bỏ dở lượt dẫn với \code{escort\_given\_up} $= 0{,}00$. Hai lưu ý khi diễn giải số liệu gồm lệch \emph{seed} tự động ở \code{M2} (ca~1 dùng \code{seed=100}, ca~2--6 dùng \code{seed=101}) và dao động công suất GPU laptop làm độ trễ YOLO trung bình của \code{T2b} (31,54~ms) thấp hơn \code{v6} (62,85~ms) dù độ trễ \emph{pre-flight} tương đương nhau (46,7--48,0~ms).
 
 \begin{table}[H]
 \centering\footnotesize
@@ -465,7 +465,7 @@ T2b & $+25{,}17\pm8{,}59$ & $2{,}83\pm0{,}69$ & $1{,}67\pm1{,}60$ & $2{,}67\pm0{
 \bottomrule
 \end{tabular}
 \par\vspace{4pt}
-{\footnotesize\raggedright\textit{Ghi chú: trung bình $\pm$ độ lệch chuẩn tổng thể \code{ddof=0} (làm tròn half-to-even). Chỉ số phụ (\code{v6}/\code{M2}/\code{T2b}): \code{spotted} 3,83/4,67/5,67; \code{task\_started} 1,33/2,50/3,50; \code{reengaged} 0,00/0,67/0,33; \code{escort\_given\_up} $= 0{,}00$. Chi tiết \emph{pre-flight}, \emph{seed} và throttling GPU xem Phụ lục~\ref{sec:app-vision-eval}.}\par}
+{\footnotesize\raggedright\textit{Ghi chú: trung bình $\pm$ độ lệch chuẩn tổng thể \code{ddof=0} (làm tròn half-to-even). Chỉ số phụ (\code{v6}/\code{M2}/\code{T2b}): \code{spotted} 3,83/4,67/5,67; \code{task\_started} 1,33/2,50/3,50; \code{reengaged} 0,00/0,67/0,33; \code{escort\_given\_up} $= 0{,}00$.}\par}
 \end{table}
 
 \subsection{Phân công triển khai, độ trễ hệ thống và tình trạng tích hợp}

@@ -525,7 +525,8 @@ static func should_pardon(npc_pos: Vector3, robot: Node3D) -> bool:
 
 static func pick_clear_pardon_target(npc: Node3D, anchor: Vector3, robot: Node3D) -> Variant:
 	var fwd: Vector3 = -robot.global_transform.basis.z
-	var space: PhysicsDirectSpaceState3D = npc.get_world_3d().direct_space_state
+	var world: World3D = npc.get_world_3d() if npc.is_inside_tree() else null
+	var space: PhysicsDirectSpaceState3D = world.direct_space_state if world != null else null
 	var exclude: Array[RID] = []
 	for body: Node in [npc, robot]:
 		if body is CollisionObject3D:
@@ -614,7 +615,7 @@ static func compute_pardon_target(npc_pos: Vector3, robot_pos: Vector3, robot_fw
 	if flip:
 		side_sign = -side_sign
 	var offset: Vector2 = perp * (side_sign * lane_clear - lateral)
-	var x_base: float = 50.0 if npc_pos.x >= 25.0 else 0.0
+	var x_base: float = roundf(maxf(npc_pos.x, 0.0) / 50.0) * 50.0
 	return Vector3(
 		clampf(npc_pos.x + offset.x, x_base - 11.4, x_base + 11.4),
 		npc_pos.y,

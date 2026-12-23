@@ -35,7 +35,11 @@ def is_patient(d: dict[str, Any]) -> bool:
 
 def crop_px(img: np.ndarray, d: dict[str, Any]) -> tuple[int, int, int, int]:
     h, w = img.shape[:2]
-    return (int(d["x1"] * w), int(d["y1"] * h), int(round(d["x2"] * w)), int(round(d["y2"] * h)))
+    x1 = max(0, min(w, int(d["x1"] * w)))
+    y1 = max(0, min(h, int(d["y1"] * h)))
+    x2 = max(0, min(w, int(round(d["x2"] * w))))
+    y2 = max(0, min(h, int(round(d["y2"] * h))))
+    return (x1, y1, x2, y2)
 
 
 class ReidAugmenter:
@@ -88,12 +92,17 @@ class ReidAugmenter:
         targets = [d for d in dets if is_patient(d) and d["y2"] - d["y1"] >= MIN_BOX_H]
         if not targets or not self._ensure():
             return
+        valid_targets = []
         crops = []
         for d in targets:
             x1, y1, x2, y2 = crop_px(img, d)
+            if x2 <= x1 or y2 <= y1:
+                continue
+            valid_targets.append(d)
             crops.append(img[y1:y2, x1:x2])
-        for d, e in zip(targets, self._reid.embed(crops)):
-            d["emb_b64"] = encode_emb(e)
+        if valid_targets:
+            for d, e in zip(valid_targets, self._reid.embed(crops)):
+                d["emb_b64"] = encode_emb(e)
         if mode == "enroll" and self._face is not None:
             if faces is None:
                 faces = self.detect_faces(img)

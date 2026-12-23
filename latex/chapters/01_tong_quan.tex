@@ -98,7 +98,7 @@ Thời gian & Nội dung \\
 01 đến 09/12 & Làm sạch audio dataset theo 3 tầng Bronze--Silver--Gold, LoRA v1 và v2 cho PhoASR, PhoBERT NLU v2; xây quy trình dựng Digital Twin từ video. \\
 09 đến 13/12 & Bệnh viện thứ hai chưa từng thấy (unseen layout) để kiểm tra generalization của RL policy; benchmark Sim2Real cho Digital Twin; thử nghiệm YOLO26n trộn ảnh sim và ảnh real. \\
 14 đến 16/12 & Chia lại real dataset không data leakage, chốt ba detector: v6 cho sim, M2 trung gian đạt 88,7 trên real và 94,3 trên sim, T2b cho robot thật đạt 93,4 và 82,7 trên hai real test set. \\
-17 đến 22/12 & Benchmark vòng lặp kín \code{EXP-02} RL$\times$Vision (\code{M2} và \code{T2b} đạt \code{PASS\_NO\_RETRAIN}), chuyển mặc định \code{detector.py} sang \code{T2b.pt} (fallback \code{M2}/\code{v6}), vá chống tràn bộ nhớ (OOM) dài hạn trên \code{yolo\_server.py}, \code{YuNet} và \code{vision\_client.gd}. \\
+17 đến 22/12 & Đánh giá vòng lặp kín RL$\times$Vision (\code{M2} và \code{T2b} vận hành trực tiếp không cần huấn luyện lại RL), chuyển mặc định \code{detector.py} sang \code{T2b.pt} (fallback \code{M2}/\code{v6}), vá chống tràn bộ nhớ (OOM) dài hạn trên \code{yolo\_server.py}, \code{YuNet} và \code{vision\_client.gd}. \\
 19 đến 22/12 & Fine-tune \code{Gipformer-1.5-Hospital v2} (INT8) và \code{PhoBERT NLU v3.1} (ONNX INT8, 0~MB VRAM); tích hợp mặc định vào \code{stt\_server.py}, tự dò Godot launcher trong \code{run\_simulation.py} và sửa lỗi NPC ngồi giữa không trung. \\
 \bottomrule
 \end{tabularx}

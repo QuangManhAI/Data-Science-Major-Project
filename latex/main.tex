@@ -92,7 +92,13 @@
 \clearpage
 
 \tableofcontents
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{\listfigurename}
 \listoffigures
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{\listtablename}
 \listoftables
 \clearpage
 \input{chapters/00_viet_tat}
@@ -111,6 +117,5 @@
 
 \appendix
 \include{chapters/A_nguon_so_lieu}
-\include{chapters/B_kiem_toan_vision}
 
 \end{document}

@@ -26,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 from ultralytics import YOLO
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -39,7 +39,7 @@ SETS = {
     "sim": Path.home() / "Project/Data-Science-Major-Project/data/hospital_env_godot_yolo26/test",
 }
 OUT = ROOT / "experiments/vision_real_first/eval"
-DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
+DEVICE = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
 SUBSET_OF = {"hospital2": "hospital2", "patient": "patient_doctor", "hospital": "hospital_person",
              "giam": "giam_sat_auto"}
 
@@ -115,7 +115,7 @@ def main() -> None:
             imgs = [p for p in imgs if p.name not in drop]
         recs, t_inf = [], 0.0
         for ip in imgs:
-            img = Image.open(ip).convert("RGB")
+            img = ImageOps.exif_transpose(Image.open(ip)).convert("RGB")
             w, h = img.size
             gbox, gcls = gt_of(d.parent / "labels" / (ip.stem + ".txt"), w, h)
             t0 = time.time()

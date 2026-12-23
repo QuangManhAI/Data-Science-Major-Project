@@ -1672,6 +1672,7 @@ func _start_thanks_turn(patient: CharacterBody3D) -> bool:
 ## Kết thúc nhiệm vụ dẫn đường: ở tầng trên ➔ tự về thang máy xuống sảnh; tầng 1 ➔ chọn bệnh nhân kế tiếp.
 func _finish_escort(cur_floor: int) -> void:
 	if cur_floor > 1:
+		var arrived_key: String = _rl_bridge.goal_key
 		print("[ESCORT_DEBUG] >>> Escort completed on Floor %d. Routing robot to return to Floor 1 via elevator..." % cur_floor)
 		_rl_bridge.goal_key = "tiep_don"
 		_rl_bridge.goal_position = room.get_room_waypoint("tiep_don") if room != null else Vector3.ZERO
@@ -1680,7 +1681,7 @@ func _finish_escort(cur_floor: int) -> void:
 		_returning_lobby = true
 		_task_elapsed_s = 0.0
 		_task_best_dist = -1.0
-		overlay.set_status("Đã dẫn bệnh nhân tới %s. Đang tự di chuyển về Thang máy Tầng %d để xuống Sảnh..." % [_rl_bridge.goal_key, cur_floor])
+		overlay.set_status("Đã dẫn bệnh nhân tới %s. Đang tự di chuyển về Thang máy Tầng %d để xuống Sảnh..." % [arrived_key, cur_floor])
 		return
 	reset_positions(true)
 

@@ -21,7 +21,7 @@ from ultralytics import YOLO
 ROOT = Path(__file__).resolve().parents[1]
 SPLIT = ROOT / "data/external/real_v2_split"
 OUT = ROOT / "experiments/vision_real_first/runs"
-DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
+DEVICE = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
 
 
 def train_list(frac: float) -> Path | None:

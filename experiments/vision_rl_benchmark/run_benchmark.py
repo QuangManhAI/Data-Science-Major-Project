@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -40,12 +41,20 @@ DETECTORS: dict[str, dict[str, str]] = {
 }
 
 
-def count_completed_episodes(det_dir: Path) -> int:
+def count_completed_episodes(
+    det_dir: Path,
+    init: str | None = None,
+    seed: int | None = None,
+    target_episodes: int | None = None,
+) -> int:
     runs_dir = det_dir / "runs"
     if not runs_dir.is_dir():
         return 0
+    norm_init = Path(init).as_posix() if init is not None else None
     total = 0
     for mp in runs_dir.glob("*/metrics.jsonl"):
+        run_args: dict | None = None
+        ep_count = 0
         for line in mp.read_text(encoding="utf-8", errors="ignore").splitlines():
             line = line.strip()
             if not line:
@@ -54,9 +63,32 @@ def count_completed_episodes(det_dir: Path) -> int:
                 rec = json.loads(line)
             except json.JSONDecodeError:
                 continue
+            if "args" in rec and isinstance(rec["args"], dict):
+                run_args = rec["args"]
+                continue
             ep = rec.get("episode")
             if isinstance(ep, dict) and ep.get("kind") == "eval" and not ep.get("short"):
-                total += 1
+                ep_count += 1
+        if ep_count == 0:
+            continue
+        if norm_init is not None:
+            rec_init = run_args.get("init") if run_args else None
+            if not rec_init or Path(str(rec_init)).as_posix() != norm_init:
+                continue
+        if seed is not None:
+            rec_seed = run_args.get("seed") if run_args else None
+            if rec_seed is None:
+                continue
+            try:
+                rec_seed_i = int(rec_seed)
+            except (TypeError, ValueError):
+                continue
+            if target_episodes is None:
+                if rec_seed_i != seed:
+                    continue
+            elif not (seed <= rec_seed_i < seed + target_episodes):
+                continue
+        total += ep_count
     return total
 
 
@@ -70,7 +102,10 @@ def ensure_weights(detectors: list[str], hf_repo: str) -> None:
             print(f"[weights] {key}: OK ({dst})")
             continue
         print(f"[weights] {key}: downloading {spec['hf_file']} from {hf_repo} ...")
-        hf_hub_download(repo_id=hf_repo, filename=spec["hf_file"], local_dir=str(REPO_ROOT))
+        downloaded = Path(hf_hub_download(repo_id=hf_repo, filename=spec["hf_file"], local_dir=str(REPO_ROOT)))
+        if not dst.is_file() and downloaded.is_file():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(downloaded, dst)
         if not dst.is_file():
             raise FileNotFoundError(f"Expected weight file not found after download: {dst}")
 
@@ -119,7 +154,11 @@ def main() -> int:
         for key in args.detectors:
             spec = DETECTORS[key]
             out_dir = OUT_ROOT / key
-            done = 0 if args.no_resume else count_completed_episodes(out_dir)
+            done = (
+                0
+                if args.no_resume
+                else count_completed_episodes(out_dir, init=args.init, seed=args.seed, target_episodes=args.episodes)
+            )
             if done >= args.episodes:
                 print(f"\n[resume] {key}: already has {done}/{args.episodes} completed shifts -> skipping")
                 continue

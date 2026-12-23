@@ -461,7 +461,7 @@ def main() -> None:
                 yolo_presets["m2"],
                 yolo_presets["v6"],
                 PYTHON_DIR / "yolo26n_hospital_robot_best_map92.6.pt",
-                REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n.pt",  # YOLO26n base COCO (tạm)
+                REPO_ROOT / "models" / "yolo26n" / "yolo26n.pt",  # YOLO26n base COCO (tạm)
                 REPO_ROOT / "models" / "yolov8n" / "yolov8n.pt",
                 PYTHON_DIR / "yolov8n.pt",
             ]

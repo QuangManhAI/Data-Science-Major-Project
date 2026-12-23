@@ -23,7 +23,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "data/external/hospital-doctor-nurse-yolo26_be89e91"
@@ -43,7 +43,7 @@ def base(name: str) -> str:
 
 
 def dhash(p: Path) -> np.ndarray:
-    a = np.asarray(Image.open(p).convert("L").resize((17, 16)), dtype=float)
+    a = np.asarray(ImageOps.exif_transpose(Image.open(p)).convert("L").resize((17, 16)), dtype=float)
     return (a[:, 1:] > a[:, :-1]).flatten()
 
 
@@ -123,7 +123,7 @@ def main() -> None:
         (DST / sp / "images").mkdir(parents=True, exist_ok=True)
         (DST / sp / "labels").mkdir(parents=True, exist_ok=True)
         (DST / sp / "images" / name).symlink_to(p)
-        w, h = Image.open(p).size
+        w, h = ImageOps.exif_transpose(Image.open(p)).size
         out = []
         for line in (lp.read_text().splitlines() if lp.exists() else []):
             v = line.split()

@@ -107,7 +107,7 @@ async def start_server(detector: Detector, host: str = WS_HOST, port: int = WS_P
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="YOLO 17-class hospital detection WebSocket server")
-    p.add_argument("--model", default=DEFAULT_YOLO_PATH, help="đường dẫn model YOLO (mặc định: YOLO26n 17-class, yolo26n_hospital_robot_best_map92.6.pt)")
+    p.add_argument("--model", default=DEFAULT_YOLO_PATH, help="đường dẫn model YOLO (mặc định: T2b.pt -> M2.pt -> v6 fallback)")
     p.add_argument("--port", type=int, default=WS_PORT)
     p.add_argument("--no-reid", action="store_true", help="tắt nhận diện bệnh nhân (OSNet + YuNet) cho frame có `reid`")
     return p.parse_args(argv)

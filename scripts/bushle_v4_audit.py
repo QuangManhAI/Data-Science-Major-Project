@@ -34,7 +34,7 @@ def imgs(d: Path) -> list[Path]:
 
 
 def hashes(paths):
-    return np.stack([dhash(p) for p in paths]) if paths else np.zeros((0, 240), bool)
+    return np.stack([dhash(p) for p in paths]) if paths else np.zeros((0, 256), bool)
 
 
 def near(a, b, thr=20):

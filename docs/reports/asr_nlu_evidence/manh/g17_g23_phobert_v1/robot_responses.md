@@ -1,5 +1,7 @@
 # Mọi câu robot có thể nói (G20)
 
+[STATUS: ARCHIVED]
+
 Sinh từ `nlu.policy.all_responses()`: 20 intent ✕ slot (mọi khoa, phòng, tiện ích trong `hospital_map.json` giả lập, hoặc không slot) ✕ số lần hỏi lại ✕ độ tin cậy. Cần người dùng duyệt (U5): không có lời khuyên y khoa, không có địa điểm ngoài bản đồ.
 
 Tổng: 83 câu.

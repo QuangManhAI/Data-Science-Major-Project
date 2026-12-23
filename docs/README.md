@@ -6,7 +6,7 @@
 - **Detailed Plan**: §1 Documentation Architecture; §2 Active & Superseded Document Index; §3 Research & Engineering Lifecycle; §4 Document Lifecycle & Timestamp Standard.
 - **References**: [`../agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md`](../agents/templates/CREATE_FOLDER_STRUCTURE_TEMPLATE.md), [`../agents/rules/MD_CONVENTION.md`](../agents/rules/MD_CONVENTION.md), [`shared/AUDIT_FULL_CODEBASE.md`](shared/AUDIT_FULL_CODEBASE.md).
 - **Created**: 2026-07-25T00:00:00+07:00
-- **Last Updated**: 2026-12-11T08:48:00+07:00
+- **Last Updated**: 2026-12-22T11:25:00+07:00
 
 ---
 
@@ -24,7 +24,8 @@ docs/
 ├── UPGRADE_HRI_PLAN.md                        # HRI arms, announcer, escort monitor & ReID plan
 ├── RL_TRAINING_PLAN.md                        # [SUPERSEDED by RL_V3_DESIGN.md] Phase-1 31-D LiDAR plan
 ├── guide.md                                   # [SUPERSEDED by ../SETUP_FROM_HF.md] Early G1–G23 setup snapshot
-├── VOICE_DATASET_EDA.md                       # Exploratory data analysis of Vietnamese voice dataset
+├── VISION_REAL_FIRST_PLAN.md                  # [DRAFT] Real-photo-first YOLO26n + ReID plan
+├── VOICE_DATASET_EDA.md                       # [SUPERSEDED by progress/audio_data_mining/02_DATA_UNDERSTANDING.md]
 ├── kich_ban_thu_am.md                         # Vietnamese hospital voice recording script
 ├── shared/
 │   ├── AUDIT_FULL_CODEBASE.md                 # Full-repository codebase & drift audit report
@@ -32,23 +33,28 @@ docs/
 │   └── HANDOFF_TEMPLATE.md                    # Inter-agent handoff template
 ├── reports/
 │   ├── README.md                              # Domain defense reports master index
-│   ├── 00_END_TO_END_PROJECT_FLOW.md          # Unified end-to-end project architecture & runtime flow
-│   ├── 01_VISION_AND_IDENTITY.md              # Vision (YOLO26n 17-class) & Patient Re-ID (YuNet + OSNet)
-│   ├── 02_RL_NAVIGATION_AND_ENGAGEMENT.md     # RL Navigation & Engagement (31-D LiDAR -> 59-D Engage V3)
-│   ├── 03_ASR_AND_NLU.md                      # ASR (PhoASR LoRA v1/v2) & NLU (PhoBERT v2 + Rule Safety)
-│   ├── 04_TTS_AND_DIALOGUE.md                 # VieNeu-TTS v3 ONNX, Closed Policy & Godot HRI FSMs
-│   └── 05_DIGITAL_TWIN_3D_SIM.md              # 3D Digital Twin Carving/Rigging & Godot 4.7.2 Simulation
+│   ├── domains/
+│   │   ├── 00_END_TO_END_PROJECT_FLOW.md      # Unified end-to-end project architecture & runtime flow
+│   │   ├── 01_VISION_AND_IDENTITY.md          # Vision (YOLO26n 17-class) & Patient Re-ID (YuNet + OSNet)
+│   │   ├── 02_RL_NAVIGATION_AND_ENGAGEMENT.md # RL Navigation & Engagement (31-D LiDAR -> 59-D Engage V3)
+│   │   ├── 03_ASR_AND_NLU.md                  # ASR (PhoASR LoRA v1/v2) & NLU (PhoBERT v2 + Rule Safety)
+│   │   ├── 04_TTS_AND_DIALOGUE.md             # VieNeu-TTS v3 ONNX, Closed Policy & Godot HRI FSMs
+│   │   └── 05_DIGITAL_TWIN_3D_SIM.md          # 3D Digital Twin Carving/Rigging & Godot 4.7.2 Simulation
+│   └── asr_nlu_evidence/README.md             # Archived ASR/NLU evidence index (Manh & Vuong)
 ├── experiments/
 │   ├── README.md                              # Experiment registry
-│   └── EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md  # OOD Test Hospital zero-shot & few-shot study
+│   ├── EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md  # OOD Test Hospital zero-shot & few-shot study
+│   └── EXP_02_RL_VISION_DETECTOR_BENCHMARK.md     # RL policy sensitivity across vision detectors
 ├── bugs/
 │   ├── README.md                              # Bug report registry
 │   ├── BUG_01_PATIENT_ENGAGEMENT_AND_5M_FALSE_ARRIVAL.md
 │   ├── BUG_02_YOLO_CLASS_METADATA_DROPPING.md
 │   └── 20261103_pure_vision_multi_patient_reward_and_standup_bugs.md
 ├── phases/                                    # Phase doc conventions (phases/README.md)
-├── progress/                                  # Session status conventions (progress/README.md)
-├── AI-Human-logs/                             # Attributable decision logs (Manh.md, Tuan.md, Uyen.md, Vuong.md)
+├── progress/
+│   ├── README.md                              # Session status conventions
+│   └── audio_data_mining/                     # Audio CRISP-DM (00..11: PhoASR, Gipformer, PhoBERT plans)
+├── AI-Human-logs/                             # Active personal decision logs (Manh.md, Tuan.md, Uyen.md, Vuong.md)
 └── references/
     ├── README.md                              # Reference guides index
     ├── ML_PIPELINE_REFERENCE_v4.md            # Active CRISP-DM / KDD & ML engineering reference (v4.0)
@@ -65,16 +71,23 @@ docs/
 | :--- | :--- | :--- |
 | [`PURPOSE.md`](PURPOSE.md) | Active | Project objective, quantitative criteria, non-goals, and compute boundaries |
 | [`OVERVIEW.md`](OVERVIEW.md) | Active | 4-track architecture & deliverable roadmap (Vision, Voice/NLU/TTS, RL V3, Digital Twin) |
-| [`reports/README.md`](reports/README.md) | Active | Supervisor defense dossiers ([End-to-End Flow](reports/00_END_TO_END_PROJECT_FLOW.md), [Vision](reports/01_VISION_AND_IDENTITY.md), [RL](reports/02_RL_NAVIGATION_AND_ENGAGEMENT.md), [ASR & NLU](reports/03_ASR_AND_NLU.md), [TTS & Dialogue](reports/04_TTS_AND_DIALOGUE.md), [3D Twins & Godot Sim](reports/05_DIGITAL_TWIN_3D_SIM.md)) |
+| [`reports/README.md`](reports/README.md) | Active | Supervisor defense dossiers ([End-to-End Flow](reports/domains/00_END_TO_END_PROJECT_FLOW.md), [Vision](reports/domains/01_VISION_AND_IDENTITY.md), [RL](reports/domains/02_RL_NAVIGATION_AND_ENGAGEMENT.md), [ASR & NLU](reports/domains/03_ASR_AND_NLU.md), [TTS & Dialogue](reports/domains/04_TTS_AND_DIALOGUE.md), [3D Twins & Godot Sim](reports/domains/05_DIGITAL_TWIN_3D_SIM.md)) |
 | [`RL_V3_DESIGN.md`](RL_V3_DESIGN.md) | Active | Engage V3 `59-D` obs / `4-D` action RL spec, Rounds 1–12 & Godot lockstep training |
+| [`progress/audio_data_mining/00_CRISP_DM_PLAN_AND_FALLBACK.md`](progress/audio_data_mining/00_CRISP_DM_PLAN_AND_FALLBACK.md) | Active | Audio CRISP-DM master plan (PhoASR LoRA v2 & Gipformer v2 tracks) |
+| [`progress/audio_data_mining/11_PHOBERT_NLU_FINETUNE_FOR_GIPFORMER_PLAN.md`](progress/audio_data_mining/11_PHOBERT_NLU_FINETUNE_FOR_GIPFORMER_PLAN.md) | Completed | PhoBERT NLU v3 fine-tuning plan for Gipformer-1.5-Hospital v2 deployment |
+| [`progress/audio_data_mining/12_PHOBERT_NLU_V3_GIPFORMER_RESULTS.md`](progress/audio_data_mining/12_PHOBERT_NLU_V3_GIPFORMER_RESULTS.md) | Completed | PhoBERT NLU v3.1 results vs PhoASR+v2 (`99.18%` 10dB CV, `71.43%` OOD, ONNX INT8 `0 MB` VRAM) |
+| [`progress/audio_data_mining/10_GIPFORMER_VS_PHOASR_RESULTS.md`](progress/audio_data_mining/10_GIPFORMER_VS_PHOASR_RESULTS.md) | Completed | Gipformer-1.5-Hospital v2 (`INT8`/`FP32`) vs PhoASR LoRA v2 benchmark & CPU/GPU Pareto |
 | [`VISION_UPGRADE_PLAN.md`](VISION_UPGRADE_PLAN.md) | Draft | Sim-to-Real Vision/Tracking/ReID/Face upgrade plan |
+| [`VISION_REAL_FIRST_PLAN.md`](VISION_REAL_FIRST_PLAN.md) | Draft | Real-photo-first YOLO26n + ReID plan |
 | [`UPGRADE_HRI_PLAN.md`](UPGRADE_HRI_PLAN.md) | Partially Superseded | HRI arms, announcer, `EscortMonitor`, and YuNet/OSNet ReID integration |
 | [`experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md`](experiments/EXP_01_RL_GENERALIZATION_TEST_HOSPITAL.md) | Completed | Zero-shot & few-shot generalization on OOD 3-floor `room_test.tscn` |
+| [`experiments/EXP_02_RL_VISION_DETECTOR_BENCHMARK.md`](experiments/EXP_02_RL_VISION_DETECTOR_BENCHMARK.md) | Completed | RL policy sensitivity across vision detectors (`M2`, `T2b`, `v6`) |
 | [`shared/AUDIT_FULL_CODEBASE.md`](shared/AUDIT_FULL_CODEBASE.md) | Active | Full-repo codebase, drift, security, dependency, and test audit (`AUD-1`..`AUD-20`) |
 | [`../experiments/results/README.md`](../experiments/results/README.md) | Active | 5W1H index of all consolidated RL, Godot eval, and ASR benchmarks |
 | [`bugs/README.md`](bugs/README.md) | Active | Bug post-mortem registry (`BUG-01`, `BUG-02`, `BUG-03`) |
 | [`references/ML_PIPELINE_REFERENCE_v4.md`](references/ML_PIPELINE_REFERENCE_v4.md) | Active | Authoritative Data Mining & ML Pipeline Reference (v4.0); supersedes [`ML_PIPELINE_REFERENCE_v3.md`](references/ML_PIPELINE_REFERENCE_v3.md) |
 | [`RL_TRAINING_PLAN.md`](RL_TRAINING_PLAN.md) | Superseded | Historical Phase-1 `31-D` LiDAR RL plan (superseded by [`RL_V3_DESIGN.md`](RL_V3_DESIGN.md)) |
+| [`VOICE_DATASET_EDA.md`](VOICE_DATASET_EDA.md) | Superseded | Early voice EDA snapshot (superseded by [`progress/audio_data_mining/02_DATA_UNDERSTANDING.md`](progress/audio_data_mining/02_DATA_UNDERSTANDING.md)) |
 | [`guide.md`](guide.md) | Superseded | Early G1–G23 snapshot (superseded by [`../SETUP_FROM_HF.md`](../SETUP_FROM_HF.md) and [`../README.md`](../README.md)) |
 
 ---

@@ -11,6 +11,8 @@
 
 ---
 
+[STATUS: COMPLETED]
+
 ## 1. Xử lý Gốc 2 Vấn đề Chính (`lam v5 → lam v6`)
 
 1. **Mạn áo 2 bên sau tay mượt & đồng vân acid-wash (hết rách & hết sọc dọc):**

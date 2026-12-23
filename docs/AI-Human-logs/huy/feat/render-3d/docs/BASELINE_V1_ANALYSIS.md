@@ -9,6 +9,8 @@
 
 ---
 
+[STATUS: COMPLETED]
+
 ## 1. Bảng Điểm Baseline `v1` Toàn diện (`thuan` vs mốc `manh` & `tien`)
 
 ### 1.1. Tầng Build (`B-01..B-09`)

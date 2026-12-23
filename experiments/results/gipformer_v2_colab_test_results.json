@@ -1,0 +1,92 @@
+{
+  "gipformer15_ft_fp32_plain": {
+    "clean_1m": {
+      "wer_pct": 1.96,
+      "cer_pct": 1.7,
+      "exact_match_pct": 92.83,
+      "p50_latency_ms": 349.14,
+      "avg_rtf": 0.1496
+    },
+    "babble_20dB_1m": {
+      "wer_pct": 2.37,
+      "cer_pct": 2.02,
+      "exact_match_pct": 91.7,
+      "p50_latency_ms": 347.71,
+      "avg_rtf": 0.1486
+    },
+    "babble_10dB_2m": {
+      "wer_pct": 5.66,
+      "cer_pct": 4.73,
+      "exact_match_pct": 84.91,
+      "p50_latency_ms": 337.91,
+      "avg_rtf": 0.1471
+    },
+    "babble_5dB_3m": {
+      "wer_pct": 62.37,
+      "cer_pct": 51.98,
+      "exact_match_pct": 24.91,
+      "p50_latency_ms": 346.84,
+      "avg_rtf": 0.1485
+    }
+  },
+  "gipformer15_ft_fp32_hw": {
+    "clean_1m": {
+      "wer_pct": 2.24,
+      "cer_pct": 1.91,
+      "exact_match_pct": 92.45,
+      "p50_latency_ms": 450.07,
+      "avg_rtf": 0.1918
+    },
+    "babble_20dB_1m": {
+      "wer_pct": 2.65,
+      "cer_pct": 2.27,
+      "exact_match_pct": 90.94,
+      "p50_latency_ms": 459.53,
+      "avg_rtf": 0.1939
+    },
+    "babble_10dB_2m": {
+      "wer_pct": 6.07,
+      "cer_pct": 5.09,
+      "exact_match_pct": 85.28,
+      "p50_latency_ms": 461.25,
+      "avg_rtf": 0.1944
+    },
+    "babble_5dB_3m": {
+      "wer_pct": 68.22,
+      "cer_pct": 55.56,
+      "exact_match_pct": 22.26,
+      "p50_latency_ms": 471.61,
+      "avg_rtf": 0.1965
+    }
+  },
+  "gipformer15_ft_int8_plain": {
+    "clean_1m": {
+      "wer_pct": 2.15,
+      "cer_pct": 1.95,
+      "exact_match_pct": 92.83,
+      "p50_latency_ms": 304.88,
+      "avg_rtf": 0.131
+    },
+    "babble_20dB_1m": {
+      "wer_pct": 2.6,
+      "cer_pct": 2.25,
+      "exact_match_pct": 91.7,
+      "p50_latency_ms": 302.78,
+      "avg_rtf": 0.1271
+    },
+    "babble_10dB_2m": {
+      "wer_pct": 5.71,
+      "cer_pct": 4.69,
+      "exact_match_pct": 85.66,
+      "p50_latency_ms": 303.21,
+      "avg_rtf": 0.1268
+    },
+    "babble_5dB_3m": {
+      "wer_pct": 64.38,
+      "cer_pct": 53.11,
+      "exact_match_pct": 23.02,
+      "p50_latency_ms": 312.65,
+      "avg_rtf": 0.1292
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Batch hội thoại NPC ➔ robot (G17)
 
+[STATUS: ARCHIVED]
+
 Nguồn: `logs/dialogue_batch_20261022_012217.csv`. Speaker: A.
 
 > **Hạn chế:** kịch bản dự kiến 2 người nói 20 tuổi (A nam, B nữ) nhưng hiện mới có giọng A; kết quả chưa đại diện cho người cao tuổi, giọng nữ hay giọng địa phương khác. Bản đồ bệnh viện là giả lập.

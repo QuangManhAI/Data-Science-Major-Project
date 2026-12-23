@@ -11,17 +11,25 @@ from voice.intent import INTENTS as RULE_INTENTS
 
 PROJECT_ROOT: Path = Path(os.environ.get("PROJECT_ROOT", str(Path(__file__).resolve().parents[3])))
 PHOBERT_DIR: Path = PROJECT_ROOT / "models" / "PhoBert-base-v2"
+_PHOBERT_V3_DIR: Path = PROJECT_ROOT / "models" / "PhoBERT-base-v2-hospital-nlu-v3"
 _PHOBERT_V2_DIR: Path = PROJECT_ROOT / "models" / "PhoBERT-base-v2-hospital-nlu"
 _PHOBERT_LEGACY_DIR: Path = PROJECT_ROOT / "models_finetuned" / "phobert-intent"
 
 
+def _has_phobert_weights(d: Path) -> bool:
+    return any(
+        (d / name).is_file()
+        for name in ("model.int8.onnx", "onnx/model.int8.onnx", "model.onnx", "model.safetensors")
+    )
+
+
 def resolve_phobert_ft_dir(env_override: str | None = None) -> Path:
-    """Resolve PhoBERT NLU directory: PHOBERT_FT_DIR env > hospital NLU v2 > legacy G19."""
+    """Resolve PhoBERT NLU directory: PHOBERT_FT_DIR env > hospital NLU v3 ONNX > v2 > legacy G19."""
     override = env_override if env_override is not None else os.environ.get("PHOBERT_FT_DIR")
     if override:
         return Path(override)
-    for candidate in (_PHOBERT_V2_DIR, _PHOBERT_LEGACY_DIR):
-        if (candidate / "model.safetensors").is_file():
+    for candidate in (_PHOBERT_V3_DIR, _PHOBERT_V2_DIR, _PHOBERT_LEGACY_DIR):
+        if _has_phobert_weights(candidate):
             return candidate
     return _PHOBERT_LEGACY_DIR
 

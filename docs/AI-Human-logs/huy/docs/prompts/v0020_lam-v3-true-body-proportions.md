@@ -11,6 +11,8 @@
 
 ---
 
+[STATUS: COMPLETED]
+
 ## 1. Đo đạc Size Gap (`lam v2` vs Ảnh thật `Real 2m/3m`) & Sửa `lam v3`
 
 Đo trực tiếp trên lưới thước pixel `Real d2.0` & `Real d3.0` (`v+0, v+90, v-90`) chuẩn hóa theo chiều cao `H = 1.765 m`:

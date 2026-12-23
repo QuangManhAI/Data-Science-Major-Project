@@ -172,13 +172,57 @@ Trong Bảng \ref{tab:nlu-gold}, PhoBERT G19 được chạy trên văn bản ch
 
 Hai phép đo, của Mạnh trên pilot grid và của Vương trên Gold set, đều cho cùng thứ hạng: khi dùng LoRA v2, PhoBERT G19 hơn rule-based. Số tuyệt đối trên Gold set thấp hơn vì Gold set có câu nói tự nhiên của 23 người, trong khi pilot grid chỉ có câu đọc của một người.
 
+\section{PhoBERT NLU v3.1 cho đầu vào Gipformer và triển khai ONNX INT8}
+\label{sec:nlu-v3}
+
+Khi chuyển engine STT sang \code{Gipformer-1.5-Hospital v2 INT8}, bản \code{PhoBERT NLU v2} cũ vẫn chịu lệch phân bố lỗi giữa Whisper và Zipformer RNN-T, đồng thời khả năng từ chối câu ngoài phạm vi (OOD \code{unknown}) mới đạt 52,38\%. Nhóm tinh chỉnh thế hệ \textbf{PhoBERT NLU v3.1} trên Colab GPU (\path{notebooks/08_phobert_nlu_v3_gipformer_colab.ipynb}) khớp đúng phân bố lỗi thực tế của Gipformer theo quy trình ba chốt chống rò rỉ dữ liệu (\code{Gate \#1--\#3}):
+
+\begin{enumerate}
+  \item \textbf{Cách ly người nói và \code{sample\_id} (Gate \#1):} Tuyệt đối 0 giao nhau giữa Train (13 người / 946 mẫu), Val (5 / 255) và Test (5 / 265); pool babble của split nào chỉ trộn từ người nói trong chính split đó.
+  \item \textbf{Lọc trùng template và OOD (Gate \#2):} Mọi mẫu tổng hợp Tier-1 bị lọc \code{Levenshtein < 0,90} trước cả Val và Test GT; tập OOD \code{unknown} tách riêng cho Train / Val / Test.
+  \item \textbf{Giải mã lỗi thực tế có kiểm soát (Gate \#3):} Tier-2 chỉ giải mã Train dưới nhiễu mạnh hơn (\code{15/10/7 dB + Child Pitch-Shift}) bằng cả Gipformer-v2 INT8 lẫn Base, trích tối đa 60 mảnh nát 5~dB không chứa từ khóa về \code{unknown}.
+\end{enumerate}
+
+So với v3.0, bản \textbf{v3.1} bổ sung đầy đủ 946 câu sạch thực tế của tập Train (\code{train\_real\_clean}, kèm biến thể rớt tiền tố $p=0{,}15$), đồng bộ tách từ bằng \code{underthesea} đúng hệt runtime \path{sim_vision/python/nlu/segment.py}, và khóa dải quét ngưỡng tin cậy ở $[0{,}30; 0{,}65]$ với ràng buộc sụt giảm độ chính xác Val Clean $\le 0{,}4\%$. Tối ưu 12 trials Optuna với hàm loss \emph{Weighted CE + Clean-Gipformer R-Drop KL Consistency} và cổng cứng \textbf{7/7 \code{cap\_cuu}} chọn trial \#0 (Composite Val F1 = \textbf{0,9263}, \code{lr} = $3{,}47\cdot10^{-5}$, \code{rdrop\_alpha} = 0,16, \code{t2\_ratio} = 0,40, \code{label\_smoothing} = 0,068). Temperature Scaling đạt $T = 0{,}7415$ và ngưỡng tin cậy tối ưu giảm từ 0,85 (v3.0) về \textbf{0,50}, nâng \code{val\_macro\_f1\_with\_threshold} lên \textbf{0,9460} mà vẫn giữ 7/7 \code{cap\_cuu}.
+
+\hinh{nlu/03_threshold_calibration.png}{0.95}{Đường cong hiệu chỉnh Temperature Scaling ($T = 0{,}7415$) và quét ngưỡng OOD (\code{conf\_threshold = 0,50}) của PhoBERT NLU v3.1.}{fig:nlu3-thr}
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Đối chiếu 4 chiều STT + NLU trên Held-Out Gold Test ($N=265 \times 5$ tầng, Accuracy / Macro-F1).}
+\label{tab:nlu-v3-4way}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X c c c c}
+\toprule
+Tầng đầu vào & \makecell{PhoASR v2\\+ v2} & \makecell{Gip-INT8\\+ v2} & \makecell{Gip-INT8\\+ v3} & \makecell{\textbf{Gip-INT8}\\\textbf{+ v3.1}} \\
+\midrule
+\code{gt\_clean} (WER 0\%) & \textbf{99,25\%} / \textbf{99,35\%} & \textbf{99,25\%} / \textbf{99,35\%} & 98,11\% / 99,07\% & 98,87\% / 99,33\% \\
+\code{clean\_1m} & \textbf{98,87\%} / \textbf{98,91\%} & 97,36\% / 97,11\% & 97,36\% / 97,82\% & 97,36\% / 97,43\% \\
+\code{babble\_20dB\_1m} & \textbf{98,49\%} / \textbf{98,42\%} & 97,36\% / 97,29\% & 97,36\% / 97,57\% & 97,74\% / 97,59\% \\
+\code{babble\_10dB\_2m} & 93,21\% / 93,24\% & \textbf{98,11\%} / 97,72\% & 96,98\% / 97,51\% & 97,74\% / \textbf{97,86\%} \\
+\code{babble\_5dB\_3m} & 36,23\% / 35,53\% & 44,53\% / 42,92\% & 45,66\% / 44,12\% & \textbf{46,04\%} / \textbf{45,49\%} \\
+\midrule
+\code{cap\_cuu} @ 10~dB & 88,9\% & — & — & \textbf{100,0\%} \\
+OOD \code{unknown} recall & 52,38\% & 52,38\% & \textbf{71,43\%} & \textbf{71,43\%} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trên Gold Test, \code{Gipformer INT8 + PhoBERT v3.1} vượt \code{PhoASR + v2} \textbf{+4,53~pp Acc / +4,62~pp F1} tại \code{babble\_10dB\_2m} (đạt 100\% \code{cap\_cuu}), \textbf{+9,81~pp Acc} tại \code{babble\_5dB\_3m} (tăng từ chối an toàn các mảnh nát từ 0,38\% lên 10,19\%), và \textbf{+19,05~pp} trên tập OOD độc lập. Trên kiểm định chéo \textbf{5-fold speaker-grouped CV} (18 người nói ngoài Test, 1.201 mẫu), bộ đôi đạt \textbf{99,58\% $\pm$ 0,45\%} trên Clean 1~m và \textbf{99,18\% $\pm$ 1,23\%} trên \code{babble\_10dB\_2m} (\textbf{+5,15~pp}, độ lệch chuẩn giảm 2,1 lần so với \code{PhoASR + v2} 94,03\% $\pm$ 2,57\%).
+
+\hinh{nlu/06_four_way_gold_test_comparison.png}{0.95}{So sánh 4 chiều STT + NLU trên Held-Out Gold Test ($N=265$).}{fig:nlu3-4way}
+
+Về triển khai cạnh, mô hình được lượng tử hóa sang \code{onnx/model.int8.onnx} (\textbf{129,56~MiB}) và phát hành công khai tại \code{TDV/PhoBERT-base-v2-hospital-nlu-v3}. Tổng dung lượng toàn chuỗi \textbf{STT + NLU chỉ khoảng 201,3~MiB} (71,77~MB Gipformer INT8 + 129,56~MiB PhoBERT INT8), chạy hoàn toàn trên CPU với \textbf{0~MB VRAM} — nhẹ hơn khoảng 5 lần so với stack \code{PhoASR + PhoBERT v2} ($\sim$1,02~GB / $\sim$1,6~GB VRAM). Trong \path{sim_vision/python/nlu/config.py} và \path{phobert_intent.py} (commit \code{14863a2}), hệ thống ưu tiên tự động nạp bản \code{v3 ONNX INT8} trước bản v2 và bản legacy.
+
+\hinh{nlu/07_cv_ood_footprint.png}{0.95}{Tổng hợp 5-fold speaker CV, khả năng từ chối OOD unknown và dung lượng triển khai cạnh của chuỗi Gipformer INT8 + PhoBERT v3.1 ONNX.}{fig:nlu3-cv-ood}
+
 \section{End-to-end với robot}
 
-Ghép LoRA v2, NLU v2 và dialogue policy, so cặp action và target với nhãn Gold trên 265 câu:
+Trên mốc trước đó (\code{LoRA v2 + NLU v2 + dialogue policy} trên RTX~4060), so cặp action và target với nhãn Gold trên 265 câu cho kết quả:
 
 \begin{table}[H]
 \centering\small
-\caption{Độ chính xác của cặp action và target, cùng end-to-end latency trên RTX 4060.}
+\caption{Độ chính xác của cặp action và target, cùng end-to-end latency của mốc PhoASR LoRA v2 + NLU v2 trên RTX 4060.}
 \label{tab:e2e}
 \begin{tabular}{l c c}
 \toprule
@@ -192,10 +236,10 @@ Babble 10 dB, 2 m & 93,21\% & 672 ms \\
 \end{tabular}
 \end{table}
 
-Bản thân PhoBERT chỉ mất 9 tới 31 ms. Tổng end-to-end latency từ 455 tới 672 ms, thấp hơn nhiều so với 1.212 ms của lần chạy end-to-end ban đầu. Tuy nhiên hai lần đo dùng hardware khác nhau, Apple MPS và RTX 4060, nên chỉ nên so trên cùng một máy.
+Bản thân PhoBERT chỉ mất 9 tới 31 ms. Tổng end-to-end latency từ 455 tới 672 ms, thấp hơn nhiều so với 1.212 ms của lần chạy end-to-end ban đầu (Apple MPS). Khi chuyển sang stack mặc định mới \code{Gipformer-1.5 INT8 + PhoBERT v3.1 ONNX} chạy CPU (0~MB VRAM), độ trễ STT giảm từ 292~ms xuống $\sim$62~ms P50 (nhanh hơn 4,7 lần so với GPU \code{PhoASR}), độ chính xác intent ở \code{babble\_10dB\_2m} tăng từ 93,21\% lên \textbf{97,74\%} (100\% \code{cap\_cuu}) và từ chối OOD tăng từ 52,38\% lên \textbf{71,43\%}, đồng thời giải phóng toàn bộ GPU VRAM cho \code{YOLO26} và Godot.
 
-\hinh{nlu/04_e2e_robot_policy_and_latency.png}{0.95}{Action accuracy và end-to-end latency theo điều kiện âm học.}{fig:e2e}
+\hinh{nlu/04_e2e_robot_policy_and_latency.png}{0.95}{Action accuracy và end-to-end latency theo điều kiện âm học (mốc LoRA v2 + NLU v2 trên RTX 4060).}{fig:e2e}
 
 \section{Hạn chế}
 
-Ở mức babble noise 5 dB cách 3 m, mọi phương án chỉ đạt khoảng 35\%, vì lỗi đã nằm ở ASR. Dữ liệu giọng trẻ em và người cao tuổi còn rất ít. Các phép đo dùng tiếng ồn mô phỏng, chưa có bộ thu âm thật bằng micro của robot trong bệnh viện.
+Trên toàn bộ 4 người lớn chưa thấy trong Gold Test (\textbf{240/240 = 100,0\%}), bộ đôi \code{Gipformer INT8 + PhoBERT v3.1} không mắc lỗi nào ở cả \code{gt\_clean}, \code{clean\_1m} lẫn \code{babble\_10dB\_2m}. Toàn bộ 6/6 lỗi còn lại ở \code{10dB\_2m} đều rơi vào giọng bé gái 10 tuổi \code{Phuong\_Uyen\_Nu\_10} và xuất phát từ lỗi giải mã âm học nặng của Gipformer-v2 (trần âm học). Ở mức cực nhiễu \code{babble\_5dB\_3m}, accuracy đã tăng lên 46,04\% (từ 36,23\%) nhưng vẫn chưa đủ để vận hành tự động không hỏi lại. Hướng cải thiện trực tiếp là huấn luyện lại \code{Gipformer v2.1} (giảm cường độ \code{pitch\_shift} tổng hợp) và bổ sung thu âm thật bằng micro robot trong bệnh viện.

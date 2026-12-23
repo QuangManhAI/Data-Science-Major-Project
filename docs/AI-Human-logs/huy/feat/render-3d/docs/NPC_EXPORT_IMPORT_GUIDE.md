@@ -6,6 +6,8 @@
 
 ---
 
+[STATUS: ACTIVE]
+
 ## 1. Cấu trúc Thư mục Liên quan đến NPC (Tổng thể Repo)
 
 ```text

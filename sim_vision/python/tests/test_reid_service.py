@@ -96,3 +96,37 @@ def test_build_detections_faces_optional():
     msg["faces"] = True
     assert wants_faces(json.dumps(msg))
     assert not wants_faces("abc")
+
+
+def test_face_model_downscales_and_caches_input_size():
+    from identity.models import FaceModel
+
+    class MockDet:
+        def __init__(self):
+            self.sizes = []
+            self.shapes = []
+
+        def setInputSize(self, sz):
+            self.sizes.append(sz)
+
+        def detect(self, img):
+            self.shapes.append(img.shape[:2])
+            row = np.array([50.0, 40.0, 20.0, 30.0] + [60.0, 50.0] * 5 + [0.95], dtype=np.float32)
+            return 1, np.array([row], dtype=np.float32)
+
+    fm = object.__new__(FaceModel)
+    fm.det = MockDet()
+    fm.max_dim = 640
+    fm._last_size = (320, 320)
+
+    frame = np.zeros((960, 1280, 3), dtype=np.uint8)
+    faces1 = fm.detect(frame)
+    faces2 = fm.detect(frame)
+
+    assert fm.det.shapes == [(480, 640), (480, 640)]
+    assert fm.det.sizes == [(640, 480)]
+    assert len(faces1) == 1 and len(faces2) == 1
+    assert faces1[0].box == pytest.approx((100.0, 80.0, 40.0, 60.0))
+    assert faces1[0].raw[0] == pytest.approx(100.0)
+    assert faces1[0].raw[4] == pytest.approx(120.0)
+    assert faces1[0].raw[5] == pytest.approx(100.0)

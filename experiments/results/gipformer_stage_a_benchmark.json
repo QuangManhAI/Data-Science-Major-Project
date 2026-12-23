@@ -1,0 +1,3026 @@
+{
+  "dataset_id": "TDV/robo-helper-hospital-vi-asr",
+  "cpu_threads": 4,
+  "cuda_device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "n_val": 255,
+  "n_test": 265,
+  "hotwords": [
+    "CẤP CỨU",
+    "TIM MẠCH",
+    "TAI MŨI HỌNG",
+    "DA LIỄU",
+    "CƠ XƯƠNG KHỚP",
+    "NỘI TỔNG QUÁT",
+    "RĂNG HÀM MẶT",
+    "KHOA NHI",
+    "KHOA SẢN",
+    "BẢO HIỂM Y TẾ",
+    "ĐĂNG KÝ KHÁM",
+    "QUẦY THU NGÂN",
+    "CHỤP CỘNG HƯỞNG TỪ",
+    "NHÀ THUỐC",
+    "THANG MÁY",
+    "NHÀ VỆ SINH",
+    "TIẾP ĐÓN",
+    "XÉT NGHIỆM",
+    "XE LĂN",
+    "KHOA TIM"
+  ],
+  "models": {
+    "gipformer15_base_fp32": {
+      "family": "gipformer",
+      "description": "g-group-ai-lab/gipformer1.5-68M-rnnt FP32 ONNX (CPU modified_beam_search beam=4)",
+      "disk_size_mb": 257.83,
+      "vram_peak_mb": 0.0,
+      "composite_val_wer_pct": 21.57,
+      "validation": {
+        "clean_1m": {
+          "n": 255,
+          "wer_pct": 8.78,
+          "cer_pct": 4.53,
+          "exact_match_pct": 64.31,
+          "p50_latency_ms": 87.04,
+          "mean_latency_ms": 90.84,
+          "p95_latency_ms": 136.89,
+          "avg_rtf": 0.0321,
+          "by_mode": {
+            "n": {
+              "n": 110,
+              "wer_pct": 10.34,
+              "cer_pct": 5.44,
+              "exact_match_pct": 59.09
+            },
+            "r": {
+              "n": 145,
+              "wer_pct": 7.58,
+              "cer_pct": 3.84,
+              "exact_match_pct": 68.28
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 1.28,
+              "cer_pct": 0.96,
+              "exact_match_pct": 90.0
+            },
+            "Nam": {
+              "n": 140,
+              "wer_pct": 5.25,
+              "cer_pct": 2.62,
+              "exact_match_pct": 78.57
+            },
+            "Trung": {
+              "n": 80,
+              "wer_pct": 16.14,
+              "cer_pct": 8.39,
+              "exact_match_pct": 31.25
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 4.74,
+              "cer_pct": 3.06,
+              "exact_match_pct": 80.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_30_M30": {
+              "n": 70,
+              "wer_pct": 6.54,
+              "cer_pct": 3.11,
+              "exact_match_pct": 72.86
+            },
+            "Le_Ha_Nam_50_M50": {
+              "n": 10,
+              "wer_pct": 1.28,
+              "cer_pct": 0.96,
+              "exact_match_pct": 90.0
+            },
+            "Le_Ha_Nu_20_B1": {
+              "n": 80,
+              "wer_pct": 16.14,
+              "cer_pct": 8.39,
+              "exact_match_pct": 31.25
+            },
+            "Le_Ha_Nu_30_F30_01": {
+              "n": 70,
+              "wer_pct": 3.95,
+              "cer_pct": 2.12,
+              "exact_match_pct": 84.29
+            },
+            "Phuong_Uyen_Nam_10": {
+              "n": 25,
+              "wer_pct": 4.74,
+              "cer_pct": 3.06,
+              "exact_match_pct": 80.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 79.61,
+            "intent_vs_transcript_nlu_pct": 90.98,
+            "policy_vs_transcript_nlu_pct": 90.2,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 7
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 96.47,
+            "intent_vs_transcript_nlu_pct": 97.25,
+            "policy_vs_transcript_nlu_pct": 95.29,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 7
+          }
+        },
+        "babble_10dB_2m": {
+          "n": 255,
+          "wer_pct": 34.37,
+          "cer_pct": 24.52,
+          "exact_match_pct": 23.53,
+          "p50_latency_ms": 80.13,
+          "mean_latency_ms": 83.12,
+          "p95_latency_ms": 125.75,
+          "avg_rtf": 0.0293,
+          "by_mode": {
+            "n": {
+              "n": 110,
+              "wer_pct": 34.09,
+              "cer_pct": 23.13,
+              "exact_match_pct": 20.91
+            },
+            "r": {
+              "n": 145,
+              "wer_pct": 34.58,
+              "cer_pct": 25.59,
+              "exact_match_pct": 25.52
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 14.1,
+              "cer_pct": 9.65,
+              "exact_match_pct": 60.0
+            },
+            "Nam": {
+              "n": 140,
+              "wer_pct": 27.39,
+              "cer_pct": 19.25,
+              "exact_match_pct": 30.0
+            },
+            "Trung": {
+              "n": 80,
+              "wer_pct": 37.75,
+              "cer_pct": 25.67,
+              "exact_match_pct": 15.0
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 69.47,
+              "cer_pct": 56.59,
+              "exact_match_pct": 0.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_30_M30": {
+              "n": 70,
+              "wer_pct": 22.24,
+              "cer_pct": 15.32,
+              "exact_match_pct": 37.14
+            },
+            "Le_Ha_Nam_50_M50": {
+              "n": 10,
+              "wer_pct": 14.1,
+              "cer_pct": 9.65,
+              "exact_match_pct": 60.0
+            },
+            "Le_Ha_Nu_20_B1": {
+              "n": 80,
+              "wer_pct": 37.75,
+              "cer_pct": 25.67,
+              "exact_match_pct": 15.0
+            },
+            "Le_Ha_Nu_30_F30_01": {
+              "n": 70,
+              "wer_pct": 32.58,
+              "cer_pct": 23.23,
+              "exact_match_pct": 22.86
+            },
+            "Phuong_Uyen_Nam_10": {
+              "n": 25,
+              "wer_pct": 69.47,
+              "cer_pct": 56.59,
+              "exact_match_pct": 0.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 58.04,
+            "intent_vs_transcript_nlu_pct": 66.27,
+            "policy_vs_transcript_nlu_pct": 67.06,
+            "cap_cuu_recall_pct": 57.14,
+            "cap_cuu_hits": 4,
+            "cap_cuu_total": 7
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 81.57,
+            "intent_vs_transcript_nlu_pct": 81.57,
+            "policy_vs_transcript_nlu_pct": 76.08,
+            "cap_cuu_recall_pct": 71.43,
+            "cap_cuu_hits": 5,
+            "cap_cuu_total": 7
+          }
+        }
+      },
+      "test": {
+        "clean_1m": {
+          "n": 265,
+          "wer_pct": 4.06,
+          "cer_pct": 1.98,
+          "exact_match_pct": 75.85,
+          "p50_latency_ms": 73.82,
+          "mean_latency_ms": 79.16,
+          "p95_latency_ms": 120.3,
+          "avg_rtf": 0.0295,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 4.56,
+              "cer_pct": 2.12,
+              "exact_match_pct": 73.28
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 3.67,
+              "cer_pct": 1.86,
+              "exact_match_pct": 77.85
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 3.49,
+              "cer_pct": 2.92,
+              "exact_match_pct": 80.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 3.34,
+              "cer_pct": 1.36,
+              "exact_match_pct": 77.5
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 4.48,
+              "cer_pct": 2.27,
+              "exact_match_pct": 77.14
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 8.38,
+              "cer_pct": 5.2,
+              "exact_match_pct": 60.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 0.9,
+              "cer_pct": 0.33,
+              "exact_match_pct": 92.5
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 5.65,
+              "cer_pct": 2.39,
+              "exact_match_pct": 62.5
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 4.48,
+              "cer_pct": 2.27,
+              "exact_match_pct": 77.14
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 3.49,
+              "cer_pct": 2.92,
+              "exact_match_pct": 80.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 8.38,
+              "cer_pct": 5.2,
+              "exact_match_pct": 60.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 90.19,
+            "intent_vs_transcript_nlu_pct": 95.85,
+            "policy_vs_transcript_nlu_pct": 96.23,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 99.25,
+            "intent_vs_transcript_nlu_pct": 100.0,
+            "policy_vs_transcript_nlu_pct": 96.98,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_20dB_1m": {
+          "n": 265,
+          "wer_pct": 4.61,
+          "cer_pct": 2.67,
+          "exact_match_pct": 73.21,
+          "p50_latency_ms": 70.94,
+          "mean_latency_ms": 75.4,
+          "p95_latency_ms": 117.01,
+          "avg_rtf": 0.0281,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 5.08,
+              "cer_pct": 2.77,
+              "exact_match_pct": 70.69
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 4.24,
+              "cer_pct": 2.6,
+              "exact_match_pct": 75.17
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 8.14,
+              "cer_pct": 8.45,
+              "exact_match_pct": 70.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 3.85,
+              "cer_pct": 1.89,
+              "exact_match_pct": 75.0
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 3.92,
+              "cer_pct": 2.23,
+              "exact_match_pct": 77.14
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 10.47,
+              "cer_pct": 7.07,
+              "exact_match_pct": 52.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 1.2,
+              "cer_pct": 0.62,
+              "exact_match_pct": 90.0
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 6.36,
+              "cer_pct": 3.15,
+              "exact_match_pct": 60.0
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 3.92,
+              "cer_pct": 2.23,
+              "exact_match_pct": 77.14
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 8.14,
+              "cer_pct": 8.45,
+              "exact_match_pct": 70.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 10.47,
+              "cer_pct": 7.07,
+              "exact_match_pct": 52.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 90.57,
+            "intent_vs_transcript_nlu_pct": 96.23,
+            "policy_vs_transcript_nlu_pct": 96.6,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 98.87,
+            "intent_vs_transcript_nlu_pct": 99.62,
+            "policy_vs_transcript_nlu_pct": 97.36,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_10dB_2m": {
+          "n": 265,
+          "wer_pct": 25.48,
+          "cer_pct": 19.57,
+          "exact_match_pct": 36.98,
+          "p50_latency_ms": 71.78,
+          "mean_latency_ms": 77.2,
+          "p95_latency_ms": 118.53,
+          "avg_rtf": 0.0288,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 21.97,
+              "cer_pct": 16.24,
+              "exact_match_pct": 39.66
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 28.24,
+              "cer_pct": 22.2,
+              "exact_match_pct": 34.9
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 37.21,
+              "cer_pct": 30.61,
+              "exact_match_pct": 10.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 15.11,
+              "cer_pct": 10.78,
+              "exact_match_pct": 49.38
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 32.09,
+              "cer_pct": 24.58,
+              "exact_match_pct": 24.29
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 76.44,
+              "cer_pct": 64.67,
+              "exact_match_pct": 4.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 2.84,
+              "cer_pct": 1.71,
+              "exact_match_pct": 82.5
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 26.69,
+              "cer_pct": 19.81,
+              "exact_match_pct": 16.25
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 32.09,
+              "cer_pct": 24.58,
+              "exact_match_pct": 24.29
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 37.21,
+              "cer_pct": 30.61,
+              "exact_match_pct": 10.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 76.44,
+              "cer_pct": 64.67,
+              "exact_match_pct": 4.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 72.08,
+            "intent_vs_transcript_nlu_pct": 76.6,
+            "policy_vs_transcript_nlu_pct": 79.62,
+            "cap_cuu_recall_pct": 77.78,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 84.15,
+            "intent_vs_transcript_nlu_pct": 84.53,
+            "policy_vs_transcript_nlu_pct": 83.4,
+            "cap_cuu_recall_pct": 77.78,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_5dB_3m": {
+          "n": 265,
+          "wer_pct": 88.13,
+          "cer_pct": 73.12,
+          "exact_match_pct": 3.4,
+          "p50_latency_ms": 71.38,
+          "mean_latency_ms": 76.51,
+          "p95_latency_ms": 113.98,
+          "avg_rtf": 0.0286,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 84.77,
+              "cer_pct": 71.44,
+              "exact_match_pct": 4.31
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 90.78,
+              "cer_pct": 74.45,
+              "exact_match_pct": 2.68
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 131.4,
+              "cer_pct": 106.71,
+              "exact_match_pct": 0.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 78.21,
+              "cer_pct": 64.89,
+              "exact_match_pct": 5.62
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 101.49,
+              "cer_pct": 84.74,
+              "exact_match_pct": 0.0
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 102.62,
+              "cer_pct": 84.8,
+              "exact_match_pct": 0.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 53.06,
+              "cer_pct": 43.45,
+              "exact_match_pct": 11.25
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 101.98,
+              "cer_pct": 86.24,
+              "exact_match_pct": 0.0
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 101.49,
+              "cer_pct": 84.74,
+              "exact_match_pct": 0.0
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 131.4,
+              "cer_pct": 106.71,
+              "exact_match_pct": 0.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 102.62,
+              "cer_pct": 84.8,
+              "exact_match_pct": 0.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 20.75,
+            "intent_vs_transcript_nlu_pct": 23.4,
+            "policy_vs_transcript_nlu_pct": 26.04,
+            "cap_cuu_recall_pct": 11.11,
+            "cap_cuu_hits": 1,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 23.77,
+            "intent_vs_transcript_nlu_pct": 23.77,
+            "policy_vs_transcript_nlu_pct": 30.19,
+            "cap_cuu_recall_pct": 22.22,
+            "cap_cuu_hits": 2,
+            "cap_cuu_total": 9
+          }
+        }
+      }
+    },
+    "gipformer15_base_int8": {
+      "family": "gipformer",
+      "description": "g-group-ai-lab/gipformer1.5-68M-rnnt INT8 ONNX (CPU modified_beam_search beam=4)",
+      "disk_size_mb": 69.85,
+      "vram_peak_mb": 0.0,
+      "composite_val_wer_pct": 22.93,
+      "validation": {
+        "clean_1m": {
+          "n": 255,
+          "wer_pct": 8.93,
+          "cer_pct": 4.52,
+          "exact_match_pct": 61.96,
+          "p50_latency_ms": 61.19,
+          "mean_latency_ms": 63.38,
+          "p95_latency_ms": 95.86,
+          "avg_rtf": 0.0224,
+          "by_mode": {
+            "n": {
+              "n": 110,
+              "wer_pct": 10.45,
+              "cer_pct": 5.61,
+              "exact_match_pct": 57.27
+            },
+            "r": {
+              "n": 145,
+              "wer_pct": 7.75,
+              "cer_pct": 3.69,
+              "exact_match_pct": 65.52
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 1.28,
+              "cer_pct": 0.96,
+              "exact_match_pct": 90.0
+            },
+            "Nam": {
+              "n": 140,
+              "wer_pct": 5.44,
+              "cer_pct": 2.5,
+              "exact_match_pct": 75.0
+            },
+            "Trung": {
+              "n": 80,
+              "wer_pct": 15.85,
+              "cer_pct": 8.35,
+              "exact_match_pct": 33.75
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 6.32,
+              "cer_pct": 3.73,
+              "exact_match_pct": 68.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_30_M30": {
+              "n": 70,
+              "wer_pct": 6.92,
+              "cer_pct": 3.25,
+              "exact_match_pct": 70.0
+            },
+            "Le_Ha_Nam_50_M50": {
+              "n": 10,
+              "wer_pct": 1.28,
+              "cer_pct": 0.96,
+              "exact_match_pct": 90.0
+            },
+            "Le_Ha_Nu_20_B1": {
+              "n": 80,
+              "wer_pct": 15.85,
+              "cer_pct": 8.35,
+              "exact_match_pct": 33.75
+            },
+            "Le_Ha_Nu_30_F30_01": {
+              "n": 70,
+              "wer_pct": 3.95,
+              "cer_pct": 1.74,
+              "exact_match_pct": 80.0
+            },
+            "Phuong_Uyen_Nam_10": {
+              "n": 25,
+              "wer_pct": 6.32,
+              "cer_pct": 3.73,
+              "exact_match_pct": 68.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 78.04,
+            "intent_vs_transcript_nlu_pct": 89.41,
+            "policy_vs_transcript_nlu_pct": 89.02,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 7
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 96.47,
+            "intent_vs_transcript_nlu_pct": 97.25,
+            "policy_vs_transcript_nlu_pct": 94.9,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 7
+          }
+        },
+        "babble_10dB_2m": {
+          "n": 255,
+          "wer_pct": 36.93,
+          "cer_pct": 26.32,
+          "exact_match_pct": 23.14,
+          "p50_latency_ms": 61.69,
+          "mean_latency_ms": 62.76,
+          "p95_latency_ms": 91.93,
+          "avg_rtf": 0.0222,
+          "by_mode": {
+            "n": {
+              "n": 110,
+              "wer_pct": 36.7,
+              "cer_pct": 25.51,
+              "exact_match_pct": 21.82
+            },
+            "r": {
+              "n": 145,
+              "wer_pct": 37.11,
+              "cer_pct": 26.95,
+              "exact_match_pct": 24.14
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 17.95,
+              "cer_pct": 13.5,
+              "exact_match_pct": 60.0
+            },
+            "Nam": {
+              "n": 140,
+              "wer_pct": 30.02,
+              "cer_pct": 21.16,
+              "exact_match_pct": 29.29
+            },
+            "Trung": {
+              "n": 80,
+              "wer_pct": 39.34,
+              "cer_pct": 26.71,
+              "exact_match_pct": 15.0
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 74.74,
+              "cer_pct": 59.65,
+              "exact_match_pct": 0.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_30_M30": {
+              "n": 70,
+              "wer_pct": 23.93,
+              "cer_pct": 16.25,
+              "exact_match_pct": 37.14
+            },
+            "Le_Ha_Nam_50_M50": {
+              "n": 10,
+              "wer_pct": 17.95,
+              "cer_pct": 13.5,
+              "exact_match_pct": 60.0
+            },
+            "Le_Ha_Nu_20_B1": {
+              "n": 80,
+              "wer_pct": 39.34,
+              "cer_pct": 26.71,
+              "exact_match_pct": 15.0
+            },
+            "Le_Ha_Nu_30_F30_01": {
+              "n": 70,
+              "wer_pct": 36.16,
+              "cer_pct": 26.14,
+              "exact_match_pct": 21.43
+            },
+            "Phuong_Uyen_Nam_10": {
+              "n": 25,
+              "wer_pct": 74.74,
+              "cer_pct": 59.65,
+              "exact_match_pct": 0.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 55.69,
+            "intent_vs_transcript_nlu_pct": 63.53,
+            "policy_vs_transcript_nlu_pct": 65.88,
+            "cap_cuu_recall_pct": 57.14,
+            "cap_cuu_hits": 4,
+            "cap_cuu_total": 7
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 78.82,
+            "intent_vs_transcript_nlu_pct": 78.82,
+            "policy_vs_transcript_nlu_pct": 75.69,
+            "cap_cuu_recall_pct": 57.14,
+            "cap_cuu_hits": 4,
+            "cap_cuu_total": 7
+          }
+        }
+      },
+      "test": {
+        "clean_1m": {
+          "n": 265,
+          "wer_pct": 3.74,
+          "cer_pct": 1.9,
+          "exact_match_pct": 75.85,
+          "p50_latency_ms": 57.18,
+          "mean_latency_ms": 61.19,
+          "p95_latency_ms": 95.52,
+          "avg_rtf": 0.0228,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 3.73,
+              "cer_pct": 1.71,
+              "exact_match_pct": 77.59
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 3.76,
+              "cer_pct": 2.04,
+              "exact_match_pct": 74.5
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 3.49,
+              "cer_pct": 2.92,
+              "exact_match_pct": 80.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 2.69,
+              "cer_pct": 1.22,
+              "exact_match_pct": 80.0
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 4.85,
+              "cer_pct": 2.37,
+              "exact_match_pct": 72.86
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 8.38,
+              "cer_pct": 5.07,
+              "exact_match_pct": 56.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 0.75,
+              "cer_pct": 0.36,
+              "exact_match_pct": 93.75
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 4.52,
+              "cer_pct": 2.06,
+              "exact_match_pct": 66.25
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 4.85,
+              "cer_pct": 2.37,
+              "exact_match_pct": 72.86
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 3.49,
+              "cer_pct": 2.92,
+              "exact_match_pct": 80.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 8.38,
+              "cer_pct": 5.07,
+              "exact_match_pct": 56.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 90.57,
+            "intent_vs_transcript_nlu_pct": 96.23,
+            "policy_vs_transcript_nlu_pct": 95.85,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 99.25,
+            "intent_vs_transcript_nlu_pct": 100.0,
+            "policy_vs_transcript_nlu_pct": 96.23,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_20dB_1m": {
+          "n": 265,
+          "wer_pct": 4.52,
+          "cer_pct": 2.6,
+          "exact_match_pct": 72.83,
+          "p50_latency_ms": 58.92,
+          "mean_latency_ms": 62.3,
+          "p95_latency_ms": 95.67,
+          "avg_rtf": 0.0233,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 4.35,
+              "cer_pct": 2.35,
+              "exact_match_pct": 72.41
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 4.65,
+              "cer_pct": 2.8,
+              "exact_match_pct": 73.15
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 8.14,
+              "cer_pct": 8.45,
+              "exact_match_pct": 70.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 3.05,
+              "cer_pct": 1.49,
+              "exact_match_pct": 76.88
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 4.29,
+              "cer_pct": 2.27,
+              "exact_match_pct": 75.71
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 14.14,
+              "cer_pct": 9.07,
+              "exact_match_pct": 40.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 1.2,
+              "cer_pct": 0.69,
+              "exact_match_pct": 90.0
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 4.8,
+              "cer_pct": 2.28,
+              "exact_match_pct": 63.75
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 4.29,
+              "cer_pct": 2.27,
+              "exact_match_pct": 75.71
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 8.14,
+              "cer_pct": 8.45,
+              "exact_match_pct": 70.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 14.14,
+              "cer_pct": 9.07,
+              "exact_match_pct": 40.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 89.81,
+            "intent_vs_transcript_nlu_pct": 95.09,
+            "policy_vs_transcript_nlu_pct": 94.72,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 98.49,
+            "intent_vs_transcript_nlu_pct": 98.87,
+            "policy_vs_transcript_nlu_pct": 95.85,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_10dB_2m": {
+          "n": 265,
+          "wer_pct": 26.89,
+          "cer_pct": 20.51,
+          "exact_match_pct": 33.58,
+          "p50_latency_ms": 57.13,
+          "mean_latency_ms": 61.09,
+          "p95_latency_ms": 95.99,
+          "avg_rtf": 0.0228,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 23.94,
+              "cer_pct": 17.49,
+              "exact_match_pct": 35.34
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 29.22,
+              "cer_pct": 22.89,
+              "exact_match_pct": 32.21
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 44.19,
+              "cer_pct": 34.99,
+              "exact_match_pct": 10.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 16.05,
+              "cer_pct": 11.56,
+              "exact_match_pct": 43.75
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 35.45,
+              "cer_pct": 27.32,
+              "exact_match_pct": 24.29
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 73.3,
+              "cer_pct": 60.0,
+              "exact_match_pct": 4.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 4.04,
+              "cer_pct": 2.58,
+              "exact_match_pct": 73.75
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 27.4,
+              "cer_pct": 20.5,
+              "exact_match_pct": 13.75
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 35.45,
+              "cer_pct": 27.32,
+              "exact_match_pct": 24.29
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 44.19,
+              "cer_pct": 34.99,
+              "exact_match_pct": 10.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 73.3,
+              "cer_pct": 60.0,
+              "exact_match_pct": 4.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 70.94,
+            "intent_vs_transcript_nlu_pct": 75.09,
+            "policy_vs_transcript_nlu_pct": 76.98,
+            "cap_cuu_recall_pct": 77.78,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 81.51,
+            "intent_vs_transcript_nlu_pct": 81.13,
+            "policy_vs_transcript_nlu_pct": 79.62,
+            "cap_cuu_recall_pct": 77.78,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_5dB_3m": {
+          "n": 265,
+          "wer_pct": 96.35,
+          "cer_pct": 78.26,
+          "exact_match_pct": 1.89,
+          "p50_latency_ms": 54.66,
+          "mean_latency_ms": 58.54,
+          "p95_latency_ms": 91.28,
+          "avg_rtf": 0.0218,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 91.09,
+              "cer_pct": 74.55,
+              "exact_match_pct": 2.59
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 100.49,
+              "cer_pct": 81.19,
+              "exact_match_pct": 1.34
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 160.47,
+              "cer_pct": 127.99,
+              "exact_match_pct": 0.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 83.3,
+              "cer_pct": 67.58,
+              "exact_match_pct": 3.12
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 113.62,
+              "cer_pct": 92.72,
+              "exact_match_pct": 0.0
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 113.09,
+              "cer_pct": 92.4,
+              "exact_match_pct": 0.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 60.39,
+              "cer_pct": 47.53,
+              "exact_match_pct": 6.25
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 104.94,
+              "cer_pct": 87.54,
+              "exact_match_pct": 0.0
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 113.62,
+              "cer_pct": 92.72,
+              "exact_match_pct": 0.0
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 160.47,
+              "cer_pct": 127.99,
+              "exact_match_pct": 0.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 113.09,
+              "cer_pct": 92.4,
+              "exact_match_pct": 0.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 19.25,
+            "intent_vs_transcript_nlu_pct": 21.89,
+            "policy_vs_transcript_nlu_pct": 23.02,
+            "cap_cuu_recall_pct": 22.22,
+            "cap_cuu_hits": 2,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 22.64,
+            "intent_vs_transcript_nlu_pct": 22.26,
+            "policy_vs_transcript_nlu_pct": 30.57,
+            "cap_cuu_recall_pct": 33.33,
+            "cap_cuu_hits": 3,
+            "cap_cuu_total": 9
+          }
+        }
+      }
+    },
+    "gipformer_v3_zac2026_plain": {
+      "family": "gipformer",
+      "description": "UnternAI/gipformer-v3-vi-zac2026 FP32 ONNX (Plain beam=4)",
+      "disk_size_mb": 259.84,
+      "vram_peak_mb": 0.0,
+      "composite_val_wer_pct": 19.21,
+      "validation": {
+        "clean_1m": {
+          "n": 255,
+          "wer_pct": 7.4,
+          "cer_pct": 4.43,
+          "exact_match_pct": 69.02,
+          "p50_latency_ms": 76.87,
+          "mean_latency_ms": 80.01,
+          "p95_latency_ms": 121.45,
+          "avg_rtf": 0.0282,
+          "by_mode": {
+            "n": {
+              "n": 110,
+              "wer_pct": 8.18,
+              "cer_pct": 4.84,
+              "exact_match_pct": 68.18
+            },
+            "r": {
+              "n": 145,
+              "wer_pct": 6.79,
+              "cer_pct": 4.13,
+              "exact_match_pct": 69.66
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 0.0,
+              "cer_pct": 0.0,
+              "exact_match_pct": 100.0
+            },
+            "Nam": {
+              "n": 140,
+              "wer_pct": 6.0,
+              "cer_pct": 3.78,
+              "exact_match_pct": 80.0
+            },
+            "Trung": {
+              "n": 80,
+              "wer_pct": 10.23,
+              "cer_pct": 5.84,
+              "exact_match_pct": 47.5
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 7.89,
+              "cer_pct": 4.93,
+              "exact_match_pct": 64.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_30_M30": {
+              "n": 70,
+              "wer_pct": 7.85,
+              "cer_pct": 4.97,
+              "exact_match_pct": 77.14
+            },
+            "Le_Ha_Nam_50_M50": {
+              "n": 10,
+              "wer_pct": 0.0,
+              "cer_pct": 0.0,
+              "exact_match_pct": 100.0
+            },
+            "Le_Ha_Nu_20_B1": {
+              "n": 80,
+              "wer_pct": 10.23,
+              "cer_pct": 5.84,
+              "exact_match_pct": 47.5
+            },
+            "Le_Ha_Nu_30_F30_01": {
+              "n": 70,
+              "wer_pct": 4.14,
+              "cer_pct": 2.59,
+              "exact_match_pct": 82.86
+            },
+            "Phuong_Uyen_Nam_10": {
+              "n": 25,
+              "wer_pct": 7.89,
+              "cer_pct": 4.93,
+              "exact_match_pct": 64.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 80.78,
+            "intent_vs_transcript_nlu_pct": 92.16,
+            "policy_vs_transcript_nlu_pct": 90.59,
+            "cap_cuu_recall_pct": 85.71,
+            "cap_cuu_hits": 6,
+            "cap_cuu_total": 7
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 95.29,
+            "intent_vs_transcript_nlu_pct": 96.08,
+            "policy_vs_transcript_nlu_pct": 94.12,
+            "cap_cuu_recall_pct": 85.71,
+            "cap_cuu_hits": 6,
+            "cap_cuu_total": 7
+          }
+        },
+        "babble_10dB_2m": {
+          "n": 255,
+          "wer_pct": 31.02,
+          "cer_pct": 22.15,
+          "exact_match_pct": 28.63,
+          "p50_latency_ms": 78.96,
+          "mean_latency_ms": 80.15,
+          "p95_latency_ms": 120.87,
+          "avg_rtf": 0.0283,
+          "by_mode": {
+            "n": {
+              "n": 110,
+              "wer_pct": 30.8,
+              "cer_pct": 21.1,
+              "exact_match_pct": 25.45
+            },
+            "r": {
+              "n": 145,
+              "wer_pct": 31.18,
+              "cer_pct": 22.95,
+              "exact_match_pct": 31.03
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 12.82,
+              "cer_pct": 9.65,
+              "exact_match_pct": 50.0
+            },
+            "Nam": {
+              "n": 140,
+              "wer_pct": 25.8,
+              "cer_pct": 18.06,
+              "exact_match_pct": 34.29
+            },
+            "Trung": {
+              "n": 80,
+              "wer_pct": 30.84,
+              "cer_pct": 20.69,
+              "exact_match_pct": 23.75
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 68.42,
+              "cer_pct": 55.93,
+              "exact_match_pct": 4.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_30_M30": {
+              "n": 70,
+              "wer_pct": 21.31,
+              "cer_pct": 15.04,
+              "exact_match_pct": 38.57
+            },
+            "Le_Ha_Nam_50_M50": {
+              "n": 10,
+              "wer_pct": 12.82,
+              "cer_pct": 9.65,
+              "exact_match_pct": 50.0
+            },
+            "Le_Ha_Nu_20_B1": {
+              "n": 80,
+              "wer_pct": 30.84,
+              "cer_pct": 20.69,
+              "exact_match_pct": 23.75
+            },
+            "Le_Ha_Nu_30_F30_01": {
+              "n": 70,
+              "wer_pct": 30.32,
+              "cer_pct": 21.11,
+              "exact_match_pct": 30.0
+            },
+            "Phuong_Uyen_Nam_10": {
+              "n": 25,
+              "wer_pct": 68.42,
+              "cer_pct": 55.93,
+              "exact_match_pct": 4.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 60.39,
+            "intent_vs_transcript_nlu_pct": 69.8,
+            "policy_vs_transcript_nlu_pct": 69.8,
+            "cap_cuu_recall_pct": 57.14,
+            "cap_cuu_hits": 4,
+            "cap_cuu_total": 7
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 81.18,
+            "intent_vs_transcript_nlu_pct": 81.18,
+            "policy_vs_transcript_nlu_pct": 76.86,
+            "cap_cuu_recall_pct": 71.43,
+            "cap_cuu_hits": 5,
+            "cap_cuu_total": 7
+          }
+        }
+      },
+      "test": {
+        "clean_1m": {
+          "n": 265,
+          "wer_pct": 3.79,
+          "cer_pct": 2.35,
+          "exact_match_pct": 80.0,
+          "p50_latency_ms": 71.38,
+          "mean_latency_ms": 76.46,
+          "p95_latency_ms": 119.05,
+          "avg_rtf": 0.0285,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 3.73,
+              "cer_pct": 2.33,
+              "exact_match_pct": 81.9
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 3.84,
+              "cer_pct": 2.37,
+              "exact_match_pct": 78.52
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 5.81,
+              "cer_pct": 5.83,
+              "exact_match_pct": 70.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 2.83,
+              "cer_pct": 1.67,
+              "exact_match_pct": 81.88
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 3.92,
+              "cer_pct": 2.37,
+              "exact_match_pct": 87.14
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 9.42,
+              "cer_pct": 5.73,
+              "exact_match_pct": 52.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 0.9,
+              "cer_pct": 0.51,
+              "exact_match_pct": 92.5
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 4.66,
+              "cer_pct": 2.83,
+              "exact_match_pct": 71.25
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 3.92,
+              "cer_pct": 2.37,
+              "exact_match_pct": 87.14
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 5.81,
+              "cer_pct": 5.83,
+              "exact_match_pct": 70.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 9.42,
+              "cer_pct": 5.73,
+              "exact_match_pct": 52.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 91.7,
+            "intent_vs_transcript_nlu_pct": 97.36,
+            "policy_vs_transcript_nlu_pct": 96.98,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 98.49,
+            "intent_vs_transcript_nlu_pct": 99.25,
+            "policy_vs_transcript_nlu_pct": 97.74,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_20dB_1m": {
+          "n": 265,
+          "wer_pct": 4.93,
+          "cer_pct": 2.98,
+          "exact_match_pct": 75.09,
+          "p50_latency_ms": 70.03,
+          "mean_latency_ms": 75.56,
+          "p95_latency_ms": 118.94,
+          "avg_rtf": 0.0282,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 4.35,
+              "cer_pct": 2.56,
+              "exact_match_pct": 77.59
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 5.39,
+              "cer_pct": 3.31,
+              "exact_match_pct": 73.15
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 6.98,
+              "cer_pct": 7.29,
+              "exact_match_pct": 80.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 2.9,
+              "cer_pct": 1.54,
+              "exact_match_pct": 78.75
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 5.6,
+              "cer_pct": 3.39,
+              "exact_match_pct": 80.0
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 16.75,
+              "cer_pct": 10.4,
+              "exact_match_pct": 36.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 1.05,
+              "cer_pct": 0.55,
+              "exact_match_pct": 91.25
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 4.66,
+              "cer_pct": 2.54,
+              "exact_match_pct": 66.25
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 5.6,
+              "cer_pct": 3.39,
+              "exact_match_pct": 80.0
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 6.98,
+              "cer_pct": 7.29,
+              "exact_match_pct": 80.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 16.75,
+              "cer_pct": 10.4,
+              "exact_match_pct": 36.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 89.43,
+            "intent_vs_transcript_nlu_pct": 95.85,
+            "policy_vs_transcript_nlu_pct": 95.09,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 97.36,
+            "intent_vs_transcript_nlu_pct": 97.74,
+            "policy_vs_transcript_nlu_pct": 95.85,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_10dB_2m": {
+          "n": 265,
+          "wer_pct": 22.83,
+          "cer_pct": 17.49,
+          "exact_match_pct": 38.87,
+          "p50_latency_ms": 70.64,
+          "mean_latency_ms": 76.41,
+          "p95_latency_ms": 116.45,
+          "avg_rtf": 0.0285,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 20.1,
+              "cer_pct": 14.49,
+              "exact_match_pct": 39.66
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 24.98,
+              "cer_pct": 19.87,
+              "exact_match_pct": 38.26
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 30.23,
+              "cer_pct": 27.41,
+              "exact_match_pct": 20.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 13.44,
+              "cer_pct": 9.44,
+              "exact_match_pct": 51.88
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 31.34,
+              "cer_pct": 23.1,
+              "exact_match_pct": 25.71
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 63.35,
+              "cer_pct": 56.0,
+              "exact_match_pct": 0.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 2.39,
+              "cer_pct": 1.67,
+              "exact_match_pct": 82.5
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 23.87,
+              "cer_pct": 17.17,
+              "exact_match_pct": 21.25
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 31.34,
+              "cer_pct": 23.1,
+              "exact_match_pct": 25.71
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 30.23,
+              "cer_pct": 27.41,
+              "exact_match_pct": 20.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 63.35,
+              "cer_pct": 56.0,
+              "exact_match_pct": 0.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 71.32,
+            "intent_vs_transcript_nlu_pct": 76.6,
+            "policy_vs_transcript_nlu_pct": 76.6,
+            "cap_cuu_recall_pct": 77.78,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 84.15,
+            "intent_vs_transcript_nlu_pct": 84.15,
+            "policy_vs_transcript_nlu_pct": 81.89,
+            "cap_cuu_recall_pct": 77.78,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_5dB_3m": {
+          "n": 265,
+          "wer_pct": 86.03,
+          "cer_pct": 72.84,
+          "exact_match_pct": 3.02,
+          "p50_latency_ms": 70.93,
+          "mean_latency_ms": 76.53,
+          "p95_latency_ms": 117.46,
+          "avg_rtf": 0.0286,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 83.01,
+              "cer_pct": 70.59,
+              "exact_match_pct": 2.59
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 88.41,
+              "cer_pct": 74.61,
+              "exact_match_pct": 3.36
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 108.14,
+              "cer_pct": 88.63,
+              "exact_match_pct": 0.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 78.58,
+              "cer_pct": 67.11,
+              "exact_match_pct": 4.38
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 97.2,
+              "cer_pct": 81.08,
+              "exact_match_pct": 1.43
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 98.43,
+              "cer_pct": 84.0,
+              "exact_match_pct": 0.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 57.55,
+              "cer_pct": 48.91,
+              "exact_match_pct": 8.75
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 98.45,
+              "cer_pct": 85.22,
+              "exact_match_pct": 0.0
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 97.2,
+              "cer_pct": 81.08,
+              "exact_match_pct": 1.43
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 108.14,
+              "cer_pct": 88.63,
+              "exact_match_pct": 0.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 98.43,
+              "cer_pct": 84.0,
+              "exact_match_pct": 0.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 17.74,
+            "intent_vs_transcript_nlu_pct": 20.38,
+            "policy_vs_transcript_nlu_pct": 21.89,
+            "cap_cuu_recall_pct": 11.11,
+            "cap_cuu_hits": 1,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 23.77,
+            "intent_vs_transcript_nlu_pct": 23.77,
+            "policy_vs_transcript_nlu_pct": 25.66,
+            "cap_cuu_recall_pct": 22.22,
+            "cap_cuu_hits": 2,
+            "cap_cuu_total": 9
+          }
+        }
+      }
+    },
+    "gipformer_v3_zac2026_hotwords": {
+      "family": "gipformer",
+      "description": "UnternAI/gipformer-v3-vi-zac2026 FP32 ONNX (+20 Hospital Hotwords, beam=12, score=2.5)",
+      "disk_size_mb": 259.84,
+      "vram_peak_mb": 0.0,
+      "composite_val_wer_pct": 18.39,
+      "validation": {
+        "clean_1m": {
+          "n": 255,
+          "wer_pct": 6.85,
+          "cer_pct": 4.11,
+          "exact_match_pct": 70.59,
+          "p50_latency_ms": 99.85,
+          "mean_latency_ms": 105.42,
+          "p95_latency_ms": 165.75,
+          "avg_rtf": 0.0372,
+          "by_mode": {
+            "n": {
+              "n": 110,
+              "wer_pct": 7.27,
+              "cer_pct": 4.27,
+              "exact_match_pct": 71.82
+            },
+            "r": {
+              "n": 145,
+              "wer_pct": 6.53,
+              "cer_pct": 3.99,
+              "exact_match_pct": 69.66
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 0.0,
+              "cer_pct": 0.0,
+              "exact_match_pct": 100.0
+            },
+            "Nam": {
+              "n": 140,
+              "wer_pct": 5.44,
+              "cer_pct": 3.36,
+              "exact_match_pct": 80.71
+            },
+            "Trung": {
+              "n": 80,
+              "wer_pct": 9.8,
+              "cer_pct": 5.62,
+              "exact_match_pct": 50.0
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 6.84,
+              "cer_pct": 4.66,
+              "exact_match_pct": 68.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_30_M30": {
+              "n": 70,
+              "wer_pct": 7.48,
+              "cer_pct": 4.78,
+              "exact_match_pct": 77.14
+            },
+            "Le_Ha_Nam_50_M50": {
+              "n": 10,
+              "wer_pct": 0.0,
+              "cer_pct": 0.0,
+              "exact_match_pct": 100.0
+            },
+            "Le_Ha_Nu_20_B1": {
+              "n": 80,
+              "wer_pct": 9.8,
+              "cer_pct": 5.62,
+              "exact_match_pct": 50.0
+            },
+            "Le_Ha_Nu_30_F30_01": {
+              "n": 70,
+              "wer_pct": 3.39,
+              "cer_pct": 1.93,
+              "exact_match_pct": 84.29
+            },
+            "Phuong_Uyen_Nam_10": {
+              "n": 25,
+              "wer_pct": 6.84,
+              "cer_pct": 4.66,
+              "exact_match_pct": 68.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 81.18,
+            "intent_vs_transcript_nlu_pct": 92.55,
+            "policy_vs_transcript_nlu_pct": 91.76,
+            "cap_cuu_recall_pct": 85.71,
+            "cap_cuu_hits": 6,
+            "cap_cuu_total": 7
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 96.47,
+            "intent_vs_transcript_nlu_pct": 97.25,
+            "policy_vs_transcript_nlu_pct": 94.9,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 7
+          }
+        },
+        "babble_10dB_2m": {
+          "n": 255,
+          "wer_pct": 29.93,
+          "cer_pct": 21.34,
+          "exact_match_pct": 31.76,
+          "p50_latency_ms": 105.42,
+          "mean_latency_ms": 110.39,
+          "p95_latency_ms": 170.75,
+          "avg_rtf": 0.039,
+          "by_mode": {
+            "n": {
+              "n": 110,
+              "wer_pct": 30.45,
+              "cer_pct": 20.87,
+              "exact_match_pct": 27.27
+            },
+            "r": {
+              "n": 145,
+              "wer_pct": 29.53,
+              "cer_pct": 21.7,
+              "exact_match_pct": 35.17
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 11.54,
+              "cer_pct": 9.32,
+              "exact_match_pct": 60.0
+            },
+            "Nam": {
+              "n": 140,
+              "wer_pct": 24.77,
+              "cer_pct": 17.36,
+              "exact_match_pct": 39.29
+            },
+            "Trung": {
+              "n": 80,
+              "wer_pct": 30.4,
+              "cer_pct": 20.5,
+              "exact_match_pct": 23.75
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 64.74,
+              "cer_pct": 52.06,
+              "exact_match_pct": 4.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_30_M30": {
+              "n": 70,
+              "wer_pct": 20.0,
+              "cer_pct": 13.93,
+              "exact_match_pct": 44.29
+            },
+            "Le_Ha_Nam_50_M50": {
+              "n": 10,
+              "wer_pct": 11.54,
+              "cer_pct": 9.32,
+              "exact_match_pct": 60.0
+            },
+            "Le_Ha_Nu_20_B1": {
+              "n": 80,
+              "wer_pct": 30.4,
+              "cer_pct": 20.5,
+              "exact_match_pct": 23.75
+            },
+            "Le_Ha_Nu_30_F30_01": {
+              "n": 70,
+              "wer_pct": 29.57,
+              "cer_pct": 20.83,
+              "exact_match_pct": 34.29
+            },
+            "Phuong_Uyen_Nam_10": {
+              "n": 25,
+              "wer_pct": 64.74,
+              "cer_pct": 52.06,
+              "exact_match_pct": 4.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 63.92,
+            "intent_vs_transcript_nlu_pct": 73.33,
+            "policy_vs_transcript_nlu_pct": 74.51,
+            "cap_cuu_recall_pct": 57.14,
+            "cap_cuu_hits": 4,
+            "cap_cuu_total": 7
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 83.14,
+            "intent_vs_transcript_nlu_pct": 83.53,
+            "policy_vs_transcript_nlu_pct": 80.78,
+            "cap_cuu_recall_pct": 71.43,
+            "cap_cuu_hits": 5,
+            "cap_cuu_total": 7
+          }
+        }
+      },
+      "test": {
+        "clean_1m": {
+          "n": 265,
+          "wer_pct": 3.61,
+          "cer_pct": 2.15,
+          "exact_match_pct": 80.0,
+          "p50_latency_ms": 103.87,
+          "mean_latency_ms": 112.97,
+          "p95_latency_ms": 177.34,
+          "avg_rtf": 0.0422,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 3.52,
+              "cer_pct": 2.07,
+              "exact_match_pct": 82.76
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 3.67,
+              "cer_pct": 2.21,
+              "exact_match_pct": 77.85
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 4.65,
+              "cer_pct": 4.66,
+              "exact_match_pct": 80.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 2.54,
+              "cer_pct": 1.34,
+              "exact_match_pct": 82.5
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 3.92,
+              "cer_pct": 2.46,
+              "exact_match_pct": 87.14
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 9.95,
+              "cer_pct": 6.0,
+              "exact_match_pct": 44.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 0.9,
+              "cer_pct": 0.51,
+              "exact_match_pct": 92.5
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 4.1,
+              "cer_pct": 2.17,
+              "exact_match_pct": 72.5
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 3.92,
+              "cer_pct": 2.46,
+              "exact_match_pct": 87.14
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 4.65,
+              "cer_pct": 4.66,
+              "exact_match_pct": 80.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 9.95,
+              "cer_pct": 6.0,
+              "exact_match_pct": 44.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 91.7,
+            "intent_vs_transcript_nlu_pct": 97.36,
+            "policy_vs_transcript_nlu_pct": 97.36,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 98.49,
+            "intent_vs_transcript_nlu_pct": 99.25,
+            "policy_vs_transcript_nlu_pct": 98.11,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_20dB_1m": {
+          "n": 265,
+          "wer_pct": 4.79,
+          "cer_pct": 2.92,
+          "exact_match_pct": 75.09,
+          "p50_latency_ms": 99.53,
+          "mean_latency_ms": 108.53,
+          "p95_latency_ms": 178.4,
+          "avg_rtf": 0.0405,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 3.94,
+              "cer_pct": 2.28,
+              "exact_match_pct": 79.31
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 5.47,
+              "cer_pct": 3.43,
+              "exact_match_pct": 71.81
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 6.98,
+              "cer_pct": 7.29,
+              "exact_match_pct": 80.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 3.05,
+              "cer_pct": 1.6,
+              "exact_match_pct": 77.5
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 5.04,
+              "cer_pct": 3.2,
+              "exact_match_pct": 81.43
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 15.71,
+              "cer_pct": 9.87,
+              "exact_match_pct": 40.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 1.2,
+              "cer_pct": 0.73,
+              "exact_match_pct": 90.0
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 4.8,
+              "cer_pct": 2.46,
+              "exact_match_pct": 65.0
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 5.04,
+              "cer_pct": 3.2,
+              "exact_match_pct": 81.43
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 6.98,
+              "cer_pct": 7.29,
+              "exact_match_pct": 80.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 15.71,
+              "cer_pct": 9.87,
+              "exact_match_pct": 40.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 89.81,
+            "intent_vs_transcript_nlu_pct": 96.23,
+            "policy_vs_transcript_nlu_pct": 95.85,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 97.36,
+            "intent_vs_transcript_nlu_pct": 97.74,
+            "policy_vs_transcript_nlu_pct": 96.23,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_10dB_2m": {
+          "n": 265,
+          "wer_pct": 21.55,
+          "cer_pct": 16.4,
+          "exact_match_pct": 40.75,
+          "p50_latency_ms": 99.87,
+          "mean_latency_ms": 106.38,
+          "p95_latency_ms": 172.79,
+          "avg_rtf": 0.0397,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 18.86,
+              "cer_pct": 13.35,
+              "exact_match_pct": 42.24
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 23.67,
+              "cer_pct": 18.81,
+              "exact_match_pct": 39.6
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 31.4,
+              "cer_pct": 26.53,
+              "exact_match_pct": 20.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 12.06,
+              "cer_pct": 8.33,
+              "exact_match_pct": 53.75
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 30.04,
+              "cer_pct": 22.17,
+              "exact_match_pct": 27.14
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 61.78,
+              "cer_pct": 54.4,
+              "exact_match_pct": 4.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 2.54,
+              "cer_pct": 1.71,
+              "exact_match_pct": 82.5
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 21.05,
+              "cer_pct": 14.92,
+              "exact_match_pct": 25.0
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 30.04,
+              "cer_pct": 22.17,
+              "exact_match_pct": 27.14
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 31.4,
+              "cer_pct": 26.53,
+              "exact_match_pct": 20.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 61.78,
+              "cer_pct": 54.4,
+              "exact_match_pct": 4.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 73.96,
+            "intent_vs_transcript_nlu_pct": 79.25,
+            "policy_vs_transcript_nlu_pct": 79.62,
+            "cap_cuu_recall_pct": 77.78,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 86.42,
+            "intent_vs_transcript_nlu_pct": 86.79,
+            "policy_vs_transcript_nlu_pct": 83.77,
+            "cap_cuu_recall_pct": 77.78,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_5dB_3m": {
+          "n": 265,
+          "wer_pct": 86.71,
+          "cer_pct": 72.76,
+          "exact_match_pct": 3.02,
+          "p50_latency_ms": 100.89,
+          "mean_latency_ms": 105.72,
+          "p95_latency_ms": 171.83,
+          "avg_rtf": 0.0395,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 84.25,
+              "cer_pct": 71.03,
+              "exact_match_pct": 2.59
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 88.65,
+              "cer_pct": 74.12,
+              "exact_match_pct": 3.36
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 123.26,
+              "cer_pct": 101.75,
+              "exact_match_pct": 0.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 78.5,
+              "cer_pct": 66.38,
+              "exact_match_pct": 4.38
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 97.01,
+              "cer_pct": 80.52,
+              "exact_match_pct": 1.43
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 100.52,
+              "cer_pct": 84.0,
+              "exact_match_pct": 0.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 56.05,
+              "cer_pct": 47.82,
+              "exact_match_pct": 8.75
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 99.72,
+              "cer_pct": 84.86,
+              "exact_match_pct": 0.0
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 97.01,
+              "cer_pct": 80.52,
+              "exact_match_pct": 1.43
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 123.26,
+              "cer_pct": 101.75,
+              "exact_match_pct": 0.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 100.52,
+              "cer_pct": 84.0,
+              "exact_match_pct": 0.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 19.62,
+            "intent_vs_transcript_nlu_pct": 21.89,
+            "policy_vs_transcript_nlu_pct": 22.26,
+            "cap_cuu_recall_pct": 33.33,
+            "cap_cuu_hits": 3,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 25.66,
+            "intent_vs_transcript_nlu_pct": 25.66,
+            "policy_vs_transcript_nlu_pct": 29.06,
+            "cap_cuu_recall_pct": 44.44,
+            "cap_cuu_hits": 4,
+            "cap_cuu_total": 9
+          }
+        }
+      }
+    },
+    "phoasr_lora_v2_merged": {
+      "family": "phoasr",
+      "description": "TDV/PhoASR-whisper-small-hospital-vi Merged LoRA v2 (RTX 4060 CUDA FP16, beams=1)",
+      "disk_size_mb": 925.96,
+      "vram_peak_mb": 1079.52,
+      "composite_val_wer_pct": 8.44,
+      "validation": {
+        "clean_1m": {
+          "n": 255,
+          "wer_pct": 2.96,
+          "cer_pct": 1.86,
+          "exact_match_pct": 85.1,
+          "p50_latency_ms": 265.5,
+          "mean_latency_ms": 270.57,
+          "p95_latency_ms": 386.18,
+          "avg_rtf": 0.0955,
+          "by_mode": {
+            "n": {
+              "n": 110,
+              "wer_pct": 2.95,
+              "cer_pct": 1.83,
+              "exact_match_pct": 85.45
+            },
+            "r": {
+              "n": 145,
+              "wer_pct": 2.96,
+              "cer_pct": 1.89,
+              "exact_match_pct": 84.83
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 2.56,
+              "cer_pct": 1.93,
+              "exact_match_pct": 90.0
+            },
+            "Nam": {
+              "n": 140,
+              "wer_pct": 1.59,
+              "cer_pct": 0.98,
+              "exact_match_pct": 91.43
+            },
+            "Trung": {
+              "n": 80,
+              "wer_pct": 3.31,
+              "cer_pct": 1.92,
+              "exact_match_pct": 80.0
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 9.47,
+              "cer_pct": 6.66,
+              "exact_match_pct": 64.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_30_M30": {
+              "n": 70,
+              "wer_pct": 2.8,
+              "cer_pct": 1.76,
+              "exact_match_pct": 85.71
+            },
+            "Le_Ha_Nam_50_M50": {
+              "n": 10,
+              "wer_pct": 2.56,
+              "cer_pct": 1.93,
+              "exact_match_pct": 90.0
+            },
+            "Le_Ha_Nu_20_B1": {
+              "n": 80,
+              "wer_pct": 3.31,
+              "cer_pct": 1.92,
+              "exact_match_pct": 80.0
+            },
+            "Le_Ha_Nu_30_F30_01": {
+              "n": 70,
+              "wer_pct": 0.38,
+              "cer_pct": 0.19,
+              "exact_match_pct": 97.14
+            },
+            "Phuong_Uyen_Nam_10": {
+              "n": 25,
+              "wer_pct": 9.47,
+              "cer_pct": 6.66,
+              "exact_match_pct": 64.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 87.06,
+            "intent_vs_transcript_nlu_pct": 98.43,
+            "policy_vs_transcript_nlu_pct": 97.65,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 7
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 98.82,
+            "intent_vs_transcript_nlu_pct": 99.61,
+            "policy_vs_transcript_nlu_pct": 98.04,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 7,
+            "cap_cuu_total": 7
+          }
+        },
+        "babble_10dB_2m": {
+          "n": 255,
+          "wer_pct": 13.91,
+          "cer_pct": 10.31,
+          "exact_match_pct": 64.71,
+          "p50_latency_ms": 256.47,
+          "mean_latency_ms": 263.56,
+          "p95_latency_ms": 389.5,
+          "avg_rtf": 0.0931,
+          "by_mode": {
+            "n": {
+              "n": 110,
+              "wer_pct": 10.91,
+              "cer_pct": 7.82,
+              "exact_match_pct": 66.36
+            },
+            "r": {
+              "n": 145,
+              "wer_pct": 16.2,
+              "cer_pct": 12.22,
+              "exact_match_pct": 63.45
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 16.67,
+              "cer_pct": 12.54,
+              "exact_match_pct": 50.0
+            },
+            "Nam": {
+              "n": 140,
+              "wer_pct": 6.29,
+              "cer_pct": 4.39,
+              "exact_match_pct": 76.43
+            },
+            "Trung": {
+              "n": 80,
+              "wer_pct": 13.69,
+              "cer_pct": 10.16,
+              "exact_match_pct": 58.75
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 56.32,
+              "cer_pct": 43.68,
+              "exact_match_pct": 24.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_30_M30": {
+              "n": 70,
+              "wer_pct": 6.54,
+              "cer_pct": 4.64,
+              "exact_match_pct": 77.14
+            },
+            "Le_Ha_Nam_50_M50": {
+              "n": 10,
+              "wer_pct": 16.67,
+              "cer_pct": 12.54,
+              "exact_match_pct": 50.0
+            },
+            "Le_Ha_Nu_20_B1": {
+              "n": 80,
+              "wer_pct": 13.69,
+              "cer_pct": 10.16,
+              "exact_match_pct": 58.75
+            },
+            "Le_Ha_Nu_30_F30_01": {
+              "n": 70,
+              "wer_pct": 6.03,
+              "cer_pct": 4.14,
+              "exact_match_pct": 75.71
+            },
+            "Phuong_Uyen_Nam_10": {
+              "n": 25,
+              "wer_pct": 56.32,
+              "cer_pct": 43.68,
+              "exact_match_pct": 24.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 78.04,
+            "intent_vs_transcript_nlu_pct": 88.24,
+            "policy_vs_transcript_nlu_pct": 88.63,
+            "cap_cuu_recall_pct": 71.43,
+            "cap_cuu_hits": 5,
+            "cap_cuu_total": 7
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 91.76,
+            "intent_vs_transcript_nlu_pct": 91.76,
+            "policy_vs_transcript_nlu_pct": 90.59,
+            "cap_cuu_recall_pct": 71.43,
+            "cap_cuu_hits": 5,
+            "cap_cuu_total": 7
+          }
+        }
+      },
+      "test": {
+        "clean_1m": {
+          "n": 265,
+          "wer_pct": 1.87,
+          "cer_pct": 1.3,
+          "exact_match_pct": 90.94,
+          "p50_latency_ms": 291.72,
+          "mean_latency_ms": 295.26,
+          "p95_latency_ms": 427.38,
+          "avg_rtf": 0.1102,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 0.73,
+              "cer_pct": 0.44,
+              "exact_match_pct": 93.97
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 2.78,
+              "cer_pct": 1.98,
+              "exact_match_pct": 88.59
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 4.65,
+              "cer_pct": 3.79,
+              "exact_match_pct": 70.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 0.58,
+              "cer_pct": 0.33,
+              "exact_match_pct": 95.0
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 0.19,
+              "cer_pct": 0.05,
+              "exact_match_pct": 98.57
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 14.66,
+              "cer_pct": 10.93,
+              "exact_match_pct": 52.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 0.15,
+              "cer_pct": 0.04,
+              "exact_match_pct": 98.75
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 0.99,
+              "cer_pct": 0.62,
+              "exact_match_pct": 91.25
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 0.19,
+              "cer_pct": 0.05,
+              "exact_match_pct": 98.57
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 4.65,
+              "cer_pct": 3.79,
+              "exact_match_pct": 70.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 14.66,
+              "cer_pct": 10.93,
+              "exact_match_pct": 52.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 93.21,
+            "intent_vs_transcript_nlu_pct": 99.25,
+            "policy_vs_transcript_nlu_pct": 99.25,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 98.87,
+            "intent_vs_transcript_nlu_pct": 99.62,
+            "policy_vs_transcript_nlu_pct": 99.62,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_20dB_1m": {
+          "n": 265,
+          "wer_pct": 2.28,
+          "cer_pct": 1.59,
+          "exact_match_pct": 90.19,
+          "p50_latency_ms": 294.89,
+          "mean_latency_ms": 304.15,
+          "p95_latency_ms": 428.09,
+          "avg_rtf": 0.1135,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 0.73,
+              "cer_pct": 0.44,
+              "exact_match_pct": 94.83
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 3.51,
+              "cer_pct": 2.49,
+              "exact_match_pct": 86.58
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 9.3,
+              "cer_pct": 7.58,
+              "exact_match_pct": 60.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 0.65,
+              "cer_pct": 0.34,
+              "exact_match_pct": 95.0
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 0.19,
+              "cer_pct": 0.05,
+              "exact_match_pct": 98.57
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 16.75,
+              "cer_pct": 12.4,
+              "exact_match_pct": 48.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 0.3,
+              "cer_pct": 0.15,
+              "exact_match_pct": 97.5
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 0.99,
+              "cer_pct": 0.54,
+              "exact_match_pct": 92.5
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 0.19,
+              "cer_pct": 0.05,
+              "exact_match_pct": 98.57
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 9.3,
+              "cer_pct": 7.58,
+              "exact_match_pct": 60.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 16.75,
+              "cer_pct": 12.4,
+              "exact_match_pct": 48.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 92.83,
+            "intent_vs_transcript_nlu_pct": 98.49,
+            "policy_vs_transcript_nlu_pct": 99.25,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 98.87,
+            "intent_vs_transcript_nlu_pct": 99.62,
+            "policy_vs_transcript_nlu_pct": 100.0,
+            "cap_cuu_recall_pct": 100.0,
+            "cap_cuu_hits": 9,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_10dB_2m": {
+          "n": 265,
+          "wer_pct": 11.05,
+          "cer_pct": 8.73,
+          "exact_match_pct": 71.32,
+          "p50_latency_ms": 292.75,
+          "mean_latency_ms": 295.78,
+          "p95_latency_ms": 434.93,
+          "avg_rtf": 0.1104,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 6.53,
+              "cer_pct": 5.25,
+              "exact_match_pct": 75.86
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 14.61,
+              "cer_pct": 11.49,
+              "exact_match_pct": 67.79
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 19.77,
+              "cer_pct": 18.08,
+              "exact_match_pct": 40.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 3.99,
+              "cer_pct": 3.01,
+              "exact_match_pct": 81.25
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 11.01,
+              "cer_pct": 8.58,
+              "exact_match_pct": 70.0
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 58.12,
+              "cer_pct": 46.93,
+              "exact_match_pct": 24.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 0.6,
+              "cer_pct": 0.4,
+              "exact_match_pct": 95.0
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 7.2,
+              "cer_pct": 5.61,
+              "exact_match_pct": 67.5
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 11.01,
+              "cer_pct": 8.58,
+              "exact_match_pct": 70.0
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 19.77,
+              "cer_pct": 18.08,
+              "exact_match_pct": 40.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 58.12,
+              "cer_pct": 46.93,
+              "exact_match_pct": 24.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 85.28,
+            "intent_vs_transcript_nlu_pct": 89.81,
+            "policy_vs_transcript_nlu_pct": 90.94,
+            "cap_cuu_recall_pct": 88.89,
+            "cap_cuu_hits": 8,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 93.58,
+            "intent_vs_transcript_nlu_pct": 93.58,
+            "policy_vs_transcript_nlu_pct": 93.21,
+            "cap_cuu_recall_pct": 88.89,
+            "cap_cuu_hits": 8,
+            "cap_cuu_total": 9
+          }
+        },
+        "babble_5dB_3m": {
+          "n": 265,
+          "wer_pct": 86.85,
+          "cer_pct": 70.99,
+          "exact_match_pct": 14.72,
+          "p50_latency_ms": 319.31,
+          "mean_latency_ms": 337.66,
+          "p95_latency_ms": 550.36,
+          "avg_rtf": 0.126,
+          "by_mode": {
+            "n": {
+              "n": 116,
+              "wer_pct": 78.65,
+              "cer_pct": 63.92,
+              "exact_match_pct": 17.24
+            },
+            "r": {
+              "n": 149,
+              "wer_pct": 93.31,
+              "cer_pct": 76.57,
+              "exact_match_pct": 12.75
+            }
+          },
+          "by_region": {
+            "Bac": {
+              "n": 10,
+              "wer_pct": 141.86,
+              "cer_pct": 118.95,
+              "exact_match_pct": 0.0
+            },
+            "Nam": {
+              "n": 160,
+              "wer_pct": 68.77,
+              "cer_pct": 54.93,
+              "exact_match_pct": 21.88
+            },
+            "Trung": {
+              "n": 70,
+              "wer_pct": 108.96,
+              "cer_pct": 91.37,
+              "exact_match_pct": 5.71
+            },
+            "unknown": {
+              "n": 25,
+              "wer_pct": 130.37,
+              "cer_pct": 108.4,
+              "exact_match_pct": 0.0
+            }
+          },
+          "by_speaker": {
+            "Le_Ha_Nam_20_A": {
+              "n": 80,
+              "wer_pct": 27.5,
+              "cer_pct": 21.22,
+              "exact_match_pct": 42.5
+            },
+            "Le_Ha_Nu_20_B7": {
+              "n": 80,
+              "wer_pct": 107.77,
+              "cer_pct": 88.48,
+              "exact_match_pct": 1.25
+            },
+            "Le_Ha_Nu_30_F30_04": {
+              "n": 70,
+              "wer_pct": 108.96,
+              "cer_pct": 91.37,
+              "exact_match_pct": 5.71
+            },
+            "Le_Ha_Nu_62_F50": {
+              "n": 10,
+              "wer_pct": 141.86,
+              "cer_pct": 118.95,
+              "exact_match_pct": 0.0
+            },
+            "Phuong_Uyen_Nu_10": {
+              "n": 25,
+              "wer_pct": 130.37,
+              "cer_pct": 108.4,
+              "exact_match_pct": 0.0
+            }
+          },
+          "e2e_rule": {
+            "intent_vs_gt_meta_pct": 34.34,
+            "intent_vs_transcript_nlu_pct": 33.96,
+            "policy_vs_transcript_nlu_pct": 35.85,
+            "cap_cuu_recall_pct": 44.44,
+            "cap_cuu_hits": 4,
+            "cap_cuu_total": 9
+          },
+          "e2e_phobert": {
+            "intent_vs_gt_meta_pct": 35.47,
+            "intent_vs_transcript_nlu_pct": 35.47,
+            "policy_vs_transcript_nlu_pct": 39.25,
+            "cap_cuu_recall_pct": 55.56,
+            "cap_cuu_hits": 5,
+            "cap_cuu_total": 9
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # So sánh NLU: luật (G14) và PhoBERT (G20) (G23)
 
+[STATUS: ARCHIVED]
+
 Ngưỡng tin cậy: luật 0.6, PhoBERT 0.6 (chọn trên val ở G19). Cả hai cách chạy luật khẩn cấp (cap_cuu của G14) trước. Bootstrap theo câu 1000 lần; McNemar exact khi b + c < 25.
 
 > **Hạn chế:** tập test chỉ có giọng A (1 người nói nam, 20 tuổi; giọng B chưa thu); câu train là câu sinh ra từ mẫu, không phải hội thoại bệnh viện thật; luật G14 được viết dựa trên chính câu kịch bản nên điểm của luật trên `test_ref` cao hơn thực tế. Ba intent `dieu_chinh_am_luong`, `nhac_lai`, `unknown` chưa có câu test.

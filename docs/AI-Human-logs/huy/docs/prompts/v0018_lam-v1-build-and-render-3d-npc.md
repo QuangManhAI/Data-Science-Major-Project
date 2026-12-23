@@ -8,6 +8,8 @@
 
 ---
 
+[STATUS: COMPLETED]
+
 ## 1. Tóm tắt Quy trình Xây dựng `lam v1` (3 Giai đoạn trên Mac mini M4)
 
 1. **Stage 1 — Trích khung 4K & Mask Apple Vision:**

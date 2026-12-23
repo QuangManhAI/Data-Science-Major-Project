@@ -1,0 +1,599 @@
+{
+  "target_episodes": 6,
+  "threshold_drop_pct": 15.0,
+  "detectors": {
+    "v6": {
+      "detector": "v6",
+      "status": "ok",
+      "target_episodes": 6,
+      "run_dir": "experiments\\vision_rl_benchmark\\v6\\runs\\20261217_193955_eval_PPOHospital-EngageV3_best",
+      "run_dirs": [
+        "experiments\\vision_rl_benchmark\\v6\\runs\\20261217_193955_eval_PPOHospital-EngageV3_best"
+      ],
+      "n_episodes": 6,
+      "metrics": {
+        "score": {
+          "mean": -20.508,
+          "std": 23.547,
+          "min": -70.0,
+          "max": 5.95,
+          "values": [
+            -12.0,
+            -70.0,
+            5.95,
+            -11.0,
+            -17.0,
+            -19.0
+          ]
+        },
+        "return": {
+          "mean": -51.476,
+          "std": 50.137,
+          "min": -159.001,
+          "max": -12.438,
+          "values": [
+            -24.493,
+            -159.001,
+            -12.438,
+            -58.978,
+            -24.576,
+            -29.372
+          ]
+        },
+        "helped": {
+          "mean": 0.333,
+          "std": 0.745,
+          "min": 0.0,
+          "max": 2.0,
+          "values": [
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "delivered": {
+          "mean": 0.333,
+          "std": 0.745,
+          "min": 0.0,
+          "max": 2.0,
+          "values": [
+            0.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "task_started": {
+          "mean": 1.333,
+          "std": 0.745,
+          "min": 1.0,
+          "max": 3.0,
+          "values": [
+            1.0,
+            1.0,
+            3.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "spotted": {
+          "mean": 3.833,
+          "std": 3.287,
+          "min": 0.0,
+          "max": 8.0,
+          "values": [
+            0.0,
+            0.0,
+            8.0,
+            3.0,
+            8.0,
+            4.0
+          ]
+        },
+        "ask_wasted": {
+          "mean": 0.167,
+          "std": 0.373,
+          "min": 0.0,
+          "max": 1.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "reengaged": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "escort_given_up": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "collisions": {
+          "mean": 11.5,
+          "std": 18.044,
+          "min": 0.0,
+          "max": 51.0,
+          "values": [
+            3.0,
+            51.0,
+            11.0,
+            4.0,
+            0.0,
+            0.0
+          ]
+        },
+        "stagnation": {
+          "mean": 6.667,
+          "std": 2.749,
+          "min": 3.0,
+          "max": 10.0,
+          "values": [
+            5.0,
+            10.0,
+            3.0,
+            4.0,
+            9.0,
+            9.0
+          ]
+        },
+        "wall_s": {
+          "mean": 2188.55,
+          "std": 300.076,
+          "min": 1724.1,
+          "max": 2557.3,
+          "values": [
+            1724.1,
+            2530.6,
+            2255.4,
+            2127.0,
+            2557.3,
+            1936.9
+          ]
+        }
+      },
+      "yolo": {
+        "loaded_model": "C:\\document\\Study documents\\Robo-helper-in-Hospital\\models\\yolo26n_hospital_robot_v6_best\\yolo26n_hospital_robot_best_map92.6.pt",
+        "device": "cuda",
+        "n_frames": 55485,
+        "infer_ms_mean": 62.85,
+        "infer_ms_std": 37.59,
+        "infer_ms_p95": 119.7
+      }
+    },
+    "M2": {
+      "detector": "M2",
+      "status": "ok",
+      "target_episodes": 6,
+      "run_dir": "experiments\\vision_rl_benchmark\\M2\\runs\\20261218_100759_eval_PPOHospital-EngageV3_best",
+      "run_dirs": [
+        "experiments\\vision_rl_benchmark\\M2\\runs\\20261217_232229_eval_PPOHospital-EngageV3_best",
+        "experiments\\vision_rl_benchmark\\M2\\runs\\20261218_100759_eval_PPOHospital-EngageV3_best"
+      ],
+      "n_episodes": 6,
+      "metrics": {
+        "score": {
+          "mean": 15.125,
+          "std": 14.551,
+          "min": -8.0,
+          "max": 35.0,
+          "values": [
+            -8.0,
+            29.0,
+            3.0,
+            15.85,
+            15.9,
+            35.0
+          ]
+        },
+        "return": {
+          "mean": 4.462,
+          "std": 44.474,
+          "min": -80.955,
+          "max": 46.156,
+          "values": [
+            -24.336,
+            41.56,
+            -80.955,
+            22.532,
+            21.814,
+            46.156
+          ]
+        },
+        "helped": {
+          "mean": 2.0,
+          "std": 1.155,
+          "min": 0.0,
+          "max": 3.0,
+          "values": [
+            0.0,
+            3.0,
+            1.0,
+            3.0,
+            2.0,
+            3.0
+          ]
+        },
+        "delivered": {
+          "mean": 2.0,
+          "std": 1.155,
+          "min": 0.0,
+          "max": 3.0,
+          "values": [
+            0.0,
+            3.0,
+            1.0,
+            3.0,
+            2.0,
+            3.0
+          ]
+        },
+        "task_started": {
+          "mean": 2.5,
+          "std": 0.957,
+          "min": 1.0,
+          "max": 4.0,
+          "values": [
+            1.0,
+            3.0,
+            2.0,
+            3.0,
+            2.0,
+            4.0
+          ]
+        },
+        "spotted": {
+          "mean": 4.667,
+          "std": 2.809,
+          "min": 0.0,
+          "max": 9.0,
+          "values": [
+            0.0,
+            4.0,
+            4.0,
+            7.0,
+            4.0,
+            9.0
+          ]
+        },
+        "ask_wasted": {
+          "mean": 1.333,
+          "std": 2.981,
+          "min": 0.0,
+          "max": 8.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            8.0,
+            0.0,
+            0.0
+          ]
+        },
+        "reengaged": {
+          "mean": 0.667,
+          "std": 0.471,
+          "min": 0.0,
+          "max": 1.0,
+          "values": [
+            0.0,
+            0.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "escort_given_up": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "collisions": {
+          "mean": 3.667,
+          "std": 1.886,
+          "min": 2.0,
+          "max": 7.0,
+          "values": [
+            5.0,
+            4.0,
+            2.0,
+            2.0,
+            7.0,
+            2.0
+          ]
+        },
+        "stagnation": {
+          "mean": 1.5,
+          "std": 1.708,
+          "min": 0.0,
+          "max": 5.0,
+          "values": [
+            2.0,
+            0.0,
+            5.0,
+            1.0,
+            1.0,
+            0.0
+          ]
+        },
+        "wall_s": {
+          "mean": 1744.817,
+          "std": 199.635,
+          "min": 1445.9,
+          "max": 2095.7,
+          "values": [
+            1445.9,
+            1626.7,
+            2095.7,
+            1680.3,
+            1811.7,
+            1808.6
+          ]
+        }
+      },
+      "yolo": {
+        "loaded_model": "C:\\document\\Study documents\\Robo-helper-in-Hospital\\models\\vision_three_detectors\\tradeoff_M2\\M2.pt",
+        "device": "cuda",
+        "n_frames": 50326,
+        "infer_ms_mean": 56.16,
+        "infer_ms_std": 24.62,
+        "infer_ms_p95": 97.9
+      }
+    },
+    "T2b": {
+      "detector": "T2b",
+      "status": "ok",
+      "target_episodes": 6,
+      "run_dir": "experiments\\vision_rl_benchmark\\T2b\\runs\\20261218_124053_eval_PPOHospital-EngageV3_best",
+      "run_dirs": [
+        "experiments\\vision_rl_benchmark\\T2b\\runs\\20261218_124053_eval_PPOHospital-EngageV3_best"
+      ],
+      "n_episodes": 6,
+      "metrics": {
+        "score": {
+          "mean": 25.167,
+          "std": 8.591,
+          "min": 14.0,
+          "max": 39.0,
+          "values": [
+            16.0,
+            30.0,
+            14.0,
+            29.0,
+            23.0,
+            39.0
+          ]
+        },
+        "return": {
+          "mean": 33.299,
+          "std": 10.831,
+          "min": 17.885,
+          "max": 46.714,
+          "values": [
+            17.885,
+            44.523,
+            21.127,
+            32.799,
+            36.747,
+            46.714
+          ]
+        },
+        "helped": {
+          "mean": 2.833,
+          "std": 0.687,
+          "min": 2.0,
+          "max": 4.0,
+          "values": [
+            2.0,
+            3.0,
+            2.0,
+            3.0,
+            3.0,
+            4.0
+          ]
+        },
+        "delivered": {
+          "mean": 2.833,
+          "std": 0.687,
+          "min": 2.0,
+          "max": 4.0,
+          "values": [
+            2.0,
+            3.0,
+            2.0,
+            3.0,
+            3.0,
+            4.0
+          ]
+        },
+        "task_started": {
+          "mean": 3.5,
+          "std": 0.5,
+          "min": 3.0,
+          "max": 4.0,
+          "values": [
+            3.0,
+            4.0,
+            3.0,
+            3.0,
+            4.0,
+            4.0
+          ]
+        },
+        "spotted": {
+          "mean": 5.667,
+          "std": 2.134,
+          "min": 2.0,
+          "max": 9.0,
+          "values": [
+            2.0,
+            5.0,
+            5.0,
+            6.0,
+            7.0,
+            9.0
+          ]
+        },
+        "ask_wasted": {
+          "mean": 1.667,
+          "std": 1.599,
+          "min": 0.0,
+          "max": 5.0,
+          "values": [
+            0.0,
+            1.0,
+            1.0,
+            1.0,
+            5.0,
+            2.0
+          ]
+        },
+        "reengaged": {
+          "mean": 0.333,
+          "std": 0.471,
+          "min": 0.0,
+          "max": 1.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ]
+        },
+        "escort_given_up": {
+          "mean": 0.0,
+          "std": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "collisions": {
+          "mean": 2.667,
+          "std": 0.943,
+          "min": 1.0,
+          "max": 4.0,
+          "values": [
+            3.0,
+            2.0,
+            3.0,
+            3.0,
+            1.0,
+            4.0
+          ]
+        },
+        "stagnation": {
+          "mean": 0.833,
+          "std": 0.898,
+          "min": 0.0,
+          "max": 2.0,
+          "values": [
+            2.0,
+            0.0,
+            2.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "wall_s": {
+          "mean": 981.833,
+          "std": 523.274,
+          "min": 573.3,
+          "max": 1863.7,
+          "values": [
+            1863.7,
+            1557.0,
+            648.8,
+            641.9,
+            573.3,
+            606.3
+          ]
+        }
+      },
+      "yolo": {
+        "loaded_model": "C:\\document\\Study documents\\Robo-helper-in-Hospital\\models\\vision_three_detectors\\real_T2b\\T2b.pt",
+        "device": "cuda",
+        "n_frames": 47454,
+        "infer_ms_mean": 31.54,
+        "infer_ms_std": 21.35,
+        "infer_ms_p95": 69.5
+      }
+    }
+  },
+  "comparisons": {
+    "M2_vs_v6": {
+      "verdict": "PASS_NO_RETRAIN",
+      "helped_delta_pct": 500.6,
+      "score_delta_pct": 173.75,
+      "collisions_delta": -7.83,
+      "ask_wasted_delta": 1.17,
+      "checks": {
+        "helped_within_threshold": true,
+        "score_within_threshold": true,
+        "no_collision_spike": true,
+        "no_wasted_ask_spike": true
+      }
+    },
+    "T2b_vs_v6": {
+      "verdict": "PASS_NO_RETRAIN",
+      "helped_delta_pct": 750.75,
+      "score_delta_pct": 222.72,
+      "collisions_delta": -8.83,
+      "ask_wasted_delta": 1.5,
+      "checks": {
+        "helped_within_threshold": true,
+        "score_within_threshold": true,
+        "no_collision_spike": true,
+        "no_wasted_ask_spike": true
+      }
+    }
+  }
+}

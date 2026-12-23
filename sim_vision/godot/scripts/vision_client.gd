@@ -85,7 +85,8 @@ func _process(delta: float) -> void:
 			_render_pending = true
 		elif not SimClock.lockstep and _capture_accum >= period:
 			_capture_accum = fmod(_capture_accum, period)
-			_send_frame(now)
+			if pending_count() == 0:
+				_send_frame(now)
 	_poll()
 	_drop_expired(SimClock.now_ms())
 
@@ -137,7 +138,8 @@ func _send_frame(now: int) -> void:
 		return
 	record_sent(_next_id, now)
 	SimClock.hold(_hold_key())
-	_sent_img[_next_id] = img
+	if want_faces:
+		_sent_img[_next_id] = img
 	_next_id += 1
 
 
@@ -161,7 +163,7 @@ func handle_message(text: String, now_ms: int) -> void:
 	if not VisionClient.is_fresh(frame_id, _last_id, sent, now_ms):
 		return
 	_last_id = frame_id
-	last_image = _sent_img.get(frame_id, null)
+	last_image = _sent_img.get(frame_id, null) if want_faces else null
 	_drop_expired(now_ms)
 	last_faces = r["faces"]
 	detections_received.emit(frame_id, r["dets"], r["infer_ms"])

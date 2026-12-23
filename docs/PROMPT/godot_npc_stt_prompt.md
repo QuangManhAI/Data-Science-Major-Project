@@ -1,5 +1,7 @@
 # Kế hoạch & Danh mục Prompt: STT tiếng Việt (PhoWhisper-small) & NPC tương tác với robot (Sim_Voice)
 
+[STATUS: ARCHIVED]
+
 Tài liệu này theo đúng nguyên tắc và cấu trúc của `docs/lesson_2.md` và nối tiếp `godot_robot_yolo_prompt.md` (G1–G10):
 - **Phân rã chức năng (Decomposition)**: Mỗi tính năng là 1 module Python hoặc 1 script Godot, đơn nhiệm.
 - **Quy trình chuẩn**: `Yêu cầu ➔ Đặc tả (Input/Output/Edge case) ➔ Pseudocode (Hợp đồng) ➔ Prompt có cấu trúc ➔ Kiểm chứng (Test, Verification)`.

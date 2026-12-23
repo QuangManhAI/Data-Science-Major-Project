@@ -57,6 +57,8 @@ var _home_pos: Vector3 = Vector3.ZERO
 var _home_yaw: float = 0.0
 var _home_seat_pos: Vector3 = Vector3.ZERO
 var _home_seat_yaw: float = 0.0
+var _has_seat: bool = false
+var _escort_finished: bool = false
 var _anchor_pos: Vector3 = Vector3.ZERO
 var _is_pardoning: bool = false
 var _pardon_target: Vector3 = Vector3.ZERO
@@ -71,6 +73,7 @@ var _moving: bool = false
 
 
 func _ready() -> void:
+	_has_seat = is_seated
 	_home_pos = global_position
 	_home_seat_pos = global_position
 	_anchor_pos = global_position
@@ -295,6 +298,8 @@ func escort_stop() -> void:
 
 
 func end_escort() -> void:
+	_escort_finished = true
+	_has_seat = false
 	set_state(State.STANDING)
 	_anchor_pos = global_position
 	velocity = Vector3.ZERO
@@ -364,12 +369,16 @@ func _physics_process(delta: float) -> void:
 				return
 			State.STANDING:
 				velocity = Vector3.ZERO
+				if _escort_finished:
+					return
 				_state_timer -= delta
 				if _state_timer <= 0.0:
 					if waypoints.size() >= 2:
 						set_state(State.WALKING)
-					else:
+					elif _has_seat and Human.flat_distance(global_position, _home_seat_pos) <= 0.6:
 						set_state(State.SITTING)
+					else:
+						_state_timer = randf_range(stand_duration_range.x, stand_duration_range.y)
 				return
 			State.WALKING:
 				if waypoints.is_empty():
@@ -379,11 +388,16 @@ func _physics_process(delta: float) -> void:
 				if Human.flat_distance(global_position, target) <= ARRIVE_TOL:
 					_wp_index += 1
 					if _wp_index >= waypoints.size():
-						# Đã đi hết vòng tuần và quay về ghế ngồi
-						global_position = _home_seat_pos
-						rotation.y = _home_seat_yaw
-						velocity = Vector3.ZERO
-						set_state(State.SITTING)
+						if _has_seat:
+							# Đã đi hết vòng tuần và quay về ghế ngồi
+							global_position = _home_seat_pos
+							rotation.y = _home_seat_yaw
+							velocity = Vector3.ZERO
+							set_state(State.SITTING)
+						else:
+							_wp_index = 0
+							velocity = Vector3.ZERO
+							set_state(State.STANDING)
 						return
 					target = waypoints[_wp_index]
 				_move_step_towards(target, walk_speed * delta, delta)

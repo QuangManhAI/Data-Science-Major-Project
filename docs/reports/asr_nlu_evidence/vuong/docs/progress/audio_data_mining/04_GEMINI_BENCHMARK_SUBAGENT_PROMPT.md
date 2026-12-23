@@ -6,11 +6,11 @@
 - **Detailed Plan**: §1 Quy trình Thực thi Benchmark 3 Bước; §2 Quy chuẩn Ghi lời Nguyên văn Tiếng Việt (Đồng bộ Con người & AI); §3 Handoff Prompt Chuẩn Dán Thẳng cho Antigravity Subagent; §4 Lệnh Chấm điểm & So sánh Mô hình; §5 Kết quả Benchmark 20 Mẫu & Phát hiện Lỗi Cắt Đuôi EOF (+1.0s Pad).
 - **References**: [MD_CONVENTION.md](../../../agents/rules/MD_CONVENTION.md), [03_DATA_PREPARATION.md](03_DATA_PREPARATION.md), [gemini_relabel_20/README.md](../../../data/audio/artifacts/benchmarks/gemini_relabel_20/README.md), [subagent_input_20.csv](../../../data/audio/artifacts/benchmarks/gemini_relabel_20/subagent_input_20.csv), [label_20.html](../../../data/audio/artifacts/benchmarks/gemini_relabel_20/label_20.html), [prepare_gemini_benchmark_20.py](../../../src/data/stt/prepare_gemini_benchmark_20.py), [score_gemini_benchmark.py](../../../src/data/stt/score_gemini_benchmark.py).
 - **Created**: 2026-12-01T18:35:00+07:00
-- **Last Updated**: 2026-12-01T20:57:00+07:00
+- **Last Updated**: 2026-12-21T09:30:00+07:00
 
 ---
 
-[STATUS: ACTIVE]
+[STATUS: ARCHIVED]
 
 ## Mục lục
 

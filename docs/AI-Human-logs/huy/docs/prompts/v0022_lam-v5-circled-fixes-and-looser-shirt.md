@@ -11,6 +11,8 @@
 
 ---
 
+[STATUS: COMPLETED]
+
 ## 1. Chi tiết Sửa 5 Vùng Khoanh Tròn + Nới Áo (`lam v4 → lam v5`)
 
 1. **Khoanh tròn #1 (Viền cổ áo):** Làm gọn mép chuyển xám–da ở vòng cổ tròn phía trước (`y = 1.395..1.458 m`) và cân đều vùng da xương quai xanh về đúng tông da cổ ấm `target_neck_rgb`.

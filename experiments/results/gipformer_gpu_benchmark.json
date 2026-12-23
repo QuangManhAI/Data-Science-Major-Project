@@ -1,0 +1,78 @@
+{
+  "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "sherpa_onnx_wheel": "2.0.4+cuda12.cudnn9",
+  "batch_size": 1,
+  "base_gpu_memory_used_mb": 0.0,
+  "gpu_results": {
+    "gipformer15_hospital_v2_fp32_gpu": {
+      "provider": "cuda",
+      "quantized": false,
+      "int8_gpu_n": null,
+      "disk_size_mb": 259.84,
+      "load_s": 14.02,
+      "pid_vram_mb": null,
+      "gpu_used_delta_mb": 783.0,
+      "clean_1m": {
+        "n": 265,
+        "wer_pct": 1.96,
+        "cer_pct": 1.7,
+        "exact_match_pct": 92.83,
+        "p50_latency_ms": 280.38,
+        "mean_latency_ms": 323.65,
+        "p95_latency_ms": 774.06,
+        "avg_rtf": 0.1208
+      },
+      "babble_10dB_2m": {
+        "n": 265,
+        "wer_pct": 5.39,
+        "cer_pct": 4.8,
+        "exact_match_pct": 84.15,
+        "p50_latency_ms": 361.78,
+        "mean_latency_ms": 364.38,
+        "p95_latency_ms": 584.93,
+        "avg_rtf": 0.136
+      }
+    },
+    "gipformer15_hospital_v2_int8_gpu": {
+      "provider": "cuda",
+      "quantized": true,
+      "int8_gpu_n": 50,
+      "disk_size_mb": 71.77,
+      "load_s": 13.18,
+      "pid_vram_mb": null,
+      "gpu_used_delta_mb": 391.0,
+      "clean_1m": {
+        "n": 50,
+        "wer_pct": 0.0,
+        "cer_pct": 0.0,
+        "exact_match_pct": 100.0,
+        "p50_latency_ms": 230.89,
+        "mean_latency_ms": 730.85,
+        "p95_latency_ms": 3657.13,
+        "avg_rtf": 0.2905
+      }
+    }
+  },
+  "paired_cpu_50_clean_1m": {
+    "gipformer15_hospital_v2_fp32_cpu50": {
+      "n": 50,
+      "wer_pct": 0.0,
+      "cer_pct": 0.0,
+      "exact_match_pct": 100.0,
+      "p50_latency_ms": 1726.86,
+      "mean_latency_ms": 1882.27,
+      "p95_latency_ms": 2648.82,
+      "avg_rtf": 0.7482
+    },
+    "gipformer15_hospital_v2_int8_cpu50": {
+      "n": 50,
+      "wer_pct": 0.0,
+      "cer_pct": 0.0,
+      "exact_match_pct": 100.0,
+      "p50_latency_ms": 1366.72,
+      "mean_latency_ms": 1434.01,
+      "p95_latency_ms": 2141.56,
+      "avg_rtf": 0.57
+    }
+  }
+}

@@ -13,6 +13,8 @@ python3 scripts/eda_voice_dataset.py       # biểu đồ + docs/figures/voice_e
 
 ---
 
+[STATUS: ARCHIVED]
+
 ## 1. Tóm tắt
 
 | Chỉ số | Giá trị |

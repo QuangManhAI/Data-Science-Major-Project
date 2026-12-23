@@ -36,6 +36,8 @@
 \setlength{\headheight}{15pt}
 \setlength{\parskip}{4pt}
 \setlength{\parindent}{0pt}
+\widowpenalty=10000
+\clubpenalty=10000
 \graphicspath{{figures/}}
 
 % Tên tiếng Việt cho các thành phần
@@ -49,7 +51,7 @@
 \renewcommand{\bibname}{Tài liệu tham khảo}
 \captionsetup{font=small,labelsep=period}
 
-\titleformat{\chapter}[display]{\normalfont\Large}{\chaptername\ \thechapter}{8pt}{\LARGE}
+\titleformat{\chapter}[display]{\normalfont\Large}{\chaptertitlename\ \thechapter}{8pt}{\LARGE}
 \titlespacing*{\chapter}{0pt}{0pt}{18pt}
 \titleformat{\section}{\normalfont\large}{\thesection}{0.8em}{}
 \titleformat{\subsection}{\normalfont\normalsize\itshape}{\thesubsection}{0.8em}{}
@@ -85,6 +87,8 @@
 \tableofcontents
 \listoffigures
 \listoftables
+\clearpage
+\input{chapters/00_viet_tat}
 \clearpage
 
 \pagenumbering{arabic}

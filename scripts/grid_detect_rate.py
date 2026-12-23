@@ -27,7 +27,7 @@ GRIDS = {
     "ha_v2": "data/scans/ha_v2/real_3a",
 }
 PAT = re.compile(r"_d(\d\.\d)_v([-+]?\d+)")
-DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
+DEVICE = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
 
 
 def main() -> None:

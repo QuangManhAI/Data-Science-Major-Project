@@ -130,3 +130,37 @@ def test_face_model_downscales_and_caches_input_size():
     assert faces1[0].raw[0] == pytest.approx(100.0)
     assert faces1[0].raw[4] == pytest.approx(120.0)
     assert faces1[0].raw[5] == pytest.approx(100.0)
+
+
+def test_crop_px_clamps_and_augment_skips_empty_crops():
+    from identity.reid_service import ReidAugmenter, crop_px
+
+    img = np.zeros((100, 200, 3), dtype=np.uint8)
+    assert crop_px(img, {"x1": -0.2, "y1": -0.1, "x2": 1.5, "y2": 1.2}) == (0, 0, 200, 100)
+    assert crop_px(img, {"x1": 0.5, "y1": 0.2, "x2": 0.5, "y2": 0.8}) == (100, 20, 100, 80)
+
+    seen_shapes = []
+
+    class DummyReid:
+        device = "cpu"
+
+        def embed(self, crops):
+            seen_shapes.extend(c.shape for c in crops)
+            return [np.ones(4, dtype=np.float32) for _ in crops]
+
+    aug = ReidAugmenter(reid=DummyReid())
+    dets = [
+        {"class_id": 0, "x1": 0.5, "y1": 0.1, "x2": 0.5, "y2": 0.9},   # zero width -> skip
+        {"class_id": 0, "x1": 1.2, "y1": 0.1, "x2": 1.5, "y2": 0.9},   # completely outside -> skip
+        {"class_id": 0, "x1": -0.1, "y1": 0.2, "x2": 0.2, "y2": 0.8},  # clamped -> valid (60x40)
+    ]
+    aug.augment(img, dets, "track")
+    assert seen_shapes == [(60, 40, 3)]
+    assert "emb_b64" not in dets[0]
+    assert "emb_b64" not in dets[1]
+    assert "emb_b64" in dets[2]
+
+    # When all boxes are degenerate, embed() must not be called at all
+    seen_shapes.clear()
+    aug.augment(img, [dets[0], dets[1]], "track")
+    assert seen_shapes == []

@@ -5,7 +5,7 @@ Chương này trình bày pipeline biến hai đoạn video quay bằng điện 
 
 \section{Mục đích}
 
-Các mô hình Vision của robot nhận người bằng khuôn mặt, quần áo, dáng người và màu sắc. Nếu bệnh nhân trong mô phỏng chỉ là nhân vật Rocketbox dựng sẵn, ta không biết kết quả đo trong Godot có còn đúng khi gặp người thật hay không. Digital Twin giải quyết việc này. Một người trong nhóm vừa có ảnh thật chụp ở các khoảng cách và góc khác nhau, vừa có bản sao 3D đứng trong Godot ở đúng các khoảng cách và góc đó. Đặt hai bộ ảnh cạnh nhau, ta đo được chính xác Sim2Real gap trên cùng một danh tính. Vì đây là dữ liệu của chính các thành viên, nhóm không vướng bản quyền hay vấn đề xin phép người ngoài.
+Các mô hình Vision của robot nhận người bằng khuôn mặt, quần áo, dáng người và màu sắc. Nếu bệnh nhân trong mô phỏng chỉ là nhân vật Rocketbox~\cite{gonzalez2020rocketbox} dựng sẵn, ta không biết kết quả đo trong Godot có còn đúng khi gặp người thật hay không. Digital Twin giải quyết việc này. Một người trong nhóm vừa có ảnh thật chụp ở các khoảng cách và góc khác nhau, vừa có bản sao 3D đứng trong Godot ở đúng các khoảng cách và góc đó. Đặt hai bộ ảnh cạnh nhau, ta đo được chính xác Sim2Real gap trên cùng một danh tính. Vì đây là dữ liệu của chính các thành viên, nhóm không vướng bản quyền hay vấn đề xin phép người ngoài.
 
 \section{Môi trường thực hiện}
 
@@ -102,7 +102,7 @@ Script \code{photogrammetry.swift} gọi Object Capture của Apple ở mức fu
 
 \subsection{Khớp mesh chuẩn TU}
 
-Mesh từ Object Capture có topology tùy ý, số vertex mỗi lần mỗi khác. Để dùng chung một quy trình gắn mắt và gắn cổ cho mọi người, head mesh được khớp về cấu trúc chuẩn TU của bộ dữ liệu FaceScape bằng \code{scan\_to\_tu.py}. Script render ảnh mặt thẳng từ scan mesh, tìm 68 facial landmarks, fit mô hình FaceScape để có đầu thô cùng pose, rồi kéo từng vertex của lưới TU dính lên bề mặt scan mesh. Sai số trung vị trên vùng mặt phải không quá 0,2 mm, phân vị 95 không quá 0,8 mm, và không được thiếu độ sâu ở điểm nào trong 68 landmarks.
+Mesh từ Object Capture có topology tùy ý, số vertex mỗi lần mỗi khác. Để dùng chung một quy trình gắn mắt và gắn cổ cho mọi người, head mesh được khớp về cấu trúc chuẩn TU của bộ dữ liệu FaceScape~\cite{yang2020facescape} bằng \code{scan\_to\_tu.py}. Script render ảnh mặt thẳng từ scan mesh, tìm 68 facial landmarks, fit mô hình FaceScape để có đầu thô cùng pose, rồi kéo từng vertex của lưới TU dính lên bề mặt scan mesh. Sai số trung vị trên vùng mặt phải không quá 0,2 mm, phân vị 95 không quá 0,8 mm, và không được thiếu độ sâu ở điểm nào trong 68 landmarks.
 
 \begin{figure}[H]
 \centering

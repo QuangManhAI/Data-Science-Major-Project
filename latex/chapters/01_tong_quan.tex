@@ -5,7 +5,7 @@
 
 Ở các bệnh viện lớn tại Việt Nam, người bệnh và người nhà thường mất nhiều thời gian để tìm đúng phòng khám, quầy thu ngân hay thang máy. Người cao tuổi và người đi lại khó khăn gặp khó khăn nhiều nhất. Đồ án này xây dựng một robot trợ lý có thể tự tìm người cần giúp ở sảnh, hỏi họ cần gì bằng tiếng Việt, hiểu câu trả lời, rồi dẫn họ tới nơi cần đến, kể cả khi phải đi thang máy sang tầng khác.
 
-Vì chưa có robot thật, toàn bộ hệ thống được phát triển và đánh giá trong một bệnh viện ba tầng dựng bằng Godot 4.7.2. Các mô hình trí tuệ nhân tạo chạy thành những dịch vụ Python riêng, nói chuyện với Godot qua WebSocket trên máy cục bộ. Cách tách này giúp mỗi mô hình có thể được thay thế, đo đạc và huấn luyện lại độc lập, và về sau có thể đem nguyên các dịch vụ đó sang robot thật.
+Vì chưa có robot thật, toàn bộ hệ thống được phát triển và đánh giá trong một bệnh viện ba tầng dựng bằng Godot 4.7.2~\cite{godot4}. Các mô hình trí tuệ nhân tạo chạy thành những dịch vụ Python riêng, nói chuyện với Godot qua WebSocket trên máy cục bộ. Cách tách này giúp mỗi mô hình có thể được thay thế, đo đạc và huấn luyện lại độc lập, và về sau có thể đem nguyên các dịch vụ đó sang robot thật.
 
 Báo cáo được chia theo năm mảng kỹ thuật chính:
 
@@ -59,7 +59,7 @@ Cổng & Dịch vụ & Mô hình chính & Tần số hoặc latency \\
 \midrule
 8765 & \code{yolo\_server.py} & YOLO26 (\code{T2b}/\code{M2}/\code{v6} fallback), YuNet, OSNet x0.25 & 30 Hz trước (10 Hz RL), 10 Hz sau \\
 8766 & \code{stt\_server.py} & Gipformer-1.5 INT8 (fallback PhoASR), PhoBERT v3.1 ONNX, emergency rule & $\sim$62 ms P50 CPU (0 MB VRAM) \\
-8767 & \code{tts\_server.py} & VieNeu-TTS v3 Turbo dạng ONNX & 1 đến 3 ms khi TTS cache hit \\
+8767 & \code{tts\_server.py} & VieNeu-TTS v3 Turbo dạng ONNX~\cite{vieneu_tts} & 1 đến 3 ms khi TTS cache hit \\
 8768 & \code{rl\_policy\_server.py} & PPO Engage V3 & 5 Hz, dưới 1 ms mỗi bước \\
 8770 & \code{train\_godot\_v3.py} & Lockstep PPO trainer với Godot & 4.096 steps mỗi update \\
 7860 & \code{rl\_dashboard.py} & Training monitor dashboard & theo yêu cầu \\
@@ -110,6 +110,6 @@ Thứ nhất, robot không dùng LiDAR quét 360 độ. Robot chỉ có camera m
 
 Thứ hai, robot không sinh câu trả lời tự do bằng LLM. Mọi câu nói của robot lấy từ 83 template đã kiểm duyệt và một bản đồ phòng ban cố định. Cách này tránh việc robot hallucinate sai tên khoa hoặc chỉ sai đường, điều không thể chấp nhận trong bệnh viện.
 
-Thứ ba, dữ liệu sinh trắc học chỉ tồn tại trong RAM. Feature vector khuôn mặt và thân người của bệnh nhân chỉ được giữ trong phiên làm việc, tối đa 8 mẫu, và bị xóa khi gọi \code{reset()} kết thúc lượt dẫn (trừ bản sao tạm \code{\_served\_id} giữ trong RAM tối đa 30~giây rồi hết hạn trễ để tránh hỏi lại người vừa dẫn khi quay lại từ tầng trên). Không có ảnh hay vector nào được ghi ra đĩa, phù hợp với tinh thần Nghị định 13/2023 về bảo vệ dữ liệu cá nhân.
+Thứ ba, dữ liệu sinh trắc học chỉ tồn tại trong RAM. Feature vector khuôn mặt và thân người của bệnh nhân chỉ được giữ trong phiên làm việc, tối đa 8 mẫu, và bị xóa khi gọi \code{reset()} kết thúc lượt dẫn (trừ bản sao tạm \code{\_served\_id} giữ trong RAM tối đa 30~giây rồi hết hạn trễ để tránh hỏi lại người vừa dẫn khi quay lại từ tầng trên). Không có ảnh hay vector nào được ghi ra đĩa, phù hợp với tinh thần Nghị định 13/2023~\cite{nd13_2023} về bảo vệ dữ liệu cá nhân.
 
 Thứ tư, mô phỏng phải tái lập được (reproducible). Godot dùng một SimClock riêng, tạm dừng thế giới lại trong khi chờ các dịch vụ Python trả lời. Nhờ vậy kết quả huấn luyện và đánh giá không phụ thuộc máy nhanh hay chậm. Chi tiết ở Mục \ref{sec:simclock}.

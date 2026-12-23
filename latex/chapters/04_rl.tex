@@ -115,7 +115,7 @@ Tiến gần đích, mỗi mét & $+0{,}2$ & Mỗi time step & $-0{,}005$ \\
 
 Giai đoạn một chạy trong một simulator Python hai chiều, \code{hospital\_env\_engage\_v3.py}, nhanh hơn Godot từ 10 tới 50 lần. Ở đây RL policy học các nhiệm vụ dài như ca làm việc 700 giây trên ba tầng. Các kỹ năng hiếm được luyện riêng bằng skill drills: người tự đi tới bắt chuyện, đi qua cửa hẹp có đông người, bệnh nhân dừng lại từ 5 tới 18 giây, quay lại tìm bệnh nhân. Một teacher controller viết tay đóng vai hướng dẫn trong các ca đầu, trọng số imitation theo teacher giảm dần từ 0,5 về 0 sau 300 ca.
 
-Giai đoạn hai fine-tune trực tiếp trong Godot qua \code{train\_godot\_v3.py}. Môi trường Python không có thị sai camera, ma sát va chạm của 3D mesh, latency nén ảnh hay những lần YOLO, YuNet, OSNet bỏ sót. Godot có tất cả những thứ đó. Nhờ \code{SimClock}, policy được huấn luyện bằng PPO thật trên toàn bộ hệ thống đang chạy.
+Giai đoạn hai fine-tune trực tiếp trong Godot qua \code{train\_godot\_v3.py}. Môi trường Python không có thị sai camera, ma sát va chạm của 3D mesh, latency nén ảnh hay những lần YOLO, YuNet, OSNet bỏ sót. Godot có tất cả những thứ đó. Nhờ \code{SimClock}, policy được huấn luyện bằng PPO~\cite{schulman2017ppo} thật trên toàn bộ hệ thống đang chạy.
 
 \begin{table}[H]
 \centering\small
@@ -126,7 +126,7 @@ Giai đoạn hai fine-tune trực tiếp trong Godot qua \code{train\_godot\_v3.
 Hyperparameter & Giai đoạn một, Python & Giai đoạn hai, Godot \\
 \midrule
 Optimizer, learning rate & AdamW, $3\cdot10^{-4}$ cosine decay & AdamW, $5\cdot10^{-5}$ cố định \\
-$\gamma$, $\lambda$ của GAE & 0,995 và 0,95 & 0,995 và 0,95 \\
+$\gamma$, $\lambda$ của GAE~\cite{schulman2016gae} & 0,995 và 0,95 & 0,995 và 0,95 \\
 Rollout size mỗi update & 8.192 & 4.096 \\
 Epoch, minibatch & 5, 512 & 4, 512 \\
 Clip ratio, entropy coef & 0,20 và 0,002 & 0,15 và 0,001 \\

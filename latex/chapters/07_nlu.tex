@@ -26,7 +26,7 @@ Intent cấp cứu được xử lý đặc biệt. Trước khi gọi mô hình
 
 \begin{enumerate}
   \item Rule-based G14: khớp từ khóa và mẫu câu, rất nhanh, khoảng 0,8 ms. Luật được viết từ chính các câu kịch bản.
-  \item PhoBERT G19 do Mạnh huấn luyện: PhoBERT-base-v2 fine-tune trên câu synthetic từ template, word segmentation bằng VnCoreNLP, confidence threshold 0,6.
+  \item PhoBERT G19 do Mạnh huấn luyện: PhoBERT-base-v2~\cite{nguyen2020phobert} fine-tune trên câu synthetic từ template, word segmentation bằng VnCoreNLP, confidence threshold 0,6.
   \item PhoBERT NLU v2 do Vương huấn luyện: PhoBERT-base-v2 fine-tune trên hybrid dataset gồm câu nói thật và câu template, word segmentation bằng underthesea, threshold 0,35.
 \end{enumerate}
 
@@ -135,7 +135,9 @@ Bottleneck nằm ở ASR, không phải ở PhoBERT. Khi đầu vào sạch hơn
 
 Khi đã có Gold set gồm câu nói thật được relabel, Vương train một mô hình mới trên 1.504 mẫu lai: câu nói thật của Gold set, câu template, và 125 câu out-of-scope gán nhãn unknown. Các câu template gần trùng với val set hay test set, khoảng cách Levenshtein chuẩn hóa từ 0,90 trở lên, bị loại. Lớp nhiều nhất là hỏi phòng với 339 mẫu, lớp ít nhất có 23 mẫu, nên loss function dùng class weights từ 0,22 tới 3,27. Câu được word segmentation bằng underthesea, thư viện thuần Python, để chạy được trên mọi máy mà không cần Java.
 
-Hyperparameters được tune bằng Optuna qua 10 trials trên GPU T4 của Colab. Cả bốn cấu hình tốt nhất đều dùng batch size 16 và learning rate từ $2{,}68\cdot10^{-5}$ trở lên. Confidence threshold để fallback sang unknown được sweep từ 0,30 tới 0,90 trên val set, threshold 0,35 cho macro-F1 cao nhất là 95,22\%.
+Hyperparameters được tune bằng Optuna~\cite{akiba2019optuna} qua 10 trials trên GPU T4 của Colab. Cả bốn cấu hình tốt nhất đều dùng batch size 16 và learning rate từ $2{,}68\cdot10^{-5}$ trở lên. Confidence threshold để fallback sang unknown được sweep từ 0,30 tới 0,90 trên val set, threshold 0,35 cho macro-F1 cao nhất là 95,22\%. Hình \ref{fig:nlu2-flow} minh họa kiến trúc và lộ trình huấn luyện đầy đủ của PhoBERT NLU v2.
+
+\hinhdoc{nlu/flow_nlu_v2_pipeline.jpg}{0.78}{Kiến trúc và lộ trình huấn luyện PhoBERT NLU v2 (20 intent, 10 trials Optuna và hiệu chỉnh ngưỡng unknown).}{fig:nlu2-flow}
 
 \hinh{nlu/01_intent_distribution_gold_and_seed.png}{0.95}{Phân bố intent trong Gold set và trong câu template.}{fig:nlu2-dist}
 
@@ -183,7 +185,9 @@ Khi chuyển engine STT sang \code{Gipformer-1.5-Hospital v2 INT8}, bản \code{
   \item \textbf{Giải mã lỗi thực tế có kiểm soát (Gate \#3):} Tier-2 chỉ giải mã Train dưới nhiễu mạnh hơn (\code{15/10/7 dB + Child Pitch-Shift}) bằng cả Gipformer-v2 INT8 lẫn Base, trích tối đa 60 mảnh nát 5~dB không chứa từ khóa về \code{unknown}.
 \end{enumerate}
 
-So với v3.0, bản \textbf{v3.1} bổ sung đầy đủ 946 câu sạch thực tế của tập Train (\code{train\_real\_clean}, kèm biến thể rớt tiền tố $p=0{,}15$), đồng bộ tách từ bằng \code{underthesea} đúng hệt runtime \path{sim_vision/python/nlu/segment.py}, và khóa dải quét ngưỡng tin cậy ở $[0{,}30; 0{,}65]$ với ràng buộc sụt giảm độ chính xác Val Clean $\le 0{,}4\%$. Tối ưu 12 trials Optuna với hàm loss \emph{Weighted CE + Clean-Gipformer R-Drop KL Consistency} và cổng cứng \textbf{7/7 \code{cap\_cuu}} chọn trial \#0 (Composite Val F1 = \textbf{0,9263}, \code{lr} = $3{,}47\cdot10^{-5}$, \code{rdrop\_alpha} = 0,16, \code{t2\_ratio} = 0,40, \code{label\_smoothing} = 0,068). Temperature Scaling đạt $T = 0{,}7415$ và ngưỡng tin cậy tối ưu giảm từ 0,85 (v3.0) về \textbf{0,50}, nâng \code{val\_macro\_f1\_with\_threshold} lên \textbf{0,9460} mà vẫn giữ 7/7 \code{cap\_cuu}.
+So với v3.0, bản \textbf{v3.1} bổ sung đầy đủ 946 câu sạch thực tế của tập Train (\code{train\_real\_clean}, kèm biến thể rớt tiền tố $p=0{,}15$), đồng bộ tách từ bằng \code{underthesea} đúng hệt runtime \path{sim_vision/python/nlu/segment.py}, và khóa dải quét ngưỡng tin cậy ở $[0{,}30; 0{,}65]$ với ràng buộc sụt giảm độ chính xác Val Clean $\le 0{,}4\%$. Tối ưu 12 trials Optuna với hàm loss \emph{Weighted CE + Clean-Gipformer R-Drop KL Consistency}~\cite{liang2021rdrop} và cổng cứng \textbf{7/7 \code{cap\_cuu}} chọn trial \#0 (Composite Val F1 = \textbf{0,9263}, \code{lr} = $3{,}47\cdot10^{-5}$, \code{rdrop\_alpha} = 0,16, \code{t2\_ratio} = 0,40, \code{label\_smoothing} = 0,068). Temperature Scaling~\cite{guo2017calibration} đạt $T = 0{,}7415$ và ngưỡng tin cậy tối ưu giảm từ 0,85 (v3.0) về \textbf{0,50}, nâng \code{val\_macro\_f1\_with\_threshold} lên \textbf{0,9460} mà vẫn giữ 7/7 \code{cap\_cuu}. Hình \ref{fig:nlu3-flow} tóm tắt thiết kế dữ liệu 3 tầng khớp lỗi Gipformer và quy trình huấn luyện PhoBERT NLU v3/v3.1.
+
+\hinhdoc{nlu/flow_nlu_v3_3tier_gipformer.jpg}{0.78}{Thiết kế dữ liệu 3 tầng chống rò rỉ khớp phân bố lỗi Gipformer-1.5-Hospital v2 và quy trình huấn luyện PhoBERT NLU v3/v3.1.}{fig:nlu3-flow}
 
 \hinh{nlu/03_threshold_calibration.png}{0.95}{Đường cong hiệu chỉnh Temperature Scaling ($T = 0{,}7415$) và quét ngưỡng OOD (\code{conf\_threshold = 0,50}) của PhoBERT NLU v3.1.}{fig:nlu3-thr}
 

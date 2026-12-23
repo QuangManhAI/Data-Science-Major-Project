@@ -5,7 +5,7 @@
 
 Bộ Automatic Speech Recognition (ASR) chuyển câu bệnh nhân nói thành văn bản để module NLU ở Chương \ref{ch:nlu} xử lý. Đây là bottleneck lớn nhất về latency và khả năng chống ồn: trong lượt hội thoại end-to-end, ASR chiếm hơn 90\% thời gian, và khi bệnh viện ồn hay bệnh nhân đứng xa, lỗi ở đây kéo theo lỗi hiểu ý định.
 
-Base model là PhoASR-whisper-small, một bản Whisper small khoảng 242 triệu tham số đã được pretrain thêm cho tiếng Việt. Dịch vụ \code{stt\_server.py} chạy ở cổng 8766, nhận âm thanh 16 kHz mono và trả về transcript kèm intent, slots và câu trả lời.
+Base model là PhoASR-whisper-small~\cite{vu2026phoasr}, một bản Whisper small~\cite{radford2023whisper} khoảng 242 triệu tham số đã được pretrain thêm cho tiếng Việt. Dịch vụ \code{stt\_server.py} chạy ở cổng 8766, nhận âm thanh 16 kHz mono và trả về transcript kèm intent, slots và câu trả lời.
 
 Phần này do hai thành viên thực hiện nối tiếp. Mạnh làm pilot test, bộ dữ liệu đầu tiên và bản full fine-tune toàn bộ weights. Vương làm sạch lại dataset theo ba tầng (Medallion Bronze--Silver--Gold), train LoRA v1 và v2. Sau đó Mạnh benchmark lại mô hình LoRA v2 trên lưới điều kiện ban đầu. Bảng \ref{tab:stt-timeline} tóm tắt timeline thực hiện.
 
@@ -90,7 +90,7 @@ Dataset được chia speaker-disjoint và prompt-disjoint: 924 tệp train củ
 
 \subsection{Cấu hình và kết quả}
 
-Toàn bộ 241,7 triệu tham số được cập nhật, learning rate $10^{-5}$, effective batch size 16, tối đa 10 epochs, early stopping sau 3 epochs không cải thiện WER của các câu đọc trên val set. Data augmentation gồm trộn tiếng ồn bệnh viện với xác suất 0,85 ở mức 0 tới 20 dB, speed perturbation, gain, low-pass filter và SpecAugment. Câu nói tự nhiên được nhân trọng số 0,5 trong loss function vì nhãn kém tin cậy hơn.
+Toàn bộ 241,7 triệu tham số được cập nhật, learning rate $10^{-5}$, effective batch size 16, tối đa 10 epochs, early stopping sau 3 epochs không cải thiện WER của các câu đọc trên val set. Data augmentation gồm trộn tiếng ồn bệnh viện với xác suất 0,85 ở mức 0 tới 20 dB, speed perturbation, gain, low-pass filter và SpecAugment~\cite{park2019specaugment}. Câu nói tự nhiên được nhân trọng số 0,5 trong loss function vì nhãn kém tin cậy hơn.
 
 \begin{table}[H]
 \centering\small
@@ -119,7 +119,9 @@ WER giảm khoảng một nửa. Tuy vậy, trên các câu chưa từng thấy 
 
 Vương tổ chức lại dataset theo ba tầng Bronze--Silver--Gold. Tầng Bronze gồm 1.553 bản ghi. Sau khi loại bỏ dữ liệu rút quyền sử dụng (withdrawn consent), lọc bản trùng (dedup) và tách riêng các mẫu giọng tổng hợp (synthetic voice), tầng Silver còn 1.466 bản ghi. Mỗi bản ghi qua năm bước xử lý tín hiệu: giải mã chịu lỗi gói vì 99,6\% tệp thực chất là WebM, Opus hoặc AAC; trim khoảng lặng thừa ở hai đầu, giữ lại viền 0,22 giây; pad 0,20 giây tiếng nền ở hai biên cho các tệp bị cắt sát; đưa âm lượng về $-23$ dBFS có giới hạn gain; và cộng một lớp noise rất nhỏ ở $-65$ dBFS cho các tệp bị device ép khoảng lặng về digital zero tuyệt đối, vì digital zero dễ làm Whisper bịa chữ (hallucination).
 
-Phát hiện quan trọng nhất là nhiều nhãn không khớp với lời nói thật, đặc biệt ở câu nói tự nhiên. 486 mẫu nghi ngờ được relabel bằng Gemini, chạy bản flash trước rồi bản pro cho các trường hợp khó, sau đó có người verify lại. Blind audit 50 mẫu cho thấy 100\% nhãn mới khớp với lời nói.
+Phát hiện quan trọng nhất là nhiều nhãn không khớp với lời nói thật, đặc biệt ở câu nói tự nhiên. 486 mẫu nghi ngờ được relabel bằng Gemini, chạy bản flash trước rồi bản pro cho các trường hợp khó, sau đó có người verify lại. Blind audit 50 mẫu cho thấy 100\% nhãn mới khớp với lời nói. Hình \ref{fig:medallion-flow} tổng hợp toàn bộ luồng làm sạch và phủ nhãn 100\% từ 1.553 bản ghi thô về 1.466 bản ghi giọng thật ở tầng Silver.
+
+\hinhdoc{stt/flow_medallion_cleaning_1553_1466.jpg}{0.78}{Sơ đồ luồng làm sạch dữ liệu âm thanh theo chuẩn Medallion từ 1.553 bản ghi thô về 1.466 bản ghi giọng thật tầng Silver (100\% đã phủ nhãn).}{fig:medallion-flow}
 
 \hinh{stt/fig09_asr_label_discrepancy_skewness.png}{0.95}{Mức lệch giữa nhãn kịch bản và lời nói thật, trước khi relabel.}{fig:label-gap}
 
@@ -133,7 +135,7 @@ Tầng Gold chia 946 mẫu train, 255 mẫu val và 265 mẫu test, 23 người 
 
 \section{LoRA v1}
 
-Thay vì cập nhật toàn bộ weights, LoRA chỉ train các low-rank adapter gắn vào bốn projection q, k, v và out của attention layer, với rank $r = 32$ và alpha $= 64$, tức dưới 2\% số tham số. Cách này tránh catastrophic forgetting tiếng Việt phổ thông đã học, và mỗi checkpoint adapter chỉ khoảng 27 MB. Hyperparameters được tune bằng Optuna qua 6 trials.
+Thay vì cập nhật toàn bộ weights, LoRA~\cite{hu2022lora} chỉ train các low-rank adapter gắn vào bốn projection q, k, v và out của attention layer, với rank $r = 32$ và alpha $= 64$, tức dưới 2\% số tham số. Cách này tránh catastrophic forgetting tiếng Việt phổ thông đã học, và mỗi checkpoint adapter chỉ khoảng 27 MB. Hyperparameters được tune bằng Optuna~\cite{akiba2019optuna} qua 6 trials.
 
 \begin{table}[H]
 \centering\small
@@ -232,7 +234,7 @@ Khi viết hay đọc các con số trong chương này cần lưu ý thêm ba �
 \section{Gipformer-1.5-Hospital v2 (Zipformer RNN-T) và đối chứng với PhoASR}
 \label{sec:gipformer}
 
-Mặc dù \code{PhoASR LoRA v2} đã hạ mạnh WER dưới nhiễu babble, mô hình Whisper vẫn nặng (925,96~MB trên đĩa, 1.079,52~MB VRAM ở FP16) và có độ trễ P50 khoảng 292~ms trên RTX~4060 — tranh chấp GPU trực tiếp với \code{YOLO26} và Godot. Nhóm thực hiện đối chứng 1-chọi-1 với kiến trúc luồng Zipformer/RNN-T nhẹ hơn (\code{g-group-ai-lab/gipformer1.5-68M-rnnt}, 68 triệu tham số) qua hai giai đoạn:
+Mặc dù \code{PhoASR LoRA v2} đã hạ mạnh WER dưới nhiễu babble, mô hình Whisper vẫn nặng (925,96~MB trên đĩa, 1.079,52~MB VRAM ở FP16) và có độ trễ P50 khoảng 292~ms trên RTX~4060 — tranh chấp GPU trực tiếp với \code{YOLO26} và Godot. Nhóm thực hiện đối chứng 1-chọi-1 với kiến trúc luồng Zipformer/RNN-T~\cite{yao2024zipformer} nhẹ hơn (\code{g-group-ai-lab/gipformer1.5-68M-rnnt}~\cite{gipformer15}, 68 triệu tham số) qua hai giai đoạn:
 
 \begin{itemize}
   \item \textbf{Giai đoạn A (Zero-shot):} So sánh các bản gốc \code{gipformer1.5-68M-rnnt} (FP32/INT8 CPU) và \code{UnternAI/gipformer-v3-vi-zac2026} (có/không hospital hotwords) trên cùng Gold set (\code{val=255$\times$2}, \code{test=265$\times$4}) với cùng seed \code{audio\_sim.py}. Các bản zero-shot đạt WER 21,55--26,89\% tại \code{babble\_10dB\_2m}, chưa đủ thay thế \code{PhoASR LoRA v2}.
@@ -281,7 +283,7 @@ RTF & 0,110--0,126 & 0,121--0,136 & $\sim$0,026--0,029 & \textbf{0,023--0,040} \
 \end{tabularx}
 \end{table}
 
-Trên GPU ở \code{batch=1}, vòng lặp đồng bộ từng khung giữa encoder và decoder/joiner của RNN-T khiến \code{FP32 GPU} chậm hơn CPU đáng kể; trong khi đó \code{INT8 CPU} trên ORT \code{sherpa-onnx} (4 luồng) chỉ tốn \textbf{71,77~MB}, \textbf{0~MB VRAM}, độ trễ \textbf{62,12~ms} ở \code{10dB\_2m} (nhanh hơn 4,7 lần so với GPU \code{PhoASR LoRA v2}) và đạt cùng mức độ chính xác NLU với FP32. Mô hình được phát hành công khai tại \code{TDV/gipformer1.5-hospital-vi}.
+Trên GPU ở \code{batch=1}, vòng lặp đồng bộ từng khung giữa encoder và decoder/joiner của RNN-T khiến \code{FP32 GPU} chậm hơn CPU đáng kể; trong khi đó \code{INT8 CPU} trên ORT \code{sherpa-onnx}~\cite{sherpa_onnx} (4 luồng) chỉ tốn \textbf{71,77~MB}, \textbf{0~MB VRAM}, độ trễ \textbf{62,12~ms} ở \code{10dB\_2m} (nhanh hơn 4,7 lần so với GPU \code{PhoASR LoRA v2}) và đạt cùng mức độ chính xác NLU với FP32. Mô hình được phát hành công khai tại \code{TDV/gipformer1.5-hospital-vi}.
 
 \hinh{stt/05_edge_cpu_vs_gpu_pareto.png}{0.95}{Biên Pareto và so sánh tài nguyên CPU vs.\ RTX 4060 GPU giữa PhoASR LoRA v2 và Gipformer-1.5-Hospital v2.}{fig:gipformer-pareto}
 

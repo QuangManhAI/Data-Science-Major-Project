@@ -11,6 +11,7 @@
 \usepackage{setspace}
 \usepackage{graphicx}
 \usepackage{float}
+\usepackage[section]{placeins}
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{booktabs}
@@ -29,7 +30,8 @@
 \usepackage{titlesec}
 \usepackage{amsmath}
 \usepackage{xurl}
-\usepackage[hidelinks]{hyperref}
+\definecolor{LinkBlue}{HTML}{1D4ED8}
+\usepackage[colorlinks=true,linkcolor=LinkBlue,citecolor=LinkBlue,urlcolor=LinkBlue]{hyperref}
 
 \linespread{1.3}
 \setlength{\emergencystretch}{3em}
@@ -75,6 +77,11 @@
   \includegraphics[width=#2\linewidth]{#1}
   \caption{#3}\label{#4}
   \end{figure}}
+\newcommand{\hinhdoc}[4]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=0.96\linewidth,height=#2\textheight,keepaspectratio]{#1}
+  \caption{#3}\label{#4}
+  \end{figure}}
 
 \begin{document}
 
@@ -100,6 +107,7 @@
 \include{chapters/06_stt}
 \include{chapters/07_nlu}
 \include{chapters/08_ket_luan}
+\include{chapters/09_tai_lieu_tham_khao}
 
 \appendix
 \include{chapters/A_nguon_so_lieu}

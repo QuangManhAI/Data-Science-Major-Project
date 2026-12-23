@@ -35,7 +35,9 @@ Tệp \code{run\_simulation.py} khởi động lần lượt các dịch vụ Py
 python run_simulation.py --controller rl --policy v3 --nlu phobert
 \end{lstlisting}
 
-Một số tùy chọn hay dùng: \code{--nlu rule} để dùng rule-based NLU thay cho PhoBERT, \code{--policy v2} để dùng RL policy 21 chiều cũ, \code{--no-tts} để tắt giọng đọc, \code{--no-godot} để chỉ chạy các dịch vụ, \code{--scene} để chọn bệnh viện khác, \code{--escort-only} để chỉ thử phần dẫn đường.
+Một số tùy chọn hay dùng: \code{--nlu rule} để dùng rule-based NLU thay cho PhoBERT, \code{--stt-engine gipformer|phoasr} để chọn engine STT (mặc định tự động ưu tiên \code{Gipformer-1.5 INT8} nếu có trọng số, kèm cờ \code{--stt-fp32} khi cần chạy FP32), \code{--policy v2} để dùng RL policy 21 chiều cũ, \code{--no-tts} để tắt giọng đọc, \code{--no-godot} để chỉ chạy các dịch vụ, \code{--scene} để chọn bệnh viện khác, \code{--escort-only} để chỉ thử phần dẫn đường.
+
+Từ bản tích hợp commit \code{14863a2}, \code{run\_simulation.py} tự động dò tìm tệp thực thi Godot trên máy (ưu tiên biến môi trường \code{GODOT\_BIN}/\code{GODOT}, cờ \code{--godot}, \code{PATH} và thư mục cài đặt chuẩn trên Windows/macOS, ưu tiên bản \code{*\_console.exe} trên Windows) và hỏi đường dẫn trực tiếp nếu không tìm thấy. Ở commit \code{17cc7e5}, hệ thống được bổ sung các bản vá ổn định dài hạn nhằm ngăn lỗi tràn bộ nhớ (OOM) trong các ca chạy dài (giới hạn bộ đệm trên \code{yolo\_server.py}, \code{identity/models.py} và \code{vision\_client.gd}) đồng thời sửa lỗi NPC ngồi giữa không trung trong \code{room.tscn} và \code{hospital\_npc.gd}.
 
 Trong cửa sổ Godot, phím R reset ca, C đổi góc nhìn, A và D xoay camera quan sát, I hoặc Tab bật bảng thông số, M bật tiếng ồn nền, Esc để thoát.
 

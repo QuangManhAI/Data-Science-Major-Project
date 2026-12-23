@@ -229,7 +229,63 @@ Khi viết hay đọc các con số trong chương này cần lưu ý thêm ba �
   \item Trong phép re-benchmark, câu đã nằm trong train set của Vương vì mọi người đọc cùng kịch bản. Bản ghi thì khác, nên kết quả nên được hiểu là seen prompt nhưng unseen speaker/recording. Grid này cũng chỉ có một người nói, và tiếng ồn là mô phỏng.
 \end{enumerate}
 
+\section{Gipformer-1.5-Hospital v2 (Zipformer RNN-T) và đối chứng với PhoASR}
+\label{sec:gipformer}
+
+Mặc dù \code{PhoASR LoRA v2} đã hạ mạnh WER dưới nhiễu babble, mô hình Whisper vẫn nặng (925,96~MB trên đĩa, 1.079,52~MB VRAM ở FP16) và có độ trễ P50 khoảng 292~ms trên RTX~4060 — tranh chấp GPU trực tiếp với \code{YOLO26} và Godot. Nhóm thực hiện đối chứng 1-chọi-1 với kiến trúc luồng Zipformer/RNN-T nhẹ hơn (\code{g-group-ai-lab/gipformer1.5-68M-rnnt}, 68 triệu tham số) qua hai giai đoạn:
+
+\begin{itemize}
+  \item \textbf{Giai đoạn A (Zero-shot):} So sánh các bản gốc \code{gipformer1.5-68M-rnnt} (FP32/INT8 CPU) và \code{UnternAI/gipformer-v3-vi-zac2026} (có/không hospital hotwords) trên cùng Gold set (\code{val=255$\times$2}, \code{test=265$\times$4}) với cùng seed \code{audio\_sim.py}. Các bản zero-shot đạt WER 21,55--26,89\% tại \code{babble\_10dB\_2m}, chưa đủ thay thế \code{PhoASR LoRA v2}.
+  \item \textbf{Giai đoạn B (Fine-tune miền bệnh viện v2):} Huấn luyện 20 epochs trên Colab T4 (\code{AdamW} $1{,}5\cdot10^{-4}\rightarrow 10^{-5}$ cosine, batch~16, hỗn hợp \code{35\% Clean / 45\% Train-Only Babble / 20\% Child} kèm SpecAugment). \code{Composite Val WER} (50/50 giữa \code{clean\_1m} và \code{10dB\_2m}) giảm \textbf{4,9 lần} so với bản gốc, từ 21,57\% xuống \textbf{4,41\%} (FP32) và \textbf{4,56\%} (INT8) — chỉ bằng một nửa \code{PhoASR LoRA v2} (8,44\%). Checkpoint tốt nhất (epoch~16) được xuất sang ONNX và lượng tử hóa INT8.
+\end{itemize}
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Đối chứng WER / EM đa điều kiện trên Gold Test ($N=265$, 5 người nói chưa gặp).}
+\label{tab:gipformer-4cond}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X c c c c c}
+\toprule
+Mô hình & \makecell{Comp.\\Val} & \makecell{Clean\\1~m} & \makecell{20~dB\\1~m} & \makecell{10~dB\\2~m} & \makecell{5~dB\\3~m} \\
+\midrule
+PhoASR LoRA v2 (GPU FP16) & 8,44\% & \textbf{1,87\%} / 90,9\% & 2,28\% / 90,2\% & 11,05\% / 71,3\% & 86,85\% / 14,7\% \\
+Gipformer-1.5 Base (FP32 CPU) & 21,57\% & 4,06\% / 75,9\% & 4,61\% / 73,2\% & 25,48\% / 37,0\% & 88,13\% / 3,4\% \\
+Gipformer-v3 + HW (CPU) & 18,39\% & 3,61\% / 80,0\% & 4,79\% / 75,1\% & 21,55\% / 40,8\% & 86,71\% / 3,0\% \\
+Gipformer-Hosp.\ v2 (FP32) & \textbf{4,41\%} & 1,96\% / \textbf{92,8\%} & \textbf{2,24\%} / \textbf{91,7\%} & \textbf{5,34\%} / \textbf{84,5\%} & \textbf{64,06\%} / \textbf{20,4\%} \\
+Gipformer-Hosp.\ v2 (INT8) & 4,56\% & 2,05\% / 92,1\% & 2,42\% / 91,3\% & 6,07\% / 83,4\% & 64,20\% / 19,6\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\hinh{stt/02_4cond_wer_and_em_comparison.png}{0.95}{So sánh WER và Exact Match ở 4 điều kiện âm học giữa PhoASR LoRA v2 và các phiên bản Gipformer.}{fig:gipformer-4cond}
+
+Phân tích phân nhóm chỉ ra ba phát hiện chính: (i) trên 240/240 câu người lớn ở \code{clean\_1m}, bản FP32 đạt 0,00\% WER cho cả giọng miền Nam và miền Trung; tại \code{babble\_10dB\_2m}, bản INT8 đạt 0,87\% (Nam) và 2,43\% (Trung), vượt xa \code{PhoASR v2} (3,99\% và 11,01\%); (ii) sau fine-tune đúng miền, hospital hotwords (\code{score=2.5}) gây chèn từ thừa làm tăng WER, nên cấu hình sản phẩm tắt hotwords (\code{Plain beam=4}); (iii) giọng trẻ em \code{Phuong\_Uyen\_Nu\_10} trong nhiễu \code{10dB\_2m} cải thiện mạnh (76,44\% $\rightarrow$ 41,36\% FP32 / 46,60\% INT8), nhưng lời nói \emph{sạch} tăng từ 8,38\% lên 18,32\% (18,85\% INT8) do \code{pitch\_shift} tổng hợp hơi mạnh — đây là điểm cần tinh chỉnh ở phiên bản v2.1.
+
+\hinh{stt/03_subgroup_region_mode_child.png}{0.95}{Phân rã WER theo chế độ nói, vùng miền và giọng trẻ em giữa PhoASR LoRA v2 và Gipformer.}{fig:gipformer-subgroup}
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Hồ sơ triển khai cạnh: PhoASR LoRA v2 (GPU) so với Gipformer-1.5-Hospital v2 (CPU vs.\ RTX 4060 GPU).}
+\label{tab:gipformer-deploy}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X c c c c}
+\toprule
+Chỉ số & \makecell{PhoASR v2\\(GPU)} & \makecell{Gipformer FP32\\(GPU)} & \makecell{Gipformer FP32\\(CPU)} & \makecell{Gipformer INT8\\(CPU)} \\
+\midrule
+Dung lượng đĩa (MB) & 925,96 & 259,84 & 259,84 & \textbf{71,77} \\
+VRAM GPU tiêu thụ (MB) & 1.079,52 & 783,0 & \textbf{0,0} & \textbf{0,0} \\
+P50 \code{clean\_1m} ($b=1$) & 291,72~ms & 280,38~ms & $\sim$66--74~ms & \textbf{59,33--77,72~ms} \\
+P50 \code{10dB\_2m} ($b=1$) & 292,75~ms & 361,78~ms & $\sim$65~ms & \textbf{62,12~ms} \\
+RTF & 0,110--0,126 & 0,121--0,136 & $\sim$0,026--0,029 & \textbf{0,023--0,040} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trên GPU ở \code{batch=1}, vòng lặp đồng bộ từng khung giữa encoder và decoder/joiner của RNN-T khiến \code{FP32 GPU} chậm hơn CPU đáng kể; trong khi đó \code{INT8 CPU} trên ORT \code{sherpa-onnx} (4 luồng) chỉ tốn \textbf{71,77~MB}, \textbf{0~MB VRAM}, độ trễ \textbf{62,12~ms} ở \code{10dB\_2m} (nhanh hơn 4,7 lần so với GPU \code{PhoASR LoRA v2}) và đạt cùng mức độ chính xác NLU với FP32. Mô hình được phát hành công khai tại \code{TDV/gipformer1.5-hospital-vi}.
+
+\hinh{stt/05_edge_cpu_vs_gpu_pareto.png}{0.95}{Biên Pareto và so sánh tài nguyên CPU vs.\ RTX 4060 GPU giữa PhoASR LoRA v2 và Gipformer-1.5-Hospital v2.}{fig:gipformer-pareto}
+
 \section{Tình trạng tích hợp}
 \label{sec:stt-tich-hop}
 
-Trọng số \code{LoRA v2} đã được merge đầy đủ (\path{TDV/PhoASR-whisper-small-hospital-vi}) và tích hợp làm mặc định trên nhánh \code{antigravity} trong \path{sim_vision/python/voice/config.py} (\code{resolve\_stt\_model\_id()}) và \path{transcriber.py}: tự động ưu tiên thư mục \path{models/PhoASR-whisper-small-hospital-merged/} trước bản full fine-tune cũ và base model, chạy \code{FP16} trên CUDA với KV cache (\code{use\_cache=True}) và giới hạn \code{max\_new\_tokens=64}. Script \path{scripts/download_phoasr_hospital.py} hỗ trợ tải trực tiếp toàn bộ checkpoint từ Hugging Face.
+Từ commit \code{14863a2}, \code{Gipformer-1.5-Hospital v2 INT8 (Plain beam=4)} đã được tích hợp làm engine STT mặc định trong \path{sim_vision/python/voice/stt_server.py} và \path{config.py} (\code{STT\_ENGINE\_DEFAULT} tự động ưu tiên \code{gipformer} khi tồn tại \path{models/gipformer15-hospital-v2/encoder.int8.onnx}), kèm cờ \code{--engine phoasr} (hoặc \code{--stt-engine phoasr} từ \code{run\_simulation.py}) để lùi về \code{PhoASR LoRA v2} (\path{TDV/PhoASR-whisper-small-hospital-vi}) chạy FP16 trên CUDA. Script \path{scripts/infer_gipformer.py} hỗ trợ suy luận độc lập trên CPU. Trọng số nhị phân \code{.onnx} và \code{.safetensors} không được đưa vào Git mà tải từ Hugging Face (\code{TDV/gipformer1.5-hospital-vi}).

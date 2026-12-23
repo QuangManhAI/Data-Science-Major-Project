@@ -31,7 +31,7 @@ Hình \ref{fig:kientruc} mô tả luồng dữ liệu khi hệ thống chạy. G
 \foreach \y/\l/\r/\a/\b [count=\i] in {
   0/{Camera trước và sau}/{Vision, cổng 8765\\ YOLO26 (T2b/M2/v6), YuNet, OSNet}/{ảnh JPEG}/{bounding box và embedding},
   -1.8/{Observation builder\\ và động học robot}/{RL policy, cổng 8768\\ PPO Engage V3}/{observation 59 chiều}/{v, ω, head pitch, ask},
-  -3.6/{Dialogue Manager}/{STT + NLU, cổng 8766\\ PhoASR và PhoBERT}/{âm thanh 16 kHz}/{intent và câu trả lời},
+  -3.6/{Dialogue Manager}/{STT + NLU, cổng 8766\\ Gipformer-1.5 INT8 và\\ PhoBERT v3.1 ONNX}/{âm thanh 16 kHz}/{intent và câu trả lời},
   -5.4/{Robot Voice và phụ đề}/{TTS, cổng 8767\\ VieNeu-TTS}/{văn bản câu trả lời}/{âm thanh 24 kHz}}
 {
   \node[gd] (L\i) at (0,\y) {\l};
@@ -58,7 +58,7 @@ Bảng \ref{tab:ports} liệt kê các dịch vụ, cổng và tốc độ hoạ
 Cổng & Dịch vụ & Mô hình chính & Tần số hoặc latency \\
 \midrule
 8765 & \code{yolo\_server.py} & YOLO26 (\code{T2b}/\code{M2}/\code{v6} fallback), YuNet, OSNet x0.25 & 30 Hz trước (10 Hz RL), 10 Hz sau \\
-8766 & \code{stt\_server.py} & PhoASR-whisper-small, PhoBERT, emergency rule & khoảng 0,5 đến 1,1 giây mỗi câu \\
+8766 & \code{stt\_server.py} & Gipformer-1.5 INT8 (fallback PhoASR), PhoBERT v3.1 ONNX, emergency rule & $\sim$62 ms P50 CPU (0 MB VRAM) \\
 8767 & \code{tts\_server.py} & VieNeu-TTS v3 Turbo dạng ONNX & 1 đến 3 ms khi TTS cache hit \\
 8768 & \code{rl\_policy\_server.py} & PPO Engage V3 & 5 Hz, dưới 1 ms mỗi bước \\
 8770 & \code{train\_godot\_v3.py} & Lockstep PPO trainer với Godot & 4.096 steps mỗi update \\
@@ -99,6 +99,7 @@ Thời gian & Nội dung \\
 09 đến 13/12 & Bệnh viện thứ hai chưa từng thấy (unseen layout) để kiểm tra generalization của RL policy; benchmark Sim2Real cho Digital Twin; thử nghiệm YOLO26n trộn ảnh sim và ảnh real. \\
 14 đến 16/12 & Chia lại real dataset không data leakage, chốt ba detector: v6 cho sim, M2 trung gian đạt 88,7 trên real và 94,3 trên sim, T2b cho robot thật đạt 93,4 và 82,7 trên hai real test set. \\
 17 đến 22/12 & Benchmark vòng lặp kín \code{EXP-02} RL$\times$Vision (\code{M2} và \code{T2b} đạt \code{PASS\_NO\_RETRAIN}), chuyển mặc định \code{detector.py} sang \code{T2b.pt} (fallback \code{M2}/\code{v6}), vá chống tràn bộ nhớ (OOM) dài hạn trên \code{yolo\_server.py}, \code{YuNet} và \code{vision\_client.gd}. \\
+19 đến 22/12 & Fine-tune \code{Gipformer-1.5-Hospital v2} (INT8) và \code{PhoBERT NLU v3.1} (ONNX INT8, 0~MB VRAM); tích hợp mặc định vào \code{stt\_server.py}, tự dò Godot launcher trong \code{run\_simulation.py} và sửa lỗi NPC ngồi giữa không trung. \\
 \bottomrule
 \end{tabularx}
 \end{table}

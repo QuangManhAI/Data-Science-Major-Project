@@ -14,7 +14,7 @@ from src.training import hospital_env_pure_vision as pv
 from src.training.layout_gen import check_active_layout, generate
 from src.training.train_engage_v3_skills import make_env
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DEFAULT = ROOT / "src" / "training" / "hospital_layout.json"
 TEST = ROOT / "src" / "training" / "hospital_layout_test.json"
 

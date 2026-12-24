@@ -9,7 +9,7 @@ import pytest
 
 from src.training import godot_reward, hospital_env, hospital_env_vision
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_LAYOUT = REPO_ROOT / "src" / "training" / "hospital_layout.json"
 TEST_LAYOUT = REPO_ROOT / "src" / "training" / "hospital_layout_test.json"
 

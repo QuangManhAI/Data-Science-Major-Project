@@ -22,7 +22,7 @@ from src.training.hospital_env import (
     nav_grid,
 )
 
-RL_CONTROLLER_GD = Path(__file__).resolve().parents[1] / "sim_vision" / "godot" / "scripts" / "rl_controller.gd"
+RL_CONTROLLER_GD = Path(__file__).resolve().parents[2] / "sim_vision" / "godot" / "scripts" / "rl_controller.gd"
 
 
 def test_godot_routing_doors_match_layout():

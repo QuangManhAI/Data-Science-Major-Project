@@ -44,14 +44,6 @@ build/
 /models/**/*.gguf
 /models/**/*.npz
 /models/VnCoreNLP/
-/models_finetuned/**/*.safetensors
-/models_finetuned/**/*.bin
-/models_finetuned/**/*.pt
-/models_finetuned/**/*.onnx
-/models_finetuned/**/*.pth
-/models_finetuned/**/*.data
-/models_finetuned/**/*.gguf
-/models_finetuned/**/*.npz
 
 # Experiment outputs (track plots, results & scripts; ignore heavy weights & DBs)
 /experiments/checkpoints/*.pt

@@ -77,7 +77,7 @@ def test_policy_server_31d_disambiguates_legacy_vs_v3() -> None:
     import sys
     from pathlib import Path
 
-    sim_py = str(Path(__file__).resolve().parents[1] / "sim_vision" / "python")
+    sim_py = str(Path(__file__).resolve().parents[2] / "sim_vision" / "python")
     if sim_py not in sys.path:
         sys.path.insert(0, sim_py)
     import rl_policy_server as rps

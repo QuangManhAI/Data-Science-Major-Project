@@ -98,5 +98,5 @@ Trạng thái   ─► rl_policy_server (:8768) ─► v, ω, pitch, ask ┘─�
 | So detector với cùng policy (EXP-02) | [run_benchmark.py](../experiments/vision_rl_benchmark/run_benchmark.py) | |
 | Kết quả EXP-03 | [EXP_03](experiments/EXP_03_RL_DETECTOR_PAIRED_EVAL.md) | |
 | Các vòng train V3 | [RL_V3_DESIGN.md](RL_V3_DESIGN.md) | |
-| Test Python | [tests/](../tests), [sim_vision/python/tests/](../sim_vision/python/tests) | |
+| Test Python | [tests/](../tests) (`rl/`, `sim/`, `vision/`, `voice/`, `nlu/`, `tts/`) | |
 | Test Godot | [sim_vision/godot/tests/](../sim_vision/godot/tests) | |

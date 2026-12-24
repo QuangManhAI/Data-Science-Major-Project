@@ -13,7 +13,7 @@ PROJECT_ROOT: Path = Path(os.environ.get("PROJECT_ROOT", str(Path(__file__).reso
 PHOBERT_DIR: Path = PROJECT_ROOT / "models" / "PhoBert-base-v2"
 _PHOBERT_V3_DIR: Path = PROJECT_ROOT / "models" / "PhoBERT-base-v2-hospital-nlu-v3"
 _PHOBERT_V2_DIR: Path = PROJECT_ROOT / "models" / "PhoBERT-base-v2-hospital-nlu"
-_PHOBERT_LEGACY_DIR: Path = PROJECT_ROOT / "models_finetuned" / "phobert-intent"
+_PHOBERT_LEGACY_DIR: Path = PROJECT_ROOT / "models" / "finetuned" / "phobert-intent"
 
 
 def _has_phobert_weights(d: Path) -> bool:

@@ -10,7 +10,7 @@ Outputs (experiments/results/<run-name>/):
 
 Usage:
   sim_vision/python/.venv/bin/python scripts/asr/eval_asr_testset.py
-  ... --model models_finetuned/<ckpt> --split test --run-name ft_v1_test
+  ... --model models/finetuned/<ckpt> --split test --run-name ft_v1_test
 """
 
 from __future__ import annotations

@@ -64,7 +64,7 @@ flowchart LR
 | Component | Active Models / Specs | Entry Point | Port |
 | :--- | :--- | :--- | :---: |
 | **Vision & ReID** | YOLO26 three-detector suite from [`ManhQuangAI/Robot-tics`](https://huggingface.co/ManhQuangAI/Robot-tics/tree/main/models/vision_three_detectors) (`detector.py` auto-resolves `T2b.pt` 2-cls real → `M2.pt` 17-cls hybrid → `v6` 17-cls sim [`classes_17.json`](sim_vision/python/classes_17.json); override via `--yolo-model t2b\|m2\|v6`) + `YuNet` face detection + `OSNet x0.25` ReID (`SFace` eval-only) | [`sim_vision/python/yolo_server.py`](sim_vision/python/yolo_server.py) | `8765` |
-| **Speech & NLU** | Default auto-discovery: `Gipformer-1.5 INT8` (`models/gipformer15-hospital-v2/`) if present, else `PhoASR-whisper-small` LoRA v2 merged (`models/PhoASR-whisper-small-hospital-merged/`, [`TDV/PhoASR-whisper-small-hospital-vi`](https://huggingface.co/TDV/PhoASR-whisper-small-hospital-vi), fallback `models_finetuned/phoasr_small_hospital_best/`) + `PhoBERT` NLU (`models/PhoBERT-base-v2-hospital-nlu-v3/` → `models/PhoBERT-base-v2-hospital-nlu/` → legacy, `--nlu phobert` with `VnCoreNLP`/`underthesea`) or rule-based NLU (`--nlu rule`, default) | [`sim_vision/python/voice/stt_server.py`](sim_vision/python/voice/stt_server.py) | `8766` |
+| **Speech & NLU** | Default auto-discovery: `Gipformer-1.5 INT8` (`models/gipformer15-hospital-v2/`) if present, else `PhoASR-whisper-small` LoRA v2 merged (`models/PhoASR-whisper-small-hospital-merged/`, [`TDV/PhoASR-whisper-small-hospital-vi`](https://huggingface.co/TDV/PhoASR-whisper-small-hospital-vi), fallback `models/finetuned/phoasr_small_hospital_best/`) + `PhoBERT` NLU (`models/PhoBERT-base-v2-hospital-nlu-v3/` → `models/PhoBERT-base-v2-hospital-nlu/` → `models/finetuned/phobert-intent/`, `--nlu phobert` with `VnCoreNLP`/`underthesea`) or rule-based NLU (`--nlu rule`, default) | [`sim_vision/python/voice/stt_server.py`](sim_vision/python/voice/stt_server.py) | `8766` |
 | **Speech Synthesis** | `VieNeu-TTS v3 Turbo` ONNX (`onnx_update/`) + `MOSS-Audio-Tokenizer-Nano-ONNX` (with `data/tts_cache/`) | [`sim_vision/python/tts/tts_server.py`](sim_vision/python/tts/tts_server.py) | `8767` |
 | **RL Inference** | Engage V3 PPO (`59-D` obs using 5-sector front-camera depth `86.4°` HFOV / `4.0 m` + 6-sector `ObstacleMemory` from 15 depth rays, `4-D` continuous action `[v, omega, head_pitch, ask]`; checkpoint `PPOHospital-EngageV3_best.pt`) | [`sim_vision/python/rl_policy_server.py`](sim_vision/python/rl_policy_server.py) | `8768` |
 | **Godot RL Trainer** | Lockstep multi-env PPO training directly in Godot (spawns per-env YOLO servers on `8781+`) | [`src/training/train_godot_v3.py`](src/training/train_godot_v3.py) | `8770` |
@@ -112,14 +112,14 @@ Robo-helper-in-Hospital/
 ├── configs/                        # Configuration skeleton (config.yaml.example)
 ├── data/                           # Voice manifest & WAVs (data/processed/wav/), NLU splits, TTS cache (gitignored binaries)
 ├── models/                         # Local model weights (YOLO26n, identity/, PhoBERT-base-v2-hospital-nlu, VnCoreNLP, VieNeu, MOSS)
-├── models_finetuned/               # Fine-tuned PhoASR-whisper-small & legacy PhoBERT intent weights
+├── models/                         # Pretrained & fine-tuned weights (models/finetuned/ holds legacy PhoASR/PhoBERT)
 ├── experiments/                    # Checkpoints, generalization_test/, results/, train/runs/
 ├── notebooks/                      # Exploratory / Colab notebooks (finetune_asr_colab.ipynb, etc.)
-├── tests/                          # Root pytest suite (combined with sim_vision/python/tests via pytest.ini)
+├── tests/                          # Unified pytest suite (rl/, sim/, vision/, voice/, nlu/, tts/)
 ├── run_simulation.py               # Cross-platform launcher for backend servers + Godot
 ├── run_dashboard.py                # Gradio RL dashboard launcher (:7860)
 ├── pyproject.toml                  # Package metadata
-├── pytest.ini                      # Unified pytest discovery across tests/ and sim_vision/python/tests/
+├── pytest.ini                      # Unified pytest discovery across tests/
 └── requirements.txt                # Dependency proxy (-r requirements/dev.txt)
 ```
 
@@ -157,7 +157,7 @@ All runtime models execute **100% offline** (downloaded via `hf download` per [`
 | :--- | :--- | :--- |
 | **YOLO26 Detectors (`v6`/`M2`/`T2b`)** | `models/vision_three_detectors/{real_T2b/T2b.pt,tradeoff_M2/M2.pt,sim_v6/sim_v6.pt}` and `models/yolo26n_hospital_robot_v6_best/yolo26n_hospital_robot_best_map92.6.pt` | `detector.py` prioritizes `T2b.pt → M2.pt → v6`; `M2`/`T2b` trained on `bushle v4` (academic, non-commercial use only). See [`EXP_02_RL_VISION_DETECTOR_BENCHMARK.md`](docs/experiments/EXP_02_RL_VISION_DETECTOR_BENCHMARK.md) & [`01_VISION_AND_IDENTITY.md`](docs/reports/domains/01_VISION_AND_IDENTITY.md) |
 | **Patient Identity** | `models/identity/` | `YuNet` + `OSNet x0.25` (`SFace` eval-only; download via `python -m identity.download_models`) |
-| **STT (Vietnamese)** | `models_finetuned/phoasr_small_hospital_best/` | Falls back to `models/PhoASR-whisper-small/` (`python scripts/setup/download_phoasr.py`) |
+| **STT (Vietnamese)** | `models/finetuned/phoasr_small_hospital_best/` | Falls back to `models/PhoASR-whisper-small/` (`python scripts/setup/download_phoasr.py`) |
 | **NLU (Intent + Slot)** | `models/PhoBERT-base-v2-hospital-nlu/` + `models/VnCoreNLP/` | Used with `--nlu phobert` (requires JDK ≥ 8 & `JAVA_HOME`); `--nlu rule` is default |
 | **TTS (Vietnamese)** | `models/Vie-neu-v3-turbo/onnx_update/` + `models/MOSS-Audio-Tokenizer-Nano-ONNX/` | Download via [`scripts/setup/download_tts.py`](scripts/setup/download_tts.py) |
 | **RL Engage V3 (59-D)** | `experiments/checkpoints/PPOHospital-EngageV3_best.pt` | Round 12 Godot-trained `59-D -> 4-D` checkpoint (`--controller rl --policy v3`) |
@@ -247,7 +247,7 @@ Benchmark outputs are indexed in [`experiments/results/README.md`](experiments/r
 
 ### Python Test Suite (`pytest`)
 
-[`pytest.ini`](pytest.ini) discovers tests across both [`tests/`](tests) and [`sim_vision/python/tests/`](sim_vision/python/tests):
+[`pytest.ini`](pytest.ini) discovers all Python tests under [`tests/`](tests) (`rl/`, `sim/`, `vision/`, `voice/`, `nlu/`, `tts/`):
 
 ```bash
 pytest -q

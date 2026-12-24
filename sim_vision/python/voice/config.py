@@ -16,10 +16,10 @@ STT_WS_HOST: str = "127.0.0.1"
 STT_WS_PORT: int = 8766
 STT_WS_URL: str = f"ws://{STT_WS_HOST}:{STT_WS_PORT}"
 # Mặc định: PhoASR-whisper-small đã merge LoRA hospital (models/PhoASR-whisper-small-hospital-merged),
-# sau đó tới bản fine-tune cũ (models_finetuned/phoasr_small_hospital_best),
+# sau đó tới bản fine-tune cũ (models/finetuned/phoasr_small_hospital_best),
 # thiếu cả hai ➔ lùi về bản gốc models/PhoASR-whisper-small.
 _STT_MERGED_DIR: Path = REPO_ROOT / "models" / "PhoASR-whisper-small-hospital-merged"
-_STT_FT_DIR: Path = REPO_ROOT / "models_finetuned" / "phoasr_small_hospital_best"
+_STT_FT_DIR: Path = REPO_ROOT / "models" / "finetuned" / "phoasr_small_hospital_best"
 _STT_BASE_DIR: Path = REPO_ROOT / "models" / "PhoASR-whisper-small"
 _GIPFORMER_FT_DIR: Path = REPO_ROOT / "models" / "gipformer15-hospital-v2"
 

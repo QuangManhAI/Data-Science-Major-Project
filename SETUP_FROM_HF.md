@@ -37,8 +37,8 @@ Cấu trúc thư mục trên HF **giống hệt repo**: tải thẳng vào thư 
 | RL V3 các mốc lịch sử để đối chứng (vòng 11c 59-D Python env, vòng 12 cập nhật 83, vòng 9–10 45-D, vòng 8 35-D, vòng 3 31-D; nếu muốn chạy thử thì trỏ `--rl-checkpoint`) | `experiments/checkpoints/PPOHospital-EngageV3_round11c_59d.pt`, `..._round12_godot_u83.pt`, `..._round10_45d.pt`, `..._round9_45d.pt`, `..._round8_35d.pt`, `..._round3_31d.pt` |
 | RL PPO Pure-Vision V2 (21-D, không LiDAR, chỉ lái không tự hỏi/đối mặt; `--policy v2`) | `experiments/checkpoints/PPOHospital-PureVisionV2_best.pt` |
 | Nhận diện bệnh nhân lúc dẫn: YuNet (mặt), OSNet x0.25 MSMT17 (ReID thân), SFace (chỉ để đánh giá) | `models/identity/` |
-| STT tự chọn (`STT_ENGINE_DEFAULT`): ưu tiên `Gipformer-1.5 INT8` (`models/gipformer15-hospital-v2/`) nếu có `encoder.int8.onnx`, ngược lại dùng `PhoASR-whisper-small` LoRA v2 merged (`resolve_stt_model_id()`, tải public từ `TDV/PhoASR-whisper-small-hospital-vi` bằng `scripts/setup/download_phoasr_hospital.py`; fallback `models_finetuned/phoasr_small_hospital_best/`) | `models/gipformer15-hospital-v2/` hoặc `models/PhoASR-whisper-small-hospital-merged/` |
-| NLU PhoBERT intent (`resolve_phobert_ft_dir()` ưu tiên v3 ONNX → v2 → legacy `models_finetuned/phobert-intent/`) | `models/PhoBERT-base-v2-hospital-nlu-v3/` hoặc `models/PhoBERT-base-v2-hospital-nlu/` |
+| STT tự chọn (`STT_ENGINE_DEFAULT`): ưu tiên `Gipformer-1.5 INT8` (`models/gipformer15-hospital-v2/`) nếu có `encoder.int8.onnx`, ngược lại dùng `PhoASR-whisper-small` LoRA v2 merged (`resolve_stt_model_id()`, tải public từ `TDV/PhoASR-whisper-small-hospital-vi` bằng `scripts/setup/download_phoasr_hospital.py`; fallback `models/finetuned/phoasr_small_hospital_best/`) | `models/gipformer15-hospital-v2/` hoặc `models/PhoASR-whisper-small-hospital-merged/` |
+| NLU PhoBERT intent (`resolve_phobert_ft_dir()` ưu tiên v3 ONNX → v2 → legacy `models/finetuned/phobert-intent/`) | `models/PhoBERT-base-v2-hospital-nlu-v3/` hoặc `models/PhoBERT-base-v2-hospital-nlu/` |
 | Tách từ cho PhoBERT | `models/VnCoreNLP/` (cần Java) |
 | TTS VieNeu v3 Turbo ONNX | `models/Vie-neu-v3-turbo/` (dùng `onnx_update/`) |
 | Codec của TTS | `models/MOSS-Audio-Tokenizer-Nano-ONNX/` |
@@ -128,15 +128,15 @@ ls -la models/vision_three_detectors/real_T2b/T2b.pt \
        models/yolo26n_hospital_robot_v6_best/yolo26n_hospital_robot_best_map92.6.pt \
        models/identity/ \
        experiments/checkpoints/PPOHospital-EngageV3_best.pt \
-       models_finetuned/phoasr_small_hospital_best/model.safetensors \
-       models_finetuned/phobert-intent/model.safetensors \
+       models/finetuned/phoasr_small_hospital_best/model.safetensors \
+       models/finetuned/phobert-intent/model.safetensors \
        models/VnCoreNLP/VnCoreNLP-1.2.jar models/VnCoreNLP/models/wordsegmenter/wordsegmenter.rdr \
        models/Vie-neu-v3-turbo/onnx_update/vieneu_backbone_shared.data \
        models/MOSS-Audio-Tokenizer-Nano-ONNX \
        data/processed/manifest.csv sim_vision/godot/assets/sounds/hospital_ambience.wav
 ls data/processed/wav | wc -l                        # = số dòng manifest.csv trừ 1 (1669)
 ```
-Lưu ý: `ManhQuangAI/Robot-tics` **không** chứa `models/PhoBERT-base-v2-hospital-nlu/` (chỉ chứa bản cũ `models_finetuned/phobert-intent/`); nếu dùng bản NLU mới `PhoBERT-base-v2-hospital-nlu` (hoặc `v3`), hãy tải riêng từ `TDV/PhoBERT-base-v2-hospital-nlu-vi`.
+Lưu ý: `ManhQuangAI/Robot-tics` **không** chứa `models/PhoBERT-base-v2-hospital-nlu/` (chỉ chứa bản cũ `models/finetuned/phobert-intent/`); nếu dùng bản NLU mới `PhoBERT-base-v2-hospital-nlu` (hoặc `v3`), hãy tải riêng từ `TDV/PhoBERT-base-v2-hospital-nlu-vi`.
 
 **Quan trọng — file phải là file thật, không phải symlink sang thư mục khác.** `onnxruntime` từ chối file `.data` nằm ngoài thư mục model (`External data path escapes model directory`), và `VnCoreNLP` tìm `models/wordsegmenter` cạnh vị trí thật của `.jar`. `hf download --local-dir` tạo file thật nên không gặp, trừ khi tự tạo symlink.
 
@@ -168,13 +168,13 @@ Kiểm tra: lệnh tự thoát, không có dòng `ERROR` về script. (Lần đ�
 ## 7. Kiểm thử trước khi chạy
 
 ```bash
-# Python test suite (cả tests/ gốc và sim_vision/python/tests/ theo pytest.ini)
+# Python test suite (toàn bộ tests/ theo pytest.ini)
 sim_vision/python/.venv/bin/python -m pytest -q -p no:warnings; echo "exit=$?"
 
 # Godot GUT headless (không có Failing)
 cd sim_vision/godot && "${GODOT_BIN:-godot}" --headless -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json -gexit 2>&1 | grep -E "^Tests|Passing|Failing"; cd ../..
 ```
-Lưu ý: nếu chạy với môi trường chưa cài `gradio`, [`tests/test_dashboard.py`](tests/test_dashboard.py) sẽ bỏ qua hoặc cần `gradio` từ [`requirements.txt`](requirements.txt).
+Lưu ý: nếu chạy với môi trường chưa cài `gradio`, [`tests/sim/test_dashboard.py`](tests/sim/test_dashboard.py) sẽ bỏ qua hoặc cần `gradio` từ [`requirements.txt`](requirements.txt).
 
 ---
 

@@ -985,7 +985,7 @@ can_speak = true
 speaker_gender = "auto"
 
 [node name="Patient_03" type="CharacterBody3D" parent="Furniture" unique_id=1703206354 instance=ExtResource("43_px854")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.4, 0, 5.8)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -12.2, 0, 5.55)
 script = ExtResource("39_oj7yp")
 tex_dir = "res://assets/models/patient_elder_m03/textures"
 twin_id = ""
@@ -1007,7 +1007,7 @@ can_speak = true
 speaker_gender = "auto"
 
 [node name="Patient_04" type="CharacterBody3D" parent="Furniture" unique_id=1376317487 instance=ExtResource("44_dhvto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.25, 0, 1.8)
 script = ExtResource("39_oj7yp")
 tex_dir = "res://assets/models/patient_elder_f09/textures"
 twin_id = ""

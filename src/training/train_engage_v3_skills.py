@@ -463,7 +463,7 @@ def main() -> None:
     p.add_argument("--ent-coef", type=float, default=0.002)
     p.add_argument("--vf-coef", type=float, default=0.5)
     p.add_argument("--bc-start", type=float, default=2.0, help="imitation weight in skill states at the start")
-    p.add_argument("--bc-end", type=float, default=0.3, help="... and its floor (reached at 60% of training)")
+    p.add_argument("--bc-end", type=float, default=0.3, help="... and its floor (reached at 60%% of training)")
     p.add_argument("--teacher-start", type=float, default=0.5, help="prob. the teacher acts in skill states at the start")
     p.add_argument("--teacher-frac", type=float, default=0.4, help="share of training over which that prob. goes to 0")
     p.add_argument("--init-std", type=float, default=0.3)

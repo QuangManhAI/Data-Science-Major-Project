@@ -309,7 +309,7 @@ Kết luận của benchmark: điểm nghẽn nằm ở STT cũ, không nằm �
 ## 4. Còn thiếu
 
 - **Benchmark lại STT của Vương (§2.8) đã tìm lại đủ:** script, CSV từng mẫu và report trong log Antigravity ngày 2026-12-04.
-- **Tùy chọn: đo model Vương trên test Phase 2** (`scripts/eval_asr_testset.py`, 405 clip, 6 người nói), tách theo nhóm người nói ở §3.2.
+- **Tùy chọn: đo model Vương trên test Phase 2** (`scripts/asr/eval_asr_testset.py`, 405 clip, 6 người nói), tách theo nhóm người nói ở §3.2.
   - Hiện `sim_vision/python/.venv` của clone cũ là symlink trỏ vòng.
   - Lần chạy ngày 4/12 dùng venv này. Có thể còn một venv tại `.claude/worktrees/antigravity/sim_vision/python/.venv`.
 - Model card HF của Vương chưa được đối chiếu online. Số liệu ở đây lấy từ tài liệu trong repo.

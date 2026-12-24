@@ -99,7 +99,7 @@ python -c "import src; print('Package discovery verified!')"
 
 ## 4. Models, Voices & Godot Import
 
-1. **Download weights & NPC voice clips:** Follow [`SETUP_FROM_HF.md`](SETUP_FROM_HF.md#4-tải-model--giọng-npc-từ-hugging-face) (recommended) or use individual download scripts ([`scripts/download_phoasr.py`](scripts/download_phoasr.py), [`scripts/download_tts.py`](scripts/download_tts.py), `python -m identity.download_models` inside `sim_vision/python/`).
+1. **Download weights & NPC voice clips:** Follow [`SETUP_FROM_HF.md`](SETUP_FROM_HF.md#4-tải-model--giọng-npc-từ-hugging-face) (recommended) or use individual download scripts ([`scripts/setup/download_phoasr.py`](scripts/setup/download_phoasr.py), [`scripts/setup/download_tts.py`](scripts/setup/download_tts.py), `python -m identity.download_models` inside `sim_vision/python/`).
 2. **Sync NPC voices to Godot:**
    ```bash
    cd sim_vision/python

@@ -5,7 +5,7 @@ PY=.venv/bin/python
 R=experiments/vision_real_first/runs
 W=$R/T2b_yolo26s_bushle/weights/best.pt
 echo "=== start $(date +%H:%M)"
-(cd models/coco && ../../$PY ../../scripts/real_train.py --init yolo26s.pt --nc 2 --freeze 10 --epochs 40 \
+(cd models/coco && ../../$PY ../../scripts/vision/real_train.py --init yolo26s.pt --nc 2 --freeze 10 --epochs 40 \
    --name T2b_yolo26s_bushle --data ../../data/external/bushle_v4_clean/real_plus_bushle2.yaml) > $R/T2b.log 2>&1
 echo "=== eval $(date +%H:%M)"
 $PY - <<'P' 2>&1 | grep -E "^(T2b|T2|M2) "
@@ -21,7 +21,7 @@ for t,w,nc in [('T2b',f'{R}/T2b_yolo26s_bushle/weights/best.pt',2),('T2',f'{R}/T
     out[t]=r; print(t,r)
 json.dump(out,open('experiments/vision_real_first/eval/t2b_val.json','w'),indent=1)
 P
-$PY scripts/real_eval.py --weights $W --tag T2b_yolo26s_bushle 2>&1 | grep "^\[T2b"
+$PY scripts/vision/real_eval.py --weights $W --tag T2b_yolo26s_bushle 2>&1 | grep "^\[T2b"
 $PY - <<'P' 2>&1 | grep "^T2b"
 import json
 from ultralytics import YOLO
@@ -30,6 +30,6 @@ ap=dict(zip(m.box.ap_class_index.tolist(),m.box.ap50.tolist()))
 p='experiments/vision_real_first/eval/bushle_test_baseline.json'; d=json.load(open(p))
 d['T2b']={'map50':round(50*(ap[0]+ap[1]),1),'patient':round(100*ap[0],1),'doctor':round(100*ap[1],1)}; json.dump(d,open(p,'w'),indent=1); print('T2b',d['T2b'])
 P
-$PY scripts/grid_detect_rate.py --models T2b=$W --out experiments/vision_real_first/eval/grid_detect_rate_T2b.json 2>&1 | grep "^T2b"
+$PY scripts/vision/grid_detect_rate.py --models T2b=$W --out experiments/vision_real_first/eval/grid_detect_rate_T2b.json 2>&1 | grep "^T2b"
 python3 -c "import json;d=json.load(open('experiments/vision_real_first/eval/grid_detect_rate_T2b.json'))['T2b'];print('T2b grid',d['by_dist'],d['by_angle'])"
 echo "=== done $(date +%H:%M)"

@@ -1,6 +1,6 @@
 """Thêm giọng người lớn thật từ bộ thu âm Major_BE_FE vào clip của sim: mỗi NPC một giọng riêng, đúng giới tính.
 
-Nguồn: data/processed/voice_dataset/manifest.csv (scripts/prepare_voice_dataset.py, đã chuẩn hóa 16 kHz, −23 dBFS).
+Nguồn: data/processed/voice_dataset/manifest.csv (scripts/asr/prepare_voice_dataset.py, đã chuẩn hóa 16 kHz, −23 dBFS).
 Chọn: không phải trẻ em (age ≠ 10), usable, take r / n, người nói có đủ câu dẫn đường + cảm ơn.
 Mỗi người nói thành một "voice": nữ B01, B02, … (speaker "B"), nam M01, M02, … (speaker "A", cạnh giọng "A" gốc).
 Godot (Npc._ensure_voice) cấp cho mỗi NPC một voice chưa ai dùng, giữ cố định suốt các lượt.

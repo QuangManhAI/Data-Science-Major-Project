@@ -1,4 +1,4 @@
-"""Unit and integration tests for scripts/rename_session2_images.py."""
+"""Unit and integration tests for scripts/vision/rename_session2_images.py."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from scripts.rename_session2_images import (
+from scripts.vision.rename_session2_images import (
     DEFAULT_ANGLES,
     DEFAULT_DISTANCES,
     ImageRecord,

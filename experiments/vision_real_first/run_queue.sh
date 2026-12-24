@@ -9,8 +9,8 @@ run () { # name init nc frac freeze seed
   local n=$1
   if [ -f experiments/vision_real_first/eval/$n.json ]; then echo "skip $n"; return; fi
   echo "=== $n $(date +%H:%M)"
-  $PY scripts/real_train.py --name $n --init $2 --nc $3 --frac $4 --freeze $5 --seed $6 > $LOG/$n.log 2>&1
-  $PY scripts/real_eval.py --weights experiments/vision_real_first/runs/$n/weights/best.pt --tag $n 2>&1 | grep -F "["
+  $PY scripts/vision/real_train.py --name $n --init $2 --nc $3 --frac $4 --freeze $5 --seed $6 > $LOG/$n.log 2>&1
+  $PY scripts/vision/real_eval.py --weights experiments/vision_real_first/runs/$n/weights/best.pt --tag $n 2>&1 | grep -F "["
 }
 run R2_coco_f10_s0   $COCO 2  1.0  10 0
 run R3_sim_f10_s0    $SIM  17 1.0  10 0

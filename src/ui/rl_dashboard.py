@@ -298,7 +298,7 @@ def start_training(
     cmd = [
         str(PYTHON_EXE),
         "-m",
-        "src.training.rl_hospital_train",
+        "src.training.legacy.rl_hospital_train",
         "--epochs", str(epochs),
         "--steps-per-epoch", str(steps_per_epoch),
         "--patience", str(patience),

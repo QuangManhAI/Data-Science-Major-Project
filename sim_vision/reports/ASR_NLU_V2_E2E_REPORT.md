@@ -4,7 +4,7 @@
 - **Purpose**: Tài liệu chuẩn hóa sơ đồ luồng xử lý End-to-End, bảng đối chiếu định lượng **ASR vs Baselines**, **NLU vs Baselines**, **End-to-End Robot Policy Action+Target Accuracy**, **độ trễ thực thi (RTX 4060 CUDA FP16)**, trace suy luận trực tiếp từ file WAV thật và hướng dẫn chạy nhanh (Quickstart).
 - **Overview Pipeline**: `Microphone / Godot NPC WAV` -> [audio_sim.py](../python/voice/audio_sim.py) -> **PhoASR LoRA v2** ([transcriber.py](../python/voice/transcriber.py), CUDA FP16 + KV-cache) -> `text_norm` + `underthesea` ([segment.py](../python/nlu/segment.py)) -> **Emergency Rule + PhoBERT NLU v2 + Slot Extractor** ([nlu.py](../python/nlu/nlu.py), [phobert_intent.py](../python/nlu/phobert_intent.py), [slots.py](../python/nlu/slots.py)) -> **Dialogue Policy** ([policy.py](../python/nlu/policy.py)) -> Godot Navigation / RL Engagement & **VieNeu-TTS v3 Turbo** ([tts_engine.py](../python/tts/tts_engine.py)).
 - **Detailed Plan**: §1 Kiến trúc tổng thể & Sơ đồ luồng mô hình; §2 Kết quả ASR (Speech-to-Text) vs Baselines; §3 Kết quả NLU (Intent Classification) vs Baselines; §4 Đánh giá End-to-End Robot Policy, Độ trễ (Latency) & Live WAV Trace; §5 Hướng dẫn chạy nhanh (Quickstart).
-- **References**: [e2e_stt_nlu_hospital_v1.json](e2e_stt_nlu_hospital_v1.json), [e2e_stt_nlu_hospital_v2.json](e2e_stt_nlu_hospital_v2.json), [e2e_asr_v2_phobert_v2_nlu.json](e2e_asr_v2_phobert_v2_nlu.json), [generate_e2e_voice_report_viz.py](../../scripts/generate_e2e_voice_report_viz.py), [eval_e2e_stt_nlu_hospital.py](../../scripts/eval_e2e_stt_nlu_hospital.py), [eval_e2e_phobert_v2_nlu.py](../../scripts/eval_e2e_phobert_v2_nlu.py), [download_phoasr_hospital.py](../../scripts/download_phoasr_hospital.py), [download_phobert_nlu.py](../../scripts/download_phobert_nlu.py).
+- **References**: [e2e_stt_nlu_hospital_v1.json](e2e_stt_nlu_hospital_v1.json), [e2e_stt_nlu_hospital_v2.json](e2e_stt_nlu_hospital_v2.json), [e2e_asr_v2_phobert_v2_nlu.json](e2e_asr_v2_phobert_v2_nlu.json), [generate_e2e_voice_report_viz.py](../../scripts/generate_e2e_voice_report_viz.py), [eval_e2e_stt_nlu_hospital.py](../../scripts/eval_e2e_stt_nlu_hospital.py), [eval_e2e_phobert_v2_nlu.py](../../scripts/eval_e2e_phobert_v2_nlu.py), [download_phoasr_hospital.py](../../scripts/setup/download_phoasr_hospital.py), [download_phobert_nlu.py](../../scripts/download_phobert_nlu.py).
 - **Created**: 2026-12-04T07:22:00+07:00
 - **Last Updated**: 2026-12-04T07:22:00+07:00
 
@@ -164,7 +164,7 @@ Các lệnh PowerShell chuẩn trên Windows (tại thư mục gốc repo `Robo-
 
 ```powershell
 # 1. Tải trọng số đã public trên Hugging Face về thư mục models/ cục bộ (0 cache dư thừa)
-.\.venv\Scripts\python.exe scripts\download_phoasr_hospital.py
+.\.venv\Scripts\python.exe scripts\setup\download_phoasr_hospital.py
 .\.venv\Scripts\python.exe scripts\download_phobert_nlu.py
 
 # 2. Chạy toàn bộ unit test cho pipeline Voice (STT) và NLU + Policy

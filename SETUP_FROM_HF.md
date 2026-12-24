@@ -37,7 +37,7 @@ Cấu trúc thư mục trên HF **giống hệt repo**: tải thẳng vào thư 
 | RL V3 các mốc lịch sử để đối chứng (vòng 11c 59-D Python env, vòng 12 cập nhật 83, vòng 9–10 45-D, vòng 8 35-D, vòng 3 31-D; nếu muốn chạy thử thì trỏ `--rl-checkpoint`) | `experiments/checkpoints/PPOHospital-EngageV3_round11c_59d.pt`, `..._round12_godot_u83.pt`, `..._round10_45d.pt`, `..._round9_45d.pt`, `..._round8_35d.pt`, `..._round3_31d.pt` |
 | RL PPO Pure-Vision V2 (21-D, không LiDAR, chỉ lái không tự hỏi/đối mặt; `--policy v2`) | `experiments/checkpoints/PPOHospital-PureVisionV2_best.pt` |
 | Nhận diện bệnh nhân lúc dẫn: YuNet (mặt), OSNet x0.25 MSMT17 (ReID thân), SFace (chỉ để đánh giá) | `models/identity/` |
-| STT tự chọn (`STT_ENGINE_DEFAULT`): ưu tiên `Gipformer-1.5 INT8` (`models/gipformer15-hospital-v2/`) nếu có `encoder.int8.onnx`, ngược lại dùng `PhoASR-whisper-small` LoRA v2 merged (`resolve_stt_model_id()`, tải public từ `TDV/PhoASR-whisper-small-hospital-vi` bằng `scripts/download_phoasr_hospital.py`; fallback `models_finetuned/phoasr_small_hospital_best/`) | `models/gipformer15-hospital-v2/` hoặc `models/PhoASR-whisper-small-hospital-merged/` |
+| STT tự chọn (`STT_ENGINE_DEFAULT`): ưu tiên `Gipformer-1.5 INT8` (`models/gipformer15-hospital-v2/`) nếu có `encoder.int8.onnx`, ngược lại dùng `PhoASR-whisper-small` LoRA v2 merged (`resolve_stt_model_id()`, tải public từ `TDV/PhoASR-whisper-small-hospital-vi` bằng `scripts/setup/download_phoasr_hospital.py`; fallback `models_finetuned/phoasr_small_hospital_best/`) | `models/gipformer15-hospital-v2/` hoặc `models/PhoASR-whisper-small-hospital-merged/` |
 | NLU PhoBERT intent (`resolve_phobert_ft_dir()` ưu tiên v3 ONNX → v2 → legacy `models_finetuned/phobert-intent/`) | `models/PhoBERT-base-v2-hospital-nlu-v3/` hoặc `models/PhoBERT-base-v2-hospital-nlu/` |
 | Tách từ cho PhoBERT | `models/VnCoreNLP/` (cần Java) |
 | TTS VieNeu v3 Turbo ONNX | `models/Vie-neu-v3-turbo/` (dùng `onnx_update/`) |
@@ -206,7 +206,7 @@ Phím trong Godot: `R` đặt lại · `C` đổi góc nhìn · `A`/`D` xoay cam
 
 Đánh giá tự động 25 phút (tùy chọn):
 ```bash
-sim_vision/python/.venv/bin/python scripts/eval_godot_escort.py --minutes 25
+sim_vision/python/.venv/bin/python scripts/rl/eval_godot_escort.py --minutes 25
 ```
 ➔ xuất kết quả vào `experiments/results/godot_eval_<thời gian>/summary.json`.
 

@@ -116,7 +116,7 @@
 
 ## Quyết định của người dùng (2026-10-21), khác kế hoạch
 - [G11–G17] Model STT là **Qualcomm PhoASR-whisper-small** bản local ở `models/PhoASR-whisper-small`, không phải `vinai/PhoWhisper-small`. `STT_MODEL_ID` mặc định trỏ tới thư mục này (đổi được qua biến môi trường `STT_MODEL_ID`); không tải gì từ mạng.
-- [G11] Dữ liệu nguồn ở `data/raw/real_voice/` (một thư mục phẳng, file `.m4a`), không phải `data/A`, `data/B` như Mục 2.4. Hằng số `RAW_SUBDIR = "raw/real_voice"`. File `data/processed/real_voice/*.wav` có sẵn từ `scripts/convert_audio.py` không được dùng và không bị đụng tới.
+- [G11] Dữ liệu nguồn ở `data/raw/real_voice/` (một thư mục phẳng, file `.m4a`), không phải `data/A`, `data/B` như Mục 2.4. Hằng số `RAW_SUBDIR = "raw/real_voice"`. File `data/processed/real_voice/*.wav` có sẵn từ `scripts/asr/convert_audio.py` không được dùng và không bị đụng tới.
 - [G11] Câu chung đặt tên `Nam_Cxx.m4a` (một lần thu) được coi là `A_Cxx_r` (đọc rõ, `ref_verified = true`); `A_Cxx_n` nằm trong `missing.csv`. Tương tự `Nu_Cxx` ➔ `B_Cxx_r` (giả định theo cùng quy ước, chưa có file).
 - [G11–G17] Hiện chỉ có giọng A (nam, 70 clip). Code hỗ trợ đủ A và B; B nằm trong `missing.csv`, chạy lại G11 khi có file.
 

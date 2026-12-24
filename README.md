@@ -12,6 +12,8 @@
 
 [STATUS: ACTIVE]
 
+> **Tìm code nhanh:** [docs/CODE_MAP.md](docs/CODE_MAP.md)
+
 ## 1. Architecture Overview & Service Port Map
 
 Robo-helper-in-Hospital connects a **Godot 4.7.2** 3-floor 3D hospital simulation ([`sim_vision/godot/`](sim_vision/godot)) to decoupled local Python AI microservices (`127.0.0.1` WebSocket / HTTP):
@@ -88,6 +90,7 @@ Robo-helper-in-Hospital/
 │   └── templates/                  # Reusable skeletons (BUG, AUDIT, EXP, PHASE, PROGRESS)
 ├── docs/                           # Evolving Project Research & Memory
 │   ├── README.md                   # Master documentation index
+│   ├── CODE_MAP.md                 # Which file and function to open for each feature
 │   ├── PURPOSE.md                  # Project brief, success criteria, and boundaries
 │   ├── OVERVIEW.md                 # Living roadmap indexing all 4 tracks
 │   ├── RL_V3_DESIGN.md             # Active Engage V3 59-D RL design & Round 1-12 results
@@ -102,10 +105,10 @@ Robo-helper-in-Hospital/
 │   └── python/                     # Runtime servers: yolo_server, rl_policy_server, voice/, nlu/, tts/, identity/
 ├── src/
 │   ├── models/                     # PPOHospitalAgent actor-critic (ppo_agent.py)
-│   ├── training/                   # Active V3 envs & trainers (hospital_env_engage_v3.py, train_godot_v3.py, etc.)
+│   ├── training/                   # legacy/ = pre-V2 trainers; active V3 envs & trainers (hospital_env_engage_v3.py, train_godot_v3.py, etc.)
 │   ├── ui/                         # Gradio telemetry dashboard (rl_dashboard.py, visual_env_renderer.py)
 │   └── utils/                      # Logging & checkpoint utilities (run_logger.py, checkpoint_utils.py)
-├── scripts/                        # ASR/NLU/TTS prep, evaluation, and data utilities
+├── scripts/                        # Manual tools by area: asr/, vision/, rl/, setup/, report/ (see scripts/README.md)
 ├── configs/                        # Configuration skeleton (config.yaml.example)
 ├── data/                           # Voice manifest & WAVs (data/processed/wav/), NLU splits, TTS cache (gitignored binaries)
 ├── models/                         # Local model weights (YOLO26n, identity/, PhoBERT-base-v2-hospital-nlu, VnCoreNLP, VieNeu, MOSS)
@@ -154,9 +157,9 @@ All runtime models execute **100% offline** (downloaded via `hf download` per [`
 | :--- | :--- | :--- |
 | **YOLO26 Detectors (`v6`/`M2`/`T2b`)** | `models/vision_three_detectors/{real_T2b/T2b.pt,tradeoff_M2/M2.pt,sim_v6/sim_v6.pt}` and `models/yolo26n_hospital_robot_v6_best/yolo26n_hospital_robot_best_map92.6.pt` | `detector.py` prioritizes `T2b.pt → M2.pt → v6`; `M2`/`T2b` trained on `bushle v4` (academic, non-commercial use only). See [`EXP_02_RL_VISION_DETECTOR_BENCHMARK.md`](docs/experiments/EXP_02_RL_VISION_DETECTOR_BENCHMARK.md) & [`01_VISION_AND_IDENTITY.md`](docs/reports/domains/01_VISION_AND_IDENTITY.md) |
 | **Patient Identity** | `models/identity/` | `YuNet` + `OSNet x0.25` (`SFace` eval-only; download via `python -m identity.download_models`) |
-| **STT (Vietnamese)** | `models_finetuned/phoasr_small_hospital_best/` | Falls back to `models/PhoASR-whisper-small/` (`python scripts/download_phoasr.py`) |
+| **STT (Vietnamese)** | `models_finetuned/phoasr_small_hospital_best/` | Falls back to `models/PhoASR-whisper-small/` (`python scripts/setup/download_phoasr.py`) |
 | **NLU (Intent + Slot)** | `models/PhoBERT-base-v2-hospital-nlu/` + `models/VnCoreNLP/` | Used with `--nlu phobert` (requires JDK ≥ 8 & `JAVA_HOME`); `--nlu rule` is default |
-| **TTS (Vietnamese)** | `models/Vie-neu-v3-turbo/onnx_update/` + `models/MOSS-Audio-Tokenizer-Nano-ONNX/` | Download via [`scripts/download_tts.py`](scripts/download_tts.py) |
+| **TTS (Vietnamese)** | `models/Vie-neu-v3-turbo/onnx_update/` + `models/MOSS-Audio-Tokenizer-Nano-ONNX/` | Download via [`scripts/setup/download_tts.py`](scripts/setup/download_tts.py) |
 | **RL Engage V3 (59-D)** | `experiments/checkpoints/PPOHospital-EngageV3_best.pt` | Round 12 Godot-trained `59-D -> 4-D` checkpoint (`--controller rl --policy v3`) |
 | **NPC Voice Clips** | `data/processed/manifest.csv` + `data/processed/wav/` | 1,669 clips synced to Godot via `python -m voice.sync_voices` |
 
@@ -227,13 +230,13 @@ python -m src.training.train_godot_v3 --envs 3 --eval-envs 1 --shift-s 480 --hou
 
 ```bash
 # 1. Convert audio samples to standardized 16 kHz mono PCM WAV into data/processed/wav/
-python scripts/convert_audio.py
+python scripts/asr/convert_audio.py
 
 # 2. Test single audio transcription from data/processed/wav/
-python scripts/test_asr.py data/processed/wav/<clip_name>.wav
+python scripts/asr/test_asr.py data/processed/wav/<clip_name>.wav
 
 # 3. Run full 70-sample ASR benchmark suite (WER, CER, RTF)
-python scripts/evaluate_asr.py
+python scripts/asr/evaluate_asr.py
 ```
 
 Benchmark outputs are indexed in [`experiments/results/README.md`](experiments/results/README.md) (including [`asr_summary.json`](experiments/results/asr_summary.json), `baseline_phoasr_small_test/`, and `ft_best_test/`).

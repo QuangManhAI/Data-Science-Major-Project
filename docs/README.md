@@ -72,6 +72,7 @@ docs/
 | [`PURPOSE.md`](PURPOSE.md) | Active | Project objective, quantitative criteria, non-goals, and compute boundaries |
 | [`OVERVIEW.md`](OVERVIEW.md) | Active | 4-track architecture & deliverable roadmap (Vision, Voice/NLU/TTS, RL V3, Digital Twin) |
 | [`reports/README.md`](reports/README.md) | Active | Supervisor defense dossiers ([End-to-End Flow](reports/domains/00_END_TO_END_PROJECT_FLOW.md), [Vision](reports/domains/01_VISION_AND_IDENTITY.md), [RL](reports/domains/02_RL_NAVIGATION_AND_ENGAGEMENT.md), [ASR & NLU](reports/domains/03_ASR_AND_NLU.md), [TTS & Dialogue](reports/domains/04_TTS_AND_DIALOGUE.md), [3D Twins & Godot Sim](reports/domains/05_DIGITAL_TWIN_3D_SIM.md)) |
+| [`CODE_MAP.md`](CODE_MAP.md) | Active | Which file and function to open for each feature |
 | [`RL_V3_DESIGN.md`](RL_V3_DESIGN.md) | Active | Engage V3 `59-D` obs / `4-D` action RL spec, Rounds 1–12 & Godot lockstep training |
 | [`progress/audio_data_mining/00_CRISP_DM_PLAN_AND_FALLBACK.md`](progress/audio_data_mining/00_CRISP_DM_PLAN_AND_FALLBACK.md) | Active | Audio CRISP-DM master plan (PhoASR LoRA v2 & Gipformer v2 tracks) |
 | [`progress/audio_data_mining/11_PHOBERT_NLU_FINETUNE_FOR_GIPFORMER_PLAN.md`](progress/audio_data_mining/11_PHOBERT_NLU_FINETUNE_FOR_GIPFORMER_PLAN.md) | Completed | PhoBERT NLU v3 fine-tuning plan for Gipformer-1.5-Hospital v2 deployment |

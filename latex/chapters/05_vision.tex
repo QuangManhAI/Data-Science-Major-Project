@@ -510,7 +510,7 @@ T2b & $+25{,}17\pm8{,}59$ & $2{,}83\pm0{,}69$ & $1{,}67\pm1{,}60$ & $2{,}67\pm0{
 \subsection{Hiệu năng thời gian chạy và đánh đổi giữa các phiên bản Sim, lai và Real}
 \label{sec:vision-runtime}
 
-Độ chính xác chỉ là một nửa của bài toán chọn mô hình: bộ phát hiện còn phải chạy kịp camera trước (5--30 Hz) và camera sau (10 Hz) trên cùng một tiến trình \code{yolo\_server.py}, đồng thời chia tài nguyên với ASR, NLU và RL policy. Nhóm đo lại toàn bộ năm bộ phát hiện \code{v6} (Sim), \code{M2} (lai), \code{R2}, \code{T2}, \code{T2b} (Real) bằng script \path{scripts/bench_vision_runtime.py} với cùng một quy trình:
+Độ chính xác chỉ là một nửa của bài toán chọn mô hình: bộ phát hiện còn phải chạy kịp camera trước (5--30 Hz) và camera sau (10 Hz) trên cùng một tiến trình \code{yolo\_server.py}, đồng thời chia tài nguyên với ASR, NLU và RL policy. Nhóm đo lại toàn bộ năm bộ phát hiện \code{v6} (Sim), \code{M2} (lai), \code{R2}, \code{T2}, \code{T2b} (Real) bằng script \path{scripts/vision/bench_vision_runtime.py} với cùng một quy trình:
 
 \begin{itemize}
   \item \emph{Dữ liệu:} 100 ảnh của tập test thật 139 ảnh và 100 ảnh rải đều từ tập test Godot 884 ảnh, mỗi ảnh chạy 2 lượt sau 20 khung khởi động; \code{imgsz=640}, \code{batch=1}, ngưỡng tin cậy giống hệt \code{YoloDetector} khi triển khai.

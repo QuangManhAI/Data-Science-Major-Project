@@ -15,27 +15,27 @@ Python 3.12 trong \code{.venv} ở gốc kho mã, cài bằng \code{pip install 
 \toprule
 Tệp & Việc \\
 \midrule
-\code{scripts/real\_split.py} & Chia tập ảnh thật theo nhóm, không rò rỉ \\
-\code{scripts/real\_train.py} & Tinh chỉnh R2 và R3, có tùy chọn tỉ lệ dữ liệu \\
-\code{scripts/real\_eval.py} & Chấm mọi mô hình trên ảnh thật và ảnh mô phỏng \\
-\code{scripts/real\_r1\_crops.py} & Tạo vùng cắt cho bộ phân loại vai trò R1 \\
-\code{scripts/r1\_role\_classifier.py} & Huấn luyện bộ phân loại R1 \\
-\code{scripts/grid\_detect\_rate.py} & Tỉ lệ bắt được người trên ảnh lưới của nhóm \\
-\code{scripts/twin\_identity\_eval.py} & Nhận lại người thật khi ghi nhớ bằng nhân vật số \\
-\code{scripts/twin\_identity\_improve.py} & Các cách cải thiện ghi nhớ bằng nhân vật số \\
-\code{scripts/real\_val\_select.py} & Chấm các phương án tinh chỉnh R2 trên tập kiểm định \\
-\code{scripts/real\_first\_figures.py} & Vẽ các hình trong báo cáo \\
+\code{scripts/vision/real\_split.py} & Chia tập ảnh thật theo nhóm, không rò rỉ \\
+\code{scripts/vision/real\_train.py} & Tinh chỉnh R2 và R3, có tùy chọn tỉ lệ dữ liệu \\
+\code{scripts/vision/real\_eval.py} & Chấm mọi mô hình trên ảnh thật và ảnh mô phỏng \\
+\code{scripts/vision/real\_r1\_crops.py} & Tạo vùng cắt cho bộ phân loại vai trò R1 \\
+\code{scripts/vision/r1\_role\_classifier.py} & Huấn luyện bộ phân loại R1 \\
+\code{scripts/vision/grid\_detect\_rate.py} & Tỉ lệ bắt được người trên ảnh lưới của nhóm \\
+\code{scripts/vision/twin\_identity\_eval.py} & Nhận lại người thật khi ghi nhớ bằng nhân vật số \\
+\code{scripts/vision/twin\_identity\_improve.py} & Các cách cải thiện ghi nhớ bằng nhân vật số \\
+\code{scripts/vision/real\_val\_select.py} & Chấm các phương án tinh chỉnh R2 trên tập kiểm định \\
+\code{scripts/vision/real\_first\_figures.py} & Vẽ các hình trong báo cáo \\
 \code{experiments/vision\_real\_first/run\_queue.sh} & Hàng đợi 14 lần huấn luyện và chấm \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \begin{lstlisting}
-.venv/bin/python scripts/real_split.py
+.venv/bin/python scripts/vision/real_split.py
 bash experiments/vision_real_first/run_queue.sh
-.venv/bin/python scripts/real_eval.py --weights models/sim_ref/sim_v6.pt --tag Z_sim_v6
-.venv/bin/python scripts/grid_detect_rate.py --models R2=experiments/vision_real_first/runs/R2_coco_f10_s0/weights/best.pt
-.venv/bin/python scripts/real_first_figures.py
+.venv/bin/python scripts/vision/real_eval.py --weights models/sim_ref/sim_v6.pt --tag Z_sim_v6
+.venv/bin/python scripts/vision/grid_detect_rate.py --models R2=experiments/vision_real_first/runs/R2_coco_f10_s0/weights/best.pt
+.venv/bin/python scripts/vision/real_first_figures.py
 \end{lstlisting}
 
 \section{Nguồn số liệu}
@@ -46,5 +46,5 @@ bash experiments/vision_real_first/run_queue.sh
 \item Ảnh mô phỏng: tập kiểm tra 884 ảnh của \path{hospital_env_godot_yolo26}.
 \item Trọng số tham chiếu: Sim v6 \path{yolo26n_hospital_robot_best_map92.6.pt}, Sim v7-Boost, mô hình trộn E4 \path{yolo26n_hospital_merged_v2_best.pt}, chép vào \path{models/sim_ref/}.
 \item Danh sách 69 ảnh kiểm tra mà E4 đã thấy: \path{experiments/vision_real_first/e4_leak_test_files.txt}.
-\item Ảnh lưới của nhóm: các thư mục \path{*_3a} và \path{real_3a} trong kho \path{Data-Science-Major-Project}, liệt kê trong \path{scripts/grid_detect_rate.py}.
+\item Ảnh lưới của nhóm: các thư mục \path{*_3a} và \path{real_3a} trong kho \path{Data-Science-Major-Project}, liệt kê trong \path{scripts/vision/grid_detect_rate.py}.
 \end{itemize}

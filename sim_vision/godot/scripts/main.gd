@@ -368,7 +368,7 @@ func _physics_process(delta: float) -> void:
 	if Main.is_dialogue_state(state) and (not policy_v3 or _escort_holding()):
 		_face_speaker()                   # luật (baseline V2); V3 tự học việc này, trừ lúc giữ dẫn (policy không chạy)
 
-	# Số liệu đánh giá (scripts/eval_godot_escort.py): khoảng trống nhỏ nhất (LiDAR, m) và số frame robot va vào
+	# Số liệu đánh giá (scripts/rl/eval_godot_escort.py): khoảng trống nhỏ nhất (LiDAR, m) và số frame robot va vào
 	# tường / đồ đạc kể từ dòng log trước — đo mỗi physics frame để không sót cú quẹt ngắn.
 	if robot.enable_legacy_lidar:
 		var lid: PackedFloat32Array = robot.get_lidar_readings()

@@ -4,7 +4,7 @@
 - **Purpose**: Quy hoạch và theo dõi tiến độ tích hợp tay robot, `RobotAnnouncer`, `EscortMonitor`, câu thoại dẫn đường, và pipeline định danh đa góc nhìn trong Godot + Python.
 - **Overview Pipeline**: Xây dựng `robot_arms.gd`, `RobotAnnouncer`, `sim_vision/godot/data/escort_lines.json`, `EscortMonitor`, và kiểm chứng định danh `YuNet + OSNet x0.25` (loại `SFace` khỏi runtime) qua `identity/eval_capture.py`.
 - **Detailed Plan**: §1 Mục tiêu; §2 Hiện trạng lúc kiểm tra; §3 Danh sách công việc (A Tay robot, B Chủ động nói, C Theo dõi & nhắc, D Nhận diện đúng người, E Báo cáo); §4 Tiến độ; §5 Thứ tự & Rủi ro.
-- **References**: [`RL_V3_DESIGN.md`](RL_V3_DESIGN.md), [`../sim_vision/godot/data/escort_lines.json`](../sim_vision/godot/data/escort_lines.json), [`../sim_vision/reports/identity_eval.md`](../sim_vision/reports/identity_eval.md), [`../sim_vision/python/identity/models.py`](../sim_vision/python/identity/models.py), [`../scripts/eval_godot_escort.py`](../scripts/eval_godot_escort.py).
+- **References**: [`RL_V3_DESIGN.md`](RL_V3_DESIGN.md), [`../sim_vision/godot/data/escort_lines.json`](../sim_vision/godot/data/escort_lines.json), [`../sim_vision/reports/identity_eval.md`](../sim_vision/reports/identity_eval.md), [`../sim_vision/python/identity/models.py`](../sim_vision/python/identity/models.py), [`../scripts/rl/eval_godot_escort.py`](../scripts/rl/eval_godot_escort.py).
 - **Created**: 2026-11-11T19:26:37+07:00
 - **Last Updated**: 2026-12-10T18:05:00+07:00
 
@@ -63,7 +63,7 @@ Nguyên tắc chung ban đầu (giai đoạn V2): **không đổi observation 21
 - [x] C2. Hành vi bệnh nhân trong sim: thỉnh thoảng **tụt lại** (dừng nghỉ, đi chậm), nghe nhắc thì bước nhanh lại;
       bị hỏi thì trả lời bằng **clip thật** `tiep_tuc` / `dung_lai` (44 clip mỗi loại trong manifest).
 - [x] C3. Lúc dừng chờ, robot quay về phía bệnh nhân và chỉ tay ra hiệu đi tiếp.
-- [ ] C4. Log + eval: số lần nhắc, số lần hỏi, kết quả, thời gian chờ (thêm vào [`scripts/eval_godot_escort.py`](../scripts/eval_godot_escort.py)).
+- [ ] C4. Log + eval: số lần nhắc, số lần hỏi, kết quả, thời gian chờ (thêm vào [`scripts/rl/eval_godot_escort.py`](../scripts/rl/eval_godot_escort.py)).
 
 ### D. Nhận diện đúng người (mặt + quần áo + dáng)
 - [x] D1. (Bỏ) NPC là avatar Microsoft Rocketbox (MIT) scan người thật, mặt đã thật sẵn, 10 ngoại hình không trùng nhau. Ghi chú cũ: Mặt NPC: texture mặt **do AI tạo** (người không tồn tại, không dùng ảnh người thật); đa dạng màu áo / quần.

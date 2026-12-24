@@ -15,7 +15,7 @@ $PY -c "$T" $S0 $D/mix_r1.yaml 30 10 AdamW 0.0005 N3_mix_r1_lowlr > $R/N3.log 2>
 $PY -c "$T" $S0 $D/mix_r25.yaml 30 10 auto 0.01 N2_mix_r25 > $R/N2.log 2>&1
 $PY -c "$T" $S0 $D/mix_r25.yaml 30 10 AdamW 0.0005 N4_mix_r25_lowlr > $R/N4.log 2>&1
 echo "=== select $(date +%H:%M)"
-$PY scripts/sim_retain_select.py v6=$S0 R3=$R/R3_sim_f10_s0/weights/best.pt \
+$PY scripts/vision/sim_retain_select.py v6=$S0 R3=$R/R3_sim_f10_s0/weights/best.pt \
   N1=$R/N1_mix_r1/weights/best.pt N3=$R/N3_mix_r1_lowlr/weights/best.pt \
   N2=$R/N2_mix_r25/weights/best.pt N4=$R/N4_mix_r25_lowlr/weights/best.pt 2>&1 | grep -E "^(v6|R3|N[0-9]) "
 echo "=== done $(date +%H:%M)"

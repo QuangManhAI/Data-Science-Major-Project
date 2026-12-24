@@ -1,33 +1,12 @@
-# src — Core Modules (SoC Layers)
+# src — RL và giao diện theo dõi
 
-- **Motivation/Background**: Separation of Concerns keeps data, models,
-  training, evaluation, experiments, and utilities decoupled so each layer can
-  be developed, tested, and audited independently.
-- **Purpose**: Document the layer layout and the rule that training runs only
-  from scripts — never from notebooks.
-- **Overview Pipeline**: `src/data` → `src/models` → `src/training` →
-  `src/eval`; `src/experiments` orchestrates; `src/utils` shared helpers.
-- **Detailed Plan**: one section per layer with its responsibility and links.
-- **References**: `agents/rules/CREATE_FOLDER_STRUCTURE_TEMPLATE.md`,
-  `agents/rules/LOGGING_CHECKPOINT_RULES.md`.
+Code chạy lúc mô phỏng (vision, giọng nói, policy server) nằm ở [sim_vision/python/](../sim_vision/python).
+Tìm theo chức năng: [docs/CODE_MAP.md](../docs/CODE_MAP.md).
 
----
-
-## Layers
-
-| Package | Responsibility | Phase doc |
-|---|---|---|
-| [src/data](data/README.md) | Loading, transforms, dataloaders, statistics | `agents/phases/DATA_PREP.md` |
-| [src/models](models/README.md) | Model builders, freeze/unfreeze strategies | `agents/phases/MODEL.md` |
-| [src/training](training/README.md) | Training loop, full-state checkpoints, CLI entry points | `agents/phases/TRAINING_INFO.md` |
-| [src/eval](eval/README.md) | Metrics, confusion matrices, evaluation scripts | `agents/phases/EVAL.md` |
-| [src/experiments](experiments/README.md) | Long-running experiment scripts | `agents/phases/*` |
-| [src/utils](utils/README.md) | run_logger, checkpoint_utils, shared helpers | — |
-
-## Rules
-
-- **Training happens only in scripts** — notebooks load artifacts and analyze.
-- Every script must pass a smoke test before a real run
-  ([agents/templates/SMOKE_TEST_CHECKLIST.md](../../agents/templates/SMOKE_TEST_CHECKLIST.md)).
-- Checkpoint/logging format follows
-  [agents/rules/LOGGING_CHECKPOINT_RULES.md](../../agents/rules/LOGGING_CHECKPOINT_RULES.md).
+| Thư mục | Nội dung |
+|---|---|
+| [models/](models) | Mạng PPO (`ppo_agent.py`) |
+| [training/](training/README.md) | Môi trường, reward, train và đánh giá RL |
+| [ui/](ui) | Dashboard theo dõi train (`run_dashboard.py` mở) |
+| [utils/](utils/README.md) | Ghi log, lưu và nạp checkpoint |
+| `data/`, `eval/`, `experiments/` | Khung thư mục theo quy ước của nhóm, chưa có code |

@@ -6,7 +6,7 @@ File 08 là phiên đang mở, chỉ có nội dung tới lúc xuất.
 
 | File | Ngày | Tin nhắn | Nội dung |
 |---|---|---|---|
-| `01_2026-12-01_npc-3d-scan-benchmark.md` (giữ riêng, chưa đưa lên repo) | 01/12 → 03/12 | 85 | Dựng đầu và thân 3D từ video thật (Huy, Vương, Tuấn), benchmark nhận mặt và Re-ID |
+| [01_2026-12-01_npc-3d-scan-benchmark.md](01_2026-12-01_npc-3d-scan-benchmark.md) | 01/12 → 03/12 | 85 | Dựng đầu và thân 3D từ video thật (Huy, Vương, Tuấn), benchmark nhận mặt và Re-ID |
 | [02_2026-12-13_cap-nhat-antigravity.md](02_2026-12-13_cap-nhat-antigravity.md) | 13/12 → 13/12 | 4 | Lấy code mới nhất của nhánh antigravity |
 | [03_2026-12-13_vision-real-first-m2-t2b.md](03_2026-12-13_vision-real-first-m2-t2b.md) | 13/12 → 16/12 | 65 | Đối chiếu benchmark giọng nói; hướng ưu tiên ảnh thật; train R2, N1, M2, T2, T2b; viết báo cáo |
 | [04_2026-12-17_dong-goi-3-detector-hf.md](04_2026-12-17_dong-goi-3-detector-hf.md) | 17/12 → 17/12 | 2 | Đóng gói ba detector v6, M2, T2b lên Hugging Face |

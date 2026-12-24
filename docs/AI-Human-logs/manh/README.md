@@ -19,7 +19,7 @@ Xuất ngày 2026-12-24: 25 phiên, 466 tin nhắn của Mạnh, xếp theo th�
 | 11/11 → 14/11 | [08_2026-11-11_rl-v3-reid-khuon-mat.md](claude-prompts-21-10_14-11/08_2026-11-11_rl-v3-reid-khuon-mat.md) | 124 | Claude, chỉ có lời của Mạnh |
 | 11/11 → 11/11 | [09_2026-11-11_loi-notebook-asr.md](claude-prompts-21-10_14-11/09_2026-11-11_loi-notebook-asr.md) | 4 | Claude, chỉ có lời của Mạnh |
 | 01/12 → 02/12 | [02_2026-12-01_ke-hoach-tune-vision.md](antigravity-chat/02_2026-12-01_ke-hoach-tune-vision.md) | 8 | Antigravity, đủ hai bên |
-| 01/12 → 03/12 | `01_2026-12-01_npc-3d-scan-benchmark.md` (giữ riêng, chưa đưa lên repo) | 85 | Claude, đủ hai bên |
+| 01/12 → 03/12 | [01_2026-12-01_npc-3d-scan-benchmark.md](claude-chat/01_2026-12-01_npc-3d-scan-benchmark.md) | 85 | Claude, đủ hai bên |
 | 02/12 → 04/12 | [03_2026-12-02_model-huy-duc-ha-va-bert-stt.md](antigravity-chat/03_2026-12-02_model-huy-duc-ha-va-bert-stt.md) | 19 | Antigravity, đủ hai bên |
 | 04/12 → 04/12 | [04_2026-12-04_model-manh-benchmark.md](antigravity-chat/04_2026-12-04_model-manh-benchmark.md) | 5 | Antigravity, đủ hai bên |
 | 04/12 → 04/12 | [05_2026-12-04_model-tien-khoi-dau.md](antigravity-chat/05_2026-12-04_model-tien-khoi-dau.md) | 1 | Antigravity, đủ hai bên |

@@ -1,0 +1,120 @@
+================================================================================
+HUGGING FACE REPOSITORIES — ROBO-HELPER-IN-HOSPITAL
+Compiled from repo docs (SETUP_FROM_HF.md, latex/chapters/A_nguon_so_lieu.tex,
+and codebase references). Checked on branch: main (2026-12-24).
+================================================================================
+
+--------------------------------------------------------------------------------
+1. PROJECT-OWNED DATASETS
+--------------------------------------------------------------------------------
+
+[1] Vision Synthetic Dataset (Godot 17-class Hospital Frames)
+    URL        : https://huggingface.co/datasets/ManhQuangAI/data-vision-robot-godot
+    Visibility : Public
+    Purpose    : Synthetic hospital object-detection frames captured in Godot
+                 (17 classes: patient, doctor, wheelchair, beds, etc.) used to
+                 train/evaluate YOLO26n v6.
+
+[2] Vietnamese Hospital ASR Speech Corpus (Gold Speaker-Disjoint)
+    URL        : https://huggingface.co/datasets/TDV/robo-helper-hospital-vi-asr
+    Visibility : Private (protects participant voice privacy)
+    Purpose    : 1,466 speaker-disjoint real Vietnamese hospital utterances
+                 (946 train / 255 val / 265 test, 23 speakers, 19 intents,
+                 ~1.23 h mono 16 kHz WAV, Medallion-cleaned & relabeled).
+                 Used for PhoASR LoRA v1/v2, Gipformer-1.5 v2, and NLU eval.
+    Note       : Some older docs also reference the legacy handle:
+                 https://huggingface.co/datasets/notworLe/robo-helper-hospital-vi-asr
+
+[3] 3D Digital Twin NPC Dataset
+    URL        : https://huggingface.co/datasets/TDV/robo-helper-hospital-npc-twins
+    Visibility : Private
+    Purpose    : 3D scanned Vietnamese human Digital Twin assets and paired
+                 real/simulated benchmarks for Sim2Real Re-ID & Vision evaluation.
+
+
+--------------------------------------------------------------------------------
+2. PROJECT-OWNED MODELS & DEPLOYMENT HUB
+--------------------------------------------------------------------------------
+
+[4] Central All-in-One Model & Asset Hub (SETUP_FROM_HF.md)
+    URL        : https://huggingface.co/ManhQuangAI/Robot-tics
+    Visibility : Public (private=false as checked 2026-12-23; may toggle private)
+    Purpose    : Single download mirror matching the repo directory layout:
+                 - YOLO26 detectors (v6, M2, T2b) -> models/vision_three_detectors/
+                 - RL PPO checkpoints (Engage V3 59-D & PureVision V2 21-D)
+                 - Identity models (YuNet, OSNet x0.25, SFace)
+                 - STT/NLU/VnCoreNLP/TTS/MOSS weights & TTS cache
+                 - 1,669 NPC voice clips + hospital ambience WAVs
+    Subfolder  : https://huggingface.co/ManhQuangAI/Robot-tics/tree/main/models/vision_three_detectors
+                 (T2b.pt real-only, M2.pt hybrid sim+real, sim_v6.pt sim-only;
+                  M2 & T2b trained on bushle v4 -> academic/non-commercial use only)
+
+[5] Default ASR Model — Gipformer-1.5-Hospital v2 (CPU INT8)
+    URL        : https://huggingface.co/TDV/gipformer1.5-hospital-vi
+    Visibility : Public
+    Purpose    : Fine-tuned 68M Zipformer RNN-T Vietnamese hospital ASR model.
+                 INT8 ONNX package (~71.8 MB, ~62 ms P50 CPU, 0 MB VRAM).
+                 Gold test WER: 2.05% clean, 6.07% at 10 dB babble, 64.20% at 5 dB.
+
+[6] Default NLU Model — PhoBERT NLU v3.1 (CPU ONNX INT8)
+    URL        : https://huggingface.co/TDV/PhoBERT-base-v2-hospital-nlu-v3
+    Visibility : Public
+    Purpose    : 20-intent + slot Vietnamese hospital NLU tuned for Gipformer
+                 RNN-T errors (model.int8.onnx ~129.6 MB, 0 MB VRAM).
+                 With Gipformer INT8: 97.74% acc @ 10 dB (100% emergency),
+                 71.43% OOD rejection, 99.18% 5-fold speaker CV.
+
+[7] Fallback ASR Model — PhoASR-whisper-small LoRA v2 (GPU)
+    URL        : https://huggingface.co/TDV/PhoASR-whisper-small-hospital-vi
+    Visibility : Public
+    Purpose    : Whisper-small LoRA v2 merged hospital ASR (926 MB, ~292 ms GPU,
+                 ~1,080 MB VRAM). Gold test WER: 1.87% clean, 11.05% @ 10 dB.
+                 Kept as fallback when Gipformer INT8 ONNX is absent.
+
+[8] Previous NLU Model — PhoBERT NLU v2
+    URL        : https://huggingface.co/TDV/PhoBERT-base-v2-hospital-nlu-vi
+    Visibility : Public
+    Purpose    : Earlier 20-intent PhoBERT NLU trained on PhoASR v2 transcripts
+                 (99.25% GT text, 93.21% @ 10 dB with PhoASR LoRA v2).
+                 Kept for comparison and fallback.
+
+
+--------------------------------------------------------------------------------
+3. UPSTREAM BASE MODELS / LIBRARIES ON HUGGING FACE (USED BY PROJECT)
+--------------------------------------------------------------------------------
+
+[9]  Base ASR (Zipformer RNN-T)
+     URL     : https://huggingface.co/g-group-ai-lab/gipformer1.5-68M-rnnt
+     Purpose : Pretrained Vietnamese Zipformer RNN-T base for Gipformer-1.5 v2.
+
+[10] Base ASR (Whisper-small Vietnamese)
+     URL     : https://huggingface.co/Qualcomm-AI-Research/PhoASR-whisper-small
+     Purpose : Pretrained base model for PhoASR LoRA v1/v2 fine-tuning.
+
+[11] Base ASR (PhoWhisper-small)
+     URL     : https://huggingface.co/vinai/PhoWhisper-small
+     Purpose : Early Vietnamese Whisper baseline referenced in ASR experiments.
+
+[12] Comparison ASR (Gipformer v3 ZAC2026)
+     URL     : https://huggingface.co/UnternAI/gipformer-v3-vi-zac2026
+     Purpose : Evaluated in Stage A Gipformer benchmark vs. v1.5.
+
+[13] Base NLU (PhoBERT-base-v2)
+     URL     : https://huggingface.co/vinai/phobert-base-v2
+     Purpose : Pretrained Vietnamese RoBERTa backbone for NLU v1/v2/v3.1.
+
+[14] TTS Model (VieNeu-TTS v3 Turbo ONNX)
+     URL     : https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo
+     Purpose : Offline Vietnamese TTS serving 83 vetted templates on CPU.
+
+[15] Audio Codec for TTS (MOSS Audio Tokenizer Nano ONNX)
+     URL     : https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano
+     Purpose : Companion neural audio codec/tokenizer for VieNeu-TTS ONNX.
+
+[16] Person Re-ID (OSNet x0.25 MSMT17)
+     URL     : https://huggingface.co/kaiyangzhou/osnet/resolve/main
+     Purpose : Upstream weight source downloaded by identity/download_models.py.
+
+[17] Sherpa-ONNX CUDA Wheel (Optional GPU ASR)
+     URL     : https://huggingface.co/csukuangfj2/sherpa-onnx-wheels/resolve/main/cuda/2.0.4/sherpa_onnx-2.0.4+cuda12.cudnn9-cp312-cp312-win_amd64.whl
+     Purpose : Optional prebuilt Windows CUDA wheel used in Gipformer GPU benchmark.

@@ -3,10 +3,10 @@
 - **Motivation/Background**: Captures architectural, toolchain, and model selection choices made during AI-assisted development to ensure long-term auditability and prevent unrecorded drift.
 - **Purpose**: Maintain an immutable, attributable provenance log of decisions for the hospital navigation robot project.
 - **Overview Pipeline**: Follows the decision log convention defined in `agents/templates/DECISION_LOG_TEMPLATE.md` and metadata header rules in `agents/rules/MD_CONVENTION.md`.
-- **Detailed Plan**: §1 Decision Index Table; §2 Decision Log Entries (D-001 to D-084).
+- **Detailed Plan**: §1 Decision Index Table; §2 Decision Log Entries (D-001 to D-088).
 - **References**: [agents/templates/DECISION_LOG_TEMPLATE.md](../../agents/templates/DECISION_LOG_TEMPLATE.md), [agents/rules/MD_CONVENTION.md](../../agents/rules/MD_CONVENTION.md).
 - **Created**: 2026-10-21T21:25:00+07:00
-- **Last Updated**: 2026-12-22T11:25:00+07:00
+- **Last Updated**: 2026-12-24T18:15:00+07:00
 
 ---
 
@@ -87,6 +87,10 @@
 | [D-082](#decision-d-082-full-documentation-status-lifecycle-audit-and-docsreadmemd-sync) | Full documentation status lifecycle audit across all 110 docs and docs/README.md sync | human-aligned via /grill-me | accepted |
 | [D-083](#decision-d-083-hf-backed-zero-leakage-phobert-nlu-v3-colab-notebook-for-gipformer) | HF-backed, zero-leakage PhoBERT NLU v3 Colab notebook for Gipformer inputs | human + Antigravity | accepted |
 | [D-084](#decision-d-084-phobert-nlu-v31-gipformer-matched-results-plots-report-and-hf-release) | PhoBERT NLU v3.1 Gipformer-matched results, 7 plots, report 12_, and public HF release | human + Antigravity | accepted |
+| [D-085](#decision-d-085-latex-report-sync-citations-mermaid-diagrams-and-appendix-b6-defect-fixes) | LaTeX report sync (Gipformer/PhoBERT v3.1), 3 Mermaid diagrams, 24 citations, blue links, and 6 Appendix B.6 code fixes | human + Antigravity | accepted |
+| [D-086](#decision-d-086-3-lens-eda-in-latex-and-standalone-slides-with-visual-guide) | 3-Lens EDA across RL/Vision/ASR/NLU in LaTeX Ch4–Ch7, 3 in-section slides, Q&A lightboxes, and SLIDES_VISUAL_GUIDE.md | human-aligned via /grill-me | accepted |
+| [D-087](#decision-d-087-ch1-mermaid-diagram-slide-resource-usage-summary-and-merge-to-main) | Ch1 business-flow Mermaid diagram replacement, Slide 20 VRAM/RAM summary, Slide 2 URL wrap fix, and merge to main | human + Antigravity | accepted |
+| [D-088](#decision-d-088-repository-size-audit-and-hugging-face-asset-inventory) | Repository size audit on main (~1.09 GiB .git) and Hugging Face inventory in data.txt | human + Antigravity | accepted |
 
 ---
 
@@ -1245,4 +1249,28 @@ av_remaining frozen after dialogue engagement.
 - **When:** 2026-12-22T11:25:00+07:00
 - **Decided by:** human + Antigravity
 - **Summary:** Upgraded [08_phobert_nlu_v3_gipformer_colab.ipynb](../../notebooks/08_phobert_nlu_v3_gipformer_colab.ipynb) to **v3.1** (added `946` real spoken `train_real_clean` transcripts + capped `conf_threshold <= 0.65`, fixing v3.0's `0.85` threshold), achieving 5-Fold Speaker CV **`99.58% ± 0.45%` Clean / `99.18% ± 1.23%` `10dB_2m`**, Gold Test **`240/240 (100%)` adults**, **`100% cap_cuu`**, `97.74%` / `97.86%` F1 at `babble_10dB_2m` (`+4.53 pp` vs `PhoASR+v2`), `46.04%` at `babble_5dB_3m` (`+9.81 pp`), and **`71.43%` OOD rejection** (`+19.05 pp`). Archived report [12_PHOBERT_NLU_V3_GIPFORMER_RESULTS.md](../progress/audio_data_mining/12_PHOBERT_NLU_V3_GIPFORMER_RESULTS.md) + 7 plots + JSONs, flipped `11_` to `[STATUS: COMPLETED]`, updated `00_` & `docs/README.md`, and published PyTorch + `onnx/model.int8.onnx` (`129.56 MiB`) publicly to [`TDV/PhoBERT-base-v2-hospital-nlu-v3`](https://huggingface.co/TDV/PhoBERT-base-v2-hospital-nlu-v3).
+
+### Decision D-085: LaTeX Report Sync, Citations, Mermaid Diagrams, and Appendix B.6 Defect Fixes
+- **Status:** accepted
+- **When:** 2026-12-23 (`ed40804`, `fa74564`, `6001fd8`, `5f517e4`)
+- **Decided by:** human + Antigravity
+- **Summary:** Updated `.gitignore` to keep heavy model weights untracked (`models/*`, `*.onnx`, `*.mp4`), synced [slides_10p_standalone.html](../reports/slides/slides_10p_standalone.html) with Gipformer-1.5 INT8 + PhoBERT v3.1 ONNX and demo video modal, updated LaTeX chapters (`00_tom_tat`, `00_viet_tat`, `01_tong_quan`, `02_moi_truong_godot`, `06_stt`, `07_nlu`, `08_ket_luan`, `A_nguon_so_lieu`), embedded 3 `mermaid.live`-rendered flowcharts (`flow_medallion_cleaning_1553_1466.jpg`, `flow_nlu_v2_pipeline.jpg`, `flow_nlu_v3_3tier_gipformer.jpg`) with `\usepackage[section]{placeins}` and height-bounded `\hinhdoc`, added 24 verified references in `09_tai_lieu_tham_khao.tex` with blue `LinkBlue` (`#1D4ED8`) hyperlinks, added TOC entries for List of Figures/Tables, converted Ch8 `tab:kpi` to `longtable`, and fixed all 6 Appendix B.6 source defects plus 2 config issues.
+
+### Decision D-086: 3-Lens EDA in LaTeX and Standalone Slides with Visual Guide
+- **Status:** accepted
+- **When:** 2026-12-24 (`5def824`)
+- **Decided by:** human-aligned via `/grill-me`
+- **Summary:** Built [plot_3lens_data_overview.py](../../scripts/plot_3lens_data_overview.py) generating verified 3-Lens EDA metrics ([data_3lens_summary.json](../../experiments/results/data_3lens_summary.json)) and 4 publication-grade `2×2` figures across RL (`4,096×59` rollout + `66×31` Godot eval logs), Vision (`bushle v4` `3,563` imgs + 11 real-person grids), ASR (`1,466×16` raw / `25` derived metadata, `1.23 h` WAV), and NLU (`3,462×9` raw / `16` derived + `seed.csv` `152×4`, `11.04×` imbalance), embedded into Ch4–Ch7 (`latex/main.pdf`, 117 pages). Built [update_slides_3lens.py](../../scripts/update_slides_3lens.py) inserting 3 selective in-section slides (Slides 8, 13, 17 → 23 slides total) with natural student-to-lecturer wording, `1850×1243` WebP Q&A detail lightboxes (fixed `data-full-3lens` via `getAttribute`), removed mouse-click slide advance, verified all slides in Playwright Chromium at `1920×1080`, and wrote [SLIDES_VISUAL_GUIDE.md](../reports/slides/SLIDES_VISUAL_GUIDE.md).
+
+### Decision D-087: Ch1 Mermaid Diagram, Slide Resource Usage Summary, and Merge to `main`
+- **Status:** accepted
+- **When:** 2026-12-24 (`a15b710`, `f268019`)
+- **Decided by:** human + Antigravity
+- **Summary:** Pulled remote Chapter 1 business analysis (`a25cda3`) and Tuan decision log (`d23712f`), replaced the buggy TikZ `fig:quy-trinh-nghiep-vu` diagram in [01_phan_tich_nghiep_vu.tex](../../latex/chapters/01_phan_tich_nghiep_vu.tex) with the rendered Mermaid image [flow_quy_trinh_nghiep_vu.jpg](../../latex/figures/overview/flow_quy_trinh_nghiep_vu.jpg), wrapped the overflowing GitHub URL on Slide 2, clarified Slide 19 voice weight label (`201,3 MB · 0 MB VRAM`), added the full-stack VRAM/RAM/weights breakdown panel on Slide 20 (`~0.4–0.7 GB VRAM / ~1.6–2.5 GB RAM` AI-only; `~1.0–1.9 GB VRAM / ~2.3–3.7 GB RAM` with Godot 3D), rebuilt `latex/main.pdf` (132 pages, 0 errors), pushed `origin/antigravity` (`a15b710`), and merged into `main` / `origin/main` (`f268019`).
+
+### Decision D-088: Repository Size Audit and Hugging Face Asset Inventory
+- **Status:** accepted
+- **When:** 2026-12-24
+- **Decided by:** human + Antigravity
+- **Summary:** Audited `main` repository size (`.git`: `~1.09 GiB` = `890.33 MiB` pack + `202.22 MiB` loose; `HEAD`: `538.93 MiB` across `1,810` files, dominated by `324.28 MiB` `sim_vision/godot` assets and historical deleted `notebooks/*.ipynb` / repeated `latex/main.pdf` blobs totaling `1,598.15 MiB` uncompressed), and compiled all project-owned datasets, model hubs, and upstream base models into [data.txt](../../data.txt).
 

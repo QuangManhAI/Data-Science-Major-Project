@@ -1,0 +1,537 @@
+\chapter{Tổng quan và phân tích nghiệp vụ hệ thống}
+\label{ch:nghiepvu}
+
+\section{Bối cảnh và phát biểu bài toán}
+
+\subsection{Bối cảnh nghiệp vụ}
+
+Trong môi trường bệnh viện, đặc biệt tại các cơ sở y tế có quy mô lớn, nhiều tầng và nhiều khu chức năng, việc tìm kiếm địa điểm khám chữa bệnh là một trong những khó khăn phổ biến đối với người bệnh và người nhà. Người đến bệnh viện có thể cần tìm phòng khám, khoa điều trị, phòng xét nghiệm, quầy thanh toán, khu vực cấp cứu hoặc các tiện ích khác. Tuy nhiên, không phải người bệnh nào cũng quen thuộc với sơ đồ bệnh viện. Đối với người cao tuổi, người gặp khó khăn trong vận động hoặc người lần đầu đến khám, việc xác định đúng vị trí và tìm đường di chuyển có thể mất nhiều thời gian.
+
+Bên cạnh đó, nhân viên y tế và nhân viên hướng dẫn tại sảnh thường phải đồng thời thực hiện nhiều công việc. Việc liên tục giải đáp những câu hỏi chỉ đường và hướng dẫn thủ tục đơn giản có thể làm tăng khối lượng công việc hỗ trợ.
+
+Từ thực tế trên, bài toán đặt ra là xây dựng một hệ thống hỗ trợ định hướng và giao tiếp tự động, có khả năng tiếp cận người cần hỗ trợ, tiếp nhận yêu cầu bằng tiếng Việt, xác định nhu cầu và hướng dẫn người bệnh đến đúng địa điểm.
+
+\subsection{Phát biểu bài toán}
+
+Đồ án đề xuất xây dựng hệ thống Robot trợ lý dẫn đường bệnh viện (Robo-helper-in-Hospital), có khả năng thực hiện các nghiệp vụ hỗ trợ người bệnh thông qua sự kết hợp giữa thị giác máy tính (Computer Vision), xử lý ngôn ngữ tự nhiên (NLP/NLU), nhận dạng tiếng nói (ASR) và học tăng cường (Reinforcement Learning). Hệ thống được thiết kế để giải quyết năm nhóm nghiệp vụ chính sau đây:
+
+\begin{enumerate}
+  \item \textbf{Chủ động tiếp cận người cần hỗ trợ:} Robot quan sát môi trường xung quanh, phát hiện người trong khu vực hoạt động và chủ động đưa ra lời mời hỗ trợ khi đáp ứng điều kiện tương tác.
+  \item \textbf{Tiếp nhận và giải đáp yêu cầu:} Robot tiếp nhận yêu cầu bằng tiếng Việt, chuyển đổi tiếng nói thành văn bản, xác định ý định và cung cấp câu trả lời dựa trên tập nội dung đã được kiểm duyệt.
+  \item \textbf{Dẫn đường đến địa điểm yêu cầu:} Robot xác định địa điểm đích, di chuyển theo lộ trình trong bản đồ bệnh viện và hỗ trợ người bệnh di chuyển qua các tầng bằng cơ chế mô phỏng thang máy.
+  \item \textbf{Theo dõi và bàn giao:} Trong quá trình dẫn đường, robot sử dụng camera phía sau để nhận diện lại người đang được hỗ trợ. Khi đến địa điểm đích, hệ thống thực hiện quy trình kết thúc lượt phục vụ hoặc chuyển giao thông tin cho nhân viên y tế theo nghiệp vụ tương ứng.
+  \item \textbf{Tiếp nhận và xử lý tình huống khẩn cấp:} Khi phát hiện yêu cầu cấp cứu hoặc tình huống khẩn cấp thuộc phạm vi xử lý của hệ thống, robot kích hoạt cơ chế cảnh báo bằng đèn và âm thanh để thu hút sự chú ý của nhân viên y tế.
+\end{enumerate}
+
+Đối tượng nghiên cứu của đồ án là hệ thống robot trợ lý trong môi trường bệnh viện mô phỏng. Các chức năng được phát triển và đánh giá trong môi trường Godot 4.7.2, chưa phải một sản phẩm robot y tế đã được chứng nhận và triển khai tại bệnh viện thực tế.
+
+\section{Mục tiêu và phạm vi hệ thống}
+
+\subsection{Mục tiêu tổng quát}
+
+Xây dựng một hệ thống robot trợ lý có khả năng tương tác bằng tiếng Việt và hỗ trợ dẫn đường cho người bệnh trong môi trường bệnh viện nhiều tầng. Hệ thống hướng đến việc giảm bớt thao tác hướng dẫn thủ công đối với các yêu cầu thông thường, đồng thời cung cấp một phương án hỗ trợ định hướng có khả năng hoạt động tự động trong môi trường mô phỏng.
+
+\subsection{Mục tiêu cụ thể}
+
+Các mục tiêu cụ thể của đồ án được xác định và mã hóa trong Bảng \ref{tab:muc-tieu}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các mục tiêu cụ thể của đồ án.}
+\label{tab:muc-tieu}
+\begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}X}
+\toprule
+Mã mục tiêu & Nội dung mục tiêu \\
+\midrule
+\code{OBJ-01} & Xây dựng môi trường bệnh viện mô phỏng có nhiều tầng và các khu chức năng. \\
+\code{OBJ-02} & Phát triển chức năng phát hiện người và vật thể trong môi trường bằng Computer Vision. \\
+\code{OBJ-03} & Xây dựng cơ chế tiếp cận và tương tác chủ động với người cần hỗ trợ. \\
+\code{OBJ-04} & Phát triển chức năng nhận dạng tiếng nói tiếng Việt và phân loại ý định người dùng. \\
+\code{OBJ-05} & Xây dựng hệ thống trả lời bằng giọng nói dựa trên nội dung được kiểm duyệt. \\
+\code{OBJ-06} & Phát triển cơ chế điều hướng bằng Reinforcement Learning. \\
+\code{OBJ-07} & Xây dựng cơ chế nhận diện và theo dõi người bệnh trong quá trình dẫn đường. \\
+\code{OBJ-08} & Hỗ trợ dẫn đường giữa các tầng và bàn giao tại địa điểm đích. \\
+\code{OBJ-09} & Xây dựng cơ chế cảnh báo khi phát hiện yêu cầu khẩn cấp. \\
+\code{OBJ-10} & Đánh giá độ chính xác, hiệu năng và khả năng hoạt động của hệ thống thông qua các thử nghiệm định lượng. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Phạm vi nghiệp vụ}
+
+Trong phạm vi đồ án, hệ thống tập trung triển khai bảy nhóm nghiệp vụ cốt lõi được tổng hợp tại Bảng \ref{tab:pham-vi}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Bảy nhóm nghiệp vụ cốt lõi trong phạm vi đồ án.}
+\label{tab:pham-vi}
+\begin{tabularx}{\linewidth}{c >{\raggedright\arraybackslash}p{4cm} >{\raggedright\arraybackslash}X}
+\toprule
+STT & Nghiệp vụ & Phạm vi xử lý \\
+\midrule
+1 & Tiếp cận người dùng & Phát hiện và chủ động mời người cần hỗ trợ tương tác. \\
+2 & Hỏi đáp thông tin & Tiếp nhận câu hỏi và trả lời dựa trên 83 template đã kiểm duyệt. \\
+3 & Tìm kiếm địa điểm & Xác định phòng ban hoặc địa điểm từ yêu cầu người dùng. \\
+4 & Dẫn đường & Điều hướng người bệnh đến địa điểm đích trong bệnh viện mô phỏng. \\
+5 & Theo dõi người bệnh & Nhận diện lại người đang được dẫn bằng camera sau. \\
+6 & Bàn giao & Thông báo và định tuyến yêu cầu hỗ trợ đến nhân viên y tế gần nhất theo cơ chế mô phỏng. \\
+7 & Cảnh báo khẩn cấp & Kích hoạt đèn và thông báo âm thanh định kỳ khi có tình huống khẩn cấp. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Giới hạn phạm vi}
+
+Để tránh mở rộng bài toán vượt quá khả năng kiểm chứng, đồ án xác định rõ các giới hạn sau:
+
+\begin{itemize}
+  \item Hệ thống hoạt động trong môi trường bệnh viện mô phỏng trên Godot, chưa điều khiển robot vật lý.
+  \item Hệ thống không thực hiện chẩn đoán bệnh, kê đơn hoặc đưa ra quyết định điều trị.
+  \item Hệ thống không thay thế nhân viên y tế trong việc tiếp nhận và xử lý cấp cứu.
+  \item Nội dung tư vấn và hướng dẫn được giới hạn trong tập template đã kiểm duyệt.
+  \item Chức năng thang máy được mô phỏng trong môi trường ảo, chưa tích hợp với hệ thống điều khiển thang máy thực tế.
+  \item Các kết quả đánh giá không được diễn giải thành bằng chứng về mức độ an toàn khi triển khai trong bệnh viện thực.
+\end{itemize}
+
+\section{Các bên liên quan và đối tượng sử dụng}
+
+\subsection{Xác định Stakeholders}
+
+Các bên liên quan trong hệ thống được phân định rõ vai trò và nhu cầu nghiệp vụ tại Bảng \ref{tab:stakeholder}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các bên liên quan và nhu cầu nghiệp vụ.}
+\label{tab:stakeholder}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+Stakeholder & Vai trò & Nhu cầu nghiệp vụ \\
+\midrule
+Bệnh nhân & Người sử dụng chính & Tìm phòng, hỏi thông tin, được hỗ trợ dẫn đường. \\
+Người nhà bệnh nhân & Người sử dụng gián tiếp & Hỗ trợ người bệnh tìm địa điểm và tiếp nhận thông tin. \\
+Nhân viên y tế & Người tiếp nhận bàn giao & Nhận thông báo khi có bệnh nhân cần hỗ trợ. \\
+Nhân viên hướng dẫn & Người hỗ trợ tại bệnh viện & Giảm các yêu cầu chỉ đường lặp lại. \\
+Quản trị viên hệ thống & Người quản lý cấu hình & Quản lý dữ liệu địa điểm, template và trạng thái dịch vụ. \\
+Robot trợ lý & Tác nhân thực thi nghiệp vụ & Phát hiện, tương tác, dẫn đường và cảnh báo. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{quote}\small\itshape
+\textbf{Lưu ý phạm vi tác nhân:} Bệnh nhân và người nhà là các đối tượng sử dụng trực tiếp. Nhân viên y tế là đối tượng phối hợp trong nghiệp vụ bàn giao. Quản trị viên thuộc phạm vi quản lý hệ thống, không nhất thiết phải là một chức năng đã được triển khai trong phiên bản đồ án hiện tại.
+\end{quote}
+
+\subsection{Nhu cầu nghiệp vụ của từng đối tượng}
+
+Đối với bệnh nhân và người nhà:
+
+\begin{itemize}
+  \item Muốn biết vị trí phòng khám, khoa điều trị hoặc khu vực chức năng một cách nhanh chóng.
+  \item Muốn được hướng dẫn bằng tiếng Việt tự nhiên, rõ ràng.
+  \item Không muốn phải tự tìm kiếm đường đi trong không gian bệnh viện nhiều tầng phức tạp.
+  \item Muốn được hỗ trợ gợi ý khi chưa biết cách diễn đạt đầy đủ yêu cầu.
+  \item Muốn nhận được thông báo rõ ràng khi robot gặp ngoại lệ hoặc không thể tiếp tục hỗ trợ.
+\end{itemize}
+
+Đối với nhân viên y tế:
+
+\begin{itemize}
+  \item Nhận biết kịp thời bệnh nhân đang cần hỗ trợ chuyên môn hoặc trong tình huống khẩn cấp.
+  \item Biết chính xác vị trí tầng và khu vực bệnh nhân đang chờ.
+  \item Có đầy đủ thông tin tóm tắt để tiếp nhận và xử lý yêu cầu bàn giao.
+\end{itemize}
+
+Đối với nhân viên hướng dẫn:
+
+\begin{itemize}
+  \item Giảm khối lượng công việc giải đáp các câu hỏi chỉ đường thông thường lặp lại nhiều lần.
+  \item Có thêm phương tiện tự động hỗ trợ phân luồng bệnh nhân tại khu vực sảnh và hành lang.
+\end{itemize}
+
+\section{Phân tích quy trình nghiệp vụ}
+
+\subsection{Quy trình nghiệp vụ tổng quát}
+
+Quy trình phục vụ người bệnh của hệ thống được tổ chức thành sáu giai đoạn tuần tự có kiểm soát ngoại lệ:
+
+\begin{itemize}
+  \item \textbf{Giai đoạn 1 -- Phát hiện và tiếp cận:} Robot hoạt động tại khu vực được phân công, sử dụng camera phía trước để quan sát và phát hiện người trong môi trường. Khi phát hiện đối tượng đáp ứng điều kiện tương tác, hệ thống xác định khả năng tiếp cận và đưa ra lời mời hỗ trợ.
+  \item \textbf{Giai đoạn 2 -- Tiếp nhận yêu cầu:} Sau khi người dùng phản hồi, robot tiếp nhận nội dung thông qua microphone. Âm thanh được chuyển đến dịch vụ ASR để chuyển đổi thành văn bản. Kết quả văn bản được đưa qua NLU nhằm xác định ý định và các thực thể thông tin quan trọng trong yêu cầu.
+  \item \textbf{Giai đoạn 3 -- Phân loại và xử lý nghiệp vụ:} Hệ thống phân loại yêu cầu thành sáu nhóm: (1) Yêu cầu hỏi đáp thông tin; (2) Yêu cầu tìm kiếm địa điểm; (3) Yêu cầu dẫn đường; (4) Yêu cầu hỗ trợ nhân viên y tế; (5) Yêu cầu khẩn cấp; (6) Yêu cầu chưa xác định được ý định. Tùy theo loại yêu cầu, hệ thống định tuyến sang quy trình xử lý tương ứng.
+  \item \textbf{Giai đoạn 4 -- Thực hiện yêu cầu:} Đối với yêu cầu hỏi đáp hoặc tìm vị trí thuần túy, hệ thống truy xuất nội dung từ tập template đã kiểm duyệt và phát câu trả lời qua TTS. Đối với yêu cầu dẫn đường, hệ thống xác định địa điểm đích, chuyển sang trạng thái dẫn đường và sử dụng chính sách học tăng cường (RL Policy) để điều khiển robot di chuyển (bao gồm thao tác chuyển tầng qua thang máy mô phỏng nếu cần).
+  \item \textbf{Giai đoạn 5 -- Theo dõi và xử lý ngoại lệ:} Trong quá trình dẫn đường, hệ thống sử dụng camera sau để theo dõi người bệnh. Nếu người bệnh bị mất khỏi vùng quan sát hoặc khoảng cách vượt quá điều kiện cho phép, robot thực hiện cơ chế giảm tốc, quay lại hoặc yêu cầu xác nhận tiếp tục theo các quy tắc đã thiết kế. Nếu xuất hiện vật cản, hệ thống điều chỉnh hành vi tránh va chạm. Nếu phát sinh yêu cầu khẩn cấp, quy trình cảnh báo được kích hoạt ưu tiên.
+  \item \textbf{Giai đoạn 6 -- Hoàn tất và kết thúc phiên:} Khi đến địa điểm đích, robot thông báo kết quả cho người bệnh. Trong nghiệp vụ bàn giao, hệ thống thông báo khu vực và tầng nơi bệnh nhân đang chờ để nhân viên y tế tiếp nhận. Sau khi kết thúc lượt hỗ trợ, dữ liệu sinh trắc học tạm thời được giải phóng theo chính sách bảo vệ quyền riêng tư của hệ thống.
+\end{itemize}
+
+\subsection{Sơ đồ quy trình nghiệp vụ tổng thể}
+
+Luồng xử lý nghiệp vụ tổng thể từ lúc quan sát phát hiện người dùng đến khi kết thúc phiên phục vụ được minh họa trong Hình \ref{fig:quy-trinh-nghiep-vu}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  st/.style={draw,fill=black,text=white,rounded corners=3pt,align=center,font=\small,minimum height=0.9cm,text width=1.6cm},
+  pr/.style={draw,align=center,font=\small,minimum height=1cm,text width=2.6cm},
+  dm/.style={draw,diamond,aspect=2.2,align=center,font=\small,inner sep=1pt,text width=2cm},
+  br/.style={draw,align=center,font=\small,minimum height=1.1cm,text width=3.9cm},
+  brd/.style={draw,dashed,align=center,font=\small,minimum height=1.1cm,text width=3.9cm},
+  ar/.style={-{Stealth[length=2.2mm]},thick,gray!60!black},
+  ard/.style={-{Stealth[length=2.2mm]},dashed,gray!60!black},
+  lb/.style={font=\scriptsize\itshape,fill=white,inner sep=1pt}]
+\node[st] (start) at (0,0) {Bắt đầu};
+\node[pr] (vision) at (3.2,0) {Quan sát môi trường \& Tiếp cận (Vision)};
+\node[pr] (asr) at (6.6,0) {Thu âm (ASR) \& Phân loại NLU};
+\node[dm] (phanloai) at (10.2,0) {Phân loại yêu cầu};
+\node[br] (hoidap) at (14.1,3.1) {Hỏi đáp / Tìm vị trí\\Tra cứu 83\\Template \& TTS};
+\node[br,below=3mm of hoidap] (danduong) {Dẫn đường (RL Policy)\\Camera sau theo dõi đích\\(Mất dấu / Vật cản $\rightarrow$ Dừng \& xử lý)};
+\node[br,below=3mm of danduong] (bangiao) {Bàn giao NVYT\\Thông báo \& chờ tiếp nhận};
+\node[brd,below=3mm of bangiao] (khancap) {Khẩn cấp\\Đèn, còi cảnh báo \& chờ can thiệp};
+\node[st] (ketthuc) at (17.4,0) {Kết thúc\\(Giải phóng RAM)};
+\draw[ar] (start) -- (vision);
+\draw[ar] (vision) -- (asr);
+\draw[ar] (asr) -- (phanloai);
+\draw[ar] (phanloai.east) -- (hoidap.west);
+\draw[ar] (phanloai.east) -- (danduong.west);
+\draw[ar] (phanloai.east) -- (bangiao.west);
+\draw[ard] (phanloai.east) -- (khancap.west);
+\draw[ar] (hoidap.east) -| (ketthuc.north);
+\draw[ar] (danduong.east) -- (ketthuc.west);
+\draw[ar] (bangiao.east) -| (ketthuc.south);
+\draw[ard] (khancap.east) -| (ketthuc.south);
+\draw[ard] (phanloai.south) |- node[lb,below left=2pt and 14pt]{Không rõ / Lỗi} ([yshift=-1mm]asr.south);
+\end{tikzpicture}}
+\caption{Sơ đồ quy trình nghiệp vụ tổng thể của hệ thống Robo-helper-in-Hospital.}
+\label{fig:quy-trinh-nghiep-vu}
+\end{figure}
+
+\section{Đặc tả yêu cầu nghiệp vụ và yêu cầu hệ thống}
+
+\subsection{Yêu cầu nghiệp vụ (Business Requirements)}
+
+Yêu cầu nghiệp vụ mô tả những giá trị cốt lõi mà hệ thống cần mang lại cho môi trường bệnh viện mô phỏng (Bảng \ref{tab:br}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Yêu cầu nghiệp vụ của hệ thống.}
+\label{tab:br}
+\begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Mã & Yêu cầu nghiệp vụ & Mục tiêu đạt được \\
+\midrule
+\code{BR-01} & Hỗ trợ người bệnh xác định địa điểm trong bệnh viện. & Giảm khó khăn khi tìm đường trong không gian nhiều tầng. \\
+\code{BR-02} & Cung cấp kênh giao tiếp bằng tiếng Việt. & Giúp người bệnh tương tác tự nhiên bằng giọng nói. \\
+\code{BR-03} & Tự động hỗ trợ các yêu cầu hướng dẫn thông thường. & Giảm thao tác hướng dẫn lặp lại cho nhân viên sảnh. \\
+\code{BR-04} & Theo dõi người bệnh trong quá trình dẫn đường. & Hạn chế tình trạng mất liên kết giữa robot và người được hỗ trợ. \\
+\code{BR-05} & Hỗ trợ thông báo và bàn giao yêu cầu cho nhân viên y tế. & Tăng khả năng phối hợp hỗ trợ chuyên môn. \\
+\code{BR-06} & Phát hiện và cảnh báo các tình huống khẩn cấp thuộc phạm vi hệ thống. & Tăng khả năng nhận biết kịp thời sự kiện cần can thiệp. \\
+\code{BR-07} & Hạn chế lưu trữ dữ liệu sinh trắc học. & Bảo vệ quyền riêng tư và dữ liệu cá nhân người dùng. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Yêu cầu chức năng (Functional Requirements)}
+
+Từ các yêu cầu nghiệp vụ, hệ thống được cụ thể hóa thành mười bốn yêu cầu chức năng chi tiết tại Bảng \ref{tab:fr}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Yêu cầu chức năng của hệ thống.}
+\label{tab:fr}
+\begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X c}
+\toprule
+Mã & Chức năng & Mô tả chi tiết & Ưu tiên \\
+\midrule
+\code{FR-01} & Phát hiện người & Nhận diện người trong vùng quan sát bằng thị giác máy tính. & Must \\
+\code{FR-02} & Chủ động tiếp cận & Điều khiển robot di chuyển tiếp cận đối tượng phù hợp. & Must \\
+\code{FR-03} & Mời tương tác & Phát lời mời hỗ trợ bằng giọng nói tiếng Việt qua loa. & Must \\
+\code{FR-04} & Nhận dạng tiếng nói & Chuyển đổi luồng âm thanh tiếng Việt thành văn bản. & Must \\
+\code{FR-05} & Phân loại ý định & Xác định mục đích yêu cầu và thực thể của người dùng. & Must \\
+\code{FR-06} & Trả lời thông tin & Truy xuất template đã kiểm duyệt và phát câu trả lời. & Must \\
+\code{FR-07} & Xác định địa điểm & Phân tích yêu cầu và ánh xạ địa điểm đích trên bản đồ. & Must \\
+\code{FR-08} & Điều hướng & Điều khiển robot di chuyển an toàn đến địa điểm đích. & Must \\
+\code{FR-09} & Theo dõi người bệnh & Nhận diện lại người đang được dẫn bằng camera phía sau. & Must \\
+\code{FR-10} & Hỗ trợ đa tầng & Mô phỏng quá trình gọi và di chuyển qua thang máy giữa các tầng. & Must \\
+\code{FR-11} & Bàn giao & Thông báo vị trí và nhu cầu người bệnh để nhân viên tiếp nhận. & Must \\
+\code{FR-12} & Cảnh báo khẩn cấp & Kích hoạt đèn tín hiệu và âm thanh cảnh báo định kỳ. & Must \\
+\code{FR-13} & Xử lý yêu cầu không rõ & Yêu cầu người dùng diễn đạt lại khi độ tin cậy NLU thấp. & Must \\
+\code{FR-14} & Giải phóng dữ liệu & Xóa dữ liệu sinh trắc học tạm thời trong RAM khi kết thúc phiên. & Must \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{quote}\small\itshape
+\textbf{Lưu ý phạm vi chức năng:} Các chức năng trên được xác định theo phạm vi hệ thống hiện tại. Các chức năng quản trị hệ thống, đăng nhập tài khoản hoặc kết nối hệ thống thông tin bệnh viện (HIS) không được xem là chức năng đã triển khai nếu chưa có bằng chứng trong mã nguồn và sản phẩm.
+\end{quote}
+
+\subsection{Yêu cầu phi chức năng (Non-functional Requirements)}
+
+Các ràng buộc về chất lượng vận hành, độ tin cậy và an toàn của hệ thống được quy định trong Bảng \ref{tab:nfr}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Yêu cầu phi chức năng của hệ thống.}
+\label{tab:nfr}
+\begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}X}
+\toprule
+Mã & Nhóm yêu cầu & Mô tả yêu cầu phi chức năng \\
+\midrule
+\code{NFR-01} & Performance & Các dịch vụ AI phải đáp ứng thời gian xử lý phù hợp với quy trình tương tác thời gian thực. \\
+\code{NFR-02} & Reliability & Hệ thống cần xử lý được các trường hợp timeout, mất kết nối và lỗi dịch vụ cục bộ. \\
+\code{NFR-03} & Scalability & Các dịch vụ AI cần được đóng gói độc lập để có khả năng thay thế và nâng cấp riêng lẻ. \\
+\code{NFR-04} & Maintainability & Kiến trúc phân tách rõ ràng giữa mô phỏng và dịch vụ AI để hỗ trợ kiểm thử từng thành phần. \\
+\code{NFR-05} & Privacy & Dữ liệu sinh trắc học không được lưu trữ lâu hơn thời gian cần thiết cho một phiên hỗ trợ. \\
+\code{NFR-06} & Availability & Hệ thống cần có cơ chế kiểm tra trạng thái sẵn sàng (health check) của các dịch vụ trước khi vận hành. \\
+\code{NFR-07} & Usability & Nội dung phản hồi giọng nói cần ngắn gọn, dễ hiểu và phù hợp với đối tượng người bệnh. \\
+\code{NFR-08} & Reproducibility & Các kịch bản thử nghiệm cần có khả năng tái lập trong cùng điều kiện cấu hình và hạt giống ngẫu nhiên. \\
+\code{NFR-09} & Safety & Robot phải có cơ chế chuyển sang trạng thái dừng an toàn khi không đủ thông tin để tiếp tục di chuyển. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Các yêu cầu phi chức năng nêu trên sẽ được lượng hóa cụ thể thông qua các chỉ số đánh giá (như ngưỡng độ trễ phản hồi latency, tỷ lệ hoàn thành nhiệm vụ, tỷ lệ nhận diện chính xác) trong giai đoạn thực nghiệm và kiểm thử hệ thống.
+
+\section{Quy tắc nghiệp vụ và ràng buộc hệ thống}
+
+\subsection{Quy tắc nghiệp vụ (Business Rules)}
+
+Mười quy tắc nghiệp vụ cốt lõi được thiết lập nhằm kiểm soát hành vi tự động của robot đúng phạm vi thiết kế (Bảng \ref{tab:rule}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Quy tắc nghiệp vụ của hệ thống.}
+\label{tab:rule}
+\begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+Mã & Quy tắc nghiệp vụ & Nội dung quy tắc \\
+\midrule
+\code{RULE-01} & Kiểm tra điều kiện tương tác & Robot chỉ chủ động mời hỗ trợ khi đối tượng đáp ứng điều kiện khoảng cách và góc tiếp cận đã cấu hình. \\
+\code{RULE-02} & Xác định ý định & Mọi yêu cầu đầu vào phải được phân loại ý định trước khi kích hoạt hành động nghiệp vụ tương ứng. \\
+\code{RULE-03} & Kiểm tra địa điểm & Chỉ thực hiện quy trình dẫn đường khi địa điểm đích tồn tại và hợp lệ trong dữ liệu bản đồ bệnh viện. \\
+\code{RULE-04} & Xác nhận yêu cầu & Nếu không xác định được ý định hoặc địa điểm đích, robot phải yêu cầu người dùng làm rõ. \\
+\code{RULE-05} & Theo dõi người bệnh & Trong suốt phiên dẫn đường, hệ thống phải duy trì khả năng nhận diện lại người đang được hỗ trợ. \\
+\code{RULE-06} & Xử lý mất theo dõi & Khi mất dấu người bệnh khỏi vùng quan sát, robot phải thực hiện cơ chế phục hồi thay vì tiếp tục chạy. \\
+\code{RULE-07} & Ưu tiên tình huống khẩn cấp & Khi nhận diện yêu cầu khẩn cấp, hệ thống lập tức ngắt tác vụ hiện tại và chuyển sang quy trình cảnh báo. \\
+\code{RULE-08} & Nội dung phản hồi & Robot chỉ sử dụng các nội dung đã được kiểm duyệt trong tập 83 template, không tự sinh phát ngôn. \\
+\code{RULE-09} & Kết thúc phiên & Khi hoàn tất hoặc hủy lượt hỗ trợ, mọi dữ liệu đặc trưng sinh trắc học tạm thời phải được giải phóng. \\
+\code{RULE-10} & Xử lý lỗi dịch vụ & Khi dịch vụ AI thiết yếu không phản hồi, hệ thống không được mặc định rằng yêu cầu đã xử lý thành công. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Ràng buộc hệ thống (System Constraints)}
+
+Các ràng buộc về công nghệ, kiến trúc triển khai và phạm vi kiểm chứng được tổng hợp tại Bảng \ref{tab:con}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Ràng buộc hệ thống.}
+\label{tab:con}
+\begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+Mã & Nhóm ràng buộc & Nội dung ràng buộc kỹ thuật \\
+\midrule
+\code{CON-01} & Môi trường mô phỏng & Sử dụng công cụ Godot 4.7.2 để xây dựng môi trường bệnh viện 3D mô phỏng và cảm biến ảo. \\
+\code{CON-02} & Kiến trúc dịch vụ & Các mô hình AI được triển khai dưới dạng các dịch vụ Python độc lập. \\
+\code{CON-03} & Giao tiếp liên tiến trình & Môi trường mô phỏng và các dịch vụ AI trao đổi dữ liệu thông qua giao thức WebSocket cục bộ. \\
+\code{CON-04} & Cảm biến thị giác & Không sử dụng cảm biến LiDAR 360 độ trong thiết kế hiện tại; dựa vào camera và cảm biến khoảng cách mô phỏng. \\
+\code{CON-05} & Ngôn ngữ giao tiếp & Tập trung tối ưu hóa cho nhận dạng giọng nói và hội thoại tiếng Việt. \\
+\code{CON-06} & Cơ chế phản hồi & Không sử dụng mô hình ngôn ngữ lớn (LLM) sinh câu trả lời tự do trong quy trình hỏi đáp hiện tại. \\
+\code{CON-07} & Lưu trữ dữ liệu & Dữ liệu nhận diện người bệnh chỉ được xử lý tạm thời trong bộ nhớ RAM theo giới hạn thiết kế. \\
+\code{CON-08} & Phạm vi triển khai & Chỉ kiểm chứng trong môi trường mô phỏng ảo, chưa triển khai trên phần cứng robot vật lý. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Phân tích Use Case}
+
+\subsection{Xác định Actor}
+
+Hệ thống xác định bốn tác nhân (Actor) chính tham gia trực tiếp hoặc gián tiếp vào các ca sử dụng nghiệp vụ (Bảng \ref{tab:actor}).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các Actor chính của hệ thống.}
+\label{tab:actor}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}X}
+\toprule
+Actor & Phân loại & Vai trò trong hệ thống \\
+\midrule
+Bệnh nhân & Primary Actor & Đối tượng chính yêu cầu hỗ trợ, hỏi thông tin và sử dụng chức năng dẫn đường. \\
+Người nhà bệnh nhân & Primary Actor & Có thể thay mặt hoặc đi cùng người bệnh để tương tác và đưa ra yêu cầu hỗ trợ. \\
+Nhân viên y tế & Secondary Actor & Tiếp nhận thông tin bàn giao người bệnh và xử lý các cảnh báo tình huống khẩn cấp. \\
+Robot trợ lý & System / Primary Actor & Tác nhân tự động quan sát môi trường, chủ động mời tương tác, điều hướng và cảnh báo. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{quote}\small\itshape
+\textbf{Nguyên tắc phân tách mô hình hóa:} Trong sơ đồ Use Case, cần phân biệt rõ giữa tác nhân bên ngoài (Actor) và các mô-đun xử lý nội bộ của hệ thống. Các thành phần thuật toán như YOLO (nhận diện đối tượng), PhoASR (nhận dạng tiếng nói), PhoBERT (phân loại ý định) hay RL Policy (điều hướng) là các dịch vụ thành phần bên trong biên hệ thống (System Boundary), không được biểu diễn dưới dạng Actor.
+\end{quote}
+
+\subsection{Sơ đồ Use Case tổng quát}
+
+Mối quan hệ tương tác giữa các tác nhân và các ca sử dụng chính của hệ thống Robo-helper-in-Hospital được thể hiện trong Hình \ref{fig:use-case}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  uc/.style={draw,ellipse,align=center,font=\scriptsize,minimum width=2.6cm,minimum height=0.9cm,inner sep=1pt},
+  ar/.style={-{Stealth[length=2mm]},dashed,gray!60!black},
+  lb/.style={font=\tiny\itshape,fill=white,inner sep=1pt}]
+% system boundary
+\draw (1.8,-0.4) rectangle (10.2,11.6);
+\node[font=\small\bfseries,align=center] at (6,11.1) {Hệ thống Robot Trợ lý Dẫn đường\\Bệnh viện (Robo-helper-in-Hospital)};
+% use cases
+\node[uc] (uc01) at (8,9.6) {UC-01: Phát hiện \&\\Chủ động tiếp cận};
+\node[uc] (uc02) at (4.2,9) {UC-02: Giao tiếp \&\\Hỏi đáp thông tin};
+\node[uc] (uc08) at (8,7.9) {UC-08: Yêu cầu\\làm rõ ý định};
+\node[uc] (uc03) at (4.2,7.1) {UC-03: Tìm kiếm\\địa điểm phòng ban};
+\node[uc] (uc05) at (8,5.9) {UC-05: Theo dõi \&\\Phục hồi mất dấu};
+\node[uc] (uc04) at (4.2,5) {UC-04: Dẫn đường\\đến địa điểm đích};
+\node[uc] (uc09) at (8,3.9) {UC-09: Di chuyển\\đa tầng (Thang máy)};
+\node[uc] (uc06) at (4.6,2) {UC-06: Bàn giao hỗ trợ\\cho nhân viên y tế};
+\node[uc] (uc07) at (4.6,0.5) {UC-07: Phát hiện \&\\Cảnh báo khẩn cấp};
+% relations
+\draw[ar] (uc02) -- node[lb,above]{<<extend>>} (uc08);
+\draw[ar] (uc04) -- node[lb,above]{<<include>>} (uc05);
+\draw[ar] (uc04) -- node[lb,below]{<<extend>>} (uc09);
+% actors: Benh nhan
+\begin{scope}[shift={(0,8.4)}]
+  \draw (0,0.75) circle (0.18);
+  \draw (0,0.57) -- (0,0);
+  \draw (-0.28,0.35) -- (0.28,0.35);
+  \draw (0,0) -- (-0.25,-0.55);
+  \draw (0,0) -- (0.25,-0.55);
+  \node[below,font=\scriptsize,align=center] at (0,-0.6) {Bệnh nhân};
+\end{scope}
+% actors: Nguoi nha
+\begin{scope}[shift={(0,3.4)}]
+  \draw (0,0.75) circle (0.18);
+  \draw (0,0.57) -- (0,0);
+  \draw (-0.28,0.35) -- (0.28,0.35);
+  \draw (0,0) -- (-0.25,-0.55);
+  \draw (0,0) -- (0.25,-0.55);
+  \node[below,font=\scriptsize,align=center] at (0,-0.6) {Người nhà\\bệnh nhân};
+\end{scope}
+% actors: Robot tro ly
+\begin{scope}[shift={(11.4,9.6)}]
+  \draw (0,0.75) circle (0.18);
+  \draw (0,0.57) -- (0,0);
+  \draw (-0.28,0.35) -- (0.28,0.35);
+  \draw (0,0) -- (-0.25,-0.55);
+  \draw (0,0) -- (0.25,-0.55);
+  \node[below,font=\scriptsize,align=center] at (0,-0.6) {Robot trợ lý};
+\end{scope}
+% actors: Nhan vien y te
+\begin{scope}[shift={(11.4,1.6)}]
+  \draw (0,0.75) circle (0.18);
+  \draw (0,0.57) -- (0,0);
+  \draw (-0.28,0.35) -- (0.28,0.35);
+  \draw (0,0) -- (-0.25,-0.55);
+  \draw (0,0) -- (0.25,-0.55);
+  \node[below,font=\scriptsize,align=center] at (0,-0.6) {Nhân viên y tế};
+\end{scope}
+% associations left actors
+\foreach \t in {uc02,uc03,uc04,uc06,uc07}{
+  \draw[gray!70!black] (0.3,8.6) -- (\t.west);
+  \draw[gray!70!black] (0.3,3.6) -- (\t.west);
+}
+% associations right actors
+\draw[gray!70!black] (11.1,9.8) -- (uc01.east);
+\draw[gray!70!black] (11.1,9.6) -- (uc05.east);
+\draw[gray!70!black] (11.1,9.4) -- (uc09.east);
+\draw[gray!70!black] (11.1,1.8) -- (uc06.east);
+\draw[gray!70!black] (11.1,1.5) -- (uc07.east);
+\end{tikzpicture}
+\caption{Sơ đồ Use Case tổng quát của hệ thống Robo-helper-in-Hospital.}
+\label{fig:use-case}
+\end{figure}
+
+\subsection{Đặc tả các Use Case chính}
+
+Để làm rõ kịch bản tương tác và điều kiện ràng buộc cho từng nghiệp vụ, Bảng \ref{tab:uc-spec} trình bày đặc tả tóm tắt của các Use Case cốt lõi trong hệ thống.
+
+{\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{@{}p{1.2cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{9.14cm}@{}}
+\caption{Đặc tả tóm tắt các Use Case cốt lõi.}
+\label{tab:uc-spec}\\
+\toprule
+Mã UC & Tên Use Case & Actor chính & Mô tả luồng sự kiện chính \& Điều kiện kết thúc \\
+\midrule
+\endfirsthead
+\toprule
+Mã UC & Tên Use Case & Actor chính & Mô tả luồng sự kiện chính \& Điều kiện kết thúc \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{UC-01} & Phát hiện và chủ động tiếp cận & Robot trợ lý, Bệnh nhân &
+\textbf{Tiền điều kiện:} Robot ở trạng thái sẵn sàng tại khu vực sảnh/hành lang.\par
+\textbf{Luồng chính:} Camera trước phát hiện người thỏa điều kiện khoảng cách/góc nhìn (\code{RULE-01}). Robot tiếp cận và phát lời mời hỗ trợ bằng giọng nói tiếng Việt.\par
+\textbf{Hậu điều kiện:} Chuyển sang trạng thái lắng nghe nếu người dùng phản hồi. \\
+\midrule
+\code{UC-02} & Giao tiếp và hỏi đáp thông tin & Bệnh nhân, Người nhà &
+\textbf{Tiền điều kiện:} Phiên tương tác đã được kích hoạt.\par
+\textbf{Luồng chính:} Người dùng nói câu hỏi tiếng Việt. ASR chuyển âm thanh thành văn bản; NLU phân loại ý định hỏi đáp. Hệ thống truy xuất nội dung trong tập 83 template (\code{RULE-08}) và phát phản hồi qua TTS. Nếu ý định không rõ, kích hoạt UC-08.\par
+\textbf{Hậu điều kiện:} Người dùng nhận được thông tin hướng dẫn chính xác. \\
+\midrule
+\code{UC-03} & Tìm kiếm địa điểm phòng ban & Bệnh nhân, Người nhà &
+\textbf{Tiền điều kiện:} Người dùng cần biết vị trí phòng khám, khoa hoặc tiện ích.\par
+\textbf{Luồng chính:} NLU trích xuất tên địa điểm từ câu nói và đối chiếu với bản đồ bệnh viện (\code{RULE-03}). Robot thông báo vị trí tầng, khu vực và gợi ý dẫn đường trực tiếp.\par
+\textbf{Hậu điều kiện:} Xác định được tọa độ địa điểm đích hợp lệ. \\
+\midrule
+\code{UC-04} & Dẫn đường đến địa điểm đích & Bệnh nhân, Robot trợ lý &
+\textbf{Tiền điều kiện:} Địa điểm đích hợp lệ đã được xác nhận.\par
+\textbf{Luồng chính:} Khởi tạo phiên dẫn đường, lưu đặc trưng tạm thời của người bệnh. RL Policy điều khiển robot di chuyển theo lộ trình, đồng thời bao gồm UC-05 (theo dõi camera sau) và mở rộng UC-09 nếu đích nằm ở tầng khác.\par
+\textbf{Hậu điều kiện:} Đưa bệnh nhân đến đích, thông báo hoàn tất và giải phóng dữ liệu RAM (\code{RULE-09}). \\
+\midrule
+\code{UC-05} & Theo dõi và phục hồi mất dấu & Robot trợ lý &
+\textbf{Tiền điều kiện:} Đang trong phiên dẫn đường (UC-04).\par
+\textbf{Luồng chính:} Camera sau liên tục nhận diện lại người bệnh (\code{RULE-05}). Nếu khoảng cách quá xa hoặc mất dấu khỏi khung hình, robot giảm tốc, dừng lại, quay góc quan sát và phát âm thanh nhắc nhở (\code{RULE-06}).\par
+\textbf{Hậu điều kiện:} Tái thiết lập theo dõi hoặc kết thúc phiên an toàn nếu quá thời gian chờ. \\
+\midrule
+\code{UC-06} & Bàn giao hỗ trợ cho nhân viên y tế & Bệnh nhân, Nhân viên y tế &
+\textbf{Tiền điều kiện:} Người bệnh yêu cầu gặp nhân viên y tế hoặc đến điểm tiếp nhận.\par
+\textbf{Luồng chính:} Hệ thống xác định tầng, khu vực hiện tại và tóm tắt nhu cầu hỗ trợ, gửi thông báo định tuyến đến nhân viên y tế gần nhất trong môi trường mô phỏng.\par
+\textbf{Hậu điều kiện:} Nhân viên y tế nhận thông tin và tiếp quản hỗ trợ; robot giải phóng dữ liệu phiên. \\
+\midrule
+\code{UC-07} & Phát hiện và cảnh báo khẩn cấp & Bệnh nhân, Nhân viên y tế &
+\textbf{Tiền điều kiện:} Hệ thống đang hoạt động ở bất kỳ trạng thái nào.\par
+\textbf{Luồng chính:} Khi NLU nhận diện từ khóa/ý định cấp cứu khẩn cấp, hệ thống ngắt mọi tác vụ hiện tại (\code{RULE-07}), kích hoạt đèn tín hiệu và phát thông báo âm thanh định kỳ kèm vị trí khu vực.\par
+\textbf{Hậu điều kiện:} Thu hút nhân viên y tế đến can thiệp kịp thời. \\
+\end{longtable}
+}
+
+\section{Ma trận truy vết yêu cầu (Requirements Traceability Matrix)}
+
+Nhằm bảo đảm tính nhất quán giữa mục tiêu đề ra, yêu cầu nghiệp vụ, yêu cầu chức năng và các ca sử dụng thiết kế, Bảng \ref{tab:rtm} tổng hợp ma trận truy vết toàn diện cho Chương \ref{ch:nghiepvu}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Ma trận truy vết yêu cầu của hệ thống.}
+\label{tab:rtm}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{2cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}X}
+\toprule
+Mục tiêu & Yêu cầu NV & Yêu cầu chức năng & Quy tắc NV & Use Case tương ứng \\
+\midrule
+\code{OBJ-01}, \code{OBJ-02}, \code{OBJ-03} & \code{BR-03} & \code{FR-01}, \code{FR-02}, \code{FR-03} & \code{RULE-01} & UC-01 (Phát hiện và chủ động tiếp cận) \\
+\code{OBJ-04}, \code{OBJ-05} & \code{BR-02}, \code{BR-03} & \code{FR-04}, \code{FR-05}, \code{FR-06}, \code{FR-13} & \code{RULE-02}, \code{RULE-04}, \code{RULE-08} & UC-02 (Giao tiếp và hỏi đáp thông tin), UC-08 \\
+\code{OBJ-04}, \code{OBJ-05} & \code{BR-01}, \code{BR-02} & \code{FR-05}, \code{FR-07} & \code{RULE-03}, \code{RULE-04} & UC-03 (Tìm kiếm địa điểm phòng ban) \\
+\code{OBJ-06}, \code{OBJ-07}, \code{OBJ-08} & \code{BR-01}, \code{BR-04}, \code{BR-07} & \code{FR-08}, \code{FR-09}, \code{FR-10}, \code{FR-14} & \code{RULE-03}, \code{RULE-05}, \code{RULE-06}, \code{RULE-09} & UC-04 (Dẫn đường), UC-05 (Theo dõi), UC-09 (Đa tầng) \\
+\code{OBJ-08} & \code{BR-05}, \code{BR-07} & \code{FR-11}, \code{FR-14} & \code{RULE-09} & UC-06 (Bàn giao hỗ trợ cho nhân viên y tế) \\
+\code{OBJ-09} & \code{BR-06} & \code{FR-12} & \code{RULE-07}, \code{RULE-10} & UC-07 (Phát hiện và cảnh báo khẩn cấp) \\
+\bottomrule
+\end{tabularx}
+\end{table}

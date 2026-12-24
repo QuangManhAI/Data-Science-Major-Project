@@ -16,6 +16,8 @@ Both are rare in a 700 s shift, so PPO hardly ever sees them. Here:
 Usage:
   python src/training/train_engage_v3_skills.py --resume experiments/checkpoints/PPOHospital-EngageV3_best.pt
   python src/training/train_engage_v3_skills.py --smoke
+  # round 13: many random maps (layout_gen.py); the checkpoint is chosen on the original map + unseen generated maps
+  python src/training/train_engage_v3_skills.py --resume ... --train-maps 256 --val-maps 32
 """
 
 from __future__ import annotations
@@ -40,14 +42,25 @@ import torch.nn as nn
 from torch.distributions import Normal
 
 from src.models.ppo_agent import PPOHospitalAgent
+from src.training import hospital_env
 from src.training.hospital_env import TaskPhase
 from src.training.hospital_env_engage_v3 import ACT_DIM_V3, OBS_DIM_V3, OBS_STALL, HospitalEngageV3Env, patient_left_behind
 from src.training.hospital_env_pure_vision_v2 import GAMMA_V2
+from src.training.layout_gen import generate
 from src.training.train_engage_v3 import CKPT_PREFIX, EVAL_SEED_BASE, git_commit, load_widening, policy_mean, warm_start_from_v2, V2_CKPT
 
 KINDS = ("shift", "walkup", "exit", "lag")
 LAG_PRELUDE_S = 400.0               # lag drill: the teacher first finds someone and starts an escort
 PROBE_SEED = 5_000
+TRAIN_MAP_SEED, VAL_MAP_SEED = 0, 1  # generated map sets; never the same maps in both
+BASE_LAYOUT = Path(hospital_env.LAYOUT_PATH)
+
+
+def use_layout(path: str | None) -> None:
+    """Make `path` (None = the original map) the active map of this process."""
+    p = Path(path) if path else BASE_LAYOUT
+    if Path(hospital_env.LAYOUT_PATH) != p:
+        hospital_env.set_active_layout(p)
 
 
 def make_env(seed: int, seconds: float, mode: str = "full", dr: bool = True) -> HospitalEngageV3Env:
@@ -104,6 +117,7 @@ def _load(sd: dict[str, np.ndarray]) -> PPOHospitalAgent:
 def rollout(task: dict) -> dict:
     """One training episode. task: sd, kind, seed, seconds, teacher_w (prob. of executing the teacher in skill states)."""
     agent = _load(task["sd"])
+    use_layout(task.get("layout"))
     kind, seed = task["kind"], task["seed"]
     rng = np.random.default_rng(seed)
     env = make_env(seed, task["seconds"])
@@ -156,6 +170,7 @@ def rollout(task: dict) -> dict:
 def eval_task(task: dict) -> dict:
     """One evaluation episode with the deterministic policy (or the teacher): kind = shift / walkup / exit."""
     agent = _load(task["sd"]) if task.get("sd") is not None else None
+    use_layout(task.get("layout"))
     kind, i = task["kind"], task["i"]
 
     def act(env: HospitalEngageV3Env) -> np.ndarray:
@@ -206,7 +221,8 @@ def eval_task(task: dict) -> dict:
                 "leave": v3["leave_behind_steps"], "collisions": info["collisions"]}
     env = make_env(PROBE_SEED + i, 40.0)
     env.reset(seed=PROBE_SEED + i)
-    assert env.setup_exit_drill()
+    if not env.setup_exit_drill():
+        return {"kind": kind, "valid": 0}
     done, info, k = False, {}, 0
     while not done:
         _, _, done, info = env.step(act(env))
@@ -219,7 +235,7 @@ def eval_task(task: dict) -> dict:
 def summarise(rows: list[dict]) -> dict[str, float]:
     sh = [r for r in rows if r["kind"] == "shift"]
     wu = [r for r in rows if r["kind"] == "walkup"]
-    ex = [r for r in rows if r["kind"] == "exit"]
+    ex = [r for r in rows if r["kind"] == "exit" and r.get("valid", 1)]
     lg = [r for r in rows if r["kind"] == "lag" and r.get("valid")]
     out: dict[str, float] = {}
     if lg:
@@ -266,11 +282,17 @@ def selection_score(ev: dict[str, float]) -> float:
             + 10.0 * ev.get("helped", 0.0) + 40.0 * ev.get("lag_wait_reengaged", 0.0))        # a timid robot (waits for nothing) must not win on fewer collisions
 
 
-def evaluate(pool, agent: PPOHospitalAgent | None, n_shift: int, n_probe: int, shift_s: float) -> dict[str, float]:
+def evaluate(pool, agent: PPOHospitalAgent | None, n_shift: int, n_probe: int, shift_s: float,
+             layouts: list[str] | None = None) -> dict[str, float]:
+    """Fixed test set on the original map, or spread over `layouts`."""
     sd = {k: v.numpy() for k, v in agent.state_dict().items()} if agent is not None else None
     tasks = [{"sd": sd, "kind": "shift", "i": i, "seconds": shift_s} for i in range(n_shift)]
     tasks += [{"sd": sd, "kind": k, "i": i} for k in ("walkup", "exit") for i in range(n_probe)]
     tasks += [{"sd": sd, "kind": "lag", "i": i} for i in range(max(10, n_probe // 2))]
+    if layouts:
+        for t in tasks:
+            t["layout"] = layouts[t["i"] % len(layouts)]
+        tasks.sort(key=lambda t: t["layout"])
     return summarise(pool.map(eval_task, tasks, chunksize=1))
 
 
@@ -311,19 +333,32 @@ def train(args: argparse.Namespace) -> Path:
     fr = np.array([args.frac_shift, args.frac_walkup, args.frac_exit, args.frac_lag], dtype=np.float64)
     fr /= fr.sum()
     secs = {"shift": args.shift, "walkup": args.drill_s, "exit": args.exit_s, "lag": LAG_PRELUDE_S}
+    train_maps = [str(p) for p in generate(args.train_maps, TRAIN_MAP_SEED, run_dir / "maps" / "train")] if args.train_maps else []
+    val_maps = [str(p) for p in generate(args.val_maps, VAL_MAP_SEED, run_dir / "maps" / "val")] if args.val_maps else []
+
+    def evaluate_all(a: PPOHospitalAgent | None) -> tuple[dict[str, float], float]:
+        ev = evaluate(pool, a, args.eval_episodes, args.probe_n, args.shift)
+        score = selection_score(ev)
+        if val_maps:                                         # half the score comes from maps never trained on
+            val = evaluate(pool, a, max(args.eval_episodes, len(val_maps)), args.probe_n, args.shift, val_maps)
+            score = 0.5 * (score + selection_score(val))
+            ev = {**ev, **{f"val_{k}": v for k, v in val.items()}}
+        return ev, score
+
     pool = mp.get_context("spawn").Pool(args.workers, initializer=_init_worker)
     try:
         log(f"PPO Engagement V3 skills | episodes={args.episodes} ({iters} iters x {args.batch_episodes}) mix shift/walkup/exit/lag="
             f"{fr.round(2).tolist()} shift={args.shift}s lr={args.lr} bc {args.bc_start}->{args.bc_end} "
             f"teacher_w {args.teacher_start}->0 over {args.teacher_frac:.0%} | obs={OBS_DIM_V3} | "
-            f"init={args.resume or 'V2 warm start'} | out={run_dir}")
-        base = evaluate(pool, None, args.eval_episodes, args.probe_n, args.shift)
+            f"init={args.resume or 'V2 warm start'} | maps train={len(train_maps)} (original {args.orig_map_frac:.0%}) val={len(val_maps)} | out={run_dir}")
+        base, _ = evaluate_all(None)
         log(f"[BASELINE rule teacher] {json.dumps({k: round(v, 3) for k, v in base.items()})}")
-        init = evaluate(pool, agent, args.eval_episodes, args.probe_n, args.shift)
-        log(f"[INIT policy] {json.dumps({k: round(v, 3) for k, v in init.items()})}  score {selection_score(init):.1f}")
+        init, init_score = evaluate_all(agent)
+        log(f"[INIT policy] {json.dumps({k: round(v, 3) for k, v in init.items()})}  score {init_score:.1f}")
         metrics_f.write(json.dumps({"episode": 0, "baseline": base, "eval": init}) + "\n"); metrics_f.flush()
 
-        best_score, t0, ep = -float("inf"), time.time(), 0
+        # with random maps the starting policy is the bar to beat; without them keep the old behaviour
+        best_score, t0, ep = init_score if val_maps else -float("inf"), time.time(), 0
         for it in range(1, iters + 1):
             prog = (it - 1) / max(1, iters - 1)
             teacher_w = args.teacher_start * max(0.0, 1.0 - prog / max(1e-6, args.teacher_frac))
@@ -333,6 +368,8 @@ def train(args: argparse.Namespace) -> Path:
                       "teacher_w": teacher_w, "lam": args.gae_lambda} for j in range(args.batch_episodes)]
             for tk in tasks:
                 tk["seconds"] = secs[tk["kind"]]
+                if train_maps and rng.random() >= args.orig_map_frac:
+                    tk["layout"] = train_maps[int(rng.integers(len(train_maps)))]
             eps = pool.map(rollout, tasks, chunksize=1)
             ep += len(eps)
 
@@ -392,8 +429,7 @@ def train(args: argparse.Namespace) -> Path:
             metrics_f.flush()
 
             if it % args.eval_every == 0 or it == iters:
-                ev = evaluate(pool, agent, args.eval_episodes, args.probe_n, args.shift)
-                score = selection_score(ev)
+                ev, score = evaluate_all(agent)
                 tag = ""
                 if score > best_score:
                     best_score, tag = score, "  <- new best"
@@ -436,6 +472,9 @@ def main() -> None:
     p.add_argument("--eval-every", type=int, default=10, help="iterations")
     p.add_argument("--eval-episodes", type=int, default=16)
     p.add_argument("--probe-n", type=int, default=100)
+    p.add_argument("--train-maps", type=int, default=0, help="random maps to train on (0 = original map only)")
+    p.add_argument("--val-maps", type=int, default=0, help="other random maps, only for choosing the checkpoint")
+    p.add_argument("--orig-map-frac", type=float, default=0.25, help="share of episodes on the original map")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--workers", type=int, default=8)

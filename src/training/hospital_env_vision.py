@@ -45,8 +45,8 @@ from src.training.hospital_env import (
     REWARD_ELEVATOR_TRANSIT,
     REWARD_GUIDE_ARRIVED,
     REWARD_PATIENT_ENGAGED,
-    ROBOT_BOUND_X_M,
-    ROBOT_BOUND_Z_M,
+    elevator_exit,
+    inside_building,
     ROBOT_RADIUS_M,
     SHAPING_PROGRESS_SCALE,
     TaskPhase,
@@ -290,12 +290,11 @@ class HospitalVisualShiftEnv(HospitalShiftEnv):
         nx = self.robot_x - math.sin(self.robot_yaw) * v * self.dt
         nz = self.robot_z - math.cos(self.robot_yaw) * v * self.dt
 
-        x_base = 100.0 if self.robot_x >= 75.0 else (50.0 if self.robot_x >= 25.0 else 0.0)
+        robot_floor_now = floor_of(self.robot_x)
 
         def free(px: float, pz: float) -> bool:
             return (
-                abs(px - x_base) <= ROBOT_BOUND_X_M
-                and abs(pz) <= ROBOT_BOUND_Z_M
+                inside_building(robot_floor_now, px, pz)
                 and not is_blocked(px, pz, ROBOT_RADIUS_M)
                 and not self._npc_blocks_move(px, pz)
             )
@@ -397,9 +396,8 @@ class HospitalVisualShiftEnv(HospitalShiftEnv):
                     event = "elevator_transit"
                     cur_fl = floor_of(self.robot_x)
                     dest_fl = floor_of(DESTINATION_POSITIONS.get(final_target, (0.0, 4.5))[0])
-                    shift = float(dest_fl - cur_fl) * 50.0
-                    self.robot_x += shift
-                    self.patient_x += shift
+                    self.robot_x, self.robot_z = elevator_exit(self.robot_x, self.robot_z, cur_fl, dest_fl)
+                    self.patient_x, self.patient_z = elevator_exit(self.patient_x, self.patient_z, cur_fl, dest_fl)
                     self.goal_key = final_target
                     self.steps_since_task = 0
                     self.best_goal_dist = None

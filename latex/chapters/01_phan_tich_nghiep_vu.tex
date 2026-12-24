@@ -170,43 +170,7 @@ Quy trình phục vụ người bệnh của hệ thống được tổ chức t
 
 Luồng xử lý nghiệp vụ tổng thể từ lúc quan sát phát hiện người dùng đến khi kết thúc phiên phục vụ được minh họa trong Hình \ref{fig:quy-trinh-nghiep-vu}.
 
-\begin{figure}[H]
-\centering
-\resizebox{\linewidth}{!}{%
-\begin{tikzpicture}[
-  st/.style={draw,fill=black,text=white,rounded corners=3pt,align=center,font=\small,minimum height=0.9cm,text width=1.6cm},
-  pr/.style={draw,align=center,font=\small,minimum height=1cm,text width=2.6cm},
-  dm/.style={draw,diamond,aspect=2.2,align=center,font=\small,inner sep=1pt,text width=2cm},
-  br/.style={draw,align=center,font=\small,minimum height=1.1cm,text width=3.9cm},
-  brd/.style={draw,dashed,align=center,font=\small,minimum height=1.1cm,text width=3.9cm},
-  ar/.style={-{Stealth[length=2.2mm]},thick,gray!60!black},
-  ard/.style={-{Stealth[length=2.2mm]},dashed,gray!60!black},
-  lb/.style={font=\scriptsize\itshape,fill=white,inner sep=1pt}]
-\node[st] (start) at (0,0) {Bắt đầu};
-\node[pr] (vision) at (3.2,0) {Quan sát môi trường \& Tiếp cận (Vision)};
-\node[pr] (asr) at (6.6,0) {Thu âm (ASR) \& Phân loại NLU};
-\node[dm] (phanloai) at (10.2,0) {Phân loại yêu cầu};
-\node[br] (hoidap) at (14.1,3.1) {Hỏi đáp / Tìm vị trí\\Tra cứu 83\\Template \& TTS};
-\node[br,below=3mm of hoidap] (danduong) {Dẫn đường (RL Policy)\\Camera sau theo dõi đích\\(Mất dấu / Vật cản $\rightarrow$ Dừng \& xử lý)};
-\node[br,below=3mm of danduong] (bangiao) {Bàn giao NVYT\\Thông báo \& chờ tiếp nhận};
-\node[brd,below=3mm of bangiao] (khancap) {Khẩn cấp\\Đèn, còi cảnh báo \& chờ can thiệp};
-\node[st] (ketthuc) at (17.4,0) {Kết thúc\\(Giải phóng RAM)};
-\draw[ar] (start) -- (vision);
-\draw[ar] (vision) -- (asr);
-\draw[ar] (asr) -- (phanloai);
-\draw[ar] (phanloai.east) -- (hoidap.west);
-\draw[ar] (phanloai.east) -- (danduong.west);
-\draw[ar] (phanloai.east) -- (bangiao.west);
-\draw[ard] (phanloai.east) -- (khancap.west);
-\draw[ar] (hoidap.east) -| (ketthuc.north);
-\draw[ar] (danduong.east) -- (ketthuc.west);
-\draw[ar] (bangiao.east) -| (ketthuc.south);
-\draw[ard] (khancap.east) -| (ketthuc.south);
-\draw[ard] (phanloai.south) |- node[lb,below left=2pt and 14pt]{Không rõ / Lỗi} ([yshift=-1mm]asr.south);
-\end{tikzpicture}}
-\caption{Sơ đồ quy trình nghiệp vụ tổng thể của hệ thống Robo-helper-in-Hospital.}
-\label{fig:quy-trinh-nghiep-vu}
-\end{figure}
+\hinh{overview/flow_quy_trinh_nghiep_vu.jpg}{0.98}{Sơ đồ quy trình nghiệp vụ tổng thể của hệ thống Robo-helper-in-Hospital.}{fig:quy-trinh-nghiep-vu}
 
 \section{Đặc tả yêu cầu nghiệp vụ và yêu cầu hệ thống}
 

@@ -26,7 +26,7 @@ from src.training.hospital_env import (
     WallBox2D,
     resolve_destination_key,
 )
-from src.training.rl_hospital_train import train_hospital_rl
+from src.training.legacy.rl_hospital_train import train_hospital_rl
 from src.utils.checkpoint_utils import load_checkpoint, save_checkpoint, seed_everything
 from src.utils.run_logger import RunLogger, sanitize_run_name
 

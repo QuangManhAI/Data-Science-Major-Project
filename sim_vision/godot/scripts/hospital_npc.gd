@@ -7,6 +7,14 @@ extends CharacterBody3D
 ## và hỗ trợ được dẫn đường (ESCORTED) bởi robot.
 
 const NpcScript = preload("res://scripts/npc.gd")
+const FACE_LOOK_ALIASES: Dictionary = {"medical_m01": "medical_doctor", "medical_f01": "medical_nurse"}
+
+
+## Tên "look" của NPC (khớp tên file mặt / bản quét): twin_id nếu có, không thì thư mục texture.
+static func look_of(npc: HospitalNpc) -> String:
+	var look: String = npc.twin_id if npc.twin_id != "" else str(npc.tex_dir).get_base_dir().get_file()
+	return FACE_LOOK_ALIASES.get(look, look)
+
 const WALK_ANIM_RES: String = "res://assets/models/human_m06/anims/walk.res"
 const IDLE_ANIM_RES: String = "res://assets/models/human_m06/anims/idle.res"
 const SIT_ANIM_RES: String = "res://assets/models/human_m06/anims/f_sit_waiting.res"

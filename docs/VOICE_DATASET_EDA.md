@@ -7,8 +7,8 @@ Tài liệu này mô tả bộ dữ liệu giọng nói sau khi chuẩn hóa. M�
 Các con số trong tài liệu được tạo lại bằng:
 
 ```bash
-python3 scripts/prepare_voice_dataset.py   # chuẩn hóa audio + manifest + split  (~25 s)
-python3 scripts/eda_voice_dataset.py       # biểu đồ + docs/figures/voice_eda/stats.json
+python3 scripts/asr/prepare_voice_dataset.py   # chuẩn hóa audio + manifest + split  (~25 s)
+python3 scripts/asr/eda_voice_dataset.py       # biểu đồ + docs/figures/voice_eda/stats.json
 ```
 
 ---
@@ -235,7 +235,7 @@ python3 scripts/eda_voice_dataset.py       # biểu đồ + docs/figures/voice_e
 
 ## 11. Chia tập test
 
-Mục tiêu: tập test phải **cân bằng** (mỗi nhóm người dùng đều có mặt) và **sạch** (không rò rỉ người nói, đo được cả câu mới). Cách chia được viết cố định trong `scripts/prepare_voice_dataset.py` (`TEST_SPEAKERS`, `VAL_SPEAKERS`, `HELDOUT_CODES`), nên chạy lại luôn ra cùng một kết quả.
+Mục tiêu: tập test phải **cân bằng** (mỗi nhóm người dùng đều có mặt) và **sạch** (không rò rỉ người nói, đo được cả câu mới). Cách chia được viết cố định trong `scripts/asr/prepare_voice_dataset.py` (`TEST_SPEAKERS`, `VAL_SPEAKERS`, `HELDOUT_CODES`), nên chạy lại luôn ra cùng một kết quả.
 
 **Bước 1: giữ riêng người nói.** Chọn 6 người, mỗi người có đủ bộ câu:
 
@@ -282,7 +282,7 @@ Mỗi câu được chọn từ một intent còn ít nhất một câu khác tr
 
 ## 12. Kết quả baseline: PhoASR-whisper-small chưa fine-tune trên tập test
 
-Chạy bằng `sim_vision/python/.venv/bin/python scripts/eval_asr_testset.py`, giải mã greedy, trên MPS. Kết quả nằm trong `experiments/results/baseline_phoasr_small_test/` (`predictions.csv` và `summary.json`).
+Chạy bằng `sim_vision/python/.venv/bin/python scripts/asr/eval_asr_testset.py`, giải mã greedy, trên MPS. Kết quả nằm trong `experiments/results/baseline_phoasr_small_test/` (`predictions.csv` và `summary.json`).
 
 **Cách tính điểm:** nhãn và kết quả đều được chuẩn hóa như nhau: Unicode NFC, chữ thường, bỏ dấu câu, **đổi số sang chữ** (410 thành "bốn trăm mười"), coi "lẻ" với "linh" là một. Nếu không đổi số thì "phòng 410" và "phòng bốn trăm mười" bị tính là sai dù model nghe đúng: 21 câu có số lúc đó có WER 59%, kéo WER tổng lên 20,5%.
 

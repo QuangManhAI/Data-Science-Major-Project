@@ -63,8 +63,7 @@ ESCORT_CRUMB_SPACING_M = 0.25  # robot path is sampled every 0.25 m
 ESCORT_CRUMB_REACH_M = 0.3     # crumb counts as reached within 0.3 m
 ESCORT_TRAIL_JUMP_M = 5.0      # robot teleported (elevator) -> restart trail
 STAGNATION_PROGRESS_M = 1.0    # getting this much closer (along the path) to the active goal resets the stagnation clock
-ROBOT_BOUND_X_M = 11.6         # robot centre stays inside the building shell (|x - x_base|, |z|)
-ROBOT_BOUND_Z_M = 8.6
+ROBOT_WALL_KEEP_M = 0.4        # robot centre stays this far inside the active floor's bounds (inside_building)
 ROBOT_RADIUS_M = 0.32
 
 # Geodesic navigation: shortest paths on a grid of walls + furniture inflated by the robot radius
@@ -281,6 +280,28 @@ HOSPITAL_WALLS, HOSPITAL_WALL_NAMES = _load_layout(_LAYOUT_DATA)
 FLOOR1_WALLS: tuple[WallBox2D, ...] = tuple(w for w in HOSPITAL_WALLS if floor_of(w.cx) == 1)
 FLOOR2_WALLS: tuple[WallBox2D, ...] = tuple(w for w in HOSPITAL_WALLS if floor_of(w.cx) == 2)
 FLOOR3_WALLS: tuple[WallBox2D, ...] = tuple(w for w in HOSPITAL_WALLS if floor_of(w.cx) == 3)
+
+
+def inside_building(floor: int, x: float, z: float) -> bool:
+    """Robot centre inside the shell of `floor` in the *active* layout (not a hard-coded 24 x 18 m building)."""
+    x0, x1, z0, z1 = _FLOOR_BOUNDS[floor]
+    k = ROBOT_WALL_KEEP_M - 1e-9
+    return x0 + k <= x <= x1 - k and z0 + k <= z <= z1 - k
+
+
+def elevator_exit(x: float, z: float, from_floor: int, to_floor: int) -> tuple[float, float]:
+    """Where someone standing at (x, z) by the elevator of `from_floor` steps out on `to_floor`: same offset from that
+    floor's own elevator (it need not be at the same place on every floor), moved to free floor if that spot is taken."""
+    (ax, az), (bx, bz) = ELEVATOR_POSITIONS[from_floor], ELEVATOR_POSITIONS[to_floor]
+    shift = float(to_floor - from_floor) * 50.0
+    if abs((bx - ax) - shift) < 1e-6 and abs(bz - az) < 1e-6:
+        return x + shift, z
+    nx, nz = x + (bx - ax), z + (bz - az)
+    if inside_building(to_floor, nx, nz) and not is_blocked(nx, nz, NAV_INFLATE_M):
+        return nx, nz
+    grid = nav_grid(to_floor)
+    i, j = grid.cell(nx, nz)
+    return float(grid.xs[grid.snap_i[i, j]]), float(grid.zs[grid.snap_j[i, j]])
 
 
 def _boxes(walls) -> np.ndarray:
@@ -561,6 +582,7 @@ def set_active_layout(layout_path: str | Path) -> dict[str, Any]:
     global FLOOR1_WALLS, FLOOR2_WALLS, FLOOR3_WALLS, ROBOT_DOCK, _DOORS
     p = Path(layout_path)
     data: dict[str, Any] = json.loads(p.read_text(encoding="utf-8"))
+    old = {"HOSPITAL_NPCS": HOSPITAL_NPCS, "ROBOT_DOCK": ROBOT_DOCK, "_DOORS": _DOORS}
     LAYOUT_PATH = p
     _LAYOUT_DATA = data
     HOSPITAL_NPCS = tuple(data.get("npcs", []))
@@ -579,6 +601,13 @@ def set_active_layout(layout_path: str | Path) -> dict[str, Any]:
     _apply_layout_metadata(data)
     _NAV_GRIDS.clear()
     _DOORS = _derive_doors() if str(data.get("source", "")).endswith("room.tscn") else {}
+    # These names are rebound above; modules that did `from hospital_env import ROBOT_DOCK, ...` still hold the old map
+    new = {"HOSPITAL_NPCS": HOSPITAL_NPCS, "ROBOT_DOCK": ROBOT_DOCK, "_DOORS": _DOORS}
+    for mod_name, mod in list(sys.modules.items()):
+        if mod is not None and mod_name.startswith("src.training."):
+            for name, prev in old.items():
+                if getattr(mod, name, None) is prev:
+                    setattr(mod, name, new[name])
     vis_mod = sys.modules.get("src.training.hospital_env_vision")
     if vis_mod is not None and hasattr(vis_mod, "sync_patrol_waypoints"):
         vis_mod.sync_patrol_waypoints(data)
@@ -1161,12 +1190,11 @@ class HospitalShiftEnv:
         nx = self.robot_x - math.sin(self.robot_yaw) * v * self.dt
         nz = self.robot_z - math.cos(self.robot_yaw) * v * self.dt
 
-        x_base = 100.0 if self.robot_x >= 75.0 else (50.0 if self.robot_x >= 25.0 else 0.0)
+        robot_floor_now = floor_of(self.robot_x)
 
         def free(px: float, pz: float) -> bool:
             return (
-                abs(px - x_base) <= ROBOT_BOUND_X_M
-                and abs(pz) <= ROBOT_BOUND_Z_M
+                inside_building(robot_floor_now, px, pz)
                 and not is_blocked(px, pz, ROBOT_RADIUS_M)
                 and not self._npc_blocks_move(px, pz)
             )
@@ -1236,10 +1264,9 @@ class HospitalShiftEnv:
         ):
             # Generic elevator ride toward the active target's floor (patient rides along when escorted)
             target_floor = floor_of(active_x)
-            shift = float(target_floor - robot_floor) * 50.0
-            self.robot_x += shift
+            self.robot_x, self.robot_z = elevator_exit(self.robot_x, self.robot_z, robot_floor, target_floor)
             if escorting:
-                self.patient_x += shift
+                self.patient_x, self.patient_z = elevator_exit(self.patient_x, self.patient_z, robot_floor, target_floor)
             event = "elevator_transit" if escorting else "elevator_ride"
             self.steps_since_task = 0
         elif self.task_phase in (TaskPhase.SEARCH_PATIENT, TaskPhase.APPROACH_PATIENT):
@@ -1275,9 +1302,8 @@ class HospitalShiftEnv:
                     event = "elevator_transit"
                     cur_fl = floor_of(self.robot_x)
                     dest_fl = floor_of(DESTINATION_POSITIONS.get(final_target, (0.0, 4.5))[0])
-                    shift = float(dest_fl - cur_fl) * 50.0
-                    self.robot_x += shift
-                    self.patient_x += shift
+                    self.robot_x, self.robot_z = elevator_exit(self.robot_x, self.robot_z, cur_fl, dest_fl)
+                    self.patient_x, self.patient_z = elevator_exit(self.patient_x, self.patient_z, cur_fl, dest_fl)
                     self.goal_key = final_target
                     self.steps_since_task = 0
                 else:

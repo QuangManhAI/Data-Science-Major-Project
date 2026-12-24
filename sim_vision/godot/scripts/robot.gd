@@ -29,11 +29,21 @@ const HEAD_TILT_RATE: float = deg_to_rad(60.0)
 var head_tilt: float = 0.0
 var head_tilt_target: float = 0.0
 
-# Camera depth (RGB-D / depth ước lượng trên robot thật): 15 tia ngang trong HFOV camera, tầm 4 m.
-# Khớp DEPTH_* trong src/training/hospital_env_pure_vision_v2.py
+# Depth vật cản cho RL = LiDAR 2D + camera RGB-D gộp lại (lấy khoảng cách gần nhất), quyết định 2026-12-18.
+# 15 hướng ngang trong HFOV camera, tầm 4 m; khớp DEPTH_* trong src/training/hospital_env_pure_vision_v2.py
+#  - LiDAR: một mặt phẳng ở LIDAR_HEIGHT_Y, thấy vật thấp sát robot (camera không thấy).
+#  - Camera: tia theo đúng vùng nhìn của camera trước (cao 1.2 m, nghiêng theo head_tilt), chỉ tính điểm cao
+#    DEPTH_CAM_MIN_H..DEPTH_CAM_MAX_H so với sàn (bỏ sàn, trần) ➔ thấy mặt bàn, vật nhô ra mà lát LiDAR bỏ sót.
 const DEPTH_NUM_RAYS: int = 15
 const DEPTH_HFOV_DEG: float = 86.4
 const DEPTH_MAX_RANGE: float = 4.0
+const DEPTH_CAM_VFOV_DEG: float = 70.0       # = fov của RobotCamera
+const DEPTH_CAM_ROWS: int = 24               # số tia dọc (~2.9° / tia: vật 0.25 m ở 2.5 m không lọt giữa hai tia)
+const DEPTH_CAM_SUBCOLS: int = 4             # số tia ngang mỗi nêm, gồm cả hai mép (vật ở ranh giới hai nêm không lọt)
+const DEPTH_CAM_MIN_H: float = 0.08
+const DEPTH_CAM_MAX_H: float = 1.5
+## Tắt để quay về depth cũ (chỉ một lát 0.35 m), dùng khi so sánh.
+@export var depth_use_camera: bool = true
 
 var v: float:
 	get:
@@ -56,6 +66,9 @@ var omega: float:
 
 
 func _ready() -> void:
+	if "--depth-legacy" in OS.get_cmdline_user_args():  # A/B: depth cũ chỉ một lát LiDAR (run_simulation --depth-legacy)
+		depth_use_camera = false
+	print("[Depth] mode=%s" % ("lidar+camera" if depth_use_camera else "legacy lidar slice"))
 	_viewport.size = Vector2i(Config.IMG_W, Config.IMG_H)
 	_rear_viewport.size = Vector2i(Config.IMG_W, Config.IMG_H)
 	if enable_legacy_lidar:
@@ -129,6 +142,53 @@ func get_depth_readings() -> PackedFloat32Array:
 			ray.add_exception(depth_ignore)
 		ray.force_raycast_update()
 		out[i] = ray.global_position.distance_to(ray.get_collision_point()) if ray.is_colliding() else DEPTH_MAX_RANGE
+	if depth_use_camera:
+		var cam: PackedFloat32Array = get_camera_depth_readings()
+		for i: int in DEPTH_NUM_RAYS:
+			out[i] = minf(out[i], cam[i])
+	return out
+
+
+## Phần camera của depth: với mỗi hướng i (nêm ±step/2 quanh tia LiDAR thứ i), khoảng cách ngang gần nhất
+## (tính từ tâm robot) tới điểm vật cản mà camera trước thấy trong dải cao DEPTH_CAM_MIN_H..MAX_H.
+## Gọi trong _physics_process (truy vấn vật lý trực tiếp).
+func get_camera_depth_readings() -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(DEPTH_NUM_RAYS)
+	out.fill(DEPTH_MAX_RANGE)
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var mount := get_node_or_null(^"CameraMount") as Node3D
+	var origin: Vector3 = mount.global_position if mount != null else global_position + Vector3(0.0, 1.2, 0.0)
+	var exclude: Array[RID] = [get_rid()]
+	if depth_ignore != null and is_instance_valid(depth_ignore):
+		exclude.append(depth_ignore.get_rid())
+	var center := Vector2(global_position.x, global_position.z)
+	var floor_y: float = global_position.y
+	var half_h: float = deg_to_rad(DEPTH_HFOV_DEG) * 0.5
+	var step: float = 2.0 * half_h / (DEPTH_NUM_RAYS - 1)   # cùng góc với 15 tia LiDAR (hai đầu ở ±43.2°)
+	var half_v: float = deg_to_rad(DEPTH_CAM_VFOV_DEG) * 0.5
+	var q := PhysicsRayQueryParameters3D.new()
+	q.exclude = exclude
+	for i: int in DEPTH_NUM_RAYS:
+		for s: int in DEPTH_CAM_SUBCOLS:
+			var az: float = clampf(-half_h + step * (i - 0.5 + float(s) / (DEPTH_CAM_SUBCOLS - 1)), -half_h, half_h)
+			for r: int in DEPTH_CAM_ROWS:
+				var el: float = head_tilt - half_v + 2.0 * half_v * (r + 0.5) / DEPTH_CAM_ROWS
+				var cos_el: float = cos(el)
+				if cos_el < 0.1:
+					continue
+				# hướng trong hệ robot (trước = −Z), rồi quay theo robot
+				var dir_local := Vector3(sin(az) * cos_el, sin(el), -cos(az) * cos_el)
+				q.from = origin
+				q.to = origin + global_basis * dir_local * ((DEPTH_MAX_RANGE + 0.3) / cos_el)
+				var hit: Dictionary = space.intersect_ray(q)
+				if hit.is_empty():
+					continue
+				var p: Vector3 = hit["position"]
+				var h: float = p.y - floor_y
+				if h < DEPTH_CAM_MIN_H or h > DEPTH_CAM_MAX_H:
+					continue
+				out[i] = minf(out[i], minf(DEPTH_MAX_RANGE, center.distance_to(Vector2(p.x, p.z))))
 	return out
 
 

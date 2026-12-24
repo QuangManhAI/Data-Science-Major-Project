@@ -1,19 +1,21 @@
-# src/training — Training Layer (scripts only)
+# src/training — Môi trường và train RL
 
-What belongs here:
+Policy đang dùng là **Engage V3** (59 observation, 4 action). Mỗi lớp môi trường kế thừa lớp trước:
 
-- `train_model.py` — the generic training loop: full-state checkpointing
-  (model + optimizer + scheduler + RNG + history + config), early stopping,
-  resume, TensorBoard hook.
-- `run_logger.py` — zero-dependency real-time logging (console progress,
-  rotating log files, JSONL per-epoch history).
-- `<feature>_train.py` — per-feature CLI entry points that wire data + model +
-  loop together and are run with `python -m src.training.<feature>_train`.
+`HospitalShiftEnv` → `HospitalVisualShiftEnv` → `HospitalPureVisionEnv` (V1) → `HospitalPureVisionV2Env` (V2) → `HospitalEngageV3Env` (V3)
 
-## Hard rule
+Vì vậy các file `hospital_env*.py` cũ vẫn cần cho V3, không xóa được.
 
-**Training runs only from these scripts.** Notebooks never contain a training
-loop; they load artifacts produced here. See
-[agents/rules/LOGGING_CHECKPOINT_RULES.md](../../agents/rules/LOGGING_CHECKPOINT_RULES.md).
+| Nhóm | File |
+|---|---|
+| Môi trường | `hospital_env.py`, `hospital_env_vision.py`, `hospital_env_pure_vision.py`, `hospital_env_pure_vision_v2.py`, `hospital_env_engage_v3.py` |
+| Phần dùng chung | `camera_vision_model.py` (camera), `local_memory.py` (trí nhớ), `layout_gen.py` (bản đồ ngẫu nhiên), `hospital_layout*.json` (bản đồ) |
+| Train V2 | `train_pure_vision_v2.py` |
+| Train V3 (Python 2D) | `train_engage_v3.py` (vòng đầu, từ trọng số V2), `train_engage_v3_skills.py` (từ vòng 9) |
+| Train V3 (Godot) | `train_godot_v3.py`, `godot_reward.py` |
+| Đánh giá | `eval_engage_v3.py` |
+| [legacy/](legacy) | Trainer trước V2, giữ để tái lập kết quả cũ |
 
-See [agents/phases/TRAINING_INFO.md](../../agents/phases/TRAINING_INFO.md).
+Chỉ train bằng các script này, không train trong notebook
+([LOGGING_CHECKPOINT_RULES.md](../../agents/rules/LOGGING_CHECKPOINT_RULES.md)).
+Thiết kế và kết quả từng vòng: [docs/RL_V3_DESIGN.md](../../docs/RL_V3_DESIGN.md).

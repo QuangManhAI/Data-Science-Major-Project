@@ -38,8 +38,7 @@ from src.training.hospital_env import (
     GOAL_ARRIVE_ROBOT_M,
     HOSPITAL_NPCS,
     REWARD_ELEVATOR_TRANSIT,
-    ROBOT_BOUND_X_M,
-    ROBOT_BOUND_Z_M,
+    elevator_exit,
     ROBOT_DOCK,
     ROBOT_RADIUS_M,
     TaskPhase,
@@ -679,8 +678,7 @@ class HospitalPureVisionEnv(HospitalVisualShiftEnv):
         if getattr(self, "returning_to_lobby", False):
             if (prev_fl > 1 and cur_fl == 1) or (cur_fl > 1 and math.hypot(ELEVATOR_POSITIONS[cur_fl][0] - self.robot_x, ELEVATOR_POSITIONS[cur_fl][1] - self.robot_z) <= GOAL_ARRIVE_ROBOT_M):
                 if cur_fl > 1:
-                    shift = float(1 - cur_fl) * 50.0
-                    self.robot_x += shift
+                    self.robot_x, self.robot_z = elevator_exit(self.robot_x, self.robot_z, cur_fl, 1)
                 self.returning_to_lobby = False
                 self.goal_key = "patient"
                 self.steps_since_task = 0
@@ -729,10 +727,9 @@ class HospitalPureVisionEnv(HospitalVisualShiftEnv):
                 if self.goal_key in ("thang_may", "thang_may_t2", "thang_may_t3") and final_target != self.goal_key:
                     # Ride elevator with patient to destination floor
                     dest_fl = floor_of(DESTINATION_POSITIONS.get(final_target, (0.0, 4.5))[0])
-                    shift = float(dest_fl - cur_fl) * 50.0
-                    self.robot_x += shift
-                    self.patient_x += shift
-                    self.patients[self.active_patient_idx]["x"] += shift
+                    self.robot_x, self.robot_z = elevator_exit(self.robot_x, self.robot_z, cur_fl, dest_fl)
+                    self.patient_x, self.patient_z = elevator_exit(self.patient_x, self.patient_z, cur_fl, dest_fl)
+                    self.patients[self.active_patient_idx].update(x=self.patient_x, z=self.patient_z)
                     self.goal_key = final_target
                     self.steps_since_task = 0
                     self.escort_trail.clear()

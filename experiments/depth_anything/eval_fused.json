@@ -1,0 +1,29 @@
+{
+  "n_frames": 450,
+  "old_slice_vs_ideal": {
+    "ray_mae": 0.09550165119792736,
+    "sector_mae": 0.020255611271026687,
+    "miss": 3.0,
+    "phantom": 0.0,
+    "near_sectors": 131.0,
+    "far_sectors": 1650.0,
+    "miss_rate": 0.022900763358778626,
+    "phantom_rate": 0.0
+  },
+  "fused_vs_ideal": {
+    "ray_mae": 0.012437009647094075,
+    "sector_mae": 0.0028281177386015777,
+    "miss": 0.0,
+    "phantom": 0.0,
+    "near_sectors": 131.0,
+    "far_sectors": 1650.0,
+    "miss_rate": 0.0,
+    "phantom_rate": 0.0
+  },
+  "sectors_changed_vs_old_frac": 0.08977777777777778,
+  "frames_with_any_change_frac": 0.4111111111111111,
+  "fused_us": {
+    "p50": 1545.5,
+    "p95": 2251.1499999999996
+  }
+}

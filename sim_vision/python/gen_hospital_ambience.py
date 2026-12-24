@@ -2,7 +2,7 @@
 
 Không dùng âm thanh tải từ ngoài (tránh bản quyền): mọi thứ tạo bằng numpy, riêng tiếng rì rầm lấy từ chính các
 clip giọng của dự án (data/processed/wav), lọc thông thấp + vang + chồng nhiều người nên không nghe rõ chữ.
-Cùng các loại nhiễu với augment khi fine-tune STT (scripts/train_asr_finetune.py, HospitalNoise): babble, máy lạnh
+Cùng các loại nhiễu với augment khi fine-tune STT (scripts/asr/train_asr_finetune.py, HospitalNoise): babble, máy lạnh
 + điện lưới 50 Hz, bíp máy theo dõi (gắn ở từng vital_monitor trong Godot), xe đẩy lạch cạch, chuông.
 
 Đầu ra (godot/assets/sounds/):

@@ -130,7 +130,7 @@ class GodotTrainer:
         self.t_start = time.time()
         self.stop = asyncio.Event()
 
-        tag = f"eval_{Path(args.init).stem}" if args.eval_only else CKPT_PREFIX
+        tag = (f"eval_{Path(args.init).stem}" if args.eval_only else CKPT_PREFIX) + ("_depthlegacy" if args.depth_legacy else "")
         self.run_dir = Path(args.out) / "runs" / f"{dt.datetime.now():%Y%m%d_%H%M%S}_{tag}"
         (self.run_dir / "checkpoints").mkdir(parents=True, exist_ok=True)
         self.log_f = (self.run_dir / "train.log").open("a", encoding="utf-8")
@@ -390,9 +390,10 @@ def launch_yolo(port: int, log_dir: Path, model_path: str = "") -> subprocess.Po
             raise FileNotFoundError(f"YOLO model not found: {model_path} (resolved: {mp})")
         model = mp
     else:
-        model = DEFAULT_YOLO_MODEL
+        # sim_ref/sim_v6.pt: cùng trọng số v6, dùng khi chưa tải thư mục models/yolo26n_hospital_robot_v6_best
+        model = next((c for c in (DEFAULT_YOLO_MODEL, REPO_ROOT / "models" / "sim_ref" / "sim_v6.pt") if c.is_file()), None)
     cmd = [_python_bin(), "yolo_server.py", "--port", str(port)]
-    if model.is_file():
+    if model is not None:
         cmd += ["--model", str(model)]
     with (log_dir / f"yolo_{port}.log").open("w", encoding="utf-8") as f:
         return subprocess.Popen(cmd, cwd=str(PYTHON_DIR), env={**os.environ, "PYTHONUNBUFFERED": "1"},
@@ -407,6 +408,10 @@ def launch_godot(args: argparse.Namespace, i: int, kind: str, log_dir: Path, att
            f"--yolo-url=ws://127.0.0.1:{yolo_port(args, i, kind)}"]
     if args.room_scene:
         cmd.append(f"--room-scene={args.room_scene}")
+    if args.depth_legacy:
+        cmd.append("--depth-legacy")
+    if args.twins_only:
+        cmd.append("--twins-only")
     with (log_dir / f"godot_{kind}{i}.log").open("w", encoding="utf-8") as f:
         return subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=str(GODOT_DIR))
 
@@ -528,6 +533,8 @@ def main() -> None:
     p.add_argument("--room-scene", default="", help="Optional Godot room scene path (e.g. res://scenes/room_test.tscn)")
     p.add_argument("--layout", default="", help="Optional hospital_layout JSON path (e.g. src/training/hospital_layout_test.json)")
     p.add_argument("--yolo-model", default="", help="Optional YOLO .pt weights path for yolo_server.py")
+    p.add_argument("--twins-only", action="store_true", help="chỉ giữ bệnh nhân digital twin (gỡ bệnh nhân Rocketbox)")
+    p.add_argument("--depth-legacy", action="store_true", help="depth cũ: chỉ lát LiDAR 0,35 m (đối chứng)")
     p.add_argument("--out", default=str(REPO_ROOT / "experiments" / "train"))
     args = p.parse_args()
     if args.eval_only:

@@ -14,6 +14,6 @@ $PY -c "$T" $N1 $D/mix_bushle.yaml 30 10 auto 0.01 M1_bushle_f10 > $R/M1.log 2>&
 echo "=== M1 done $(date +%H:%M)"
 $PY -c "$T" $N1 $D/mix_bushle.yaml 30 0 auto 0.01 M2_bushle_f0 > $R/M2.log 2>&1
 echo "=== select $(date +%H:%M)"
-$PY scripts/sim_retain_select.py v6=models/sim_ref/sim_v6.pt N1=$N1 \
+$PY scripts/vision/sim_retain_select.py v6=models/sim_ref/sim_v6.pt N1=$N1 \
   M1=$R/M1_bushle_f10/weights/best.pt M2=$R/M2_bushle_f0/weights/best.pt 2>&1 | grep -E "^(v6|N1|M[0-9]) "
 echo "=== done $(date +%H:%M)"

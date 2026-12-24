@@ -354,6 +354,12 @@ def main() -> None:
              "when sim_vision/godot/assets/textures/npc_faces/ exists",
     )
     parser.add_argument(
+        "--depth-legacy",
+        action="store_true",
+        help="RL depth from the old single 0.35 m LiDAR plane only (default: LiDAR plane + front camera frustum, "
+             "sim_vision/godot/scripts/robot.gd get_depth_readings); for A/B evaluation",
+    )
+    parser.add_argument(
         "--capture-hz",
         type=float,
         default=10.0,
@@ -615,6 +621,8 @@ def main() -> None:
         log("[Launcher] Escort Only Mode active: Patients strictly request escort to clinic rooms across Floors 1-3.")
     if args.no_face_paste:
         extra_godot_args.append("--no-face-paste")
+    if args.depth_legacy:
+        extra_godot_args.append("--depth-legacy")
     if args.lag_prob is not None:
         extra_godot_args.append(f"--lag-prob={args.lag_prob}")
     if args.controller == "rl" and args.capture_hz > 0:

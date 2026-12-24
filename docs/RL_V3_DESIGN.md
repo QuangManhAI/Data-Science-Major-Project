@@ -330,3 +330,59 @@ policy tất định (`train_godot_v3.py --eval-only`):
 Đã cài cập nhật 52 làm `PPOHospital-EngageV3_best.pt` (sha 4718919c…); 11c lưu ở `PPOHospital-EngageV3_round11c_59d.pt`.
 Lỗi tìm ra lúc đối chứng: câu "bắt đầu dẫn" cắt loa giữa lúc robot đang trả lời ➔ kẹt RESPOND mãi; đã sửa (hết giờ nói
 thì tự kết thúc lượt, dialogue_manager.gd).
+
+## Vòng 13 (2026-12-22): train trên nhiều bản đồ (domain randomization)
+
+**Vì sao.** Vòng 1–12 chỉ train trên một mặt bằng; EXP-01 cho thấy sang bệnh viện mới chỉ giữ được 43% số người giúp được,
+EXP-04 train thêm trên cùng bản đồ không khá hơn. Env Python cũng không dùng được bản đồ khác vì ba lỗi:
+
+1. Giới hạn di chuyển viết cứng |x| ≤ 11.6, |z| ≤ 8.6 ➔ trên `hospital_layout_test.json` (dock z = 9.4) robot đứng im, 0 người.
+   Sửa: `inside_building()` theo biên của bản đồ đang dùng.
+2. `set_active_layout()` không cập nhật `ROBOT_DOCK`, `HOSPITAL_NPCS`, `_DOORS` ở các module đã import tên đó.
+3. Thang máy dịch x ± 50 m, chỉ đúng khi thang ở cùng chỗ trên mọi tầng. Sửa: `elevator_exit()`.
+
+Trên bản đồ gốc, kết quả từng ca trước và sau khi sửa giống hệt nhau.
+
+**Thay đổi.** `src/training/layout_gen.py` sinh bệnh viện 3 tầng ngẫu nhiên (kích thước, vị trí phòng, cửa, nội thất, ghế, thang
+máy, dock, người đi lại), kiểm tra bằng NavGrid. `train_engage_v3_skills.py --train-maps 256 --val-maps 32`: 75% số ca trên bản đồ
+sinh ra, 25% bản đồ gốc; chọn checkpoint theo trung bình điểm bản đồ gốc và 32 bản đồ không train. Bản đồ test không dùng để
+train hay chọn. Khởi tạo từ vòng 12, 5000 ca. Đối chứng: cùng lệnh, chỉ bản đồ gốc.
+
+**Kết quả trong env Python** (48 ca × 700 s mỗi ô, cùng seed cho cả ba, seed và bản đồ lạ không dùng khi train / chọn):
+
+| Bản đồ | Chỉ số / ca | Vòng 12 | Đối chứng (1 bản đồ) | Vòng 13 (nhiều bản đồ) |
+|---|---|---|---|---|
+| Gốc | Giúp được | 4.69 | 5.25 | 5.29 |
+| | Va chạm / đẩy người (s) / hỏi thừa | 0.83 / 1.9 / 1.67 | 0.56 / 1.1 / 0.60 | 1.62 / 1.5 / 0.44 |
+| Test (`room_test`) | Giúp được | 3.71 | 3.94 | **4.46** |
+| | Va chạm / đẩy người (s) / hỏi thừa | 2.98 / 5.6 / 3.27 | 1.52 / 6.5 / 8.81 | 1.77 / 7.0 / 2.42 |
+| 48 bản đồ lạ | Giúp được | 3.27 | 4.06 | **4.38** |
+| | Va chạm / đẩy người (s) / hỏi thừa | 1.67 / 4.4 / 2.73 | 1.65 / 3.5 / 11.15 | 1.88 / 3.6 / 1.21 |
+
+- Vòng 13 − vòng 12, số người giúp được (bootstrap ghép cặp, 95%): gốc +0.60 [0.21, 1.02], test +0.75 [0.27, 1.27],
+  bản đồ lạ +1.10 [0.65, 1.58].
+- Vòng 13 − đối chứng: test +0.52 [0.02, 1.04], bản đồ lạ +0.31 [−0.08, 0.73] ➔ một phần tiến bộ là do train thêm; phần do
+  nhiều bản đồ rõ nhất ở hỏi thừa (đối chứng hỏi thừa 8.8–11.2 lần / ca khi ra bản đồ lạ).
+- Chưa cải thiện: va chạm và đẩy người. Va chạm trên bản đồ gốc tăng 0.83 ➔ 1.62, đẩy người ở bản đồ test 5.6 ➔ 7.0 s.
+- Mỗi cấu hình mới train một seed. Bản đồ sinh ra đều là hành lang thẳng, chưa có hành lang chữ L.
+
+**Kết quả trong Godot** (thiết lập EXP-03: T2b, seed 7, 9 ca × 480 s mỗi ô, trung bình; bỏ các ca bị ngắt lúc dừng):
+
+| Bệnh viện | Policy | Điểm (SD) | Giúp được | Thấy | Hỏi thừa | Kẹt | Va chạm |
+|---|---|---|---|---|---|---|---|
+| Gốc | Vòng 12 (EXP-03) | +15.9 (13.2) | 2.11 | 5.11 | 0.89 | 2.44 | 2.44 |
+| | Vòng 13 | +9.3 (16.3) | 2.00 | 6.89 | 2.00 | 3.44 | 2.89 |
+| Test | Vòng 12 | +1.2 (16.0) | 2.22 | 5.44 | 7.11 | 2.56 | 4.67 |
+| | Vòng 13 | −1.5 (23.5) | 2.22 | 5.56 | 9.67 | 2.22 | 4.00 |
+
+- **Tiến bộ trong Python không chuyển sang Godot.** Chênh lệch điểm: gốc −6.6 [−19.7, 6.0], p = 0.35; test −2.8 [−21.3, 13.9],
+  p = 0.79. Số người giúp được: −0.11 và 0.00. 9 ca mỗi ô chỉ phát hiện được chênh lệch lớn.
+- Khác biệt duy nhất có p < 0.05 trong 14 phép so: vòng 13 thấy nhiều người hơn trên bệnh viện gốc (+1.78, p = 0.01, chưa hiệu chỉnh so sánh nhiều lần).
+- Vòng 13 chưa được fine-tune trong Godot sau khi train lại bằng Python, còn vòng 12 là bản đã fine-tune trong Godot.
+
+- **Điểm nghẽn thấy trong log Godot: đứng yên khi đang dẫn bệnh nhân.** Tính các đoạn ≥ 20 s robot không ra khỏi bán kính 0.6 m
+  trong pha `GUIDE_ESCORT`: gốc khoảng 31% (vòng 12) và 33% (vòng 13) thời gian, test 12% và 19%; đoạn dài nhất 368 s.
+  Trong các đoạn dài, bệnh nhân thường chỉ cách 0.5–1.5 m và policy tự ra lệnh v ≈ 0. Chưa xác định được nguyên nhân
+  (nghi ngờ: ReID nhầm người / mất dấu làm obs báo sai, hoặc robot và bệnh nhân chờ nhau). Số liệu lấy từ log mỗi giây, đọc được 92–97% số dòng.
+
+Checkpoint: `PPOHospital-EngageV3_round13_maps.pt`. Không thay policy chính: `PPOHospital-EngageV3_best.pt` vẫn là vòng 12.

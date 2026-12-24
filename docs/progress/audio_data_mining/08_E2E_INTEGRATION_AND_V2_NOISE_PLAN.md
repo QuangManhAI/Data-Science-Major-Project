@@ -29,7 +29,7 @@ Trên nhánh tích hợp `feat/asr-v1-integration` (tách từ `origin/main` `3e
 
 - **`sim_vision/python/voice/config.py`:** Thêm `resolve_stt_model_id()` tự động ưu tiên biến môi trường `STT_MODEL_ID` $\rightarrow$ `models/PhoASR-whisper-small-hospital-merged` $\rightarrow$ `models_finetuned/phoasr_small_hospital_best` $\rightarrow$ `models/PhoASR-whisper-small`.
 - **`sim_vision/python/voice/transcriber.py`:** Chuyển `PhoWhisperTranscriber` sang `AutoProcessor` / `AutoModelForSpeechSeq2Seq`, bật **`torch.float16` trên CUDA** (`float32` trên CPU/MPS), `max_new_tokens=64` và **`use_cache=True`** giúp tăng tốc suy luận trực tiếp và giảm VRAM khi chạy chung với YOLO/RL.
-- **`scripts/download_phoasr_hospital.py`:** Bổ sung trình tải 1 lệnh cho phép mọi thành viên kéo trực tiếp bản đã merge [`TDV/PhoASR-whisper-small-hospital-vi`](https://huggingface.co/TDV/PhoASR-whisper-small-hospital-vi) về cục bộ mà không tạo HF cache trùng lặp.
+- **`scripts/setup/download_phoasr_hospital.py`:** Bổ sung trình tải 1 lệnh cho phép mọi thành viên kéo trực tiếp bản đã merge [`TDV/PhoASR-whisper-small-hospital-vi`](https://huggingface.co/TDV/PhoASR-whisper-small-hospital-vi) về cục bộ mà không tạo HF cache trùng lặp.
 - **`sim_vision/python/tests/voice/test_stt_server.py`:** Thêm unit test kiểm tra thứ tự ưu tiên `resolve_stt_model_id()`. Toàn bộ `pytest tests/voice/ tests/nlu/ -q` vượt qua với `0` lỗi (`1` skipped có sẵn).
 
 ---

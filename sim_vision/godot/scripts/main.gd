@@ -89,7 +89,6 @@ var patient_lag_prob: float = PATIENT_LAG_PROB
 ## Dán ảnh mặt người thật lên đầu NPC (npc_face.gd) khi có texture trong assets/textures/npc_faces/; --no-face-paste tắt.
 var face_paste: bool = true
 var twin: bool = true                 # NPC có thân + đầu quét (digital twin) ➔ dùng bản quét thay dán mặt
-const FACE_LOOK_ALIASES: Dictionary = {"medical_m01": "medical_doctor", "medical_f01": "medical_nurse"}
 var announcer: RobotAnnouncer = null
 var escort_monitor: EscortMonitor = EscortMonitor.new()
 var _ask_pending: bool = false
@@ -168,6 +167,35 @@ func _enter_tree() -> void:
 				move_child(new_room, 0)
 			else:
 				push_error("Main: cannot load --room-scene='%s'" % scene_path)
+	_keep_twin_patients_only()
+
+
+## --twins-only: chỉ giữ bệnh nhân là digital twin (có đầu quét người thật); gỡ bệnh nhân Rocketbox có sẵn trước khi
+## chúng vào cây (chưa _ready ➔ không hệ thống nào kịp giữ tham chiếu). Bác sĩ / y tá giữ nguyên (lớp doctor, staff).
+## Mặc định giữ đủ NPC (nhiều lượt gặp bệnh nhân hơn khi train, EXP-04). Máy không có bản quét (gitignore) thì giữ tất cả.
+func _keep_twin_patients_only() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args() + OS.get_cmdline_args()
+	if not ("--twins-only" in args or "--twins_only" in args) or "--no-twin" in args or "--no_twin" in args:
+		return
+	var furn: Node = get_node_or_null(^"Room/Furniture")
+	if furn == null:
+		return
+	var drop: Array[Node] = []
+	var kept: int = 0
+	for c: Node in furn.get_children():
+		if not (c is HospitalNpc) or (c as HospitalNpc).staff_role != "patient":
+			continue
+		if NpcFace.has_scan_head(HospitalNpc.look_of(c as HospitalNpc)):
+			kept += 1
+		else:
+			drop.append(c)
+	if kept == 0:
+		push_warning("[Twins] không có bản quét nào ➔ giữ mọi NPC")
+		return
+	for c: Node in drop:
+		furn.remove_child(c)
+		c.free()
+	print("[Twins] giữ %d bệnh nhân digital twin, gỡ %d bệnh nhân có sẵn (--twins-only)" % [kept, drop.size()])
 
 
 func _ready() -> void:
@@ -340,7 +368,7 @@ func _physics_process(delta: float) -> void:
 	if Main.is_dialogue_state(state) and (not policy_v3 or _escort_holding()):
 		_face_speaker()                   # luật (baseline V2); V3 tự học việc này, trừ lúc giữ dẫn (policy không chạy)
 
-	# Số liệu đánh giá (scripts/eval_godot_escort.py): khoảng trống nhỏ nhất (LiDAR, m) và số frame robot va vào
+	# Số liệu đánh giá (scripts/rl/eval_godot_escort.py): khoảng trống nhỏ nhất (LiDAR, m) và số frame robot va vào
 	# tường / đồ đạc kể từ dòng log trước — đo mỗi physics frame để không sót cú quẹt ngắn.
 	if robot.enable_legacy_lidar:
 		var lid: PackedFloat32Array = robot.get_lidar_readings()
@@ -2375,9 +2403,7 @@ func _apply_face_paste() -> int:
 	if furn != null:
 		for c: Node in furn.get_children():
 			if c is HospitalNpc:
-				var npc_h := c as HospitalNpc
-				var look: String = npc_h.twin_id if npc_h.twin_id != "" else str(npc_h.tex_dir).get_base_dir().get_file()
-				targets.append([c, FACE_LOOK_ALIASES.get(look, look)])
+				targets.append([c, HospitalNpc.look_of(c as HospitalNpc)])
 	var n: int = 0
 	for t: Array in targets:
 		if twin and _attach_twin(t[0], t[1]):

@@ -61,6 +61,8 @@ def test_constitutional_agents_isolation():
 
     # agents/ root must only contain README.md, rules/, and templates/
     for entry in agents_dir.iterdir():
+        if entry.name == ".DS_Store":  # Finder tự tạo, không nằm trong git
+            continue
         assert entry.name in ("README.md", "rules", "templates"), (
             f"unexpected entry '{entry.name}' in agents/"
         )

@@ -99,7 +99,7 @@ Kế thừa nền tảng [train_phobert.py](../../../sim_vision/python/nlu/train
 
 ## 4. Ma trận Đánh giá, 5-Fold Speaker CV & Tiêu chí Nghiệm thu (KPIs)
 
-Mọi đánh giá dùng [eval_gipformer_gold_4cond.py](../../../scripts/eval_gipformer_gold_4cond.py) (cùng seed âm học `condition_seed()`) để lập bảng đối chứng trực tiếp **PhoBERT NLU v2** vs. **PhoBERT NLU v3 (Gipformer-Tuned)** trên cùng luồng **Gipformer-1.5-Hospital v2 INT8 & FP32**:
+Mọi đánh giá dùng [eval_gipformer_gold_4cond.py](../../../scripts/asr/eval_gipformer_gold_4cond.py) (cùng seed âm học `condition_seed()`) để lập bảng đối chứng trực tiếp **PhoBERT NLU v2** vs. **PhoBERT NLU v3 (Gipformer-Tuned)** trên cùng luồng **Gipformer-1.5-Hospital v2 INT8 & FP32**:
 
 | Tầng Đầu vào (`Gold Test N=265`) | Rule G14 *(Ref)* | PhoBERT NLU v2 *(Gip-INT8)* | PhoBERT NLU v3 *(Mục tiêu KPI)* | Điều kiện An toàn & Policy |
 | :--- | :---: | :---: | :---: | :--- |

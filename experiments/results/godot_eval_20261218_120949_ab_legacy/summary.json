@@ -1,0 +1,55 @@
+{
+  "sim_minutes": 24.8,
+  "escort": {
+    "started": 4,
+    "finished_or_abandoned": 3,
+    "arrived": 3,
+    "success_rate": 1.0,
+    "duration_s_median": 103.9,
+    "duration_s_max": 115.9,
+    "with_elevator": 3,
+    "elevator_transits": 6,
+    "stall_events_45s": 20,
+    "targets": [
+      "302✓",
+      "315✓",
+      "302✓",
+      "301…"
+    ]
+  },
+  "safety": {
+    "seconds_logged": 1411,
+    "close_calls_s_lt_0.40m": 0,
+    "min_clearance_m": null,
+    "wall_bump_s": 4,
+    "blocked_s_cmd_but_still": 0
+  },
+  "patient_follow": {
+    "tether_mean_m": 1.36,
+    "tether_p90_m": 1.61,
+    "tether_max_m": 3.21,
+    "pct_time_over_2m": 2.3,
+    "stuck_snaps": 0
+  },
+  "steering": {
+    "GUIDE_ESCORT": {
+      "n": 6058,
+      "mean_abs_dw": 0.11,
+      "flip_rate": 0.057
+    }
+  },
+  "voice": {
+    "turns": 7,
+    "errors": 0,
+    "wer": 0.043,
+    "wer_by_gender": {
+      "female": 0.125,
+      "male": 0.026
+    },
+    "intent_acc": 0.857,
+    "n_intent": 7,
+    "guide_correct": 1.0,
+    "n_guide": 4,
+    "wrong_guides": []
+  }
+}

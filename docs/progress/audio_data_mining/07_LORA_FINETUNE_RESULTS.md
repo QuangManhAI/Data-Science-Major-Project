@@ -42,7 +42,7 @@ flowchart TD
     L --> HF["Merge FP32 -> PhoASR-whisper-small-hospital-merged & Push HF TDV/PhoASR-whisper-small-hospital-vi"]
 ```
 
-- **Mô hình nền chính xác:** Sử dụng `Qualcomm-AI-Research/PhoASR-whisper-small` (`244M` tham số — khớp 1-1 với bản cục bộ [models/PhoASR-whisper-small/](../../../scripts/download_phoasr.py)) thay cho `vinai/PhoWhisper-small` (vốn chỉ đạt `21.99%` Val / `13.20%` Test zero-shot khi chạy thử Cell 4 ban đầu).
+- **Mô hình nền chính xác:** Sử dụng `Qualcomm-AI-Research/PhoASR-whisper-small` (`244M` tham số — khớp 1-1 với bản cục bộ [models/PhoASR-whisper-small/](../../../scripts/setup/download_phoasr.py)) thay cho `vinai/PhoWhisper-small` (vốn chỉ đạt `21.99%` Val / `13.20%` Test zero-shot khi chạy thử Cell 4 ban đầu).
 - **Cấu hình PEFT LoRA & Regularization:** Áp dụng lên 4 phép chiếu attention (`q_proj`, `k_proj`, `v_proj`, `out_proj`), kết hợp **SpecAugment** chỉ bật khi train (`mask_time_prob=0.05`, `mask_feature_prob=0.04`), `batch_size=8 × grad_accum=2 = 16`, FP32 base + FP16 mixed-precision `Seq2SeqTrainer`.
 
 ---
@@ -96,7 +96,7 @@ Sử dụng bộ siêu tham số tốt nhất từ **Trial 0** (`lora_r=32`, `lo
 
 ## 4. Kết quả Kiểm định Độc lập trên Tập Test (265 Mẫu) & RTX 4060
 
-Tải adapter [models/PhoASR-whisper-small-hospital-lora/](../../../models/PhoASR-whisper-small-hospital-lora/) về máy cục bộ, trộn `merge_and_unload()` với [models/PhoASR-whisper-small/](../../../scripts/download_phoasr.py) và chạy kiểm chứng độc lập bằng [evaluate_gold_lora.py](../../../src/data/stt/evaluate_gold_lora.py) trên **NVIDIA GeForce RTX 4060 Laptop GPU (FP16)**:
+Tải adapter [models/PhoASR-whisper-small-hospital-lora/](../../../models/PhoASR-whisper-small-hospital-lora/) về máy cục bộ, trộn `merge_and_unload()` với [models/PhoASR-whisper-small/](../../../scripts/setup/download_phoasr.py) và chạy kiểm chứng độc lập bằng [evaluate_gold_lora.py](../../../src/data/stt/evaluate_gold_lora.py) trên **NVIDIA GeForce RTX 4060 Laptop GPU (FP16)**:
 
 | Tập Đánh Giá | Số mẫu | Baseline WER $\rightarrow$ LoRA WER | $\Delta$ WER | Baseline CER $\rightarrow$ LoRA CER | Exact Match (%) | RTF (RTX 4060) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |

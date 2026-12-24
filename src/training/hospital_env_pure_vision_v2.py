@@ -45,7 +45,9 @@ from src.training.hospital_env_vision import PUBLIC_PATROL_WAYPOINTS, TARGET_BOX
 
 OBS_DIM_V2 = 21
 
-# --- Depth camera model (must match robot.gd get_depth_readings) ---
+# --- Depth model (must match robot.gd get_depth_readings) ---
+# Godot fuses a 2D LiDAR plane (0.35 m) with the front RGB-D camera frustum (points 0.08-1.5 m above the floor);
+# this 2D env treats every obstacle as full height, i.e. the fused sensor without its blind spots.
 DEPTH_NUM_RAYS = 15                 # 3 rays per sector
 DEPTH_HFOV_RAD = CAMERA_HFOV_RAD    # ~86.4 deg
 DEPTH_MAX_RANGE_M = 4.0

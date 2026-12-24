@@ -2,7 +2,7 @@
 
 - **Motivation/Background**: Historical Phase-1 RL planning specification defining the initial 31-D 17-ray LiDAR PPO architecture, single-floor 180 s shift curriculum, and Godot-Python bridge before migration to Pure-Vision (21-D) and Engage V3 (59-D) 5-sector depth policies.
 - **Purpose**: Preserve the Phase-1 RL architecture, destination routing contract, and reward formulation record while directing readers to the active Engage V3 specification.
-- **Overview Pipeline**: Resolved via `/grill-me` design alignment; implemented across `src/training/hospital_env.py`, `src/training/rl_hospital_train.py`, and `sim_vision/godot/scripts/rl_env_bridge.gd`, then superseded by Engage V3 (`59-D`) in `docs/RL_V3_DESIGN.md`.
+- **Overview Pipeline**: Resolved via `/grill-me` design alignment; implemented across `src/training/hospital_env.py`, `src/training/legacy/rl_hospital_train.py`, and `sim_vision/godot/scripts/rl_env_bridge.gd`, then superseded by Engage V3 (`59-D`) in `docs/RL_V3_DESIGN.md`.
 - **Detailed Plan**: §1 System Architecture & Task State Machine; §2 Observation Space (31-D) & Action Space (2-D); §3 Shared Team Reward; §4 Two-Stage Training Curriculum; §5 Implementation Files.
 - **References**: [`RL_V3_DESIGN.md`](RL_V3_DESIGN.md), [`../agents/rules/LOGGING_CHECKPOINT_RULES.md`](../agents/rules/LOGGING_CHECKPOINT_RULES.md), [`../sim_vision/python/nlu/policy.py`](../sim_vision/python/nlu/policy.py), [`../run_simulation.py`](../run_simulation.py).
 - **Created**: 2026-10-23T12:55:51+07:00
@@ -130,7 +130,7 @@ $$r_t = R_{\text{team}}(t) + R_{\text{progress}}(t) + R_{\text{tether}}(t) + R_{
    - Actor-Critic PPO network mapping 31-D observations to 2-D continuous actions `(a_v, a_omega)`.
 3. **[`src/training/hospital_env.py`](../src/training/hospital_env.py)**:
    - Fast simulated hospital shift environment with exact 24m × 18m hospital geometry, sliding doors, 17-ray LiDAR raycasts, smart Floor-1/Elevator/Staff routing, and elderly patient escorting.
-4. **[`src/training/rl_hospital_train.py`](../src/training/rl_hospital_train.py)** (CLI entry point per [`LOGGING_CHECKPOINT_RULES.md`](../agents/rules/LOGGING_CHECKPOINT_RULES.md)):
+4. **[`src/training/legacy/rl_hospital_train.py`](../src/training/legacy/rl_hospital_train.py)** (CLI entry point per [`LOGGING_CHECKPOINT_RULES.md`](../agents/rules/LOGGING_CHECKPOINT_RULES.md)):
    - Supports `--epochs`, `--seed`, `--stage {0,1,2}`, `--resume`, `--force-resume`, `--tb`, `--smoke`.
    - Writes to `experiments/runs/<YYYYmmdd_HHMMSS>_<run_name>/` and consolidates outputs into `experiments/results/rl_hospital/`.
 5. **[`run_simulation.py`](../run_simulation.py)**:

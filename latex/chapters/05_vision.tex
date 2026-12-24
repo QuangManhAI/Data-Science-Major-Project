@@ -547,6 +547,29 @@ Trên Apple M4 (MPS), tổng thời gian suy luận thuần túy cho khung 1--3 
 
 Cả ba mô hình tuân thủ chung hợp đồng lớp 0--1 nên chuyển đổi trực tiếp qua cờ \code{--yolo-model t2b|m2|v6|<path>} mà không cần huấn luyện lại RL. Về tích hợp, hệ thống ưu tiên nạp \code{T2b}, kế đến \code{M2}, dự phòng sang \code{v6} khi môi trường cục bộ chưa tải trọng số từ Hugging Face. Vì \code{M2} và \code{T2b} dùng dữ liệu \code{bushle v4}, hai trọng số này chỉ phục vụ nghiên cứu học thuật phi thương mại, còn phần ảnh Roboflow theo giấy phép CC BY 4.0.
 
+\subsection{Tổng quan dữ liệu phát hiện đối tượng theo 3 góc nhìn}
+
+Bảng~\ref{tab:vision-lens1} và Hình~\ref{fig:vision-3lens} tổng hợp cấu trúc ba bộ dữ liệu chính (Lens~1) cùng phân phối tỉ lệ phát hiện và tương tác khoảng cách/góc nhìn trên 683 ảnh lưới của 11 người thật (Lens~2 và Lens~3), sử dụng số liệu kiểm toán từ \code{bushle\_v4\_audit.json} và các tệp \code{grid\_detect\_rate*.json}.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Tổng quan cấu trúc dữ liệu (Lens 1: Global Topology) của khối Vision (YOLO26 Detection).}
+\label{tab:vision-lens1}
+\begin{tabularx}{\linewidth}{X c c c c}
+\toprule
+Tập dữ liệu & Số ảnh & Số lớp & Phân chia / Nhãn hộp & Ghi chú chất lượng \\
+\midrule
+\code{Godot v6} (tổng hợp) & 10.800 & 17 & Mô phỏng 3D & Đủ 17 lớp thiết bị/nhân vật \\
+\code{Hale485} (ảnh thật) & 623 gốc & 2 & \code{doctor}, \code{patient} & Ảnh góc nhìn robot \\
+\code{bushle v4} (kiểm toán) & 3.563 & 2 & 2.363/500/700; 2.962 P / 2.061 D & 550 ảnh rỗng, 102 ảnh dọc \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\hinh{vision/vision_3lens_data_overview.png}{0.96}{Phân tích dữ liệu khối Vision theo 3 góc nhìn: phân bố lớp và tập chia của \code{bushle v4}, boxplot tỉ lệ phát hiện theo 11 người thật, và bản đồ nhiệt khoảng cách $\times$ bộ phát hiện cùng góc nhìn $\times$ bộ phát hiện.}{fig:vision-3lens}
+
+Trên \code{bushle v4}, tỉ lệ hộp bệnh nhân/bác sĩ là $P/D=1{,}44\times$ (550 ảnh nền âm tính không chứa đối tượng giúp giảm báo giả). Trên lưới 11 người thật, mô hình \code{v6} có độ phân tán rộng (trung bình 62,2\%, trung vị 73,3\%, $\text{skew}=-0{,}52$), mô hình lai \code{M2} thu hẹp đáng kể (trung bình 88,8\%, trung vị 100,0\%, $\text{skew}=-1{,}49$), còn \code{T2b} hội tụ sát ngưỡng trần (trung bình 97,9\%, trung vị 100,0\%, $\text{skew}=-2{,}85$). Phân tích Lens~3 xác nhận khoảng cách có tương quan nghịch vừa phải với tỉ lệ phát hiện (Spearman $\rho=-0{,}53$, $\text{MI}=0{,}014$), mạnh hơn ảnh hưởng của góc nhìn $|\text{angle}|$ ($\rho=-0{,}27$, $\text{MI}=0{,}000$), và \code{T2b} duy trì độ ổn định 95,4\% ngay ở cự ly 6~m.
+
 \clearpage
 \section{Hạn chế và hướng phát triển}
 

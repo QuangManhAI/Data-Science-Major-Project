@@ -290,6 +290,18 @@ def main() -> None:
         help="Optional Godot scene to launch (e.g. res://tools/dialogue_batch.tscn)",
     )
     parser.add_argument(
+        "--room-scene",
+        type=str,
+        default=None,
+        help="Optional Room scene override passed to Godot main.gd as --room-scene=<path> (e.g. res://scenes/room_test.tscn)",
+    )
+    parser.add_argument(
+        "--layout",
+        type=str,
+        default=None,
+        help="Optional hospital_layout JSON passed to rl_policy_server.py as --layout <path> (e.g. src/training/hospital_layout_test.json)",
+    )
+    parser.add_argument(
         "--controller",
         choices=["fsm", "rl"],
         default=None,
@@ -530,7 +542,17 @@ def main() -> None:
             args.rl_checkpoint = str(REPO_ROOT / "experiments" / "checkpoints" / name)
         if args.rl_checkpoint:
             rl_cmd += ["--checkpoint", str(Path(args.rl_checkpoint).resolve())]
-        log(f"[Launcher] Starting RL policy server on port 8768 ({args.rl_checkpoint or 'default checkpoint'}){log_info}...")
+        layout_info = ""
+        if args.layout:
+            layout_cand = Path(args.layout)
+            layout_path = layout_cand.resolve() if layout_cand.is_absolute() or layout_cand.is_file() else (REPO_ROOT / layout_cand).resolve()
+            if not layout_path.is_file():
+                log(f"[Launcher] ERROR: Requested layout file not found: {layout_path}")
+                cleanup()
+                sys.exit(1)
+            rl_cmd += ["--layout", str(layout_path)]
+            layout_info = f", layout={layout_path.name}"
+        log(f"[Launcher] Starting RL policy server on port 8768 ({args.rl_checkpoint or 'default checkpoint'}{layout_info}){log_info}...")
         rl_proc = subprocess.Popen(
             rl_cmd,
             cwd=PYTHON_DIR,
@@ -582,6 +604,9 @@ def main() -> None:
     extra_godot_args: List[str] = []
     if args.controller == "rl":
         extra_godot_args.append("--controller=rl")
+    if args.room_scene:
+        extra_godot_args.append(f"--room-scene={args.room_scene}")
+        log(f"[Launcher] Room scene override active: {args.room_scene}")
     if args.solo_patient:
         extra_godot_args.append("--solo-patient")
         log("[Launcher] Solo Patient Mode active: 1 patient only, robot nearby spawn, no extra crowd.")

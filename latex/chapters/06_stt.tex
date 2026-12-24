@@ -133,6 +133,29 @@ Tầng Gold chia 946 mẫu train, 255 mẫu val và 265 mẫu test, 23 người 
 
 \hinh{stt/03_gold_speaker_disjoint_split.png}{0.9}{Chia Gold set theo chuẩn speaker-disjoint.}{fig:gold-split}
 
+\subsection{Tổng quan thống kê tập Gold theo 3 góc nhìn}
+
+Kiểm toán đầy đủ toàn bộ gói dữ liệu \code{gold\_asr\_colab\_bundle.zip} (bao gồm cả metadata lẫn 1.466 tệp WAV mono 16~kHz) cho kết quả tổng quan ba góc nhìn tại Bảng~\ref{tab:asr-lens1} và Hình~\ref{fig:asr-3lens}.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Tổng quan cấu trúc dữ liệu (Lens 1: Global Topology) của tập Gold ASR.}
+\label{tab:asr-lens1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X c c c c}
+\toprule
+Tập dữ liệu & Kích thước (\code{shape}) & Thời lượng / Chia tập & Dung lượng bảng & Null cốt lõi \\
+\midrule
+Gold ASR metadata & \makecell[c]{$1.466 \times 16$ (gốc)\\$\times 25$ (sau dẫn xuất)} & 23 người, 19 intent & 593,7~KB (gốc) & 0 \\
+Tệp âm thanh WAV & 1.466 clip (mono 16~kHz) & 1,23 giờ (946/255/265) & -- & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\hinh{stt/asr_3lens_data_overview.png}{0.96}{Phân tích dữ liệu tập Gold ASR theo 3 góc nhìn: phân phối thời lượng clip và tốc độ nói, ma trận tương quan Spearman đặc trưng âm học/văn bản, và Mutual Information phân biệt câu nói tự nhiên so với câu đọc kịch bản.}{fig:asr-3lens}
+
+Phân phối thời lượng clip hơi lệch phải (\code{duration\_s}: trung bình $3{,}03$~s, trung vị $2{,}88$~s, $\text{std}=1{,}09$~s, $\text{skew}=+0{,}85$, $\text{kurt}=+1{,}01$, miền $[0{,}83;\,9{,}12]$~s), còn tốc độ nói gần đối xứng chuẩn (\code{speaking\_rate}: trung bình $2{,}92$~từ/s, trung vị $2{,}89$~từ/s, $\text{skew}=+0{,}23$, $\text{kurt}=+0{,}26$) và năng lượng \code{rms\_dbfs} tập trung chặt quanh $-24{,}40$~dBFS (trung vị $-24{,}13$, $\text{skew}=-4{,}10$ do một số ít clip thu xa). Ở Lens~3, số từ và số ký tự tương quan rất mạnh với nhau ($\rho=0{,}96$) nhưng độ thông tin tương hỗ với chế độ nói tự nhiên hay đọc kịch bản ở từng đặc trưng đơn lẻ đều rất thấp (độ tuổi cao nhất đạt $\text{MI}=0{,}025$, tốc độ nói $0{,}021$, số từ $0{,}021$), xác nhận sự khác biệt giữa hai chế độ chủ yếu nằm ở cấu trúc ngôn ngữ học chứ không phải độ dài hay âm lượng.
+
 \section{LoRA v1}
 
 Thay vì cập nhật toàn bộ weights, LoRA~\cite{hu2022lora} chỉ train các low-rank adapter gắn vào bốn projection q, k, v và out của attention layer, với rank $r = 32$ và alpha $= 64$, tức dưới 2\% số tham số. Cách này tránh catastrophic forgetting tiếng Việt phổ thông đã học, và mỗi checkpoint adapter chỉ khoảng 27 MB. Hyperparameters được tune bằng Optuna~\cite{akiba2019optuna} qua 6 trials.

@@ -235,7 +235,7 @@ func set_state(new_state: State) -> void:
 					global_position = waypoints[1]
 					_anchor_pos = waypoints[1]
 				else:
-					var fwd: Vector3 = -global_transform.basis.z.normalized()
+					var fwd: Vector3 = global_transform.basis.z.normalized()
 					global_position = global_position + fwd * _free_distance(fwd, 0.9)
 					_anchor_pos = global_position
 			is_seated = false
@@ -257,8 +257,8 @@ func get_interaction_position() -> Vector3:
 func escort_step_towards(target: Vector3, max_step: float, delta: float) -> void:
 	if current_state != State.ESCORTED or is_seated:
 		if is_seated:
-			var fwd: Vector3 = -global_transform.basis.z.normalized()
-			global_position = global_position + fwd * _free_distance(fwd, 0.6)
+			var fwd: Vector3 = global_transform.basis.z.normalized()
+			global_position = global_position + fwd * _free_distance(fwd, 0.9)
 			_anchor_pos = global_position
 		set_state(State.ESCORTED)
 	var model := get_node_or_null(^"Model") as Node3D

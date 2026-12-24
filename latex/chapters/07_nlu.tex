@@ -143,6 +143,29 @@ Hyperparameters được tune bằng Optuna~\cite{akiba2019optuna} qua 10 trials
 
 \hinh{nlu/01_optuna_10trials_and_batch_effect.png}{0.95}{Mười trials Optuna và ảnh hưởng của batch size.}{fig:nlu2-optuna}
 
+\subsection{Tổng quan dữ liệu NLU theo 3 góc nhìn}
+
+Bảng~\ref{tab:nlu-lens1} và Hình~\ref{fig:nlu-3lens} trình bày kết quả kiểm toán 3 góc nhìn trên bảng câu phiên âm ASR thực tế \code{gold\_asr\_v2\_transcripts.csv} (phục vụ huấn luyện lai và đánh giá đa mức nhiễu) cùng tập mẫu hạt giống \code{seed.csv}.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Tổng quan cấu trúc dữ liệu (Lens 1: Global Topology) của khối NLU.}
+\label{tab:nlu-lens1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X c c c c}
+\toprule
+Nguồn dữ liệu & Kích thước (\code{shape}) & Số intent / Điều kiện & Dung lượng & Null cốt lõi \\
+\midrule
+\makecell[l]{\code{gold\_asr\_v2\_}\\\code{transcripts.csv}} & \makecell[c]{$3.462 \times 9$ (gốc)\\$\times 16$ (sau dẫn xuất)} & \makecell[c]{19 (clean / 10\\20 / 5~dB)} & 802,1~KB (gốc) & 0 \\
+\code{seed.csv} (mẫu hạt giống) & $152 \times 4$ & 20 (gồm \code{unknown}) & 13,3~KB & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\hinh{nlu/nlu_3lens_data_overview.png}{0.96}{Phân tích dữ liệu khối NLU theo 3 góc nhìn: phân bố mất cân bằng 19 intent ở mức \code{clean\_1m}, phân phối độ dài câu GT (\code{gt\_words}), tương quan Spearman đặc trưng NLU với nhiễu ASR, và Mutual Information dự báo nhãn intent.}{fig:nlu-3lens}
+
+Trên \code{clean\_1m} ($N=1.466$), các lớp intent có độ mất cân bằng $11{,}04\times$ (lớn nhất 254 mẫu, nhỏ nhất 23 mẫu; trung bình 77,2, trung vị 74,0, $\text{skew}=+1{,}86$, $\text{kurt}=+2{,}91$), củng cố trực tiếp lý do dùng trọng số lớp nghịch đảo khi tối ưu hóa. Độ dài câu ground-truth có trung bình 8,51 từ (trung vị 8,00, $\text{skew}=+0{,}60$), trong khi tỉ lệ lỗi từ ASR ở mức \code{babble\_10dB\_2m} lệch phải cực mạnh (trung bình 9,80\%, trung vị 0,00\%, $\text{skew}=+3{,}11$, $\text{kurt}=+11{,}84$) do phần lớn câu vẫn nhận dạng đúng nhưng xuất hiện đuôi nhiễu dài. Xét Lens~3, độ dài ký tự GT ($\text{MI}=1{,}561$) và số từ GT ($0{,}761$) mang tín hiệu phân biệt cấu trúc mạnh nhất với nhãn intent, giảm nhẹ xuống $0{,}648$ khi chỉ dựa trên số từ đầu ra ASR bị nhiễu.
+
 \subsection{Kết quả trên Gold set}
 
 \begin{table}[H]

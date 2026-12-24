@@ -6,11 +6,11 @@
 - **Detailed Plan**: §1 Cơ chế Phục hồi Tri thức (Knowledge Fallback); §2 Sự thật Hạ tầng & Bẫy Kỹ thuật Bắt buộc Nhớ; §3 Kiến trúc 6 Giai đoạn CRISP-DM cho Module Âm thanh; §4 Bảng Theo dõi Tiến độ Thực thi (Live Checklist).
 - **References**: [MD_CONVENTION.md](../../../agents/rules/MD_CONVENTION.md), [NOTEBOOK_HEADER_CONVENTION.md](../../../agents/rules/NOTEBOOK_HEADER_CONVENTION.md), [AUDIO_DATA_STATE_SUMMARY.md](../../../docs/AUDIO_DATA_STATE_SUMMARY.md), [ASR_LABEL_HUMAN_FIX_WORKFLOW.md](../../../docs/ASR_LABEL_HUMAN_FIX_WORKFLOW.md), [Đề cương đồ án](../../../docs/%C4%90%E1%BB%81%20c%C6%B0%C6%A1ng%20%C4%91%E1%BB%93%20%C3%A1n%20Robot%20tr%E1%BB%A3%20l%C3%BD%20d%E1%BA%ABn%20%C4%91%C6%B0%E1%BB%9Dng%20b%E1%BB%87nh%20vi%E1%BB%87n.md), [hospital_map.json](../../../sim_vision/python/voice/hospital_map.json), [validate_dataset.py](../../../src/data/stt/validate_dataset.py), [build_silver_dataset.py](../../../src/data/stt/build_silver_dataset.py), [convert_audio.py](../../../scripts/convert_audio.py), [data/audio/README.md](../../../data/audio/README.md), [03_DATA_PREPARATION.md](03_DATA_PREPARATION.md), [voice_scripts.json](../../../configs/voice_scripts.json).
 - **Created**: 2026-12-01T07:45:00+07:00
-- **Last Updated**: 2026-12-01T18:35:00+07:00
+- **Last Updated**: 2026-12-21T09:30:00+07:00
 
 ---
 
-[STATUS: ACTIVE]
+[STATUS: ARCHIVED]
 
 ## Mục lục
 

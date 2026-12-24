@@ -5,6 +5,8 @@
 
 ---
 
+[STATUS: ACTIVE]
+
 ## 1. Lớp 1 — Các Metric ĐÃ CÓ SẴN trong Project
 
 Các metric này hiện đã có script chạy trên Mac mini và Windows, chia làm 2 tầng:

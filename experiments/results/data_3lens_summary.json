@@ -1,0 +1,288 @@
+{
+  "rl": {
+    "rollout_shape": [
+      4096,
+      59
+    ],
+    "action_shape": [
+      4096,
+      4
+    ],
+    "obs_dtype": "float32",
+    "obs_mem_kb": 944.0,
+    "act_mem_kb": 64.0,
+    "obs_nulls": 0,
+    "obs_group_nonzero_pct": {
+      "Vật cản (0–11)": 49.8,
+      "Con người (12–36)": 35.9,
+      "Nhiệm vụ (37–46)": 20.3,
+      "Giọng nói (47–52)": 0.0,
+      "Robot (53–58)": 0.0
+    },
+    "obs_group_std": {
+      "Vật cản (0–11)": 0.4739,
+      "Con người (12–36)": 0.3994,
+      "Nhiệm vụ (37–46)": 0.3366,
+      "Giọng nói (47–52)": 0.0,
+      "Robot (53–58)": 0.0
+    },
+    "episodes_shape": [
+      66,
+      31
+    ],
+    "episodes_mem_kb": 19.6,
+    "episodes_core_nulls": 7,
+    "univariate_score": {
+      "n": 59,
+      "mean": -0.9542,
+      "median": 3.0,
+      "std": 28.3787,
+      "skew": -2.264,
+      "kurt": 6.081,
+      "min": -119.0,
+      "max": 35.0
+    },
+    "univariate_step_reward": {
+      "n": 4096,
+      "mean": -0.3899,
+      "median": -0.105,
+      "std": 0.5352,
+      "skew": -1.265,
+      "kurt": 0.42,
+      "min": -3.1314,
+      "max": 0.0918
+    },
+    "univariate_helped": {
+      "n": 59,
+      "mean": 1.6441,
+      "median": 2.0,
+      "std": 1.1105,
+      "skew": 0.204,
+      "kurt": -0.664,
+      "min": 0.0,
+      "max": 4.0
+    },
+    "univariate_collisions": {
+      "n": 59,
+      "mean": 4.4915,
+      "median": 3.0,
+      "std": 6.6834,
+      "skew": 5.864,
+      "kurt": 38.191,
+      "min": 0.0,
+      "max": 51.0
+    },
+    "mi_to_score": {
+      "helped": 0.8068,
+      "return": 0.7926,
+      "stagnation": 0.5958,
+      "task_started": 0.4522,
+      "steps": 0.3735,
+      "collisions": 0.1417
+    }
+  },
+  "vision": {
+    "bushle_v4_integrity": {
+      "train": {
+        "images": 2363,
+        "box_patient": 2105,
+        "box_doctor": 1175,
+        "portrait": 36,
+        "empty": 420
+      },
+      "val": {
+        "images": 500,
+        "box_doctor": 376,
+        "box_patient": 372,
+        "portrait": 30,
+        "empty": 50
+      },
+      "test": {
+        "images": 700,
+        "box_doctor": 510,
+        "box_patient": 485,
+        "portrait": 36,
+        "empty": 80
+      }
+    },
+    "bushle_v4_totals": {
+      "images": 3563,
+      "box_patient": 2962,
+      "box_doctor": 2061,
+      "empty": 550,
+      "portrait": 102,
+      "pd_ratio": 1.437
+    },
+    "grid_n_photos": 683,
+    "grid_n_persons": 11,
+    "per_person_stats": {
+      "v6 (Sim)": {
+        "n": 11,
+        "mean": 62.1545,
+        "median": 73.3,
+        "std": 31.8788,
+        "skew": -0.523,
+        "kurt": -1.081,
+        "min": 8.3,
+        "max": 100.0
+      },
+      "M2 (Lai)": {
+        "n": 11,
+        "mean": 88.8364,
+        "median": 100.0,
+        "std": 21.3429,
+        "skew": -1.493,
+        "kurt": 0.434,
+        "min": 43.9,
+        "max": 100.0
+      },
+      "T2b (Thật)": {
+        "n": 11,
+        "mean": 97.9273,
+        "median": 100.0,
+        "std": 6.8745,
+        "skew": -2.846,
+        "kurt": 6.1,
+        "min": 77.2,
+        "max": 100.0
+      }
+    },
+    "spearman_dist_vs_rate": -0.529,
+    "mi_dist_vs_rate": 0.014,
+    "spearman_abs_angle_vs_rate": -0.272,
+    "mi_abs_angle_vs_rate": 0.0
+  },
+  "asr": {
+    "shape": [
+      1466,
+      25
+    ],
+    "total_hours": 1.234,
+    "n_speakers": 23,
+    "n_intents": 19,
+    "mem_kb": 703.32,
+    "null_counts": {
+      "sample_id": 0,
+      "transcript_final": 0,
+      "duration_s": 0,
+      "rms_dbfs": 0,
+      "intent": 0,
+      "region": 0
+    },
+    "split_counts": {
+      "train": 946,
+      "test": 265,
+      "val": 255
+    },
+    "univariate_duration_s": {
+      "n": 1466,
+      "mean": 3.0309,
+      "median": 2.885,
+      "std": 1.0938,
+      "skew": 0.853,
+      "kurt": 1.01,
+      "min": 0.83,
+      "max": 9.12
+    },
+    "univariate_speaking_rate": {
+      "n": 1466,
+      "mean": 2.9157,
+      "median": 2.8914,
+      "std": 0.7931,
+      "skew": 0.235,
+      "kurt": 0.257,
+      "min": 0.6641,
+      "max": 5.7554
+    },
+    "univariate_rms_dbfs": {
+      "n": 1466,
+      "mean": -24.3977,
+      "median": -24.1261,
+      "std": 1.0579,
+      "skew": -4.104,
+      "kurt": 23.411,
+      "min": -33.2179,
+      "max": -23.3746
+    },
+    "univariate_word_count": {
+      "n": 1466,
+      "mean": 8.5116,
+      "median": 8.0,
+      "std": 3.0357,
+      "skew": 0.596,
+      "kurt": 0.551,
+      "min": 2.0,
+      "max": 23.0
+    },
+    "mi_to_recording_mode": {
+      "Tuổi": 0.025,
+      "Tốc độ nói": 0.0209,
+      "Số từ": 0.0206,
+      "RMS dBFS": 0.0056,
+      "Số ký tự": 0.003,
+      "Thời lượng": 0.0
+    }
+  },
+  "nlu": {
+    "asr_shape": [
+      3462,
+      16
+    ],
+    "asr_mem_kb": 991.43,
+    "seed_shape": [
+      152,
+      4
+    ],
+    "seed_mem_kb": 13.33,
+    "null_counts": {
+      "split": 0,
+      "condition": 0,
+      "intent": 0,
+      "transcript_gt": 0,
+      "asr_hyp": 0
+    },
+    "seed_nulls": 0,
+    "n_intents_asr": 19,
+    "n_intents_seed": 20,
+    "imbalance_ratio_clean1m": 11.04,
+    "intent_count_stats_clean1m": {
+      "n": 19,
+      "mean": 77.1579,
+      "median": 74.0,
+      "std": 58.9484,
+      "skew": 1.862,
+      "kurt": 2.909,
+      "min": 23.0,
+      "max": 254.0
+    },
+    "univariate_gt_words_clean1m": {
+      "n": 1466,
+      "mean": 8.5116,
+      "median": 8.0,
+      "std": 3.0357,
+      "skew": 0.596,
+      "kurt": 0.551,
+      "min": 2.0,
+      "max": 23.0
+    },
+    "univariate_wer_10db_pct": {
+      "n": 1466,
+      "mean": 9.7958,
+      "median": 0.0,
+      "std": 22.157,
+      "skew": 3.11,
+      "kurt": 11.837,
+      "min": 0.0,
+      "max": 200.0
+    },
+    "mi_to_intent": {
+      "Ký tự GT": 1.5613,
+      "Số từ GT": 0.7613,
+      "Số từ ASR": 0.6477,
+      "ASR WER": 0.0036,
+      "Có số phòng": 0.003,
+      "Tự nhiên": 0.0003,
+      "Mức ồn": 0.0002
+    }
+  }
+}

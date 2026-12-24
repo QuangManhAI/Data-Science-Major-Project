@@ -11,6 +11,8 @@
 
 ---
 
+[STATUS: COMPLETED]
+
 ## 1. Xử lý Gốc Độ Giống & Độ Rõ Nét Khuôn Mặt (`lam v6 → lam v7`)
 
 1. **Nâng cấp texture đầu lên 4K gốc `4096×4096` (gấp 4× điểm ảnh so với `2048×2048` ở `v1..v6`) + khử mờ đa tỉ lệ:**

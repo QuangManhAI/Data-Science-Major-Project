@@ -1,5 +1,7 @@
 # Dò vết STT (G13.3) — viết tay, không bị `eval_stt` ghi đè
 
+[STATUS: ARCHIVED]
+
 Nguồn: `stt_eval_20261021_224132.csv` (PhoASR-whisper-small, beam 1, seed 0, lưới default). Không nghe được audio sau mô phỏng bằng tai; nguyên nhân suy ra từ hyp ở các điều kiện khác nhau.
 
 ## 3 clip có WER (gộp mọi điều kiện) cao nhất

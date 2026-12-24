@@ -16,6 +16,8 @@ Tài liệu này theo đúng nguyên tắc và cấu trúc của `docs/lesson_2.
 
 ---
 
+[STATUS: ARCHIVED]
+
 ## 🤖 Hướng dẫn dành cho AI thực thi file này
 
 1. **Làm tuần tự từ PROMPT G1 đến G10.** Không nhảy bước.

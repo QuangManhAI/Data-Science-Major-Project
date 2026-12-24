@@ -5,7 +5,7 @@ Chương này mô tả bệnh viện ảo mà robot vận hành: cách dựng c�
 
 \section{Vì sao chọn Godot}
 
-Nhóm cần một simulator 3D chạy được trên cả Windows và macOS, khởi động nhanh, điều khiển được bằng dòng lệnh và có thể chạy nhiều instance song song để huấn luyện. Godot 4.7.2 đáp ứng các yêu cầu này. Godot là mã nguồn mở, nhẹ, hỗ trợ render Forward+ đủ chân thực cho các mô hình Vision, có sẵn WebSocket trong ngôn ngữ GDScript và chạy được ở chế độ headless. Các simulator robot chuyên dụng như Gazebo hay Isaac Sim mạnh về vật lý nhưng nặng hơn nhiều và khó dựng một bệnh viện có người đi lại, nói chuyện.
+Nhóm cần một simulator 3D chạy được trên cả Windows và macOS, khởi động nhanh, điều khiển được bằng dòng lệnh và có thể chạy nhiều instance song song để huấn luyện. Godot 4.7.2~\cite{godot4} đáp ứng các yêu cầu này. Godot là mã nguồn mở, nhẹ, hỗ trợ render Forward+ đủ chân thực cho các mô hình Vision, có sẵn WebSocket trong ngôn ngữ GDScript và chạy được ở chế độ headless. Các simulator robot chuyên dụng như Gazebo hay Isaac Sim mạnh về vật lý nhưng nặng hơn nhiều và khó dựng một bệnh viện có người đi lại, nói chuyện.
 
 \section{Cài đặt và khởi chạy}
 
@@ -35,7 +35,9 @@ Tệp \code{run\_simulation.py} khởi động lần lượt các dịch vụ Py
 python run_simulation.py --controller rl --policy v3 --nlu phobert
 \end{lstlisting}
 
-Một số tùy chọn hay dùng: \code{--nlu rule} để dùng rule-based NLU thay cho PhoBERT, \code{--policy v2} để dùng RL policy 21 chiều cũ, \code{--no-tts} để tắt giọng đọc, \code{--no-godot} để chỉ chạy các dịch vụ, \code{--scene} để chọn bệnh viện khác, \code{--escort-only} để chỉ thử phần dẫn đường.
+Một số tùy chọn hay dùng: \code{--nlu rule} để dùng rule-based NLU thay cho PhoBERT, \code{--stt-engine gipformer|phoasr} để chọn engine STT (mặc định tự động ưu tiên \code{Gipformer-1.5 INT8} nếu có trọng số, kèm cờ \code{--stt-fp32} khi cần chạy FP32), \code{--policy v2} để dùng RL policy 21 chiều cũ, \code{--no-tts} để tắt giọng đọc, \code{--no-godot} để chỉ chạy các dịch vụ, \code{--scene} để chọn bệnh viện khác, \code{--escort-only} để chỉ thử phần dẫn đường.
+
+Từ bản tích hợp commit \code{14863a2}, \code{run\_simulation.py} tự động dò tìm tệp thực thi Godot trên máy (ưu tiên biến môi trường \code{GODOT\_BIN}/\code{GODOT}, cờ \code{--godot}, \code{PATH} và thư mục cài đặt chuẩn trên Windows/macOS, ưu tiên bản \code{*\_console.exe} trên Windows) và hỏi đường dẫn trực tiếp nếu không tìm thấy. Ở commit \code{17cc7e5}, hệ thống được bổ sung các bản vá ổn định dài hạn nhằm ngăn lỗi tràn bộ nhớ (OOM) trong các ca chạy dài (giới hạn bộ đệm trên \code{yolo\_server.py}, \code{identity/models.py} và \code{vision\_client.gd}) đồng thời sửa lỗi NPC ngồi giữa không trung trong \code{room.tscn} và \code{hospital\_npc.gd}.
 
 Trong cửa sổ Godot, phím R reset ca, C đổi góc nhìn, A và D xoay camera quan sát, I hoặc Tab bật bảng thông số, M bật tiếng ồn nền, Esc để thoát.
 
@@ -95,7 +97,7 @@ Robot có ba nguồn cảm biến:
 \begin{itemize}
   \item Camera trước độ phân giải 640 × 480, gửi ảnh JPEG chất lượng 0,8 sang dịch vụ Vision từ 5 tới 30 lần mỗi giây.
   \item Camera sau chỉ bật khi đang dẫn đường, 10 lần mỗi giây, để kiểm tra bệnh nhân còn đi theo không.
-  \item 5-sector depth phía trước gồm 15 tia trải đều trên góc 86,4 độ, tầm xa 4 mét. Trên robot thật, vai trò này sẽ do camera RGB-D hoặc mô hình depth estimation như Depth Anything V2 đảm nhận.
+  \item 5-sector depth phía trước gồm 15 tia trải đều trên góc 86,4 độ, tầm xa 4 mét. Trên robot thật, vai trò này sẽ do camera RGB-D hoặc mô hình depth estimation như Depth Anything V2~\cite{yang2024depthanythingv2} đảm nhận.
 \end{itemize}
 
 Ở giai đoạn đầu robot dùng LiDAR 17 tia quét 200 độ, tầm 6 mét. LiDAR đã bị loại bỏ từ đầu tháng 11 và mã nguồn LiDAR hiện bị tắt mặc định.
@@ -104,7 +106,7 @@ Robot có ba nguồn cảm biến:
 
 \subsection{Nhân vật có sẵn}
 
-Nhân vật nền lấy từ bộ Microsoft Rocketbox, có giấy phép MIT, khung xương 81 xương và sẵn các chuyển động đi, đứng, ngồi. Cảnh huấn luyện có một bác sĩ, một y tá và các bệnh nhân ngồi chờ với nhiều độ tuổi. Mỗi nhân vật là một nút \code{HospitalNpc} có vai trò, vị trí ngồi, các câu thoại và hành vi nhường đường. Một số bệnh nhân đi bộ dọc hành lang để tạo tình huống chắn lối.
+Nhân vật nền lấy từ bộ Microsoft Rocketbox~\cite{gonzalez2020rocketbox}, có giấy phép MIT, khung xương 81 xương và sẵn các chuyển động đi, đứng, ngồi. Cảnh huấn luyện có một bác sĩ, một y tá và các bệnh nhân ngồi chờ với nhiều độ tuổi. Mỗi nhân vật là một nút \code{HospitalNpc} có vai trò, vị trí ngồi, các câu thoại và hành vi nhường đường. Một số bệnh nhân đi bộ dọc hành lang để tạo tình huống chắn lối.
 
 \subsection{Bốn bước nâng cấp nhân vật}
 
@@ -112,7 +114,7 @@ Nhân vật Rocketbox có khuôn mặt và trang phục kiểu phương Tây, n�
 
 \begin{enumerate}
   \item Dán ảnh mặt thật lên một khối phẳng gắn vào đầu nhân vật.
-  \item Dựng mặt 3D từ một ảnh chụp bằng mô hình FaceScape.
+  \item Dựng mặt 3D từ một ảnh chụp bằng mô hình FaceScape~\cite{yang2020facescape}.
   \item Dựng nguyên đầu theo chuẩn lưới TU của FaceScape, có cả cổ, rồi gắn lên thân Rocketbox. Hình \ref{fig:3nguoi} là ví dụ ở bước này.
   \item Dựng toàn thân người thật từ video điện thoại, có gắn xương (rigging) và chuyển động đi bộ. Đây là Digital Twin, trình bày ở Chương \ref{ch:twin}.
 \end{enumerate}

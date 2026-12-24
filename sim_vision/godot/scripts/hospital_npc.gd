@@ -65,6 +65,8 @@ var _home_pos: Vector3 = Vector3.ZERO
 var _home_yaw: float = 0.0
 var _home_seat_pos: Vector3 = Vector3.ZERO
 var _home_seat_yaw: float = 0.0
+var _has_seat: bool = false
+var _escort_finished: bool = false
 var _anchor_pos: Vector3 = Vector3.ZERO
 var _is_pardoning: bool = false
 var _pardon_target: Vector3 = Vector3.ZERO
@@ -79,6 +81,7 @@ var _moving: bool = false
 
 
 func _ready() -> void:
+	_has_seat = is_seated
 	_home_pos = global_position
 	_home_seat_pos = global_position
 	_anchor_pos = global_position
@@ -240,7 +243,7 @@ func set_state(new_state: State) -> void:
 					global_position = waypoints[1]
 					_anchor_pos = waypoints[1]
 				else:
-					var fwd: Vector3 = -global_transform.basis.z.normalized()
+					var fwd: Vector3 = global_transform.basis.z.normalized()
 					global_position = global_position + fwd * _free_distance(fwd, 0.9)
 					_anchor_pos = global_position
 			is_seated = false
@@ -262,8 +265,8 @@ func get_interaction_position() -> Vector3:
 func escort_step_towards(target: Vector3, max_step: float, delta: float) -> void:
 	if current_state != State.ESCORTED or is_seated:
 		if is_seated:
-			var fwd: Vector3 = -global_transform.basis.z.normalized()
-			global_position = global_position + fwd * _free_distance(fwd, 0.6)
+			var fwd: Vector3 = global_transform.basis.z.normalized()
+			global_position = global_position + fwd * _free_distance(fwd, 0.9)
 			_anchor_pos = global_position
 		set_state(State.ESCORTED)
 	var model := get_node_or_null(^"Model") as Node3D
@@ -303,6 +306,8 @@ func escort_stop() -> void:
 
 
 func end_escort() -> void:
+	_escort_finished = true
+	_has_seat = false
 	set_state(State.STANDING)
 	_anchor_pos = global_position
 	velocity = Vector3.ZERO
@@ -372,12 +377,16 @@ func _physics_process(delta: float) -> void:
 				return
 			State.STANDING:
 				velocity = Vector3.ZERO
+				if _escort_finished:
+					return
 				_state_timer -= delta
 				if _state_timer <= 0.0:
 					if waypoints.size() >= 2:
 						set_state(State.WALKING)
-					else:
+					elif _has_seat and Human.flat_distance(global_position, _home_seat_pos) <= 0.6:
 						set_state(State.SITTING)
+					else:
+						_state_timer = randf_range(stand_duration_range.x, stand_duration_range.y)
 				return
 			State.WALKING:
 				if waypoints.is_empty():
@@ -387,11 +396,16 @@ func _physics_process(delta: float) -> void:
 				if Human.flat_distance(global_position, target) <= ARRIVE_TOL:
 					_wp_index += 1
 					if _wp_index >= waypoints.size():
-						# Đã đi hết vòng tuần và quay về ghế ngồi
-						global_position = _home_seat_pos
-						rotation.y = _home_seat_yaw
-						velocity = Vector3.ZERO
-						set_state(State.SITTING)
+						if _has_seat:
+							# Đã đi hết vòng tuần và quay về ghế ngồi
+							global_position = _home_seat_pos
+							rotation.y = _home_seat_yaw
+							velocity = Vector3.ZERO
+							set_state(State.SITTING)
+						else:
+							_wp_index = 0
+							velocity = Vector3.ZERO
+							set_state(State.STANDING)
 						return
 					target = waypoints[_wp_index]
 				_move_step_towards(target, walk_speed * delta, delta)
@@ -519,7 +533,8 @@ static func should_pardon(npc_pos: Vector3, robot: Node3D) -> bool:
 
 static func pick_clear_pardon_target(npc: Node3D, anchor: Vector3, robot: Node3D) -> Variant:
 	var fwd: Vector3 = -robot.global_transform.basis.z
-	var space: PhysicsDirectSpaceState3D = npc.get_world_3d().direct_space_state
+	var world: World3D = npc.get_world_3d() if npc.is_inside_tree() else null
+	var space: PhysicsDirectSpaceState3D = world.direct_space_state if world != null else null
 	var exclude: Array[RID] = []
 	for body: Node in [npc, robot]:
 		if body is CollisionObject3D:
@@ -608,7 +623,7 @@ static func compute_pardon_target(npc_pos: Vector3, robot_pos: Vector3, robot_fw
 	if flip:
 		side_sign = -side_sign
 	var offset: Vector2 = perp * (side_sign * lane_clear - lateral)
-	var x_base: float = 50.0 if npc_pos.x >= 25.0 else 0.0
+	var x_base: float = roundf(maxf(npc_pos.x, 0.0) / 50.0) * 50.0
 	return Vector3(
 		clampf(npc_pos.x + offset.x, x_base - 11.4, x_base + 11.4),
 		npc_pos.y,

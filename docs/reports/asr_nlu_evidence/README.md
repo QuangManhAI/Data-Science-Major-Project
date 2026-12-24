@@ -11,6 +11,8 @@
 
 ---
 
+[STATUS: ACTIVE]
+
 ## 0. Artifact công khai (Hugging Face, của Vương)
 
 | Loại | ID | Ghi chú |

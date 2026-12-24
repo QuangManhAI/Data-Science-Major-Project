@@ -1,5 +1,7 @@
 # Kế hoạch & Danh mục Prompt: Hiểu câu hỏi (PhoBERT-base-v2) & Robot trả lời bằng giọng nói (VieNeu-TTS v3 Turbo)
 
+[STATUS: ARCHIVED]
+
 Tài liệu này theo đúng nguyên tắc và cấu trúc của `docs/lesson_2.md`, nối tiếp `godot_robot_yolo_prompt.md` (G1–G10) và `godot_npc_stt_prompt.md` (G11–G17):
 - **Phân rã chức năng (Decomposition)**: Mỗi tính năng là 1 module Python hoặc 1 script Godot, đơn nhiệm.
 - **Quy trình chuẩn**: `Yêu cầu ➔ Đặc tả (Input/Output/Edge case) ➔ Pseudocode (Hợp đồng) ➔ Prompt có cấu trúc ➔ Kiểm chứng (Test, Verification)`.

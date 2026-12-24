@@ -54,6 +54,7 @@ from src.utils.checkpoint_utils import seed_everything  # noqa: E402
 CKPT_PREFIX = "PPOHospital-EngageV3-Godot"
 YOLO_PORT0 = 8781
 DEFAULT_INIT = REPO_ROOT / "experiments" / "checkpoints" / "PPOHospital-EngageV3_best.pt"
+DEFAULT_YOLO_MODEL = REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n_hospital_robot_best_map92.6.pt"
 
 
 class Fragment:
@@ -136,15 +137,23 @@ class GodotTrainer:
         self.metrics_f = (self.run_dir / "metrics.jsonl").open("a", encoding="utf-8")
 
     # ------------------------------------------------------------------ utils
+    @staticmethod
+    def _fsync_file(fh) -> None:
+        fh.flush()
+        try:
+            os.fsync(fh.fileno())
+        except OSError:
+            pass
+
     def log(self, msg: str) -> None:
         line = f"[{dt.datetime.now():%H:%M:%S}] {msg}"
         print(line, flush=True)
         self.log_f.write(line + "\n")
-        self.log_f.flush()
+        self._fsync_file(self.log_f)
 
     def metric(self, row: dict) -> None:
         self.metrics_f.write(json.dumps(row, ensure_ascii=False) + "\n")
-        self.metrics_f.flush()
+        self._fsync_file(self.metrics_f)
 
     def save(self, name: str, extra: dict) -> None:
         torch.save({"episode": len(self.train_summaries), "updates": self.updates, "steps": self.total_steps,
@@ -372,15 +381,17 @@ def yolo_port(args: argparse.Namespace, i: int, kind: str) -> int:
     return YOLO_PORT0 + i + (args.envs if kind == "eval" else 0)
 
 
-YOLO_CANDIDATES = (
-    REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n_hospital_robot_best_map92.6.pt",
-    REPO_ROOT / "models" / "sim_ref" / "sim_v6.pt",
-)
-
-
 def launch_yolo(port: int, log_dir: Path, model_path: str = "") -> subprocess.Popen:
-    cands = ([Path(model_path).expanduser()] if model_path else []) + list(YOLO_CANDIDATES)
-    model = next((c for c in cands if c.is_file()), None)
+    if model_path:
+        mp = Path(model_path)
+        if not mp.is_absolute() and not mp.is_file():
+            mp = REPO_ROOT / model_path
+        if not mp.is_file():
+            raise FileNotFoundError(f"YOLO model not found: {model_path} (resolved: {mp})")
+        model = mp
+    else:
+        # sim_ref/sim_v6.pt: cùng trọng số v6, dùng khi chưa tải thư mục models/yolo26n_hospital_robot_v6_best
+        model = next((c for c in (DEFAULT_YOLO_MODEL, REPO_ROOT / "models" / "sim_ref" / "sim_v6.pt") if c.is_file()), None)
     cmd = [_python_bin(), "yolo_server.py", "--port", str(port)]
     if model is not None:
         cmd += ["--model", str(model)]
@@ -521,7 +532,7 @@ def main() -> None:
     p.add_argument("--max-restarts", type=int, default=8, help="Max crash respawns per Godot worker")
     p.add_argument("--room-scene", default="", help="Optional Godot room scene path (e.g. res://scenes/room_test.tscn)")
     p.add_argument("--layout", default="", help="Optional hospital_layout JSON path (e.g. src/training/hospital_layout_test.json)")
-    p.add_argument("--yolo-model", default="", help="trọng số YOLO sim (mặc định: v6)")
+    p.add_argument("--yolo-model", default="", help="Optional YOLO .pt weights path for yolo_server.py")
     p.add_argument("--twins-only", action="store_true", help="chỉ giữ bệnh nhân digital twin (gỡ bệnh nhân Rocketbox)")
     p.add_argument("--depth-legacy", action="store_true", help="depth cũ: chỉ lát LiDAR 0,35 m (đối chứng)")
     p.add_argument("--out", default=str(REPO_ROOT / "experiments" / "train"))

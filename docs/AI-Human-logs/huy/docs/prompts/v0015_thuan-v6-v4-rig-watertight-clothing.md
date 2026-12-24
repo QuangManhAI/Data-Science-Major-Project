@@ -6,6 +6,8 @@
 
 ---
 
+[STATUS: COMPLETED]
+
 ## 1. Tiếp nhận Phản hồi Kỹ sư & Chẩn đoán Sai sót ở `v5.1`
 
 Sau khi Kỹ sư chạy render thử bản trung gian `v5.1` trên RealVNC và phản hồi trực tiếp:

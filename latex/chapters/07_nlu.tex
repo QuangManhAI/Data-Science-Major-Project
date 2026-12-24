@@ -26,7 +26,7 @@ Intent cấp cứu được xử lý đặc biệt. Trước khi gọi mô hình
 
 \begin{enumerate}
   \item Rule-based G14: khớp từ khóa và mẫu câu, rất nhanh, khoảng 0,8 ms. Luật được viết từ chính các câu kịch bản.
-  \item PhoBERT G19 do Mạnh huấn luyện: PhoBERT-base-v2 fine-tune trên câu synthetic từ template, word segmentation bằng VnCoreNLP, confidence threshold 0,6.
+  \item PhoBERT G19 do Mạnh huấn luyện: PhoBERT-base-v2~\cite{nguyen2020phobert} fine-tune trên câu synthetic từ template, word segmentation bằng VnCoreNLP, confidence threshold 0,6.
   \item PhoBERT NLU v2 do Vương huấn luyện: PhoBERT-base-v2 fine-tune trên hybrid dataset gồm câu nói thật và câu template, word segmentation bằng underthesea, threshold 0,35.
 \end{enumerate}
 
@@ -135,11 +135,36 @@ Bottleneck nằm ở ASR, không phải ở PhoBERT. Khi đầu vào sạch hơn
 
 Khi đã có Gold set gồm câu nói thật được relabel, Vương train một mô hình mới trên 1.504 mẫu lai: câu nói thật của Gold set, câu template, và 125 câu out-of-scope gán nhãn unknown. Các câu template gần trùng với val set hay test set, khoảng cách Levenshtein chuẩn hóa từ 0,90 trở lên, bị loại. Lớp nhiều nhất là hỏi phòng với 339 mẫu, lớp ít nhất có 23 mẫu, nên loss function dùng class weights từ 0,22 tới 3,27. Câu được word segmentation bằng underthesea, thư viện thuần Python, để chạy được trên mọi máy mà không cần Java.
 
-Hyperparameters được tune bằng Optuna qua 10 trials trên GPU T4 của Colab. Cả bốn cấu hình tốt nhất đều dùng batch size 16 và learning rate từ $2{,}68\cdot10^{-5}$ trở lên. Confidence threshold để fallback sang unknown được sweep từ 0,30 tới 0,90 trên val set, threshold 0,35 cho macro-F1 cao nhất là 95,22\%.
+Hyperparameters được tune bằng Optuna~\cite{akiba2019optuna} qua 10 trials trên GPU T4 của Colab. Cả bốn cấu hình tốt nhất đều dùng batch size 16 và learning rate từ $2{,}68\cdot10^{-5}$ trở lên. Confidence threshold để fallback sang unknown được sweep từ 0,30 tới 0,90 trên val set, threshold 0,35 cho macro-F1 cao nhất là 95,22\%. Hình \ref{fig:nlu2-flow} minh họa kiến trúc và lộ trình huấn luyện đầy đủ của PhoBERT NLU v2.
+
+\hinhdoc{nlu/flow_nlu_v2_pipeline.jpg}{0.78}{Kiến trúc và lộ trình huấn luyện PhoBERT NLU v2 (20 intent, 10 trials Optuna và hiệu chỉnh ngưỡng unknown).}{fig:nlu2-flow}
 
 \hinh{nlu/01_intent_distribution_gold_and_seed.png}{0.95}{Phân bố intent trong Gold set và trong câu template.}{fig:nlu2-dist}
 
 \hinh{nlu/01_optuna_10trials_and_batch_effect.png}{0.95}{Mười trials Optuna và ảnh hưởng của batch size.}{fig:nlu2-optuna}
+
+\subsection{Tổng quan dữ liệu NLU theo 3 góc nhìn}
+
+Bảng~\ref{tab:nlu-lens1} và Hình~\ref{fig:nlu-3lens} trình bày kết quả kiểm toán 3 góc nhìn trên bảng câu phiên âm ASR thực tế \code{gold\_asr\_v2\_transcripts.csv} (phục vụ huấn luyện lai và đánh giá đa mức nhiễu) cùng tập mẫu hạt giống \code{seed.csv}.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Tổng quan cấu trúc dữ liệu (Lens 1: Global Topology) của khối NLU.}
+\label{tab:nlu-lens1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X c c c c}
+\toprule
+Nguồn dữ liệu & Kích thước (\code{shape}) & Số intent / Điều kiện & Dung lượng & Null cốt lõi \\
+\midrule
+\makecell[l]{\code{gold\_asr\_v2\_}\\\code{transcripts.csv}} & \makecell[c]{$3.462 \times 9$ (gốc)\\$\times 16$ (sau dẫn xuất)} & \makecell[c]{19 (clean / 10\\20 / 5~dB)} & 802,1~KB (gốc) & 0 \\
+\code{seed.csv} (mẫu hạt giống) & $152 \times 4$ & 20 (gồm \code{unknown}) & 13,3~KB & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\hinh{nlu/nlu_3lens_data_overview.png}{0.96}{Phân tích dữ liệu khối NLU theo 3 góc nhìn: phân bố mất cân bằng 19 intent ở mức \code{clean\_1m}, phân phối độ dài câu GT (\code{gt\_words}), tương quan Spearman đặc trưng NLU với nhiễu ASR, và Mutual Information dự báo nhãn intent.}{fig:nlu-3lens}
+
+Trên \code{clean\_1m} ($N=1.466$), các lớp intent có độ mất cân bằng $11{,}04\times$ (lớn nhất 254 mẫu, nhỏ nhất 23 mẫu; trung bình 77,2, trung vị 74,0, $\text{skew}=+1{,}86$, $\text{kurt}=+2{,}91$), củng cố trực tiếp lý do dùng trọng số lớp nghịch đảo khi tối ưu hóa. Độ dài câu ground-truth có trung bình 8,51 từ (trung vị 8,00, $\text{skew}=+0{,}60$), trong khi tỉ lệ lỗi từ ASR ở mức \code{babble\_10dB\_2m} lệch phải cực mạnh (trung bình 9,80\%, trung vị 0,00\%, $\text{skew}=+3{,}11$, $\text{kurt}=+11{,}84$) do phần lớn câu vẫn nhận dạng đúng nhưng xuất hiện đuôi nhiễu dài. Xét Lens~3, độ dài ký tự GT ($\text{MI}=1{,}561$) và số từ GT ($0{,}761$) mang tín hiệu phân biệt cấu trúc mạnh nhất với nhãn intent, giảm nhẹ xuống $0{,}648$ khi chỉ dựa trên số từ đầu ra ASR bị nhiễu.
 
 \subsection{Kết quả trên Gold set}
 
@@ -172,13 +197,59 @@ Trong Bảng \ref{tab:nlu-gold}, PhoBERT G19 được chạy trên văn bản ch
 
 Hai phép đo, của Mạnh trên pilot grid và của Vương trên Gold set, đều cho cùng thứ hạng: khi dùng LoRA v2, PhoBERT G19 hơn rule-based. Số tuyệt đối trên Gold set thấp hơn vì Gold set có câu nói tự nhiên của 23 người, trong khi pilot grid chỉ có câu đọc của một người.
 
+\section{PhoBERT NLU v3.1 cho đầu vào Gipformer và triển khai ONNX INT8}
+\label{sec:nlu-v3}
+
+Khi chuyển engine STT sang \code{Gipformer-1.5-Hospital v2 INT8}, bản \code{PhoBERT NLU v2} cũ vẫn chịu lệch phân bố lỗi giữa Whisper và Zipformer RNN-T, đồng thời khả năng từ chối câu ngoài phạm vi (OOD \code{unknown}) mới đạt 52,38\%. Nhóm tinh chỉnh thế hệ \textbf{PhoBERT NLU v3.1} trên Colab GPU (\path{notebooks/08_phobert_nlu_v3_gipformer_colab.ipynb}) khớp đúng phân bố lỗi thực tế của Gipformer theo quy trình ba chốt chống rò rỉ dữ liệu (\code{Gate \#1--\#3}):
+
+\begin{enumerate}
+  \item \textbf{Cách ly người nói và \code{sample\_id} (Gate \#1):} Tuyệt đối 0 giao nhau giữa Train (13 người / 946 mẫu), Val (5 / 255) và Test (5 / 265); pool babble của split nào chỉ trộn từ người nói trong chính split đó.
+  \item \textbf{Lọc trùng template và OOD (Gate \#2):} Mọi mẫu tổng hợp Tier-1 bị lọc \code{Levenshtein < 0,90} trước cả Val và Test GT; tập OOD \code{unknown} tách riêng cho Train / Val / Test.
+  \item \textbf{Giải mã lỗi thực tế có kiểm soát (Gate \#3):} Tier-2 chỉ giải mã Train dưới nhiễu mạnh hơn (\code{15/10/7 dB + Child Pitch-Shift}) bằng cả Gipformer-v2 INT8 lẫn Base, trích tối đa 60 mảnh nát 5~dB không chứa từ khóa về \code{unknown}.
+\end{enumerate}
+
+So với v3.0, bản \textbf{v3.1} bổ sung đầy đủ 946 câu sạch thực tế của tập Train (\code{train\_real\_clean}, kèm biến thể rớt tiền tố $p=0{,}15$), đồng bộ tách từ bằng \code{underthesea} đúng hệt runtime \path{sim_vision/python/nlu/segment.py}, và khóa dải quét ngưỡng tin cậy ở $[0{,}30; 0{,}65]$ với ràng buộc sụt giảm độ chính xác Val Clean $\le 0{,}4\%$. Tối ưu 12 trials Optuna với hàm loss \emph{Weighted CE + Clean-Gipformer R-Drop KL Consistency}~\cite{liang2021rdrop} và cổng cứng \textbf{7/7 \code{cap\_cuu}} chọn trial \#0 (Composite Val F1 = \textbf{0,9263}, \code{lr} = $3{,}47\cdot10^{-5}$, \code{rdrop\_alpha} = 0,16, \code{t2\_ratio} = 0,40, \code{label\_smoothing} = 0,068). Temperature Scaling~\cite{guo2017calibration} đạt $T = 0{,}7415$ và ngưỡng tin cậy tối ưu giảm từ 0,85 (v3.0) về \textbf{0,50}, nâng \code{val\_macro\_f1\_with\_threshold} lên \textbf{0,9460} mà vẫn giữ 7/7 \code{cap\_cuu}. Hình \ref{fig:nlu3-flow} tóm tắt thiết kế dữ liệu 3 tầng khớp lỗi Gipformer và quy trình huấn luyện PhoBERT NLU v3/v3.1.
+
+\hinhdoc{nlu/flow_nlu_v3_3tier_gipformer.jpg}{0.78}{Thiết kế dữ liệu 3 tầng chống rò rỉ khớp phân bố lỗi Gipformer-1.5-Hospital v2 và quy trình huấn luyện PhoBERT NLU v3/v3.1.}{fig:nlu3-flow}
+
+\hinh{nlu/03_threshold_calibration.png}{0.95}{Đường cong hiệu chỉnh Temperature Scaling ($T = 0{,}7415$) và quét ngưỡng OOD (\code{conf\_threshold = 0,50}) của PhoBERT NLU v3.1.}{fig:nlu3-thr}
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Đối chiếu 4 chiều STT + NLU trên Held-Out Gold Test ($N=265 \times 5$ tầng, Accuracy / Macro-F1).}
+\label{tab:nlu-v3-4way}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X c c c c}
+\toprule
+Tầng đầu vào & \makecell{PhoASR v2\\+ v2} & \makecell{Gip-INT8\\+ v2} & \makecell{Gip-INT8\\+ v3} & \makecell{\textbf{Gip-INT8}\\\textbf{+ v3.1}} \\
+\midrule
+\code{gt\_clean} (WER 0\%) & \textbf{99,25\%} / \textbf{99,35\%} & \textbf{99,25\%} / \textbf{99,35\%} & 98,11\% / 99,07\% & 98,87\% / 99,33\% \\
+\code{clean\_1m} & \textbf{98,87\%} / \textbf{98,91\%} & 97,36\% / 97,11\% & 97,36\% / 97,82\% & 97,36\% / 97,43\% \\
+\code{babble\_20dB\_1m} & \textbf{98,49\%} / \textbf{98,42\%} & 97,36\% / 97,29\% & 97,36\% / 97,57\% & 97,74\% / 97,59\% \\
+\code{babble\_10dB\_2m} & 93,21\% / 93,24\% & \textbf{98,11\%} / 97,72\% & 96,98\% / 97,51\% & 97,74\% / \textbf{97,86\%} \\
+\code{babble\_5dB\_3m} & 36,23\% / 35,53\% & 44,53\% / 42,92\% & 45,66\% / 44,12\% & \textbf{46,04\%} / \textbf{45,49\%} \\
+\midrule
+\code{cap\_cuu} @ 10~dB & 88,9\% & — & — & \textbf{100,0\%} \\
+OOD \code{unknown} recall & 52,38\% & 52,38\% & \textbf{71,43\%} & \textbf{71,43\%} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trên Gold Test, \code{Gipformer INT8 + PhoBERT v3.1} vượt \code{PhoASR + v2} \textbf{+4,53~pp Acc / +4,62~pp F1} tại \code{babble\_10dB\_2m} (đạt 100\% \code{cap\_cuu}), \textbf{+9,81~pp Acc} tại \code{babble\_5dB\_3m} (tăng từ chối an toàn các mảnh nát từ 0,38\% lên 10,19\%), và \textbf{+19,05~pp} trên tập OOD độc lập. Trên kiểm định chéo \textbf{5-fold speaker-grouped CV} (18 người nói ngoài Test, 1.201 mẫu), bộ đôi đạt \textbf{99,58\% $\pm$ 0,45\%} trên Clean 1~m và \textbf{99,18\% $\pm$ 1,23\%} trên \code{babble\_10dB\_2m} (\textbf{+5,15~pp}, độ lệch chuẩn giảm 2,1 lần so với \code{PhoASR + v2} 94,03\% $\pm$ 2,57\%).
+
+\hinh{nlu/06_four_way_gold_test_comparison.png}{0.95}{So sánh 4 chiều STT + NLU trên Held-Out Gold Test ($N=265$).}{fig:nlu3-4way}
+
+Về triển khai cạnh, mô hình được lượng tử hóa sang \code{onnx/model.int8.onnx} (\textbf{129,56~MiB}) và phát hành công khai tại \code{TDV/PhoBERT-base-v2-hospital-nlu-v3}. Tổng dung lượng toàn chuỗi \textbf{STT + NLU chỉ khoảng 201,3~MiB} (71,77~MB Gipformer INT8 + 129,56~MiB PhoBERT INT8), chạy hoàn toàn trên CPU với \textbf{0~MB VRAM} — nhẹ hơn khoảng 5 lần so với stack \code{PhoASR + PhoBERT v2} ($\sim$1,02~GB / $\sim$1,6~GB VRAM). Trong \path{sim_vision/python/nlu/config.py} và \path{phobert_intent.py} (commit \code{14863a2}), hệ thống ưu tiên tự động nạp bản \code{v3 ONNX INT8} trước bản v2 và bản legacy.
+
+\hinh{nlu/07_cv_ood_footprint.png}{0.95}{Tổng hợp 5-fold speaker CV, khả năng từ chối OOD unknown và dung lượng triển khai cạnh của chuỗi Gipformer INT8 + PhoBERT v3.1 ONNX.}{fig:nlu3-cv-ood}
+
 \section{End-to-end với robot}
 
-Ghép LoRA v2, NLU v2 và dialogue policy, so cặp action và target với nhãn Gold trên 265 câu:
+Trên mốc trước đó (\code{LoRA v2 + NLU v2 + dialogue policy} trên RTX~4060), so cặp action và target với nhãn Gold trên 265 câu cho kết quả:
 
 \begin{table}[H]
 \centering\small
-\caption{Độ chính xác của cặp action và target, cùng end-to-end latency trên RTX 4060.}
+\caption{Độ chính xác của cặp action và target, cùng end-to-end latency của mốc PhoASR LoRA v2 + NLU v2 trên RTX 4060.}
 \label{tab:e2e}
 \begin{tabular}{l c c}
 \toprule
@@ -192,10 +263,10 @@ Babble 10 dB, 2 m & 93,21\% & 672 ms \\
 \end{tabular}
 \end{table}
 
-Bản thân PhoBERT chỉ mất 9 tới 31 ms. Tổng end-to-end latency từ 455 tới 672 ms, thấp hơn nhiều so với 1.212 ms của lần chạy end-to-end ban đầu. Tuy nhiên hai lần đo dùng hardware khác nhau, Apple MPS và RTX 4060, nên chỉ nên so trên cùng một máy.
+Bản thân PhoBERT chỉ mất 9 tới 31 ms. Tổng end-to-end latency từ 455 tới 672 ms, thấp hơn nhiều so với 1.212 ms của lần chạy end-to-end ban đầu (Apple MPS). Khi chuyển sang stack mặc định mới \code{Gipformer-1.5 INT8 + PhoBERT v3.1 ONNX} chạy CPU (0~MB VRAM), độ trễ STT giảm từ 292~ms xuống $\sim$62~ms P50 (nhanh hơn 4,7 lần so với GPU \code{PhoASR}), độ chính xác intent ở \code{babble\_10dB\_2m} tăng từ 93,21\% lên \textbf{97,74\%} (100\% \code{cap\_cuu}) và từ chối OOD tăng từ 52,38\% lên \textbf{71,43\%}, đồng thời giải phóng toàn bộ GPU VRAM cho \code{YOLO26} và Godot.
 
-\hinh{nlu/04_e2e_robot_policy_and_latency.png}{0.95}{Action accuracy và end-to-end latency theo điều kiện âm học.}{fig:e2e}
+\hinh{nlu/04_e2e_robot_policy_and_latency.png}{0.95}{Action accuracy và end-to-end latency theo điều kiện âm học (mốc LoRA v2 + NLU v2 trên RTX 4060).}{fig:e2e}
 
 \section{Hạn chế}
 
-Ở mức babble noise 5 dB cách 3 m, mọi phương án chỉ đạt khoảng 35\%, vì lỗi đã nằm ở ASR. Dữ liệu giọng trẻ em và người cao tuổi còn rất ít. Các phép đo dùng tiếng ồn mô phỏng, chưa có bộ thu âm thật bằng micro của robot trong bệnh viện.
+Trên toàn bộ 4 người lớn chưa thấy trong Gold Test (\textbf{240/240 = 100,0\%}), bộ đôi \code{Gipformer INT8 + PhoBERT v3.1} không mắc lỗi nào ở cả \code{gt\_clean}, \code{clean\_1m} lẫn \code{babble\_10dB\_2m}. Toàn bộ 6/6 lỗi còn lại ở \code{10dB\_2m} đều rơi vào giọng bé gái 10 tuổi \code{Phuong\_Uyen\_Nu\_10} và xuất phát từ lỗi giải mã âm học nặng của Gipformer-v2 (trần âm học). Ở mức cực nhiễu \code{babble\_5dB\_3m}, accuracy đã tăng lên 46,04\% (từ 36,23\%) nhưng vẫn chưa đủ để vận hành tự động không hỏi lại. Hướng cải thiện trực tiếp là huấn luyện lại \code{Gipformer v2.1} (giảm cường độ \code{pitch\_shift} tổng hợp) và bổ sung thu âm thật bằng micro robot trong bệnh viện.

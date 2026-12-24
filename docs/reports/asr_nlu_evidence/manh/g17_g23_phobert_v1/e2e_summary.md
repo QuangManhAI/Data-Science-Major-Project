@@ -1,5 +1,7 @@
 # Batch đầu cuối: STT ➔ NLU PhoBERT ➔ policy ➔ TTS (G23)
 
+[STATUS: ARCHIVED]
+
 Nguồn: `logs/dialogue_batch_20261022_012217.csv`. STT server chạy `--nlu phobert`; TTS server VieNeu v3 Turbo (cache sinh sẵn).
 
 > **Hạn chế:** chỉ giọng A (nam, 20 tuổi); mỗi episode dừng ở lượt trả lời đầu tiên nên nhánh clarify (người bệnh nói lại) không chạy trong batch, chỉ được kiểm bằng test GUT.

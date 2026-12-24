@@ -115,7 +115,7 @@ Tiến gần đích, mỗi mét & $+0{,}2$ & Mỗi time step & $-0{,}005$ \\
 
 Giai đoạn một chạy trong một simulator Python hai chiều, \code{hospital\_env\_engage\_v3.py}, nhanh hơn Godot từ 10 tới 50 lần. Ở đây RL policy học các nhiệm vụ dài như ca làm việc 700 giây trên ba tầng. Các kỹ năng hiếm được luyện riêng bằng skill drills: người tự đi tới bắt chuyện, đi qua cửa hẹp có đông người, bệnh nhân dừng lại từ 5 tới 18 giây, quay lại tìm bệnh nhân. Một teacher controller viết tay đóng vai hướng dẫn trong các ca đầu, trọng số imitation theo teacher giảm dần từ 0,5 về 0 sau 300 ca.
 
-Giai đoạn hai fine-tune trực tiếp trong Godot qua \code{train\_godot\_v3.py}. Môi trường Python không có thị sai camera, ma sát va chạm của 3D mesh, latency nén ảnh hay những lần YOLO, YuNet, OSNet bỏ sót. Godot có tất cả những thứ đó. Nhờ \code{SimClock}, policy được huấn luyện bằng PPO thật trên toàn bộ hệ thống đang chạy.
+Giai đoạn hai fine-tune trực tiếp trong Godot qua \code{train\_godot\_v3.py}. Môi trường Python không có thị sai camera, ma sát va chạm của 3D mesh, latency nén ảnh hay những lần YOLO, YuNet, OSNet bỏ sót. Godot có tất cả những thứ đó. Nhờ \code{SimClock}, policy được huấn luyện bằng PPO~\cite{schulman2017ppo} thật trên toàn bộ hệ thống đang chạy.
 
 \begin{table}[H]
 \centering\small
@@ -126,7 +126,7 @@ Giai đoạn hai fine-tune trực tiếp trong Godot qua \code{train\_godot\_v3.
 Hyperparameter & Giai đoạn một, Python & Giai đoạn hai, Godot \\
 \midrule
 Optimizer, learning rate & AdamW, $3\cdot10^{-4}$ cosine decay & AdamW, $5\cdot10^{-5}$ cố định \\
-$\gamma$, $\lambda$ của GAE & 0,995 và 0,95 & 0,995 và 0,95 \\
+$\gamma$, $\lambda$ của GAE~\cite{schulman2016gae} & 0,995 và 0,95 & 0,995 và 0,95 \\
 Rollout size mỗi update & 8.192 & 4.096 \\
 Epoch, minibatch & 5, 512 & 4, 512 \\
 Clip ratio, entropy coef & 0,20 và 0,002 & 0,15 và 0,001 \\
@@ -135,6 +135,30 @@ Episode length, envs & 700 giây & 480 giây, 3 train env và 1 eval env \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\subsection{Tổng quan dữ liệu huấn luyện theo 3 góc nhìn (3-Lens EDA)}
+
+Để đánh giá cấu trúc đầu vào và hành vi phân bố của khối RL theo ba góc nhìn (\emph{Global Topology}, \emph{Univariate Distributions}, \emph{Multivariate Interactions}), nhóm kết hợp bộ đệm rollout lấy mẫu trực tiếp từ môi trường Python \code{HospitalEngageV3Env} ($N=4.096$ bước ngẫu nhiên) với toàn bộ nhật ký đánh giá ca chạy Godot đã lưu (\code{exp01\_all\_results.csv} và \code{metrics.jsonl}).
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Tổng quan cấu trúc dữ liệu (Lens 1: Global Topology) của khối RL.}
+\label{tab:rl-lens1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X c c c c}
+\toprule
+Nguồn dữ liệu & Kích thước (\code{shape}) & Kiểu / Đơn vị & Dung lượng & Null / NaN \\
+\midrule
+Rollout \code{obs} (\code{HospitalEngageV3Env}) & $4.096 \times 59$ & \code{float32} & 944,0~KB & 0 \\
+Rollout \code{action} (\code{HospitalEngageV3Env}) & $4.096 \times 4$ & \code{float32} & 64,0~KB & 0 \\
+Nhật ký ca đánh giá Godot & $66 \times 31$ & hỗn hợp ($n=59$ số) & 19,6~KB & 7 (cột cốt lõi) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\hinh{rl/rl_3lens_data_overview.png}{0.96}{Phân tích dữ liệu khối RL theo 3 góc nhìn: tỉ lệ phần tử khác 0 của vector 59 chiều, phân phối điểm ca và phần thưởng bước, cùng tương quan Spearman và Mutual Information với điểm tổng hợp \code{score}.}{fig:rl-3lens}
+
+Trên rollout ngẫu nhiên 4.096 bước, ba nhóm đặc trưng không gian luôn hoạt động ổn định (vật cản 49,8\%, con người 35,9\%, nhiệm vụ 20,3\% phần tử khác 0), trong khi hai nhóm giọng nói (47--52) và robot (53--58) bằng 0,0\% vì kịch bản lấy mẫu ngẫu nhiên không kích hoạt lượt hội thoại --- đây là độ thưa dự kiến ở chế độ chạy không đầu não. Ở Lens~2 và Lens~3 trên 59 ca đánh giá hợp lệ, \code{score} lệch trái rõ rệt (trung bình $-0{,}95$, trung vị $3{,}00$, độ lệch $\text{skew}=-2{,}26$, $\text{kurt}=6{,}08$) và \code{collisions} lệch phải mạnh ($\text{skew}=+5{,}86$, $\text{kurt}=38{,}19$) do một số ít ca kẹt góc. Các biến dẫn xuất trực tiếp như số người được giúp (\code{helped}, $\text{MI}=0{,}807$), tổng phần thưởng (\code{return}, $\text{MI}=0{,}793$) và đứng yên (\code{stagnation}, $\text{MI}=0{,}596$) chi phối mạnh nhất điểm \code{score}, xác nhận hàm thưởng khớp với mục tiêu dẫn đường.
 
 \section{Kết quả}
 

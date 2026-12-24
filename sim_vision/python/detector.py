@@ -27,6 +27,8 @@ def resolve_model_path(path: str | Path | None = None) -> str:
                 return str(cand)
         return str(p)
     candidates: list[Path] = [
+        _REPO_ROOT / "models" / "vision_three_detectors" / "real_T2b" / "T2b.pt",
+        _REPO_ROOT / "models" / "vision_three_detectors" / "tradeoff_M2" / "M2.pt",
         _THIS_DIR / "yolo26n_hospital_robot_best_map92.6.pt",
         _REPO_ROOT / "models" / "yolo26n_hospital_robot_v6_best" / "yolo26n_hospital_robot_best_map92.6.pt",
         _REPO_ROOT / "sim_vision" / "python" / "yolo26n_hospital_robot_best_map92.6.pt",
@@ -39,7 +41,7 @@ def resolve_model_path(path: str | Path | None = None) -> str:
     return str(candidates[0] if candidates else "")
 
 
-DEFAULT_YOLO_PATH = resolve_model_path("models/yolo26n_hospital_robot_v6_best/yolo26n_hospital_robot_best_map92.6.pt")
+DEFAULT_YOLO_PATH = resolve_model_path()
 FALLBACK_YOLO_PATH = resolve_model_path("sim_vision/python/yolo26n_hospital_robot_best_map92.6.pt")
 
 HOSPITAL_CLASSES: dict[int, str] = {

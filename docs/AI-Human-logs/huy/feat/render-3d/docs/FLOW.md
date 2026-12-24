@@ -5,6 +5,8 @@
 
 ---
 
+[STATUS: ACTIVE]
+
 ## 1. Môi trường thực thi & Điều kiện tiên quyết
 
 | Thành phần | Đường dẫn / Cấu hình chuẩn | Lưu ý kỹ thuật |

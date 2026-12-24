@@ -437,8 +437,8 @@ func _build_floor1(f2_path: String, f3_path: String) -> Node3D:
 	var p2_wps: Array[Vector3] = [Vector3(-6.0, 0, 3.0), Vector3(1.8, 0, 3.0), Vector3(1.8, 0, 8.8), Vector3(-6.0, 0, 8.8), Vector3(-6.0, 0, 3.0)]
 	_add_npc(furn, P_PAT_M05, "Patient_02", Vector3(1.8, 0, 3.2), 0.0, root, "patient", false, true, p2_wps)
 
-	_add_npc(furn, P_PAT_M03, "Patient_03", Vector3(-11.4, 0, 5.8), PI * 0.5, root, "patient", true, false)
-	_add_npc(furn, P_PAT_F09, "Patient_04", Vector3(-8.5, 0, 2.5), 0.0, root, "patient", true, false)
+	_add_npc(furn, P_PAT_M03, "Patient_03", Vector3(-12.2, 0, 5.55), PI * 0.5, root, "patient", true, false)
+	_add_npc(furn, P_PAT_F09, "Patient_04", Vector3(-8.25, 0, 1.8), 0.0, root, "patient", true, false)
 	_add_npc(furn, P_PAT_M14, "Patient_05", Vector3(-5.0, 0, 4.4), 0.5, root, "patient", false, false)
 	_add_npc(furn, P_PAT_F08, "Patient_06", Vector3(1.2, 0, 5.4), -0.4, root, "patient", false, false)
 	_add_npc(furn, P_PAT_M02, "Patient_07", Vector3(-2.8, 0, 2.2), 0.2, root, "patient", false, false)

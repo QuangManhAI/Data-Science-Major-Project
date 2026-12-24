@@ -1700,6 +1700,7 @@ func _start_thanks_turn(patient: CharacterBody3D) -> bool:
 ## Kết thúc nhiệm vụ dẫn đường: ở tầng trên ➔ tự về thang máy xuống sảnh; tầng 1 ➔ chọn bệnh nhân kế tiếp.
 func _finish_escort(cur_floor: int) -> void:
 	if cur_floor > 1:
+		var arrived_key: String = _rl_bridge.goal_key
 		print("[ESCORT_DEBUG] >>> Escort completed on Floor %d. Routing robot to return to Floor 1 via elevator..." % cur_floor)
 		_rl_bridge.goal_key = "tiep_don"
 		_rl_bridge.goal_position = room.get_room_waypoint("tiep_don") if room != null else Vector3.ZERO
@@ -1708,7 +1709,7 @@ func _finish_escort(cur_floor: int) -> void:
 		_returning_lobby = true
 		_task_elapsed_s = 0.0
 		_task_best_dist = -1.0
-		overlay.set_status("Đã dẫn bệnh nhân tới %s. Đang tự di chuyển về Thang máy Tầng %d để xuống Sảnh..." % [_rl_bridge.goal_key, cur_floor])
+		overlay.set_status("Đã dẫn bệnh nhân tới %s. Đang tự di chuyển về Thang máy Tầng %d để xuống Sảnh..." % [arrived_key, cur_floor])
 		return
 	reset_positions(true)
 
@@ -2419,15 +2420,22 @@ func _apply_face_paste() -> int:
 ## animation sẵn có) + đầu quét (npc_heads_scan) nối vào cổ thân. Dữ liệu sinh trắc học, gitignore ➔ thiếu file thì
 ## quay về dán mặt như cũ. Tắt bằng --no-twin.
 func _attach_twin(npc: Node3D, look: String) -> bool:
-	if not FileAccess.file_exists(NpcFace.BODIES_SCAN_DIR.path_join(look + ".json")) \
-			or not FileAccess.file_exists(NpcFace.HEADS_SCAN_DIR.path_join(look + ".json")):
+	var has_head: bool = FileAccess.file_exists(NpcFace.HEADS_SCAN_DIR.path_join(look + ".json"))
+	if not has_head:
 		return false
-	if NpcFace.attach_body_scan(npc, look) == null:
-		push_warning("[Twin] không gắn được thân quét cho %s" % look)
-		return false
+	var has_body: bool = FileAccess.file_exists(NpcFace.BODIES_SCAN_DIR.path_join(look + ".json"))
+	if has_body:
+		if NpcFace.attach_body_scan(npc, look) == null:
+			push_warning("[Twin] không gắn được thân quét cho %s" % look)
+			return false
+		if NpcFace.attach_3d(npc, look, NpcFace.HEADS_SCAN_DIR, true) == null:
+			push_warning("[Twin] không gắn được đầu quét cho %s" % look)
+		print("[Twin] %s ⇐ thân + đầu quét (digital twin)" % look)
+		return true
 	if NpcFace.attach_3d(npc, look, NpcFace.HEADS_SCAN_DIR, true) == null:
 		push_warning("[Twin] không gắn được đầu quét cho %s" % look)
-	print("[Twin] %s ⇐ thân + đầu quét (digital twin)" % look)
+		return false
+	print("[Twin] %s ⇐ đầu quét 3D trên thân chuẩn (head-only)" % look)
 	return true
 
 

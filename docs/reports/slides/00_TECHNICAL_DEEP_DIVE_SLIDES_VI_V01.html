@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robo-helper-in-Hospital V01 — Kiến trúc Kỹ thuật Chuyên sâu (13 Slides)</title>
+    <style>
+        :root {
+            --ground: #f7f6f2;
+            --plate: #ffffff;
+            --surface: #efede6;
+            --rule: #d9d6cc;
+            --rule-strong: #bdb8ab;
+            --ink: #15191c;
+            --ink-2: #3b444b;
+            --ink-3: #5d6770;
+            --accent: #0f766e;
+            --accent-tint: #e7f4f2;
+            --accent-ink: #0c544e;
+            --ok: #15803d;
+            --ok-tint: #eaf6ee;
+            --warn: #b45309;
+            --warn-tint: #fbf2e6;
+            --danger: #b91c1c;
+            --danger-tint: #fbeaea;
+            --blue: #1d4ed8;
+            --blue-tint: #eff6ff;
+            --radius: 8px;
+            --shadow-slide: 0 8px 30px rgba(21, 25, 28, 0.06);
+            --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --font-mono: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+        }
+
+        body.dark-mode {
+            --ground: #111417;
+            --plate: #181d22;
+            --surface: #1e242b;
+            --rule: #2d353e;
+            --rule-strong: #434f5c;
+            --ink: #e8ecef;
+            --ink-2: #b9c3cc;
+            --ink-3: #8c98a4;
+            --accent: #2dd4bf;
+            --accent-tint: #152b29;
+            --accent-ink: #99f6e4;
+            --ok: #34d399;
+            --ok-tint: #132920;
+            --warn: #fbbf24;
+            --warn-tint: #2b2213;
+            --danger: #f87171;
+            --danger-tint: #2d1819;
+            --blue: #60a5fa;
+            --blue-tint: #172554;
+            --shadow-slide: 0 12px 36px rgba(0, 0, 0, 0.35);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        ::selection { background-color: var(--accent-tint); color: var(--accent-ink); }
+
+        body {
+            font-family: var(--font-sans);
+            font-size: 15px;
+            line-height: 1.56;
+            color: var(--ink);
+            background-color: var(--ground);
+            font-variant-numeric: tabular-nums;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header.deck-bar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: var(--plate);
+            border-bottom: 1px solid var(--rule);
+        }
+        .deck-bar-inner {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .deck-brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+        .deck-title { font-weight: 700; font-size: 0.96rem; color: var(--ink); }
+        .deck-sub { font-size: 0.82rem; color: var(--ink-3); }
+        .deck-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .slide-counter {
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--accent-tint);
+            padding: 5px 10px;
+            border-radius: 5px;
+            margin-right: 4px;
+        }
+        .ctrl-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface);
+            color: var(--ink);
+            border: 1px solid var(--rule);
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .ctrl-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+        .ctrl-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+        .ctrl-btn.is-active { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-ink); }
+
+        .progress-track { width: 100%; height: 3px; background: var(--surface); }
+        .progress-fill { height: 100%; width: 7%; background: var(--accent); transition: width 0.2s ease; }
+
+        nav.dot-strip {
+            max-width: 1260px;
+            width: 100%;
+            margin: 12px auto 0;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .dot-btn {
+            border: 1px solid var(--rule);
+            background: var(--plate);
+            color: var(--ink-3);
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .dot-btn:hover { border-color: var(--accent); color: var(--ink); }
+        .dot-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+        body.dark-mode .dot-btn.active { color: #111417; }
+
+        main.deck-stage {
+            max-width: 1260px;
+            width: 100%;
+            margin: 14px auto 40px;
+            padding: 0 24px;
+            flex: 1;
+        }
+
+        section.slide-card {
+            display: none;
+            background: var(--plate);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-slide);
+            padding: 32px 38px 28px;
+            min-height: 640px;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+        section.slide-card.active { display: flex; }
+
+        body.all-slides-mode nav.dot-strip { display: none; }
+        body.all-slides-mode main.deck-stage { display: flex; flex-direction: column; gap: 28px; }
+        body.all-slides-mode section.slide-card { display: flex; }
+
+        .slide-top {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+            border-bottom: 1px solid var(--rule);
+            padding-bottom: 12px;
+        }
+        .slide-kicker {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .slide-num-badge { font-family: var(--font-mono); font-size: 13px; color: var(--ink-3); font-weight: 600; }
+
+        h1.hero-title { font-size: 2.08rem; line-height: 1.18; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); margin-top: 8px; }
+        h2.slide-h2 { font-size: 1.56rem; line-height: 1.24; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); margin-top: 4px; }
+        .lead { font-size: 0.98rem; color: var(--ink-2); margin-top: 8px; }
+
+        code {
+            font-family: var(--font-mono);
+            font-size: 0.85em;
+            background: var(--surface);
+            border: 1px solid var(--rule);
+            padding: 1px 5px;
+            border-radius: 4px;
+            color: var(--accent-ink);
+        }
+
+        .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+        .split-60-40 { display: grid; grid-template-columns: 1.32fr 0.95fr; gap: 22px; align-items: center; }
+        .split-40-60 { display: grid; grid-template-columns: 0.95fr 1.32fr; gap: 22px; align-items: center; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+
+        .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .kpi-box {
+            background: var(--surface);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            padding: 12px 14px;
+        }
+        .kpi-val { font-size: 1.42rem; font-weight: 800; color: var(--accent); line-height: 1.15; font-family: var(--font-mono); }
+        .kpi-lbl { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-top: 4px; }
+        .kpi-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+
+        .info-card {
+            background: var(--surface);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+        }
+        .info-card.accent-card { border-left: 4px solid var(--accent); background: var(--accent-tint); }
+        .info-card.ok-card { border-left: 4px solid var(--ok); background: var(--ok-tint); }
+        .info-card.warn-card { border-left: 4px solid var(--warn); background: var(--warn-tint); }
+        .info-card.danger-card { border-left: 4px solid var(--danger); background: var(--danger-tint); }
+
+        .card-step { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+        .card-title { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 4px 0 6px; }
+        .card-text { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+
+        .clean-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+        .clean-list li { position: relative; padding-left: 16px; font-size: 13.5px; color: var(--ink-2); line-height: 1.48; }
+        .clean-list li::before { content: ""; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+        .clean-list li strong { color: var(--ink); }
+
+        .table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--plate); }
+        table { width: 100%; border-collapse: collapse; font-size: 12.6px; }
+        th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+        th { background: var(--surface); font-weight: 700; color: var(--ink); font-size: 11.8px; text-transform: uppercase; letter-spacing: 0.03em; }
+        tr:last-child td { border-bottom: none; }
+        td.num, th.num { text-align: right; font-family: var(--font-mono); }
+
+        .pill {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: var(--accent-tint);
+            color: var(--accent-ink);
+            border: 1px solid var(--rule);
+        }
+        .pill.ok { background: var(--ok-tint); color: var(--ok); }
+        .pill.warn { background: var(--warn-tint); color: var(--warn); }
+        .pill.danger { background: var(--danger-tint); color: var(--danger); }
+
+        .media-frame {
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            background: var(--surface);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .media-frame img {
+            width: 100%;
+            height: auto;
+            display: block;
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+        }
+        .media-frame img:hover { transform: scale(1.01); }
+        .media-cap {
+            padding: 8px 12px;
+            font-size: 12px;
+            color: var(--ink-2);
+            border-top: 1px solid var(--rule);
+            background: var(--plate);
+        }
+
+        .svg-wrap {
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            background: var(--plate);
+            padding: 10px 12px;
+            overflow-x: auto;
+        }
+        .svg-wrap svg { width: 100%; height: auto; display: block; }
+        .svg-wrap text { font-family: var(--font-sans); fill: var(--ink); }
+        .svg-wrap .mono { font-family: var(--font-mono); }
+
+        .formula-box {
+            font-family: var(--font-mono);
+            font-size: 12.2px;
+            background: var(--surface);
+            border: 1px solid var(--rule);
+            border-radius: var(--radius);
+            padding: 10px 14px;
+            color: var(--ink);
+            line-height: 1.55;
+        }
+
+        .slide-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--rule);
+            font-size: 12px;
+            color: var(--ink-3);
+            flex-wrap: wrap;
+        }
+        .takeaway-pill {
+            background: var(--accent-tint);
+            color: var(--accent-ink);
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            inset: 0;
+            background-color: rgba(15, 20, 24, 0.92);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 24px;
+        }
+        .modal-content { max-width: 94%; max-height: 84vh; border-radius: 6px; border: 1px solid #475569; }
+        .modal-caption { color: #e2e8f0; margin-top: 12px; font-size: 14px; text-align: center; max-width: 780px; }
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 28px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 6px;
+            color: #fff;
+            width: 38px;
+            height: 38px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close:hover { background: rgba(255, 255, 255, 0.26); }
+
+        @media (max-width: 920px) {
+            .split-2, .split-60-40, .split-40-60, .grid-3, .grid-4, .grid-5, .kpi-strip { grid-template-columns: 1fr; }
+            section.slide-card { padding: 22px 18px; min-height: auto; }
+            h1.hero-title { font-size: 1.65rem; }
+            h2.slide-h2 { font-size: 1.32rem; }
+        }
+
+        @media print {
+            header.deck-bar, nav.dot-strip, .progress-track { display: none !important; }
+            body { background: #fff; color: #000; }
+            main.deck-stage { max-width: 100%; margin: 0; padding: 0; display: block !important; }
+            section.slide-card {
+                display: flex !important;
+                box-shadow: none;
+                border: 1px solid #ccc;
+                page-break-after: always;
+                break-after: page;
+                min-height: 92vh;
+                margin-bottom: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="deck-bar">
+        <div class="deck-bar-inner">
+            <div class="deck-brand">
+                <span class="deck-title">Robo-helper-in-Hospital · Technical Deep Dive <code style="font-size:.78em;">V01</code></span>
+                <span class="deck-sub">Cập nhật EXP-02, T2b Default, Backpressure OOM &amp; 8 Digital Twins</span>
+            </div>
+            <div class="deck-controls">
+                <span class="slide-counter" id="slideCounter">Slide 01 / 13</span>
+                <button class="ctrl-btn" id="btnPrev" type="button" onclick="stepSlide(-1)" title="Phím mũi tên trái">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                    <span>Trước</span>
+                </button>
+                <button class="ctrl-btn" id="btnNext" type="button" onclick="stepSlide(1)" title="Phím mũi tên phải / Space">
+                    <span>Sau</span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <button class="ctrl-btn" id="btnViewMode" type="button" onclick="toggleAllSlides()" title="Phím G">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                    <span id="viewModeLabel">Xem tất cả</span>
+                </button>
+                <button class="ctrl-btn" type="button" onclick="toggleTheme()">
+                    <span id="themeIcon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+                    <span id="themeLabel">Dark</span>
+                </button>
+            </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </header>
+
+    <nav class="dot-strip" id="dotStrip" aria-label="Chọn nhanh slide">
+        <button class="dot-btn active" type="button" onclick="goSlide(0)">01. Tổng quan KT</button>
+        <button class="dot-btn" type="button" onclick="goSlide(1)">02. Kiến trúc &amp; Lockstep</button>
+        <button class="dot-btn" type="button" onclick="goSlide(2)">03. MDP RL 59-D</button>
+        <button class="dot-btn" type="button" onclick="goSlide(3)">04. Train 2D→3D &amp; Task</button>
+        <button class="dot-btn" type="button" onclick="goSlide(4)">05. EXP-01 OOD RL</button>
+        <button class="dot-btn" type="button" onclick="goSlide(5)">06. Vision &amp; EXP-02</button>
+        <button class="dot-btn" type="button" onclick="goSlide(6)">07. Re-ID &amp; Privacy</button>
+        <button class="dot-btn" type="button" onclick="goSlide(7)">08. ASR LoRA v2</button>
+        <button class="dot-btn" type="button" onclick="goSlide(8)">09. NLU PhoBERT v2</button>
+        <button class="dot-btn" type="button" onclick="goSlide(9)">10. Policy 83 &amp; VieNeu</button>
+        <button class="dot-btn" type="button" onclick="goSlide(10)">11. 3D Digital Twin</button>
+        <button class="dot-btn" type="button" onclick="goSlide(11)">12. VRAM, Latency &amp; Bugs</button>
+        <button class="dot-btn" type="button" onclick="goSlide(12)">13. Trade-off &amp; Hardware</button>
+    </nav>
+
+    <main class="deck-stage">
+
+        <!-- SLIDE 01 -->
+        <section class="slide-card active" data-slide="1">
+            <div>
+                <div class="slide-top">
+                    <div>
+                        <div class="slide-kicker">Kiến trúc Kỹ thuật Toàn hệ thống · Nhóm 1</div>
+                        <h1 class="hero-title">Robo-helper-in-Hospital: Zero-LiDAR Pure Vision RL, Spoken HRI &amp; 3D Digital Twin</h1>
+                    </div>
+                    <span class="slide-num-badge">01 / 13</span>
+                </div>
+
+                <div class="split-60-40" style="margin-top:16px;">
+                    <div style="display:flex; flex-direction:column; gap:14px;">
+                        <p class="lead" style="margin-top:0;">
+                            Hệ thống robot trợ lý bệnh viện tự hành hoàn toàn trên hạ tầng <strong>WebSocket microservice cục bộ (<code>127.0.0.1</code>)</strong> quanh <strong>Godot 4.7.2 Forward+</strong> — loại bỏ LiDAR 360° và loại bỏ LLM sinh tự do (<em>Zero-Hallucination</em>).
+                        </p>
+                        <div class="info-card accent-card">
+                            <div class="card-step">BỐN ĐỘT PHÁ KỸ THUẬT CỐT LÕI</div>
+                            <ul class="clean-list" style="margin-top:6px;">
+                                <li><strong>Pure-Vision Engage V3 RL (<code>59-D → 4-D</code>):</strong> Kết hợp 5 vùng depth camera trước (<code>86.4°</code> HFOV, <code>4.0 m</code>) + <code>local_memory</code> + dual-cam Re-ID; tăng điểm Godot trực tiếp <code>+0.4 → +25.9</code>.</li>
+                                <li><strong>Vision &amp; Identity Dual-Cam:</strong> <code>T2b</code> mặc định (<code>YOLO26s</code> 2 lớp, <code>93.4%</code> Real mAP@50, <code>+25.17</code> điểm RL trong <code>EXP-02</code> không cần retrain RL; tùy chọn <code>M2</code>/<code>v6</code>) + <code>YuNet</code> + <code>OSNet x0.25</code> (<code>100%</code> Rank-1 S→R) RAM-only.</li>
+                                <li><strong>Audio Pipeline chịu ồn:</strong> <code>PhoASR LoRA v2</code> FP16 + KV cache (<code>1.87%</code> clean / <code>11.05%</code> babble 10dB WER) + <code>emergency_rule</code> cứng + <code>PhoBERT NLU v2</code> (<code>99.25%</code> GT Acc) + <code>VieNeu-TTS</code> (<code>1–3 ms</code> cache hit).</li>
+                                <li><strong>3D Digital Twin (<code>SDF ∩ Visual Hull 4.5 mm</code>):</strong> <strong>8 bệnh nhân quét 3D thật</strong> (kể cả chế độ head-only cho <code>vuong</code>, đã gỡ 5 CG cũ) + 2 nhân viên y tế; bản đồ OOD 3 tầng <code>room_test.tscn</code> cho <code>EXP-01</code>.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="media-frame">
+                        <img src="assets/demo_lobby_listen.jpg" alt="Godot Debug Runtime Telemetry" onclick="openModal(this.src, this.alt)">
+                        <div class="media-cap">
+                            <strong>Runtime Godot 4.7.2:</strong> Camera trước YOLO26 + YuNet (phải), vector RL <code>59-D</code> realtime (trái), và STT/NLU/TTS microservice đồng bộ qua <code>SimClock</code>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="kpi-strip">
+                    <div class="kpi-box">
+                        <div class="kpi-val">93.4% / 100%</div>
+                        <div class="kpi-lbl">T2b Real mAP@50 · OSNet S→R</div>
+                        <div class="kpi-sub">31.54 ms live · 324/329 Re-ID hit</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-val">+25.9 / 2.83</div>
+                        <div class="kpi-lbl">RL Engage V3 Best Score / Ca</div>
+                        <div class="kpi-sub">Round 12 u52 (↑ từ +0.4 Python-only)</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-val">1.87% / 99.25%</div>
+                        <div class="kpi-lbl">ASR LoRA v2 WER · PhoBERT Acc</div>
+                        <div class="kpi-sub">11.05% WER @10dB babble · 433–663 ms</div>
+                    </div>
+                    <div class="kpi-box">
+                        <div class="kpi-val">43.7% / +51.8</div>
+                        <div class="kpi-lbl">OOD Zero-Shot · 30-Shot Backward</div>
+                        <div class="kpi-sub">EXP-01 room_test.tscn (3 tầng OOD)</div>
+                    </div>
+                </div>
+                <div class="slide-footer" style="margin-top:12px;">
+                    <span class="takeaway-pill">Dùng phím ← / → để chuyển slide · Phím G để xem toàn bộ · Click vào ảnh để phóng to</span>
+                    <span>Slide 01 / 13</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 02 -->
+        <section class="slide-card" data-slide="2">
+            <div>
+                <div class="slide-top">
+                    <div>
+                        <div class="slide-kicker">Kiến trúc Runtime &amp; Đồng bộ</div>
+                        <h2 class="slide-h2">Microservice WebSocket (<code>:8765–:8770</code>) &amp; Cơ chế Lockstep <code>SimClock</code></h2>
+                    </div>
+                    <span class="slide-num-badge">02 / 13</span>
+                </div>
+
+                <div class="svg-wrap" style="margin-top:10px;">
+                    <svg viewBox="0 0 1180 316" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                            </marker>
+                            <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+                            </marker>
+                        </defs>
+                        <!-- Top Orthogonal Gutter Arrow: Godot -> RL Policy (:8768) -->
+                        <path d="M 214 28 L 214 11 L 993 11 L 993 56" fill="none" stroke="#1d4ed8" stroke-width="1.9" marker-end="url(#arr-blue)"/>
+                        <rect x="520" y="1" width="196" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+                        <text x="618" y="13" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d4ed8" class="mono">59-D obs &lt;-&gt; 4-D action (5 Hz)</text>
+
+                        <!-- Left Container: Godot 4.7.2 -->
+                        <rect x="14" y="28" width="400" height="278" rx="8" fill="#e7f4f2" stroke="#0f766e" stroke-width="1.6"/>
+                        <text x="28" y="50" font-size="13.5" font-weight="700" fill="#0c544e">Godot 4.7.2 Forward+ (30 fps)</text>
+
+                        <rect x="28" y="60" width="372" height="52" rx="6" fill="#ffffff" stroke="#bdb8ab"/>
+                        <text x="40" y="80" font-size="12.5" font-weight="700" fill="#15191c">Dual Cameras + 15-Ray Depth</text>
+                        <text x="40" y="99" font-size="11" fill="#475569" class="mono">640x480 JPEG | 86.4 deg | 4.0m | Layer 9</text>
+
+                        <rect x="28" y="120" width="372" height="52" rx="6" fill="#ffffff" stroke="#bdb8ab"/>
+                        <text x="40" y="140" font-size="12.5" font-weight="700" fill="#15191c">PatientIdentity + DialogueManager</text>
+                        <text x="40" y="159" font-size="11" fill="#475569" class="mono">RAM Gallery MAX=8 | EscortMonitor</text>
+
+                        <rect x="28" y="180" width="372" height="52" rx="6" fill="#ffffff" stroke="#bdb8ab"/>
+                        <text x="40" y="200" font-size="12.5" font-weight="700" fill="#15191c">SimClock Hold/Release Lockstep</text>
+                        <text x="40" y="219" font-size="11" fill="#475569" class="mono">priority=-100k | _t_us | timeout 30s</text>
+
+                        <rect x="28" y="240" width="372" height="52" rx="6" fill="#ffffff" stroke="#bdb8ab"/>
+                        <text x="40" y="260" font-size="12.5" font-weight="700" fill="#15191c">Robot Kinematics (Differential)</text>
+                        <text x="40" y="279" font-size="11" fill="#475569" class="mono">v in [0, 0.8] m/s | w in [-1.2, 1.2]</text>
+
+                        <!-- Right Container: Python Localhost Microservices -->
+                        <rect x="478" y="28" width="688" height="278" rx="8" fill="#efede6" stroke="#bdb8ab" stroke-width="1.4"/>
+                        <text x="496" y="50" font-size="13.5" font-weight="700" fill="#15191c">Python Localhost Microservices (run_simulation.py, 127.0.0.1)</text>
+
+                        <!-- Center Column: Perception & Voice -->
+                        <rect x="496" y="60" width="322" height="68" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+                        <text x="508" y="80" font-size="12.5" font-weight="700" fill="#15191c">YOLO + ReID Server (:8765 / :8781+)</text>
+                        <text x="508" y="98" font-size="11" fill="#3b444b" class="mono">YOLO26s T2b default + YuNet + OSNet</text>
+                        <text x="508" y="115" font-size="10.5" fill="#5d6770" class="mono">pending()==0 | deque(maxlen=1)</text>
+
+                        <rect x="496" y="140" width="322" height="68" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+                        <text x="508" y="160" font-size="12.5" font-weight="700" fill="#15191c">STT + NLU + Policy (:8766)</text>
+                        <text x="508" y="178" font-size="11" fill="#3b444b" class="mono">PhoASR LoRA v2 FP16 + KV cache</text>
+                        <text x="508" y="195" font-size="10.5" fill="#5d6770" class="mono">emergency_rule -&gt; PhoBERT v2 (Q=4)</text>
+
+                        <rect x="496" y="220" width="322" height="68" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+                        <text x="508" y="240" font-size="12.5" font-weight="700" fill="#15191c">VieNeu-TTS ONNX Server (:8767)</text>
+                        <text x="508" y="258" font-size="11" fill="#3b444b" class="mono">.venv-tts (fp32) + MOSS Codec</text>
+                        <text x="508" y="275" font-size="10.5" fill="#5d6770" class="mono">24 kHz PCM16 | SHA-1 Cache (1-3 ms)</text>
+
+                        <!-- Right Column: RL, Trainer, Dashboard -->
+                        <rect x="838" y="60" width="310" height="68" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+                        <text x="850" y="80" font-size="12.5" font-weight="700" fill="#15191c">RL Policy Server (:8768, 5 Hz)</text>
+                        <text x="850" y="98" font-size="11" fill="#3b444b" class="mono">Engage V3 Best (59-D -&gt; 4-D)</text>
+                        <text x="850" y="115" font-size="10.5" fill="#5d6770" class="mono">Supports 21-D V2 &amp; 31-D Legacy</text>
+
+                        <rect x="838" y="140" width="310" height="68" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.3"/>
+                        <text x="850" y="160" font-size="12.5" font-weight="700" fill="#15191c">Lockstep Trainer (:8770)</text>
+                        <text x="850" y="178" font-size="11" fill="#3b444b" class="mono">train_godot_v3 + godot_reward</text>
+                        <text x="850" y="195" font-size="10.5" fill="#5d6770" class="mono">fsync metrics | eval_only</text>
+
+                        <rect x="838" y="220" width="310" height="68" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+                        <text x="850" y="240" font-size="12.5" font-weight="700" fill="#15191c">Gradio Monitor UI (:7860)</text>
+                        <text x="850" y="258" font-size="11" fill="#3b444b" class="mono">rl_dashboard.py</text>
+                        <text x="850" y="275" font-size="10.5" fill="#5d6770" class="mono">Reads experiments/**/runs/</text>
+
+                        <!-- Clean Gutter Orthogonal Arrows -->
+                        <line x1="414" y1="86" x2="494" y2="86" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arr)"/>
+                        <line x1="414" y1="152" x2="494" y2="152" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arr)"/>
+                        <line x1="414" y1="254" x2="494" y2="254" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arr)"/>
+                        <line x1="993" y1="128" x2="993" y2="138" stroke="#b45309" stroke-width="1.6" marker-end="url(#arr)"/>
+                        <line x1="993" y1="208" x2="993" y2="218" stroke="#5d6770" stroke-width="1.6" marker-end="url(#arr)"/>
+                    </svg>
+                </div>
+
+                <div class="table-wrap" style="margin-top:12px;">
+                    <table>
+                        <thead>
+                            <tr><th>Port</th><th>Script / Service</th><th>Giao thức &amp; Payload</th><th>Tần suất / Latency mục tiêu</th><th>Cơ chế chịu lỗi &amp; Bảo mật</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>8765</code> (<code>8781+</code>)</td><td><code>yolo_server.py</code></td><td>WS JPEG <code>640×480</code> ↔ <code>T2b</code> (2-cls default; <code>M2</code>/<code>v6</code> opt) + <code>512-D</code> + face</td><td><code>5–30 Hz</code> trước, <code>10 Hz</code> sau (<code>31.54 ms</code> live)</td><td><code>vision_client.gd</code> backpressure <code>pending_count()==0</code> chống OOM + RAM-only</td></tr>
+                            <tr><td><code>8766</code></td><td><code>stt_server.py</code></td><td>WS <code>16 kHz</code> PCM / clip ↔ text + <code>intent</code> + <code>slots</code> + <code>action</code></td><td><code>433–663 ms</code> STT + <code>9–31 ms</code> NLU</td><td><code>QUEUE_MAX=4</code>, <code>CRC32(utt_id:clip_id)</code> audio_sim tái lập 100%</td></tr>
+                            <tr><td><code>8767</code></td><td><code>tts_server.py</code></td><td>WS text (<code>≤300</code> ký tự) ↔ <code>24 kHz</code> PCM16 + <code>cache_hit</code></td><td><code>1–3 ms</code> cache hit (<code>~2 s</code> cold miss)</td><td>Cô lập trong <code>.venv-tts</code> (torch-free), timeout <code>8.0 s</code></td></tr>
+                            <tr><td><code>8768</code> / <code>8770</code></td><td><code>rl_policy_server.py</code> / <code>train_godot_v3.py</code></td><td>WS <code>59-D</code> obs ↔ <code>4-D</code> <code>[v, ω, tilt, ask]</code></td><td><code>5 Hz</code> (<code>STEP_DT_S=0.2 s</code>), <code>&lt; 1 ms</code> MLP</td><td><code>SimClock.hold/release</code> đảm bảo không lệch bước 0.2 s</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="takeaway-pill">Mọi dịch vụ bind 127.0.0.1 (0 gọi mạng ngoài lúc chạy); SimClock đảm bảo bước RL 5 Hz bất biến theo phần cứng.</span>
+                <span>Slide 02 / 13</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 03 -->
+        <section class="slide-card" data-slide="3">
+            <div>
+                <div class="slide-top">
+                    <div>
+                        <div class="slide-kicker">RL Navigation &amp; Engagement · Đặc tả MDP</div>
+                        <h2 class="slide-h2">Không gian Quan sát <code>59-D</code>, Hành động <code>4-D</code> &amp; Chứng minh Zero-Oracle</h2>
+                    </div>
+                    <span class="slide-num-badge">03 / 13</span>
+                </div>
+
+                <div class="split-60-40" style="margin-top:12px;">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Index</th><th class="num">Dim</th><th>Nhóm đặc trưng (<code>59-D</code>)</th><th>Chuẩn hóa &amp; Nguồn vật lý</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code>0..4</code></td><td class="num">5</td><td><strong>5-Sector Depth</strong></td><td>15 tia, góc mở <code>86.4°</code>, tầm <code>4.0 m</code> (3 tia/sector)</td></tr>
+                                <tr><td><code>5..8</code></td><td class="num">4</td><td><strong>Target Patient Box</strong></td><td><code>[seen, cx, h, conf]</code> từ YOLO camera trước (chỉ lớp <code>0</code>)</td></tr>
+                                <tr><td><code>9..12</code></td><td class="num">4</td><td><strong>Task Phase One-Hot</strong></td><td><code>SEARCH</code> / <code>APPROACH</code> / <code>GUIDE_ESCORT</code> / <code>CALL_STAFF</code></td></tr>
+                                <tr><td><code>13..15</code></td><td class="num">3</td><td><strong>Nav Goal Polar</strong></td><td><code>[path_dist/25, sin θ, cos θ]</code> (ghi đè góc giọng nói khi hỏi)</td></tr>
+                                <tr><td><code>16..17</code></td><td class="num">2</td><td><strong>Kinematics</strong></td><td><code>[v/0.8, ω/1.2]</code> (chỉ tiến: <code>v ∈ [0, 0.8] m/s</code>)</td></tr>
+                                <tr><td><code>18..20</code></td><td class="num">3</td><td><strong>Escort Tether</strong></td><td><code>[last_seen_d/5, visible, unseen_s/5]</code> (hợp nhất cam sau)</td></tr>
+                                <tr><td><code>21..23</code></td><td class="num">3</td><td><strong>VAD + DOA</strong></td><td><code>[voice_active, sin(bearing), cos(bearing)]</code></td></tr>
+                                <tr><td><code>24..27</code></td><td class="num">4</td><td><strong>YuNet Face Box</strong></td><td><code>[face_seen, cx, cy, face_h/img_h]</code></td></tr>
+                                <tr><td><code>28..34</code></td><td class="num">7</td><td><strong>Engagement &amp; Voice Mem</strong></td><td><code>pitch, dt_ask/5, in_dlg, face_met</code> + odometry voice (<code>10 s</code>)</td></tr>
+                                <tr><td><code>35..41</code></td><td class="num">7</td><td><strong>ObstacleMem + Recovery</strong></td><td>6 sector hông/sau (<code>8 s</code> decay) + <code>RecoveryCue</code> (kẹt <code>0.4 s</code>)</td></tr>
+                                <tr><td><code>42..53</code></td><td class="num">12</td><td><strong>3 Person Slots (<code>known</code>)</strong></td><td>Top-3 box người từ YOLO + cờ đã nhận diện Re-ID</td></tr>
+                                <tr><td><code>54..58</code></td><td class="num">5</td><td><strong>PatientTrack</strong></td><td>Vị trí thấy lần cuối bệnh nhân (giữ <code>120 s</code>) để quay lại hỏi</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="info-card">
+                            <div class="card-step">MẠNG ACTOR-CRITIC &amp; HÀNH ĐỘNG <code>4-D</code></div>
+                            <p class="card-text">
+                                Hai nhánh MLP tách rời <code>59 → 128 → 128 (Tanh)</code> + <code>actor_logstd</code> độc lập trạng thái (clamp <code>[-2.5, 0.0]</code>), khởi tạo <code>ask</code> bias = <code>-2.0</code> (<code>tanh=-0.96</code>) chống spam:
+                            </p>
+                            <div class="formula-box" style="margin-top:8px;">
+                                a[0] → v = clip((a₀+1)·0.5·0.8, 0, 0.8) m/s<br>
+                                a[1] → ω = clip(a₁·1.2, -1.2, 1.2) rad/s<br>
+                                a[2] → head_pitch ∈ [-15°, +30°] (60°/s)<br>
+                                a[3] → ask &gt; 0.5 (cooldown 3.0s)
+                            </div>
+                        </div>
+
+                        <div class="info-card ok-card">
+                            <div class="card-step">ZERO-ORACLE AUDIT (CHỐNG "ĂN GIAN" TỌA ĐỘ)</div>
+                            <p class="card-text">
+                                <strong>Xác minh độc lập:</strong> Đã kiểm toán mã nguồn <code>rl_controller.gd</code> &amp; <code>rl_policy_server.py</code>:
+                            </p>
+                            <ul class="clean-list" style="margin-top:6px;">
+                                <li>Tọa độ nội bộ <code>global_position</code> của NPC <strong>chỉ nằm trong gói <code>train</code> để tính thưởng <code>godot_reward.py</code></strong>, tuyệt đối không đưa vào <code>obs[0..58]</code>.</li>
+                                <li>Policy chỉ nhận bounding box YOLO (<code>[5..8]</code>, <code>[42..53]</code>), mặt YuNet, Re-ID tether và 5 vùng depth camera trước (17 tia LiDAR cũ đã khóa ở commit <code>025b523</code>).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="takeaway-pill">Bottleneck 59-D thay thế End-to-End CNN giúp hội tụ chỉ trong vài trăm nghìn bước (~6h Godot) mà không cần phần thưởng phức tạp trên pixel thô.</span>
+                <span>Slide 03 / 13</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 04 -->
+        <section class="slide-card" data-slide="4">
+            <div>
+                <div class="slide-top">
+                    <div>
+                        <div class="slide-kicker">RL Navigation &amp; Engagement · Huấn luyện &amp; Nhiệm vụ</div>
+                        <h2 class="slide-h2">Pipeline 2 Giai đoạn (Python 2D → Godot 3D), Hàm thưởng &amp; 5 Nhiệm vụ Robot</h2>
+                    </div>
+                    <span class="slide-num-badge">04 / 13</span>
+                </div>
+
+                <div class="split-60-40" style="margin-top:14px;">
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Giai đoạn / Checkpoint</th><th>Môi trường &amp; Cấu hình</th><th class="num">Score</th><th class="num">Helped/Ca</th><th class="num">Kẹt / Va</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td><strong>Stage 1:</strong> <code>round11c_59d.pt</code></td><td>Python 2D (<code>700s</code>) + DAgger skills (<code>lr 3e-4→Cosine</code>)</td><td class="num">+0.4</td><td class="num">1.50</td><td class="num">4.00 / 3.50</td></tr>
+                                    <tr><td><strong>Stage 2:</strong> <code>EngageV3_best.pt</code> (u52)</td><td>Godot 3D Lockstep (<code>480s</code>, <code>3 train+1 eval</code>, <code>lr 5e-5</code>)</td><td class="num"><strong>+25.9</strong></td><td class="num"><strong>2.83</strong></td><td class="num"><strong>1.00 / 1.33</strong></td></tr>
+                                    <tr><td><strong>Stage 2:</strong> <code>u83</code> (hết 6h, 340k bước)</td><td>Godot 3D (<code>rollout 4096</code>, <code>KL≤0.02</code>, <code>vf_warmup=2</code>)</td><td class="num">+20.0</td><td class="num">2.50</td><td class="num">1.67 / 1.67</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="info-card">
+                            <div class="card-step">HÀM THƯỞNG (<code>godot_reward.py</code>, CLIP [-20, +20]) &amp; CHỈ SỐ CHỌN MODEL</div>
+                            <div class="formula-box" style="margin-top:6px;">
+                                +10.0 DELIVERED / STAFF_CALLED · +3.0 REENGAGE · +2.0 TASK/ANSWERED · +0.5 SPOTTED/LOBBY<br>
+                                -3.0 GIVEN_UP · -2.0 STAGNATION · -1.5 ASK_WASTED · -1.0 COLLISION/ABORT · -0.2 PUSH<br>
+                                <strong>score</strong> = 10·helped + task_started + 3·reengaged - 2·ask_wasted - collisions - 3·given_up - 2·stag - 0.05·push
+                            </div>
+                        </div>
+
+                        <div class="info-card accent-card">
+                            <div class="card-step">5 NHIỆM VỤ &amp; PHA VẬN HÀNH CHUẨN HÓA TRONG BỆNH VIỆN</div>
+                            <ul class="clean-list" style="margin-top:4px;">
+                                <li><strong>1. <code>SEARCH_PATIENT</code> &amp; <code>APPROACH_PATIENT</code>:</strong> Tuần tra sảnh, phân biệt <code>patient</code> (0) vs <code>doctor</code> (1), xoay về DOA giọng nói, hỏi <em>"Cần tôi giúp gì không ạ?"</em> ở <code>≤ 2.5 m</code>.</li>
+                                <li><strong>2. <code>ANSWER</code> / <code>REFUSE</code> / <code>ADJUST</code>:</strong> Trả lời 83 mẫu an toàn (từ chối tư vấn đơn thuốc), dừng/giảm tốc theo lệnh bệnh nhân.</li>
+                                <li><strong>3. <code>GUIDE_ESCORT</code> (đa tầng):</strong> Đi trước <code>0.52 m/s</code>, bật camera sau <code>10 Hz</code> giữ dây Re-ID, tự hỏi lại khi bệnh nhân dừng (<em>"Anh/chị đi tiếp được không ạ?"</em>).</li>
+                                <li><strong>4. <code>CALL_STAFF</code> (2× clarify thất bại):</strong> Điều hướng tới <strong>Quầy tiếp đón</strong> (hoặc bác sĩ gần nhất) và <strong>phát loa báo rõ vị trí/tầng</strong> bệnh nhân đang đợi.</li>
+                                <li><strong>5. <code>EMERGENCY</code> (<code>cap_cuu</code> override):</strong> Bật loa báo động khẩn cấp <strong>định kỳ mỗi 5 giây</strong> gọi nhân viên y tế ngay lập tức.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <div class="media-frame">
+                            <img src="assets/view_2d_python_sim.png" alt="Stage 1: 2D Python Sim (59-D state + 15-ray 5-sector depth)" onclick="openModal(this.src, this.alt)" style="max-height:215px; object-fit:contain; background:#0f172a;">
+                            <div class="media-cap">
+                                <strong>Stage 1 — Python 2D Sim (<code>700s</code>):</strong> Huấn luyện nhanh với <code>59-D</code> obs, 15 tia (5 vùng depth 4 m) + lộ trình geodesic và 3 bài drill DAgger.
+                            </div>
+                        </div>
+                        <div class="media-frame">
+                            <img src="assets/demo_corridor_escort.jpg" alt="Stage 2: Godot 3D Lockstep GUIDE_ESCORT" onclick="openModal(this.src, this.alt)" style="max-height:215px; object-fit:cover;">
+                            <div class="media-cap">
+                                <strong>Stage 2 — Godot 3D Lockstep (<code>GUIDE_ESCORT</code>):</strong> Fine-tune trực tiếp với YOLO26n + camera sau <code>10 Hz</code> (khung xanh OSNet) và <code>doctor</code> (cam).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="takeaway-pill">Domain gap Python 2D → Godot 3D (parallax, va chạm vật lý, dropout YOLO) khiến score nhảy +0.4 → +25.9 ngay sau 52 lần cập nhật trong Godot.</span>
+                <span>Slide 04 / 13</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 05 -->
+        <section class="slide-card" data-slide="5">
+            <div>
+                <div class="slide-top">
+                    <div>
+                        <div class="slide-kicker">Kiểm định Tổng quát hóa RL · EXP-01 (Unseen 3-Floor Hospital)</div>
+                        <h2 class="slide-h2">Zero-Shot Over-Specialization &amp; Hiệu ứng Hồi phục sau <code>30-Shot</code> (<code>EXP-01</code>)</h2>
+                    </div>
+                    <span class="slide-num-badge">05 / 13</span>
+                </div>
+
+                <div class="split-2" style="margin-top:12px;">
+                    <div class="media-frame">
+                        <img src="assets/exp01_zeroshot.png" alt="EXP-01 Zero-shot T0 vs T4" onclick="openModal(this.src, this.alt)">
+                        <div class="media-cap"><strong>Zero-Shot (<code>--seed 100</code>, 6 ca × 480s):</strong> Đặt từ <code>room.tscn</code> (<code>T0</code>) sang <code>room_test.tscn</code> chữ L + 6 người đi bộ (<code>T4</code>).</div>
+                    </div>
+                    <div class="media-frame">
+                        <img src="assets/exp01_fewshot.png" alt="EXP-01 Few-shot Adaptation" onclick="openModal(this.src, this.alt)">
+                        <div class="media-cap"><strong>Few-Shot Adaptation trên <code>T4</code>:</strong> Hội tụ lại qua 5 / 15 / 30-shot (<code>12.3k → 65.5k</code> bước PPO trong Godot).</div>
+                    </div>
+                </div>
+
+                <div class="table-wrap" style="margin-top:12px;">
+                    <table>
+                        <thead>
+                            <tr><th>Checkpoint / Chế độ</th><th>Môi trường Eval</th><th class="num">Score (Mean ± Std)</th><th class="num">Helped/Ca</th><th class="num">Kẹt / Ca</th><th class="num">Ask Wasted</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>PPO-Sim</code> (<code>round11c_59d.pt</code>)</td><td><code>T0</code> (Seen) → <code>T4</code> (OOD)</td><td class="num">+11.98 → +0.64</td><td class="num">2.00 → 1.50 (<strong>75%</strong>)</td><td class="num">2.67 → 4.17</td><td class="num">1.50 → 1.67</td></tr>
+                            <tr><td><code>PPO-Godot</code> (<code>best.pt</code>, Zero-Shot)</td><td><code>T0</code> (Seen) → <code>T4</code> (OOD)</td><td class="num">-37.67* → -5.00</td><td class="num">2.33 → 1.00 (<strong>43%</strong>)</td><td class="num">3.67 → 5.83</td><td class="num">27.67* → 1.17</td></tr>
+                            <tr><td><code>15-shot</code> trên <code>T4</code> (32.8k steps)</td><td><code>T4</code> (Unseen OOD)</td><td class="num">+0.28 ± 14.78</td><td class="num"><strong>1.67 ± 1.21</strong></td><td class="num">3.17 ± 1.72</td><td class="num">3.83 ± 5.56</td></tr>
+                            <tr><td><strong><code>30-shot</code> trên <code>T4</code> (65.5k steps)</strong></td><td><code>T4</code> (Unseen OOD)</td><td class="num"><strong>+4.62 ± 16.04</strong></td><td class="num">1.50 ± 1.05</td><td class="num">3.33 ± 2.94</td><td class="num">1.50 ± 3.67</td></tr>
+                            <tr><td><strong>Forgetting Audit (sau 30-shot)</strong></td><td><strong><code>T0</code> (Seen cũ)</strong></td><td class="num"><strong>+14.17 ± 17.99</strong></td><td class="num"><strong>2.33 ± 1.37</strong></td><td class="num"><strong>2.17 ± 3.54</strong></td><td class="num"><strong>3.00 ± 4.05</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="takeaway-pill">*Phát hiện quan trọng: 30-shot trên T4 không gây quên thảm họa mà còn tạo +51.83 điểm chuyển giao ngược (+14.17 trên T0), dập tắt vòng lặp spam ask (27.67 → 3.00).</span>
+                <span>Slide 05 / 13</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 06 -->
+        <section class="slide-card" data-slide="6">
+            <div>
+                <div class="slide-top">
+                    <div>
+                        <div class="slide-kicker">Computer Vision · Nghiệm thu Bộ ba Detector &amp; Benchmark <code>EXP-02</code></div>
+                        <h2 class="slide-h2">Chuyển mặc định sang <code>T2b</code> (<code>YOLO26s</code> 2 lớp): <code>+25.17</code> RL trong Godot, 0 lần Retrain</h2>
+                    </div>
+                    <span class="slide-num-badge">06 / 13</span>
+                </div>
+
+                <div class="split-60-40" style="margin-top:12px;">
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <div class="info-card accent-card">
+                            <div class="card-step">VÌ SAO <code>T2b</code> (2 LỚP) THẮNG TUYỆT ĐỐI &amp; KHÔNG CẦN 15 LỚP NỘI THẤT</div>
+                            <ul class="clean-list" style="margin-top:4px;">
+                                <li><strong>Kết quả <code>EXP-02</code> (6 ca × 480s lockstep trên 8 Digital Twins):</strong> <code>v6</code> sụp đổ (<code>-20.51</code>, <code>0.33</code> ca/trận) vì <code>room.tscn</code> nay có 8/15 bệnh nhân quét thật (<code>v6</code> chỉ đạt <code>5.8%</code> Real). Cả <code>M2</code> (<code>+15.12</code>, <code>2.00</code> ca) và <code>T2b</code> (<strong><code>+25.17 ± 8.59</code></strong>, <strong><code>2.83 ± 0.69</code></strong> ca, <code>0</code> bỏ dẫn) đều đạt <strong><code>PASS_NO_RETRAIN</code></strong>.</li>
+                                <li><strong>Đổi mặc định <code>M2 → T2b</code> sau test live (cả hai vẫn có ca nhầm áo sáng):</strong> Ngoài sảnh thực tế, cả <code>M2</code> lẫn <code>T2b</code> đều còn tình huống nhận nhầm bệnh nhân (nhất là áo trắng/sáng) thành <code>doctor</code>, nhưng <code>T2b</code> vượt trội tổng thể trong <code>EXP-02</code> (<code>+25.17</code>, <code>2.83</code> ca/trận, <code>31.54 ms</code>) và dẫn trọn <code>Human → room_205</code> (<strong><code>324/329</code></strong> Re-ID sau) nên được đặt làm mặc định (<code>--yolo-model t2b|m2|v6</code>).</li>
+                                <li><strong>Bỏ 15 lớp đồ vật vẫn né vật cản chuẩn:</strong> Hệ RL V3 né tường/ghế/cột hoàn toàn bằng <strong>15 tia depth 5 vùng</strong> (<code>obs[0..4]</code>) + <code>ObstacleMemory</code> (<code>obs[35..40]</code>); YOLO chỉ cần phân biệt chính xác <code>0: patient</code> và <code>1: doctor</code>.</li>
+                            </ul>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Phép đo (Offline + Live <code>EXP-02</code>)</th><th class="num">v6 (17-cls)</th><th class="num">M2 (Hybrid)</th><th class="num">T2b (Default)</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td><strong>Test Real Hale485</strong> (<code>139</code> ảnh mAP@50)</td><td class="num">5.8%</td><td class="num">88.7%</td><td class="num"><strong>93.4%</strong></td></tr>
+                                    <tr><td><strong>Test Bushle v4</strong> / <strong>Self-rec</strong> (<code>1–6 m</code>)</td><td class="num">19.8% / 66.2%</td><td class="num">74.2% / 91.8%</td><td class="num"><strong>82.7% / 98.1%</strong></td></tr>
+                                    <tr><td><strong><code>EXP-02</code> RL Score</strong> (6 × 480s)</td><td class="num">-20.51 ± 23.55</td><td class="num">+15.12 ± 14.55</td><td class="num"><strong>+25.17 ± 8.59</strong></td></tr>
+                                    <tr><td><strong>Helped / Escort Given Up</strong></td><td class="num">0.33 / —</td><td class="num">2.00 / —</td><td class="num"><strong>2.83 / 0.00</strong></td></tr>
+                                    <tr><td><strong>Rear Re-ID Matches / YOLO Latency</strong></td><td class="num">97 / 62.85 ms</td><td class="num">257 / 56.16 ms</td><td class="num"><strong>367 / 31.54 ms</strong></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="media-frame">
+                        <img src="assets/exp02_vision_rl_benchmark.png" alt="EXP-02 RL Benchmark v6 vs M2 vs T2b" onclick="openModal(this.src, this.alt)">
+                        <div class="media-cap">
+                            <strong><code>EXP-02</code> (6 ca × 480s, 0 Godot crash):</strong> <code>T2b</code> đạt <code>+25.17</code> điểm RL, <code>367</code> khớp Re-ID sau (<code>3.8× v6</code>) và <code>31.54 ms</code>/frame — tích hợp mặc định không cần train lại RL.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="takeaway-pill">T2b (YOLO26s 2 lớp) đạt 93.4% ngoài đời + +25.17 RL Godot nhờ RL tránh vật cản bằng depth chứ không phụ thuộc box nội thất.</span>
+                <span>Slide 06 / 13</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 07 -->
+        <section class="slide-card" data-slide="7">
+            <div>
+                <div class="slide-top">
+                    <div>
+                        <div class="slide-kicker">Patient Identity &amp; Biometric Privacy</div>
+                        <h2 class="slide-h2">Dual-Camera Re-ID (<code>YuNet + OSNet x0.25</code> vs <code>SFace</code>) &amp; Bảo mật RAM-Only</h2>
+                    </div>
+                    <span class="slide-num-badge">07 / 13</span>
+                </div>
+
+                <div class="split-2" style="margin-top:14px;">
+                    <div class="info-card">
+                        <div class="card-step">PIPELINE KHỚP DANH TÍNH 3 TẦNG (<code>patient_identity.gd</code>)</div>
+                        <ul class="clean-list" style="margin-top:6px;">
+                            <li><strong>Cổng Enroll khi bắt đầu nói:</strong> Chỉ khóa danh tính nếu <code>YuNet</code> (<code>0.23 MB</code>) xác nhận có khuôn mặt trực diện trong nửa trên box (<code>score ≥ 0.6</code>) khớp hướng nói (DOA). Lưu tối đa <code>MAX_ENROLL = 3</code> anchor (không bao giờ bị đẩy ra).</li>
+                            <li><strong>Tier 1 (Ngoại hình <code>OSNet x0.25</code>):</strong> Vector L2 <code>512-D</code> trên crop <code>128×256</code> (<code>~9 ms</code> GPU/MPS). Khớp khi <code>cos ≥ 0.75</code> <strong>VÀ biên cách ứng viên #2 <code>≥ 0.05</code></strong> (chống nhảy người khi đi chéo).</li>
+                            <li><strong>Tier 2 &amp; Tier 3 (Liên tục không gian &amp; Cận cảnh):</strong> Cùng camera trong <code>≤ 0.6 s</code> với <code>cos ≥ 0.65</code>; hoặc box lớn (<code>h ≥ 0.80</code>) khi cận cảnh <code>&lt; 1.3 m</code> với <code>cos ≥ 0.50</code>.</li>
+                            <li><strong>Cập nhật Gallery Online (<code>MAX = 8</code>):</strong> Chỉ thêm góc nghiêng/lưng (<code>cos ≥ 0.86</code>) khi <strong>khung hình chỉ có 1 người duy nhất</strong> (<code>n_cands == 1</code>), tuyệt đối tránh đầu độc gallery.</li>
+                        </ul>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Tình huống đánh giá</th><th class="num"><code>YuNet+SFace</code> (Mặt)</th><th class="num"><code>OSNet x0.25</code> (Toàn thân)</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td><strong>Lúc đối thoại <code>1–3 m</code></strong> (nhìn thẳng)</td><td class="num">94% / 83%</td><td class="num"><strong>100% / 100%</strong></td></tr>
+                                    <tr><td><strong>Lúc dẫn đường <code>1–3 m</code></strong> (nhìn lưng ≥135°)</td><td class="num" style="color:var(--danger);font-weight:700;">1% / 0% (Mù)</td><td class="num" style="color:var(--ok);font-weight:700;">94% / 95% (99% 2-cam)</td></tr>
+                                    <tr><td><strong><code>ha_v2</code> Sim→Real (1–5 m, 6 góc)</strong></td><td class="num">100% S→R (0% ≥4m)</td><td class="num"><strong>100% S→R</strong> / 82.8% R→S (0.33% FAR)</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="info-card ok-card">
+                            <div class="card-step">TẠI SAO KHÔNG DÙNG <code>SFACE</code> LÚC CHẠY &amp; BẢO VỆ DỮ LIỆU SINH TRẮC</div>
+                            <ul class="clean-list" style="margin-top:4px;">
+                                <li><strong>Vai trò thực của <code>SFace</code> (38.7 MB):</strong> Suy sụp hoàn toàn khi thấy lưng lúc dẫn đường (<code>0–1%</code>) và quá <code>3 m</code>; chỉ giữ lại <strong>offline</strong> để kiểm định độ giống mặt của mô hình quét 3D.</li>
+                                <li><strong>Hiệu quả thực tế trong Godot (5 ca):</strong> Bật cam sau <code>10 Hz</code> nâng độ thấy bệnh nhân <code>31–60% → 60–91%</code>; giảm khóa nhầm người từ <code>1–49%</code> (heuristic <code>conf-max</code>) xuống <code>0–9%</code>.</li>
+                                <li><strong>Nghị định 13/2023:</strong> Server Python xử lý <em>stateless</em> (không lưu đĩa/DB); embedding chỉ tồn tại trong RAM Godot và bị xóa sạch ngay khi kết thúc ca (<code>reset()</code>).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="takeaway-pill">YuNet kiểm tra có người đối diện lúc nhận việc, OSNet x0.25 512-D giữ đúng bệnh nhân từ phía sau (99% Rank-1 khi 2-cam enroll).</span>
+                <span>Slide 07 / 13</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 08 -->
+        <section class="slide-card" data-slide="8">
+            <div>
+                <div class="slide-top">
+                    <div>
+                        <div class="slide-kicker">Audio Pipeline · Automatic Speech Recognition (ASR)</div>
+                        <h2 class="slide-h2">Dữ liệu Gold Medallion (<code>1,553 → 1,466</code>) &amp; <code>PhoASR LoRA v2</code> FP16 + KV Cache</h2>
+                    </div>
+                    <span class="slide-num-badge">08 / 13</span>
+                </div>
+
+                <div class="split-40-60" style="margin-top:12px;">
+                    <div class="media-frame">
+                        <img src="assets/mermaid_audio_medallion.jpg" alt="Mermaid Medallion Audio Cleaning Pipeline (1553 -> 1466 Silver -> Gold)" onclick="openModal(this.src, this.alt)" style="max-height:430px; object-fit:contain; background:#ffffff;">
+                        <div class="media-cap">
+                            <strong>Sơ đồ Medallion (Click để phóng to):</strong> Cách ly <code>70</code> withdrawn + <code>10</code> trùng MD5 → 5 bước DSP trên <code>1,466</code> mẫu thật → Gemini Neon/Carbon (<code>+1.0s</code> EOF pad) + Mù <code>50/50</code> &amp; <code>30/30</code> (<code>100%</code>) → Gold <code>946/255/265</code> (23 spk, 0 rò rỉ).
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <div class="media-frame">
+                            <img src="assets/asr_v2_4conditions.png" alt="ASR Base vs LoRA v1 vs LoRA v2 across 4 acoustic conditions" onclick="openModal(this.src, this.alt)" style="max-height:205px; object-fit:contain; background:#ffffff;">
+                            <div class="media-cap">
+                                <strong>Gold Test (<code>N=265</code>, RTX 4060 FP16):</strong> <code>LoRA v2</code> giữ sạch <code>1.87%</code>, cắt <code>babble_10dB_2m</code> <code>40.78% → 11.05%</code>, dập tắt ảo giác v1 (<code>125.25%</code> @5dB).
+                            </div>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Điều kiện (<code>N=265</code>)</th><th class="num">SNR thực</th><th class="num">Base</th><th class="num">LoRA v1</th><th class="num">LoRA v2 (EM)</th><th class="num">RTX 4060</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td><strong><code>clean_1m</code></strong></td><td class="num">∞</td><td class="num">8.81%</td><td class="num">1.96%</td><td class="num"><strong>1.87%</strong> (90.9%)</td><td class="num">531.6 ms</td></tr>
+                                    <tr><td><strong><code>babble_20dB_1m</code></strong></td><td class="num">+20.0 dB</td><td class="num">11.05%</td><td class="num">3.47%</td><td class="num"><strong>2.28%</strong> (90.2%)</td><td class="num"><strong>433.3 ms</strong></td></tr>
+                                    <tr><td><strong><code>babble_10dB_2m</code></strong></td><td class="num">+3.98 dB</td><td class="num">40.78%</td><td class="num">33.70%</td><td class="num"><strong>11.05%</strong> (71.3%)</td><td class="num">663.1 ms</td></tr>
+                                    <tr><td><strong><code>babble_5dB_3m</code></strong></td><td class="num">-4.54 dB</td><td class="num">98.58%</td><td class="num" style="color:var(--danger);">125.25%</td><td class="num"><strong>86.85%</strong> (14.7%)</td><td class="num">948.9 ms</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="info-card accent-card" style="padding:10px 14px;">
+                            <div class="card-text">
+                                <strong>Tích hợp <code>antigravity</code> (<code>14e114b</code>):</strong> Hợp nhất <code>LoRA v2</code> (<code>r=32, α=64</code>) <code>FP32 → FP16</code> với <code>use_cache=True</code>, <code>max_new_tokens=64</code>. Trẻ em <code>Phuong_Uyen_Nu_10</code> (N=25): <code>18.32% → 14.66%</code> WER.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="takeaway-pill">Qualcomm PhoASR (vượt VinAI -6.56 pp Val) + Medallion Gold + LoRA v2 dynamic aug giải quyết đồng thời nhãn sai và tiếng ồn sảnh 10 dB / 2 m.</span>
+                <span>Slide 08 / 13</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 09 -->
+        <section class="slide-card" data-slide="9">
+            <div>
+                <div class="slide-top">
+                    <div>
+                        <div class="slide-kicker">Audio Pipeline · Natural Language Understanding (NLU)</div>
+                        <h2 class="slide-h2">Hybrid Safety Gate (<code>emergency_rule</code>) + <code>PhoBERT NLU v2</code> (<code>underthesea</code>)</h2>
+                    </div>
+                    <span class="slide-num-badge">09 / 13</span>
+                </div>
+
+                <div class="svg-wrap" style="margin-top:8px;">
+                    <svg viewBox="0 0 1160 100" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+                            </marker>
+                        </defs>
+                        <rect x="10" y="16" width="170" height="68" rx="6" fill="#efede6" stroke="#bdb8ab"/>
+                        <text x="22" y="42" font-size="12" font-weight="700" fill="#15191c">1. Text Normalize</text>
+                        <text x="22" y="61" font-size="10.5" class="mono" fill="#3b444b">NFC -&gt; lower -&gt; punct</text>
+
+                        <rect x="210" y="12" width="215" height="76" rx="6" fill="#fbeaea" stroke="#b91c1c" stroke-width="1.6"/>
+                        <text x="222" y="34" font-size="12" font-weight="700" fill="#b91c1c">2. emergency_rule(t)</text>
+                        <text x="222" y="52" font-size="10.5" fill="#15191c">Hard-Override TRƯỚC ML</text>
+                        <text x="222" y="70" font-size="10.5" class="mono" fill="#b91c1c">cap_cuu (conf = 1.0)</text>
+
+                        <rect x="455" y="16" width="190" height="68" rx="6" fill="#e7f4f2" stroke="#0f766e"/>
+                        <text x="467" y="42" font-size="12" font-weight="700" fill="#15191c">3. underthesea Seg</text>
+                        <text x="467" y="61" font-size="10.5" class="mono" fill="#0c544e">Pure Python (0 Java)</text>
+
+                        <rect x="675" y="12" width="235" height="76" rx="6" fill="#e7f4f2" stroke="#0f766e" stroke-width="1.5"/>
+                        <text x="687" y="34" font-size="12" font-weight="700" fill="#15191c">4. PhoBERT NLU v2 (135M)</text>
+                        <text x="687" y="52" font-size="10.5" class="mono" fill="#15191c">20 intents | thr = 0.35</text>
+                        <text x="687" y="70" font-size="10.5" class="mono" fill="#0c544e">MAX_SEQ=64 | CUDA/MPS</text>
+
+                        <rect x="940" y="16" width="210" height="68" rx="6" fill="#eaf6ee" stroke="#15803d"/>
+                        <text x="952" y="42" font-size="12" font-weight="700" fill="#15803d">5. slots.extract + Policy</text>
+                        <text x="952" y="61" font-size="10.5" class="mono" fill="#15191c">hospital_map.json Only</text>
+
+                        <line x1="180" y1="50" x2="208" y2="50" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr2)"/>
+                        <line x1="425" y1="50" x2="453" y2="50" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr2)"/>
+                        <line x1="645" y1="50" x2="673" y2="50" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr2)"/>
+                        <line x1="910" y1="50" x2="938" y2="50" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr2)"/>
+                    </svg>
+                </div>
+
+                <div class="split-60-40" style="margin-top:10px;">
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <div class="info-card">
+                            <div class="card-step">TIẾN HÓA TỪ G14 RULE &amp; G19 → PHOBERT NLU V2</div>
+                            <ul class="clean-list" style="margin-top:4px;">
+                                <li><strong>Loại <code>VnCoreNLP.jar</code>:</strong> Chuyển sang <code>underthesea</code> thuần Python (cached ở <code>segment.py</code>), bỏ phụ thuộc Java JDK/<code>JAVA_HOME</code>.</li>
+                                <li><strong>Optuna Trial #9 (<code>1,504</code> Hybrid train):</strong> Kết hợp câu mẫu + ASR nhiễu thực của LoRA v2, class weight <code>[0.22, 3.27]</code>, hạ ngưỡng <code>0.60 → 0.35</code>.</li>
+                                <li><strong>5-Fold Unseen Speaker CV (1,201 mẫu):</strong> Clean <strong><code>99.33% ± 0.51%</code></strong> · Babble 10 dB / 2 m <strong><code>94.03% ± 2.57%</code></strong>.</li>
+                            </ul>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Tập Gold Test (<code>N=265</code>)</th><th class="num">G14 Rule</th><th class="num">TF-IDF + LR</th><th class="num">PhoBERT v2 (Acc/F1)</th><th class="num">Policy Acc (E2E ms)</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td><strong><code>gt_clean</code></strong> (0% WER)</td><td class="num">93.58%</td><td class="num">96.98%</td><td class="num"><strong>99.25% / 99.35%</strong></td><td class="num"><strong>100.00%</strong> (30.5 ms)</td></tr>
+                                    <tr><td><strong><code>asr_clean_1m</code></strong> (1.87%)</td><td class="num">93.21%</td><td class="num">96.60%</td><td class="num"><strong>98.87% / 98.91%</strong></td><td class="num"><strong>99.62%</strong> (562.8 ms)</td></tr>
+                                    <tr><td><strong><code>asr_babble_20dB_1m</code></strong></td><td class="num">92.83%</td><td class="num">96.23%</td><td class="num"><strong>98.49% / 98.42%</strong></td><td class="num"><strong>99.62%</strong> (454.6 ms)</td></tr>
+                                    <tr><td><strong><code>asr_babble_10dB_2m</code></strong></td><td class="num">85.66%</td><td class="num">92.83%</td><td class="num"><strong>93.21% / 93.24%</strong></td><td class="num"><strong>93.21%</strong> (672.2 ms)</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="media-frame">
+                        <img src="assets/nlu_v2_5tiers.png" alt="NLU Benchmark Across 5 Input Tiers (G14, G19, TF-IDF, PhoBERT v2)" onclick="openModal(this.src, this.alt)" style="background:#ffffff;">
+                        <div class="media-cap">
+                            <strong>Đối chiếu 4 mô hình NLU qua 5 tầng nhiễu (<code>N=265</code>):</strong> <code>PhoBERT v2</code> dẫn đầu đồng đều và giữ <code>99.62%</code> độ chính xác Policy tới <code>babble_20dB</code>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="takeaway-pill">emergency_rule đứng trước classifier giúp không bỏ sót cấp cứu dù ASR viết nhầm; PhoBERT v2 + ASR LoRA v2 đạt 99.62% Policy Acc @20 dB.</span>
+                <span>Slide 09 / 13</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 10 -->
+        <section class="slide-card" data-slide="10">
+            <div>
+                <div class="slide-top">
+                    <div>
+                        <div class="slide-kicker">Dialogue Policy, Hospital Map &amp; VieNeu-TTS v3 Turbo</div>
+                        <h2 class="slide-h2">Chính sách <code>83</code> Mẫu Chống Ảo giác &amp; <code>VieNeu-TTS</code> ONNX Cache <code>1–3 ms</code></h2>
+                    </div>
+                    <span class="slide-num-badge">10 / 13</span>
+                </div>
+
+                <div class="split-2" style="margin-top:12px;">
+                    <div class="info-card">
+                        <div class="card-step">ZERO-HALLUCINATION POLICY (<code>policy.py</code> &amp; <code>hospital_map.json</code>)</div>
+                        <ul class="clean-list" style="margin-top:6px;">
+                            <li><strong>8 hành động tất định:</strong> <code>emergency | guide | answer | adjust | refuse | repeat | clarify | call_staff</code>. Bất kỳ câu hỏi chuyên môn y khoa (<em>"nhịn ăn", "uống thuốc gì"</em>) đi thẳng vào <code>refuse</code>; tên phòng 3 chữ số không có trong <code>hospital_map.json</code> (13 khoa, 16 phòng, 12 tiện ích, 3 tầng) bị loại tại <code>slots.py</code>.</li>
+                            <li><strong>Chốt an toàn <code>unknown</code> &amp; <code>clarify</code>:</strong> Trước đây <code>unknown</code> trôi xuống <code>answer</code> khiến robot dẫn nhầm bệnh nhân ra quầy; nay ép tối đa 2 lần <code>clarify</code> rồi chuyển hẳn sang <code>call_staff</code>.</li>
+                            <li><strong>Phối hợp <code>EscortMonitor</code> &amp; <code>RobotAnnouncer</code>:</strong> <code>EscortMonitor</code> đặt <code>auto_ask=false</code> (nhường quyền chủ động hỏi lại cho RL V3); <code>RobotAnnouncer</code> dùng <code>utt_id ≥ 1,000,000</code> + hàng đợi 1 slot, tách riêng cử chỉ <code>RobotArms</code> trên <code>Layer 9</code> (vô hình với camera/depth).</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-card accent-card">
+                        <div class="card-step"><code>VieNeu-TTS v3 Turbo</code> ONNX FP32 + SHA-1 CACHE</div>
+                        <ul class="clean-list" style="margin-top:6px;">
+                            <li><strong>Kiến trúc tách biệt (<code>.venv-tts</code>, torch-free):</strong> Backbone <code>onnx_update fp32</code> (~453.4 MiB) + Codec <code>MOSS-Audio-Tokenizer-Nano-ONNX</code> (~86.4 MiB); giọng chuẩn <strong><code>Ngọc Huyền</code></strong> (#8/25 preset). Từ chối <code>onnx_int8</code> vì phụ thuộc x86 VNNI không tương thích Apple Silicon.</li>
+                            <li><strong>Chuẩn hóa đọc tiếng Việt (<code>text_for_tts.py</code>):</strong> Tự bung viết tắt (<code>BHYT, CCCD, WC, CT</code>) và đọc số phòng từng chữ (<code>Phòng 205 → hai không năm</code>), sau đó resample <code>48 → 24 kHz</code>, chuẩn mức <code>-20.0 dBFS</code>.</li>
+                            <li><strong>Roundtrip Verification &amp; Cache:</strong> Kiểm định tròn vòng cả 83 câu cho <strong><code>2.2%</code> normalized WER</strong> (<code>60/83 = 0%</code> WER, không câu nào &gt; 20%). Cache <code>sha1(text + voice + MODEL_VERSION)</code> giảm tổng độ trễ phát từ <code>1,982 ms</code> xuống <strong><code>1–3 ms</code></strong> (chiếm <code>0.2%</code> ngân sách phản hồi).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="info-card ok-card" style="margin-top:12px;">
+                    <div class="card-step">XỬ LÝ NÓI ĐỘNG CHO TÁC VỤ ĐẶC BIỆT (<code>CALL_STAFF</code> &amp; <code>EMERGENCY</code>)</div>
+                    <p class="card-text">
+                        Với các mẫu báo vị trí động (tầng 1/2/3, khu vực cụ thể) trong <code>CALL_STAFF</code> và câu cảnh báo <code>EMERGENCY</code> phát lặp lại mỗi <strong>5 giây</strong> để thu hút bác sĩ xung quanh, cache khóa SHA-1 kết hợp pre-gen giúp phát âm tức thời trên hành lang mà không ngốn CPU của GPU chính.
+                    </p>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="takeaway-pill">Đóng kín không gian câu trả lời (83 mẫu + 147 câu dẫn) vừa triệt tiêu 100% ảo giác y khoa, vừa đảm bảo TTS cache hit ~100%.</span>
+                <span>Slide 10 / 13</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 11 -->
+        <section class="slide-card" data-slide="11">
+            <div>
+                <div class="slide-top">
+                    <div>
+                        <div class="slide-kicker">3D Digital Twin &amp; Môi trường Godot 4.7.2</div>
+                        <h2 class="slide-h2">Tái tạo Người thật từ Smartphone (<code>4.5 mm SDF∩VH</code>) &amp; Hai Bệnh viện 3 Tầng</h2>
+                    </div>
+                    <span class="slide-num-badge">11 / 13</span>
+                </div>
+
+                <div class="split-40-60" style="margin-top:12px;">
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <div class="media-frame">
+                            <img src="assets/twin_sim_rig_2m_front.jpg" alt="3D Digital Twin Nhat Rig" onclick="openModal(this.src, this.alt)">
+                            <div class="media-cap">Mô hình Digital Twin gắn 20 xương FK đứng trong hành lang Godot (chiều cao thực, texture UV 4K).</div>
+                        </div>
+                        <div class="media-frame">
+                            <img src="assets/twin_sim_vs_real_2m_grid.jpg" alt="Real vs Godot 2m 6 angles" onclick="openModal(this.src, this.alt)">
+                            <div class="media-cap">Đối chiếu Real vs Godot ở 2.0 m (0°, ±45°, ±90°, 180°) cho kiểm định Sim-to-Real Re-ID.</div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <div class="info-card">
+                            <div class="card-step">PIPELINE 3D DIGITAL TWIN (<code>&lt;tên&gt;_1.mp4</code> ĐẦU + <code>&lt;tên&gt;_2.mp4</code> THÂN)</div>
+                            <ul class="clean-list" style="margin-top:4px;">
+                                <li><strong>Head (FaceScape TU fit ≤ 0.20 mm):</strong> Apple Object Capture → lọc nhắm mắt EAR → chiếu texture góc tốt nhất (UV ≥ 75%).</li>
+                                <li><strong>Vì sao chọn <code>4.5 mm SDF ∩ Visual Hull</code> thay <code>7 mm remesh</code>:</strong> Voxel remesh toàn thân làm nhòe logo/kẻ sọc áo cần cho OSNet. Giao <code>SDF(M_OC) ∩ VH</code> tại <code>4.5 mm</code> (<code>reconstruct_gaps.py</code>) giữ <strong>~95%</strong> vertex &amp; UV 4K gốc trong khi khoét sạch màng dính vùng nách/đùi.</li>
+                                <li><strong>20-Bone FK Skinning &amp; Head-Only Attachment:</strong> Hỗ trợ cả full-body (tách áo/đùi <code>ha_v2</code>, ICP <code>0.402–2.14 mm</code>) lẫn <strong>gắn đầu 3D độc lập (<code>vuong</code> trong <code>_attach_twin</code>)</strong> lên thân nền FBX.</li>
+                            </ul>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Thành phần</th><th>Training Hospital (<code>room.tscn</code>)</th><th>OOD Test (<code>room_test.tscn</code>)</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td><strong>Hình học 3 tầng</strong></td><td>F1–F3 thẳng (<code>24×18 m</code>), thang máy SE</td><td><strong>Chữ L / Ngã ba T</strong> (<code>26×22 m</code>) + đảo sảnh, thang N/NW/SW</td></tr>
+                                    <tr><td><strong>Tác nhân động</strong></td><td><strong>8 Digital Twins</strong> (Huy, Tiên, Nhất sgod, Thuận, Hà, Vương head-only, Nhất v2, Lạc) + 2 nhân viên y tế (<em>đã gỡ 5 CG cũ</em>)</td><td>12 NPC + <strong>6 người đi bộ động</strong>; giữ nguyên 33 khóa phòng</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="takeaway-pill">Digital Twin từ video điện thoại tạo bộ kiểm định định lượng S→R 100% trước khi chạm phần cứng ngoài đời.</span>
+                <span>Slide 11 / 13</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 12 -->
+        <section class="slide-card" data-slide="12">
+            <div>
+                <div class="slide-top">
+                    <div>
+                        <div class="slide-kicker">Kỹ nghệ Hệ thống · Tài nguyên, Độ trễ &amp; Hậu kiểm Lỗi</div>
+                        <h2 class="slide-h2">Ngân sách VRAM RTX 4060, Độ trễ E2E &amp; Những Lỗi Nghiêm trọng Đã Xử lý</h2>
+                    </div>
+                    <span class="slide-num-badge">12 / 13</span>
+                </div>
+
+                <div class="split-2" style="margin-top:12px;">
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Tiến trình / Thành phần</th><th>Thiết bị</th><th class="num">Thời gian chạy thực</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td><strong>Godot 4.7.2 + Dual Viewports</strong></td><td>GPU</td><td class="num">30 fps (lockstep)</td></tr>
+                                    <tr><td><strong>T2b YOLO26s + OSNet x0.25 + YuNet</strong></td><td>CUDA</td><td class="num"><strong>31.54 ms</strong>/frame live (<code>324/329</code> Re-ID)</td></tr>
+                                    <tr><td><strong>PhoASR LoRA v2 FP16 + KV Cache</strong></td><td>CUDA</td><td class="num"><strong>433–663 ms</strong> (RTF &lt; 0.2)</td></tr>
+                                    <tr><td><strong>PhoBERT NLU v2 + Slots/Policy</strong></td><td>CUDA</td><td class="num">9–31 ms</td></tr>
+                                    <tr><td><strong>VieNeu-TTS v3 ONNX (Cache Hit)</strong></td><td>CPU/RAM</td><td class="num"><strong>1–3 ms</strong> (cold ~1,982 ms)</td></tr>
+                                    <tr><td><strong>RL Engage V3 Policy (MLP)</strong></td><td>CPU</td><td class="num"><strong>&lt; 1 ms</strong> (tại 5 Hz)</td></tr>
+                                    <tr><td><strong>Tổng Footprint VRAM thực đo</strong></td><td>RTX 4060 8GB</td><td class="num"><strong>~5.17 – 5.26 GiB / 8.19 GiB</strong></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="info-card ok-card">
+                            <div class="card-step">KIỂM ĐỊNH TỰ ĐỘNG &amp; ĐỘ TIN CẬY MÃ NGUỒN</div>
+                            <p class="card-text">
+                                Kiểm toán codebase (commit <code>025b523</code>) đồng bộ .gitattributes/CRLF, xác nhận an toàn <code>weights_only=True</code> cho OSNet, sửa tọa độ <code>DOORS</code> tầng 2–3, và pass <strong>425 / 426 bài kiểm thử</strong> (<code>115</code> pytest cốt lõi hiện tại vừa pass 100%).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="info-card warn-card">
+                        <div class="card-step">6 BUG LỚN ĐÃ PHÁT HIỆN &amp; KHẮC PHỤC TRIỆT ĐỂ</div>
+                        <ul class="clean-list" style="margin-top:6px;">
+                            <li><strong><code>BUG-01</code> (5m False Arrival):</strong> NPC ngồi trả về waypoint hành lang thay vì <code>global_position</code> → kích thoại sớm ở <code>3.5–5 m</code> và nhảy dịch chuyển. Sửa về <code>1.85 m</code> + bước đứng dậy <code>0.6 m</code>.</li>
+                            <li><strong>Rò rỉ thưởng ảo <code>+3,485</code>:</strong> Giá trị sentinel <code>patient_x = -999</code> cộng dồn shaping dù giúp <code>0/6</code> bệnh nhân. Sửa guard logic + snap NavGrid hợp lệ khi đứng lên.</li>
+                            <li><strong><code>BUG-02</code> Rơi metadata YOLO:</strong> Client Godot cắt mất <code>class_id/class_name</code> khiến bác sĩ bị tô màu thành <code>patient</code>. Sửa parser + màu HUD tách bạch 4 nhóm.</li>
+                            <li><strong>OOM tràn RAM Godot chế độ Live (<code>3221225477</code>):</strong> Hàng đợi frame JPEG không giới hạn gây vỡ <code>alloc_static</code>. Đã thêm <code>if pending_count() == 0:</code> backpressure ở <code>vision_client.gd</code>.</li>
+                            <li><strong>Treo TTS <code>225 s</code> ở Round 12:</strong> <code>RobotAnnouncer</code> chen ngang <code>RobotVoice</code> làm mất tín hiệu <code>finished_speaking</code>. Đã xử lý kiểm tra trạng thái khi dừng ép.</li>
+                            <li><strong>Thao túng KL trong DAgger/RL:</strong> Trộn bước teacher off-policy vào gradient PPO gây nổ KL (max <code>36</code>) đến khi lọc thuần on-policy + Early Stop <code>KL ≤ 0.02–0.03</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="takeaway-pill">Toàn bộ stack AI + Godot 3D chạy gọn trong ~5.2 GB VRAM (vừa RTX 4060 8 GB) với độ trễ thoại E2E trung bình ~0.5–0.7 giây.</span>
+                <span>Slide 12 / 13</span>
+            </div>
+        </section>
+
+        <!-- SLIDE 13 -->
+        <section class="slide-card" data-slide="13">
+            <div>
+                <div class="slide-top">
+                    <div>
+                        <div class="slide-kicker">Đánh đổi Kỹ thuật &amp; Lộ trình Chuyển giao Phần cứng</div>
+                        <h2 class="slide-h2">Giới hạn Hiện tại &amp; 4 Bước Triển khai Bệnh viện Thực tế</h2>
+                    </div>
+                    <span class="slide-num-badge">13 / 13</span>
+                </div>
+
+                <div class="split-2" style="margin-top:14px;">
+                    <div class="info-card danger-card">
+                        <div class="card-step">TRUNG THỰC VỀ CÁC GIỚI HẠN HIỆN CÓ</div>
+                        <ul class="clean-list" style="margin-top:6px;">
+                            <li><strong>Quá khớp 1 sơ đồ kiến trúc (<code>EXP-01</code>):</strong> <code>PPO-Godot</code> giữ <code>43%</code> năng suất khi sang bản đồ chữ L mới; cần huấn luyện đồng thời trên nhiều biến thể bản đồ (multi-layout randomization).</li>
+                            <li><strong>Đã thay <code>v6</code> bằng <code>T2b</code> + 2 tồn đọng thực tế:</strong> Dù <code>T2b</code> (<code>+25.17</code> RL, <code>93.4%</code> Real) đã thay <code>v6</code> không cần retrain RL, <strong><code>T2b</code> vẫn có thể nhận nhầm bệnh nhân (áo trắng/sáng) thành <code>doctor</code></strong> (cần bổ sung hard-negative bệnh nhân áo sáng vs áo blouse) và còn chỉnh tâm <code>BoxShape3D</code> cho <code>Patient_10</code> (<code>vuong</code>).</li>
+                            <li><strong>Nhân khẩu học giọng nói:</strong> Tập train hiện chưa có người cao tuổi <code>&gt; 34</code> tuổi; giọng trẻ em mới đạt <code>14.66%</code> WER với <code>LoRA v2</code> (<code>3.5 phút</code> dữ liệu gốc).</li>
+                            <li><strong>Phụ thuộc phần cứng macOS khi quét 3D mới:</strong> Runtime chạy mọi OS nhưng bước <code>photogrammetry.swift</code> cần Mac Apple Silicon (thay bằng COLMAP/SAM2 nếu chuyển sang workstation Linux).</li>
+                        </ul>
+                    </div>
+
+                    <div class="info-card accent-card">
+                        <div class="card-step">LỘ TRÌNH CHUYỂN GIAO RA ROBOT THẬT (4 BƯỚC)</div>
+                        <ul class="clean-list" style="margin-top:6px;">
+                            <li><strong>1. Cảm biến RGB-D thật (Intel RealSense / Orbbec):</strong> Thay 15 tia raycast trong Godot bằng cách lấy <code>min-depth</code> theo 5 vùng trên góc mở <code>86.4°</code> của ảnh chiều sâu thực, giữ nguyên tensor <code>obs[0..4]</code>.</li>
+                            <li><strong>2. Hoàn thiện Tracker trên nền <code>T2b</code> mặc định + ByteTrack:</strong> <code>T2b</code> đã đạt <code>93.4%</code> ngoài đời thật (dự phòng <code>M2</code> qua <code>--yolo-model m2</code>); chỉ cần ghép ByteTrack để ổn định box khi camera thật rung lắc.</li>
+                            <li><strong>3. Huấn luyện RL Đa sơ đồ + Bộ nhớ GRU:</strong> Cho <code>train_godot_v3.py</code> xoay vòng qua nhiều sơ đồ ngã ba T / chữ L và cân nhắc nâng cấp MLP lên <code>GRU</code> để thoát kẹt ở ngã rẽ khuất tầm nhìn.</li>
+                            <li><strong>4. Cầu nối ROS 2 (<code>cmd_vel</code>) &amp; An toàn Cứng:</strong> Map <code>[v, ω]</code> sang node điều khiển động cơ vi sai kèm <strong>nút dừng khẩn cấp vật lý (E-Stop)</strong> và vùng phanh cứng cấp firmware &lt; 0.3 m.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slide-footer">
+                <span class="takeaway-pill">Hợp đồng giao tiếp 59-D &amp; WebSocket microservice được thiết kế để thay cảm biến mô phỏng bằng cảm biến thật mà không đập bỏ pipeline AI.</span>
+                <span>Slide 13 / 13</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Lightbox Modal -->
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <button class="modal-close" type="button" onclick="closeModal()" aria-label="Đóng ảnh phóng to">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <img class="modal-content" id="modalImg" alt="Ảnh phóng to">
+        <div class="modal-caption" id="modalCaption"></div>
+    </div>
+
+    <script>
+        const TOTAL_SLIDES = 13;
+        let currentSlide = 0;
+
+        const slides = Array.from(document.querySelectorAll("section.slide-card"));
+        const dots = Array.from(document.querySelectorAll(".dot-btn"));
+        const counterEl = document.getElementById("slideCounter");
+        const fillEl = document.getElementById("progressFill");
+        const btnPrev = document.getElementById("btnPrev");
+        const btnNext = document.getElementById("btnNext");
+        const btnViewMode = document.getElementById("btnViewMode");
+        const viewModeLabel = document.getElementById("viewModeLabel");
+
+        function renderDeck() {
+            slides.forEach((s, idx) => s.classList.toggle("active", idx === currentSlide));
+            dots.forEach((d, idx) => d.classList.toggle("active", idx === currentSlide));
+            const num = String(currentSlide + 1).padStart(2, "0");
+            counterEl.textContent = `Slide ${num} / ${TOTAL_SLIDES}`;
+            fillEl.style.width = `${((currentSlide + 1) / TOTAL_SLIDES) * 100}%`;
+            btnPrev.disabled = currentSlide === 0;
+            btnNext.disabled = currentSlide === TOTAL_SLIDES - 1;
+        }
+
+        function goSlide(idx) {
+            if (document.body.classList.contains("all-slides-mode")) toggleAllSlides();
+            currentSlide = Math.max(0, Math.min(TOTAL_SLIDES - 1, idx));
+            renderDeck();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function stepSlide(delta) {
+            if (document.body.classList.contains("all-slides-mode")) toggleAllSlides();
+            const next = currentSlide + delta;
+            if (next >= 0 && next < TOTAL_SLIDES) {
+                currentSlide = next;
+                renderDeck();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        }
+
+        function toggleAllSlides() {
+            const isAll = document.body.classList.toggle("all-slides-mode");
+            btnViewMode.classList.toggle("is-active", isAll);
+            viewModeLabel.textContent = isAll ? "Chế độ từng Slide" : "Xem tất cả";
+            counterEl.textContent = isAll
+                ? `Tất cả ${TOTAL_SLIDES} Slides`
+                : `Slide ${String(currentSlide + 1).padStart(2, "0")} / ${TOTAL_SLIDES}`;
+        }
+
+        function openModal(src, caption) {
+            const modal = document.getElementById("imageModal");
+            document.getElementById("modalImg").src = src;
+            document.getElementById("modalCaption").innerText = caption || "";
+            modal.style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("imageModal").style.display = "none";
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle("dark-mode");
+            const isDark = document.body.classList.contains("dark-mode");
+            document.getElementById("themeIcon").innerHTML = isDark
+                ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+                : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+            document.getElementById("themeLabel").innerText = isDark ? "Light" : "Dark";
+        }
+
+        document.addEventListener("keydown", (e) => {
+            const modalOpen = document.getElementById("imageModal").style.display === "flex";
+            if (e.key === "Escape") {
+                if (modalOpen) closeModal();
+                return;
+            }
+            if (modalOpen) return;
+            if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && !e.target.closest("button"))) {
+                e.preventDefault();
+                stepSlide(1);
+            } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+                e.preventDefault();
+                stepSlide(-1);
+            } else if (e.key === "Home") {
+                e.preventDefault();
+                goSlide(0);
+            } else if (e.key === "End") {
+                e.preventDefault();
+                goSlide(TOTAL_SLIDES - 1);
+            } else if (e.key.toLowerCase() === "g") {
+                e.preventDefault();
+                toggleAllSlides();
+            }
+        });
+
+        renderDeck();
+    </script>
+</body>
+</html>

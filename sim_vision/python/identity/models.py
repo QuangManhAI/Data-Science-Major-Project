@@ -36,16 +36,45 @@ def l2n(v: np.ndarray) -> np.ndarray:
 
 
 class FaceModel:
-    def __init__(self, score_threshold: float = 0.6) -> None:
+    def __init__(self, score_threshold: float = 0.6, max_dim: int = 640) -> None:
         self.det = cv2.FaceDetectorYN.create(str(YUNET), "", (320, 320), score_threshold, 0.3, 50)
+        self.max_dim = max_dim
+        self._last_size: tuple[int, int] = (320, 320)
 
     def detect(self, bgr: np.ndarray) -> list[Face]:
         h, w = bgr.shape[:2]
-        self.det.setInputSize((w, h))
-        _, faces = self.det.detect(bgr)
+        if self.max_dim > 0 and max(h, w) > self.max_dim:
+            scale = self.max_dim / float(max(h, w))
+            dw, dh = max(int(round(w * scale)), 1), max(int(round(h * scale)), 1)
+            inp = cv2.resize(bgr, (dw, dh), interpolation=cv2.INTER_AREA)
+        else:
+            scale = 1.0
+            dw, dh = w, h
+            inp = bgr
+        if (dw, dh) != self._last_size:
+            self.det.setInputSize((dw, dh))
+            self._last_size = (dw, dh)
+        _, faces = self.det.detect(inp)
         if faces is None:
             return []
-        return [Face(tuple(map(float, f[:4])), float(f[14]), f) for f in faces]
+        inv_x = w / float(dw)
+        inv_y = h / float(dh)
+        out: list[Face] = []
+        for f in faces:
+            if scale != 1.0:
+                box = (float(f[0]) * inv_x, float(f[1]) * inv_y, float(f[2]) * inv_x, float(f[3]) * inv_y)
+                raw = f.copy()
+                raw[0] *= inv_x
+                raw[1] *= inv_y
+                raw[2] *= inv_x
+                raw[3] *= inv_y
+                raw[4:14:2] *= inv_x
+                raw[5:14:2] *= inv_y
+            else:
+                box = tuple(map(float, f[:4]))
+                raw = f
+            out.append(Face(box, float(f[14]), raw))
+        return out
 
 
 class FaceRecognizer:

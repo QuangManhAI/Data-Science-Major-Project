@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import gc
 import logging
 import os
 import sys
@@ -22,6 +23,8 @@ log = logging.getLogger("yolo_server")
 
 # Camera trước và camera sau là hai kết nối riêng nhưng dùng chung một model ➔ chạy lần lượt.
 _MODEL_LOCKS: dict[int, asyncio.Lock] = {}
+GC_EVERY_N_FRAMES: int = 500
+_frames_processed: int = 0
 
 
 def _model_lock() -> asyncio.Lock:
@@ -36,6 +39,7 @@ def _model_lock() -> asyncio.Lock:
 async def process_message(text: str | bytes, detector: Detector, reid=None) -> str:
     """Xử lý một message, luôn trả chuỗi JSON để gửi lại (không ném lỗi giao thức).
     Frame có `reid` và server có ReidAugmenter ➔ box patient có thêm emb_b64 (+ face khi enroll)."""
+    global _frames_processed
     try:
         frame_id, img, reid_mode = parse_frame_opts(text)
     except ProtocolError as e:
@@ -48,6 +52,12 @@ async def process_message(text: str | bytes, detector: Detector, reid=None) -> s
             faces = await asyncio.to_thread(reid.detect_faces, img)
         if reid_mode and reid is not None:
             await asyncio.to_thread(reid.augment, img, dets, reid_mode, faces)
+    _frames_processed += 1
+    if _frames_processed % GC_EVERY_N_FRAMES == 0:
+        gc.collect()
+        torch_mod = sys.modules.get("torch")
+        if torch_mod is not None and torch_mod.cuda.is_available():
+            torch_mod.cuda.empty_cache()
     log.info("frame_id=%d n_det=%d infer_ms=%.1f reid=%s faces=%s", frame_id, len(dets), infer_ms, reid_mode or "-",
              "-" if faces is None else len(faces))
     return build_detections(frame_id, dets, infer_ms, faces if wants_faces(text) else None)
@@ -97,7 +107,7 @@ async def start_server(detector: Detector, host: str = WS_HOST, port: int = WS_P
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="YOLO 17-class hospital detection WebSocket server")
-    p.add_argument("--model", default=DEFAULT_YOLO_PATH, help="đường dẫn model YOLO (mặc định: YOLO26n 17-class, yolo26n_hospital_robot_best_map92.6.pt)")
+    p.add_argument("--model", default=DEFAULT_YOLO_PATH, help="đường dẫn model YOLO (mặc định: T2b.pt -> M2.pt -> v6 fallback)")
     p.add_argument("--port", type=int, default=WS_PORT)
     p.add_argument("--no-reid", action="store_true", help="tắt nhận diện bệnh nhân (OSNet + YuNet) cho frame có `reid`")
     return p.parse_args(argv)

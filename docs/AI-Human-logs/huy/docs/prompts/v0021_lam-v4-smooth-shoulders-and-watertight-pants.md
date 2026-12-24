@@ -11,6 +11,8 @@
 
 ---
 
+[STATUS: COMPLETED]
+
 ## 1. Nguyên nhân Gốc & Sửa Phẫu thuật `lam v3 → lam v4`
 
 1. **Sửa lỗi "áo có cái vai bị chểnh lên trước sau":**

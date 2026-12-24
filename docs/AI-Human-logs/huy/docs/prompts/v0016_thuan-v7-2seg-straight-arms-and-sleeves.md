@@ -6,6 +6,8 @@
 
 ---
 
+[STATUS: COMPLETED]
+
 ## 1. Tiếp nhận Lỗi từ Kỹ sư & Phân tích 3 Nguyên nhân Gốc của Cánh Tay Zíc-Zắc (`v6`)
 
 Sau khi xem video `thuan v6`, Kỹ sư khoanh vàng 3 khung hình (`f=310`, `f=350`, `f=390`) và chỉ ra trực tiếp:

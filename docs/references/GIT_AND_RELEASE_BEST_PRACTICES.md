@@ -7,10 +7,13 @@
 | **Owner** | Repository Maintainers & AI Agent |
 | **Scope** | Git Operations, CI, and Release Packaging |
 | **Created** | 2026-08-11T18:15:00+07:00 |
-| **Last Updated** | 2026-09-06T21:05:00+07:00 |
+| **Last Updated** | 2026-12-21T09:30:00+07:00 |
 | **Reference** | [docs/references/README.md](README.md), [.github/workflows/ci.yml](../../.github/workflows/ci.yml) |
 
 ---
+
+[STATUS: ACTIVE]
+
 > ## ⚠️ MANDATORY HUMAN-APPROVAL GATE (read this first)
 >
 > **An AI agent must NEVER push source code — no `git push` of commits,

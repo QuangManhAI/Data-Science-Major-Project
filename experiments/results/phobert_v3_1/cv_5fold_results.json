@@ -1,0 +1,76 @@
+{
+  "folds": [
+    {
+      "fold": 1,
+      "n_clips": 240,
+      "speakers": [
+        "Le_Ha_Nam_50_M50",
+        "Le_Ha_Nu_30_F30_03",
+        "Phuong_Uyen_Nu_20"
+      ],
+      "clean_acc": 100.0,
+      "clean_f1": 100.0,
+      "babble10dB_acc": 100.0,
+      "babble10dB_f1": 100.0
+    },
+    {
+      "fold": 2,
+      "n_clips": 231,
+      "speakers": [
+        "Le_Ha_Nam_20_A4",
+        "Le_Ha_Nu_19_B3",
+        "Le_Ha_Nu_20_B2",
+        "Le_Ha_Nu_28_F30_02"
+      ],
+      "clean_acc": 99.57,
+      "clean_f1": 99.21,
+      "babble10dB_acc": 99.57,
+      "babble10dB_f1": 99.21
+    },
+    {
+      "fold": 3,
+      "n_clips": 230,
+      "speakers": [
+        "Le_Ha_Nam_18_A2",
+        "Le_Ha_Nam_20_A3",
+        "Le_Ha_Nam_30_M30"
+      ],
+      "clean_acc": 99.57,
+      "clean_f1": 99.76,
+      "babble10dB_acc": 99.57,
+      "babble10dB_f1": 99.76
+    },
+    {
+      "fold": 4,
+      "n_clips": 254,
+      "speakers": [
+        "Hoang_Tuan_Nam_20",
+        "Khac_Nam_30_M30",
+        "Le_Ha_Nu_20_B",
+        "Le_Ha_Nu_20_B8"
+      ],
+      "clean_acc": 100.0,
+      "clean_f1": 100.0,
+      "babble10dB_acc": 100.0,
+      "babble10dB_f1": 100.0
+    },
+    {
+      "fold": 5,
+      "n_clips": 246,
+      "speakers": [
+        "Khac_Nu_30_F30",
+        "Le_Ha_Nu_20_B1",
+        "Le_Ha_Nu_30_F30_01",
+        "Phuong_Uyen_Nam_10"
+      ],
+      "clean_acc": 98.78,
+      "clean_f1": 98.94,
+      "babble10dB_acc": 96.75,
+      "babble10dB_f1": 96.05
+    }
+  ],
+  "mean_clean_acc": 99.58,
+  "std_clean_acc": 0.45,
+  "mean_10dB_acc": 99.18,
+  "std_10dB_acc": 1.23
+}
